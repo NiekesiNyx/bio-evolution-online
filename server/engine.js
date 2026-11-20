@@ -287,13 +287,15 @@ class OnlineBioEvolutionGame {
    * 广播操作视觉事件（前端绘制箭头、护盾、红十字、剑刃等符号动画）
    * symbol: "sword" | "shield" | "cross" | "dice" | "bond" | "parasite" | "toxin" | "clean"
    */
-  emitAction(actorPid, targetPid, kind, symbol, label) {
+  emitAction(actorPid, targetPid, kind, symbol, label, animType = null, meta = null) {
     this.lastAction = {
       id: this.actionSeq++,
       actorPid,
       targetPid,
       kind,
       symbol,
+      animType: animType || symbol,
+      meta,
       label,
       ts: Date.now()
     };
@@ -709,7 +711,7 @@ class OnlineBioEvolutionGame {
       if (doHatch && p.alive && !p.amnioticEggUsed) {
         p.amnioticEggUsed = true;
         this.heal(p, 3.0, "孵化羊膜卵");
-        this.emitAction(p.pid, p.pid, "heal", "cross", `✚ ${p.name} 孵化羊膜卵 +3 血`);
+        this.emitAction(p.pid, p.pid, "heal", "cross", `${p.name} 破壳【孵化羊膜卵】+3 血`, "hatch_egg");
       }
     }
 
@@ -912,7 +914,7 @@ class OnlineBioEvolutionGame {
     if (isAnimal(target) && target.alive && target.learnedImmuneDefense.has(p.pid) && Math.random() < 0.5) {
       this.addLog(`🛡️ ${target.name} 触发【免疫防御】，彻底清除了体内的 ${p.name}！`, "skill");
       this.recordInteraction(target.pid, p.pid, `${target.name} 触发【免疫防御】彻底清除 ${p.name}`);
-      this.emitAction(target.pid, p.pid, "buff", "shield", `🛡️ ${target.name} 免疫防御清除 ${p.name}！`);
+      this.emitAction(target.pid, p.pid, "buff", "shield", `${target.name} 【免疫防御】彻底清除 ${p.name}！`, "immune_clear");
       p.bannedHostIds.add(target.pid);
       if (p.finalHostId === target.pid) {
         p.finalHostId = null;
@@ -962,7 +964,7 @@ class OnlineBioEvolutionGame {
     if (prey.species === "鸟类" && Math.random() < 0.5) {
       this.addLog(`🦅 ${prey.name}(鸟类) 触发【飞行】躲避了 ${pred.name} 的捕食！`, "skill");
       this.recordInteraction(pred.pid, prey.pid, `${pred.name} 捕食 ${prey.name}（鸟类飞行闪避）`);
-      this.emitAction(prey.pid, pred.pid, "buff", "shield", `🛡️ ${prey.name} 触发【飞行】闪避！`);
+      this.emitAction(prey.pid, pred.pid, "buff", "shield", `${prey.name} 展翅【飞行】闪避！`, "bird_fly");
       return false;
     }
 
@@ -1013,7 +1015,7 @@ class OnlineBioEvolutionGame {
       if (reaction === "counter") {
         this.addLog(`💥 ${prey.name} 发动【绝地反击】对抗 ${pred.name}！`, "skill");
         this.recordInteraction(prey.pid, pred.pid, `${prey.name} 绝地反击 ${pred.name}（禁捕2回合）`);
-        this.emitAction(prey.pid, pred.pid, "attack", "sword", `💥 ${prey.name} 绝地反击 ${pred.name}！`);
+        this.emitAction(prey.pid, pred.pid, "attack", "sword", `${prey.name} 【绝地反击】重创 ${pred.name}！`, "desperate_counter");
         await this.damage(prey, 2.0, pred, { reason: "绝地反击自损" });
         await this.damage(pred, 1.0, prey, { reason: `遭 ${prey.name} 绝地反击` });
         prey.predatorBlockedUntil[pred.pid] = r + 2;
@@ -1129,7 +1131,7 @@ class OnlineBioEvolutionGame {
 
     this.addLog(`🎲 ${actor.name} 对 ${target.name} 发动【种间竞争】：骰子 ${r1} vs ${r2}${mult > 1 ? "（被子植物伤害翻倍）" : ""}`, "info");
     this.recordInteraction(actor.pid, target.pid, `${actor.name} 与 ${target.name} 种间竞争（${r1} vs ${r2}）`);
-    this.emitAction(actor.pid, target.pid, "compete", "dice", `🎲 ${actor.name} vs ${target.name} 种间竞争 (${r1}:${r2})`);
+    this.emitAction(actor.pid, target.pid, "compete", "dice", `${actor.name} vs ${target.name} 种间竞争 (${r1}:${r2})`, "competition", { r1, r2 });
 
     if (r1 === r2) {
       await this.damage(actor, 1.0, target, { reason: "种间竞争平局" });
@@ -1483,7 +1485,7 @@ class OnlineBioEvolutionGame {
         p.lastReproduceRound = r;
         p.pendingReproduceRound = r + 1;
         this.addLog(`🐣 ${p.name} 选择【繁殖】，下回合血量 +2，本回合结束。`, "info");
-        this.emitAction(p.pid, p.pid, "heal", "cross", `✚ ${p.name} 执行【繁殖】`);
+        this.emitAction(p.pid, p.pid, "heal", "cross", `${p.name} 【繁殖】孕育生命`, "reproduce");
         return;
       } else if (choiceVal === "migrate") {
         p.lastMigrateRound = r;
@@ -1491,7 +1493,7 @@ class OnlineBioEvolutionGame {
         const paraed = this.isParasitized(p);
         if (paraed) p.pendingMigrateHealRound = r + 1;
         this.addLog(`🏃 ${p.name} 选择【迁徙】（未来3回合不被新寄生${paraed ? "，下回合免寄生捕食且+3血" : ""}），本回合结束。`, "info");
-        this.emitAction(p.pid, p.pid, "buff", "shield", `🛡️ ${p.name} 执行【迁徙】`);
+        this.emitAction(p.pid, p.pid, "buff", "shield", `${p.name} 跨海【迁徙】`, "migrate");
         return;
       }
     }
@@ -1526,7 +1528,7 @@ class OnlineBioEvolutionGame {
 
     if (p.alive && isPlant(p) && !p.gaveUpPhotosynthesis && !p.usedCarnivorePlantThisRound) {
       this.heal(p, 1.0, "自动发动【光合作用】");
-      this.emitAction(p.pid, p.pid, "heal", "cross", `✚ ${p.name} 光合作用 +1 血`);
+      this.emitAction(p.pid, p.pid, "heal", "cross", `${p.name} 【光合作用】+1 血`, "photosynthesis");
     }
     this.emit();
   }
@@ -1581,17 +1583,17 @@ class OnlineBioEvolutionGame {
       p.selfCleanImmuneRound = r + 1;
       st.didSelfClean = true; st.actionsLeft--;
       this.addLog(`🧼 ${p.name} 发动【自我清洁】，下回合免疫寄生虫捕食。`, "skill");
-      this.emitAction(p.pid, p.pid, "buff", "shield", `🛡️ ${p.name} 发动【自我清洁】`);
+      this.emitAction(p.pid, p.pid, "buff", "shield", `${p.name} 发动【自我清洁】`, "self_clean");
     } else if (type === "psych_war") {
       p.predatorBlockedUntil[target.pid] = r + 2;
       st.didPsychWar = true; st.actionsLeft--;
       this.addLog(`🧠 ${p.name} 对 ${target.name} 发动【心理战】，未来2回合无法捕食自己！`, "skill");
       this.recordInteraction(p.pid, target.pid, `${p.name} 对 ${target.name} 发动【心理战】`);
-      this.emitAction(p.pid, target.pid, "buff", "shield", `🛡️ ${p.name} 心理战封锁 ${target.name}`);
+      this.emitAction(p.pid, target.pid, "buff", "shield", `${p.name} 【心理战】震慑 ${target.name}`, "psych_war");
     } else if (type === "root_expansion") {
       this.breakFacultative(p, target);
       this.recordInteraction(p.pid, target.pid, `${p.name} 对 ${target.name} 发动【根系扩张】`);
-      this.emitAction(p.pid, target.pid, "attack", "sword", `🌱 ${p.name} 根系扩张 ➔ ${target.name}`);
+      this.emitAction(p.pid, target.pid, "attack", "sword", `${p.name} 【根系扩张】穿刺 ${target.name}`, "root_expansion");
       await this.damage(target, 1.0, p, { reason: `遭 ${p.name} 【根系扩张】吸取` });
       this.heal(p, 1.0, "【根系扩张】");
       p.lastRootExpansionRound = r;
@@ -1671,7 +1673,7 @@ class OnlineBioEvolutionGame {
       p.migrateImmuneUntilRound = r + 3;
       p.pendingMigrateHealRound = r + 1;
       this.addLog(`🏃 ${p.name} 选择【迁徙】摆脱寄生（下回合+3血）。`, "info");
-      this.emitAction(p.pid, p.pid, "buff", "shield", `🛡️ ${p.name} 迁徙摆脱寄生`);
+      this.emitAction(p.pid, p.pid, "buff", "shield", `${p.name} 跨海【迁徙】摆脱寄生`, "migrate");
       await this.pauseAfterAiStep();
       return;
     }
@@ -1679,7 +1681,7 @@ class OnlineBioEvolutionGame {
       p.lastReproduceRound = r;
       p.pendingReproduceRound = r + 1;
       this.addLog(`🐣 ${p.name} 选择【繁殖】（下回合 +2 血）。`, "info");
-      this.emitAction(p.pid, p.pid, "heal", "cross", `✚ ${p.name} 执行【繁殖】`);
+      this.emitAction(p.pid, p.pid, "heal", "cross", `${p.name} 【繁殖】孕育生命`, "reproduce");
       await this.pauseAfterAiStep();
       return;
     }
@@ -1874,7 +1876,7 @@ class OnlineBioEvolutionGame {
         p.selfCleanImmuneRound = r + 1;
         didClean = true; actionsLeft--; acted = true;
         this.addLog(`🧼 ${p.name} 发动【自我清洁】。`, "skill");
-        this.emitAction(p.pid, p.pid, "buff", "shield", `🛡️ ${p.name} 自我清洁`);
+        this.emitAction(p.pid, p.pid, "buff", "shield", `${p.name} 发动【自我清洁】`, "self_clean");
         await this.pauseAfterAiStep();
         continue;
       }
@@ -1889,7 +1891,7 @@ class OnlineBioEvolutionGame {
           const target = others.sort((a, b) => b.hp - a.hp)[0];
           this.breakFacultative(p, target);
           this.recordInteraction(p.pid, target.pid, `${p.name} 对 ${target.name} 发动【根系扩张】`);
-          this.emitAction(p.pid, target.pid, "attack", "sword", `🌱 ${p.name} 根系扩张 ➔ ${target.name}`);
+          this.emitAction(p.pid, target.pid, "attack", "sword", `${p.name} 【根系扩张】穿刺 ${target.name}`, "root_expansion");
           await this.damage(target, 1.0, p, { reason: `遭 ${p.name} 【根系扩张】` });
           this.heal(p, 1.0, "【根系扩张】");
           p.lastRootExpansionRound = r;
@@ -1976,7 +1978,7 @@ class OnlineBioEvolutionGame {
 
     if (p.alive && isPlant(p) && !p.gaveUpPhotosynthesis && !p.usedCarnivorePlantThisRound) {
       this.heal(p, 1.0, "【光合作用】");
-      this.emitAction(p.pid, p.pid, "heal", "cross", `✚ ${p.name} 光合作用 +1 血`);
+      this.emitAction(p.pid, p.pid, "heal", "cross", `${p.name} 【光合作用】+1 血`, "photosynthesis");
       await this.pauseAfterAiStep();
     }
     this.emit();

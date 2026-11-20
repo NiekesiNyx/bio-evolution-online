@@ -340,6 +340,29 @@ const server = http.createServer(async (req, res) => {
       return res.end(content);
     }
 
+    // 静态美术资源分发 (/assets/*.jpg|png|webp)
+    if (req.method === "GET" && /^\/assets\/[a-zA-Z0-9_.-]+$/.test(pathname)) {
+      const fp = path.join(PUBLIC_DIR, pathname.slice(1));
+      if (fs.existsSync(fp)) {
+        const ext = path.extname(fp).toLowerCase();
+        const mime = ext === ".png" ? "image/png" : (ext === ".webp" ? "image/webp" : "image/jpeg");
+        res.writeHead(200, { "Content-Type": mime, "Cache-Control": "public, max-age=86400" });
+        return res.end(fs.readFileSync(fp));
+      }
+    }
+
+    // 支持根目录验证 TXT 文件（如微信申诉验证文件）
+    if (req.method === "GET" && /^\/[a-zA-Z0-9_-]+\.txt$/.test(pathname)) {
+      const fname = pathname.slice(1);
+      const candidates = [path.join(PUBLIC_DIR, fname), path.join(__dirname, fname)];
+      for (const fp of candidates) {
+        if (fs.existsSync(fp)) {
+          res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
+          return res.end(fs.readFileSync(fp, "utf-8"));
+        }
+      }
+    }
+
     res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
     res.end("Not Found");
   } catch (err) {
