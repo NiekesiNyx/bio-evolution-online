@@ -1146,26 +1146,66 @@ async function apiPost(url, body) {
   return data;
 }
 
+let pollTimer = null;
+let lastSseAt = 0;
+
+function markConnected(modeText = "● 已连接") {
+  const badge = document.getElementById("header-conn-badge");
+  badge.classList.remove("hidden");
+  badge.textContent = modeText;
+  badge.className = "text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-500/35";
+}
+
+async function pollStateOnce() {
+  if (!roomCode || !myToken) return;
+  try {
+    const res = await fetch(`/api/rooms/${encodeURIComponent(roomCode)}/state?token=${encodeURIComponent(myToken)}`, { cache: "no-store" });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data && data.ok && data.snapshot) {
+      markConnected("● 已连接");
+      onStateSnapshot(data.snapshot);
+    }
+  } catch (e) {}
+}
+
 function connectStream(code, token) {
   disconnectStream();
   roomCode = code; myToken = token;
+  lastSseAt = 0;
   const badge = document.getElementById("header-conn-badge");
   badge.classList.remove("hidden"); badge.textContent = "● 连接中...";
 
-  eventSource = new EventSource(`/api/rooms/${encodeURIComponent(code)}/stream?token=${encodeURIComponent(token)}`);
-  eventSource.addEventListener("state", (ev) => {
-    badge.textContent = "● 已连接";
-    badge.className = "text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-500/35";
-    try { onStateSnapshot(JSON.parse(ev.data)); } catch (e) { console.error("Parse state error:", e); }
-  });
-  eventSource.onerror = () => {
-    badge.textContent = "● 重连中...";
-    badge.className = "text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-950/80 text-amber-300 border border-amber-500/40";
-  };
+  // 立即拉取一次最新状态，避免等待 SSE 首包
+  pollStateOnce();
+
+  // 双通道兜底：若云代理/手机网络缓冲 SSE，自动每 1.2 秒轮询同步，确保永不卡死
+  pollTimer = setInterval(() => {
+    if (Date.now() - lastSseAt > 2500) {
+      pollStateOnce();
+    }
+  }, 1200);
+
+  if (typeof EventSource !== "undefined") {
+    eventSource = new EventSource(`/api/rooms/${encodeURIComponent(code)}/stream?token=${encodeURIComponent(token)}`);
+    eventSource.addEventListener("state", (ev) => {
+      lastSseAt = Date.now();
+      markConnected("● 已连接");
+      try { onStateSnapshot(JSON.parse(ev.data)); } catch (e) { console.error("Parse state error:", e); }
+    });
+    eventSource.onerror = () => {
+      // SSE 波动时由轮询无缝接管，仅在轮询也未成功时提示重连
+      if (Date.now() - lastSseAt > 5000 && !state) {
+        badge.textContent = "● 重连中...";
+        badge.className = "text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-950/80 text-amber-300 border border-amber-500/40";
+      }
+    };
+  }
 }
 
 function disconnectStream() {
   if (eventSource) { eventSource.close(); eventSource = null; }
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
   if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
   if (arrowClearTimer) { clearTimeout(arrowClearTimer); arrowClearTimer = null; }
   if (diceClearTimer) { clearTimeout(diceClearTimer); diceClearTimer = null; }
@@ -2027,7 +2067,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
   const startOrRestart = async () => {
     Sound.play("click");
-    try { await apiPost(`/api/rooms/${roomCode}/start`, { token: myToken }); }
+    try { await apiPost(`/api/rooms/${roomCode}/start`, { token: myToken }); pollStateOnce(); }
     catch (e) { showToast(e.message); }
   };
   document.getElementById("btn-start-online-game").addEventListener("click", startOrRestart);

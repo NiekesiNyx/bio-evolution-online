@@ -44,7 +44,16 @@ function broadcastRoom(room) {
 
 function isTokenOnline(room, token) {
   const set = room.clients.get(token);
-  return Boolean(set && set.size > 0);
+  if (set && set.size > 0) return true;
+  if (room.lastSeen && room.lastSeen.has(token)) {
+    return (Date.now() - room.lastSeen.get(token)) < 8000;
+  }
+  return false;
+}
+
+function touchMember(room, token) {
+  if (!room.lastSeen) room.lastSeen = new Map();
+  room.lastSeen.set(token, Date.now());
 }
 
 function getRoomSnapshot(room, viewerToken) {
@@ -295,6 +304,23 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, ok ? 200 : 400, { ok });
     }
 
+    // 状态拉取接口（SSE 被云代理/手机网络缓冲时的自动兜底同步）
+    const stateMatch = pathname.match(/^\/api\/rooms\/([A-Z0-9]{4,8})\/state$/i);
+    if (req.method === "GET" && stateMatch) {
+      const code = stateMatch[1].toUpperCase();
+      const token = url.searchParams.get("token") || "";
+      const room = rooms.get(code);
+      if (!room || !room.members.some(m => m.token === token)) {
+        return sendJson(res, 404, { ok: false, error: "房间或身份无效" });
+      }
+      touchMember(room, token);
+      if (room.game) {
+        const p = room.game.players.find(x => x.token === token);
+        if (p && p.aiTakeover) room.game.setPlayerTakeover(p.pid, false);
+      }
+      return sendJson(res, 200, { ok: true, snapshot: getRoomSnapshot(room, token) });
+    }
+
     const streamMatch = pathname.match(/^\/api\/rooms\/([A-Z0-9]{4,8})\/stream$/i);
     if (req.method === "GET" && streamMatch) {
       const code = streamMatch[1].toUpperCase();
@@ -304,13 +330,16 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 404, { ok: false, error: "房间或身份无效" });
       }
 
+      touchMember(room, token);
       res.writeHead(200, {
         "Content-Type": "text/event-stream; charset=utf-8",
         "Cache-Control": "no-cache, no-transform",
         "Connection": "keep-alive",
         "X-Accel-Buffering": "no"
       });
-      res.write("\n");
+      if (typeof res.flushHeaders === "function") res.flushHeaders();
+      // 发送 2KB 注释填充，强制穿透 Cloudflare/Render/运营商代理缓冲
+      res.write(":" + " ".repeat(2048) + "\n\n");
 
       if (!room.clients.has(token)) room.clients.set(token, new Set());
       room.clients.get(token).add(res);
