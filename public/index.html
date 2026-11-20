@@ -1166,7 +1166,7 @@ async function pollStateOnce() {
       markConnected("● 已连接");
       onStateSnapshot(data.snapshot);
     }
-  } catch (e) {}
+  } catch (e) { console.error('pollStateOnce error:', e); }
 }
 
 function connectStream(code, token) {
@@ -1210,6 +1210,13 @@ function disconnectStream() {
   if (arrowClearTimer) { clearTimeout(arrowClearTimer); arrowClearTimer = null; }
   if (diceClearTimer) { clearTimeout(diceClearTimer); diceClearTimer = null; }
   DisasterFX.stop();
+}
+
+function updatePortraitHint() {
+  const bar = document.getElementById("portrait-hint-bar");
+  if (!bar) return;
+  const isPortraitPhone = window.innerWidth < 768 && window.innerHeight > window.innerWidth && !document.body.classList.contains("force-landscape");
+  bar.classList.toggle("hidden", !isPortraitPhone);
 }
 
 function onStateSnapshot(snap) {
@@ -2123,12 +2130,6 @@ window.addEventListener("DOMContentLoaded", () => {
   document.getElementById("game-chat-input").addEventListener("keydown", (e) => { if (e.key === "Enter") sendChatFrom("game-chat-input", "game-chat-target"); });
 
   // 横屏模式切换（优先尝试原生全屏横屏锁定，若 iOS/微信拦截则自动切换为 CSS 强制横屏）
-  function updatePortraitHint() {
-    const bar = document.getElementById("portrait-hint-bar");
-    if (!bar) return;
-    const isPortraitPhone = window.innerWidth < 768 && window.innerHeight > window.innerWidth && !document.body.classList.contains("force-landscape");
-    bar.classList.toggle("hidden", !isPortraitPhone);
-  }
   window.addEventListener("resize", updatePortraitHint);
   window.addEventListener("orientationchange", updatePortraitHint);
 
