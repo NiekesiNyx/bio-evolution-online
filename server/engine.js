@@ -116,6 +116,7 @@ class OnlineBioEvolutionGame {
     this.carnivoreCollapseRound = null;
     this.herbivoreCollapseRound = null;
     this.pendingParasitoids = [];
+    this.targetedThisRoundByRole = {}; // 本回合各阵营对各目标的攻击计数（防集火围攻）
 
     this.currentEra = "";
     this.currentPlague = null;
@@ -481,11 +482,12 @@ class OnlineBioEvolutionGame {
     }
 
     if (isHerb(p) && p.psychWarUnlockRound !== null && r >= p.psychWarUnlockRound) {
-      const carns = this.players.filter(t => t.alive && isCarn(t)).map(t => t.pid);
+      const canPsychCd = (r - p.lastPsychWarRound >= 2);
+      const carns = this.players.filter(t => t.alive && isCarn(t) && t.hp > 2.0).map(t => t.pid);
       actions.push({
         type: "psych_war", label: "🧠 心理战",
-        tip: "发动过绝地反击后解锁：指定一名食肉动物，使其在下2个回合内不能捕食自己。",
-        color: "default", needsTarget: true, validTargets: carns, enabled: !st.didPsychWar && carns.length > 0
+        tip: "发动过绝地反击后解锁：指定一名血量>2的食肉动物，使其在下2个回合内不能捕食自己（冷却1回合，食肉血量≤2时不可发动）。",
+        color: "default", needsTarget: true, validTargets: carns, enabled: !st.didPsychWar && canPsychCd && carns.length > 0
       });
     }
 
@@ -852,7 +854,7 @@ class OnlineBioEvolutionGame {
       }
     }
 
-    if (!this.plantProsperityDisabled && this.roundNum >= 3) {
+    if (!this.plantProsperityDisabled) {
       const allPlants = this.players.filter(isPlant);
       if (allPlants.length === 3 && allPlants.every(p => p.alive && p.hpGe4StreakFromR3 >= 3)) {
         this.winType = "植物专属胜利（生态繁荣）";
@@ -981,7 +983,11 @@ class OnlineBioEvolutionGame {
 
     let dmg = baseDmg;
 
-    // 优化 AI 被动防御/绝地反击决策
+    // 记录本回合该阵营对该目标的攻击次数（防集火围攻）
+    if (!this.targetedThisRoundByRole[pred.role]) this.targetedThisRoundByRole[pred.role] = {};
+    this.targetedThisRoundByRole[pred.role][prey.pid] = (this.targetedThisRoundByRole[pred.role][prey.pid] || 0) + 1;
+
+    // 食草动物被动防御/绝地反击（新规则：自身-1.5、食肉-0.5、下1回合禁捕）
     if (isHerb(prey) && isCarn(pred)) {
       let reaction = "defend";
       if (this.isHumanControlled(prey)) {
@@ -991,21 +997,20 @@ class OnlineBioEvolutionGame {
           desc: `当前血量：${fmtHp(prey.hp)}（基础伤害 ${fmtHp(baseDmg)}）\n请选择你的被动响应（防御与绝地反击不可同时发动）：`,
           options: [
             { label: "🛡️ 防御 (25%免伤/50%-1/25%-2)", value: "defend", primary: true },
-            { label: "💥 绝地反击 (自身-2,对方-1,禁捕2回合)", value: "counter", danger: true },
+            { label: "💥 绝地反击 (自身-1.5,对方-0.5,禁捕1回合)", value: "counter", danger: true },
             { label: "不操作 (承受基础伤害)", value: "none" }
           ],
           defaultVal: "defend"
         });
       } else {
-        // AI 策略：血量<=2 绝不自杀反击；若能反杀残血食肉且自身血>2则果断反击；若未解锁心理战且血>=3.5则积极反击
-        if (prey.hp <= 2.0) {
+        // AI 长远规划：血量<=1.5 不自杀反击；若能反杀<=0.5血食肉果断反击；未解锁心理战且血>=2.5积极反击解锁；面对2倍克制且血>2.0优先反击
+        if (prey.hp <= 1.5) {
           reaction = "defend";
-        } else if (pred.hp <= 1.0 && prey.hp > 2.0) {
+        } else if (pred.hp <= 0.5 && prey.hp > 1.5) {
           reaction = "counter";
-        } else if (prey.psychWarUnlockRound === null && prey.hp >= 3.5 && Math.random() < 0.65) {
+        } else if (prey.psychWarUnlockRound === null && prey.hp >= 2.5 && Math.random() < 0.72) {
           reaction = "counter";
-        } else if (baseDmg >= 2.0 && prey.hp >= 3.0) {
-          // 面对两倍伤害捕食者（如哺乳类捕食脊椎），绝地反击固定-2比防御期望更稳还能禁捕2回合
+        } else if (baseDmg >= 2.0 && prey.hp >= 2.5) {
           reaction = "counter";
         } else {
           reaction = "defend";
@@ -1014,11 +1019,11 @@ class OnlineBioEvolutionGame {
 
       if (reaction === "counter") {
         this.addLog(`💥 ${prey.name} 发动【绝地反击】对抗 ${pred.name}！`, "skill");
-        this.recordInteraction(prey.pid, pred.pid, `${prey.name} 绝地反击 ${pred.name}（禁捕2回合）`);
-        this.emitAction(prey.pid, pred.pid, "attack", "sword", `${prey.name} 【绝地反击】重创 ${pred.name}！`, "desperate_counter");
-        await this.damage(prey, 2.0, pred, { reason: "绝地反击自损" });
-        await this.damage(pred, 1.0, prey, { reason: `遭 ${prey.name} 绝地反击` });
-        prey.predatorBlockedUntil[pred.pid] = r + 2;
+        this.recordInteraction(prey.pid, pred.pid, `${prey.name} 绝地反击 ${pred.name}（自身-1.5/对方-0.5，禁捕1回合）`);
+        this.emitAction(prey.pid, pred.pid, "attack", "sword", `${prey.name} 【绝地反击】反制 ${pred.name}！`, "desperate_counter");
+        await this.damage(prey, 1.5, pred, { reason: "绝地反击自损" });
+        await this.damage(pred, 0.5, prey, { reason: `遭 ${prey.name} 绝地反击` });
+        prey.predatorBlockedUntil[pred.pid] = r + 1;
         prey.desperateCounterCount += 1;
         if (prey.psychWarUnlockRound === null) {
           prey.psychWarUnlockRound = r + 1;
@@ -1101,10 +1106,16 @@ class OnlineBioEvolutionGame {
           });
           if (pid !== null) chosenPeer = this.players[pid];
         } else {
-          // 植物若正在冲刺生态繁荣，不伤害队友；否则选血量最高的竞争对手
-          const avoidPlantFriendlyFire = isPlant(prey) && !this.plantProsperityDisabled && r >= 2;
-          if (!avoidPlantFriendlyFire) {
-            chosenPeer = eligiblePeers.sort((a, b) => b.hp - a.hp)[0];
+          // 绝不主动攻击共生伙伴；植物尽量避免内斗（生态繁荣未失效时绝不打队友，失效后也大幅降低倾向）
+          const nonPartnerPeers = eligiblePeers.filter(t => t.pid !== prey.facultativePartnerId && t.pid !== prey.obligatePartnerId);
+          if (nonPartnerPeers.length > 0) {
+            if (isPlant(prey)) {
+              if (this.plantProsperityDisabled && Math.random() < 0.2) {
+                chosenPeer = nonPartnerPeers.sort((a, b) => b.hp - a.hp)[0];
+              }
+            } else {
+              chosenPeer = nonPartnerPeers.sort((a, b) => b.hp - a.hp)[0];
+            }
           }
         }
         if (chosenPeer) {
@@ -1202,6 +1213,7 @@ class OnlineBioEvolutionGame {
   async runRound() {
     this.roundNum += 1;
     const r = this.roundNum;
+    this.targetedThisRoundByRole = {};
     this.addLog(`━━━━━━━━ 第 ${r} 回合开始 ━━━━━━━━`, "round");
 
     for (const p of this.players) {
@@ -1400,7 +1412,7 @@ class OnlineBioEvolutionGame {
         } else {
           p.hpGe3Streak = 0;
         }
-        if (r >= 3) p.hpGe4StreakFromR3 = p.hp >= 4.0 ? p.hpGe4StreakFromR3 + 1 : 0;
+        p.hpGe4StreakFromR3 = p.hp >= 3.0 ? p.hpGe4StreakFromR3 + 1 : 0;
       }
     }
 
@@ -1586,6 +1598,7 @@ class OnlineBioEvolutionGame {
       this.emitAction(p.pid, p.pid, "buff", "shield", `${p.name} 发动【自我清洁】`, "self_clean");
     } else if (type === "psych_war") {
       p.predatorBlockedUntil[target.pid] = r + 2;
+      p.lastPsychWarRound = r;
       st.didPsychWar = true; st.actionsLeft--;
       this.addLog(`🧠 ${p.name} 对 ${target.name} 发动【心理战】，未来2回合无法捕食自己！`, "skill");
       this.recordInteraction(p.pid, target.pid, `${p.name} 对 ${target.name} 发动【心理战】`);
@@ -1665,9 +1678,12 @@ class OnlineBioEvolutionGame {
     const paraed = this.isParasitized(p);
     const livingPlants = this.players.filter(x => x.alive && isPlant(x));
     const livingHerbs = this.players.filter(x => x.alive && isHerb(x));
-    const plantProsperityActive = !this.plantProsperityDisabled && livingPlants.length === 3 && r >= 2;
+    const livingCarns = this.players.filter(x => x.alive && isCarn(x));
+    const plantProsperityActive = !this.plantProsperityDisabled && livingPlants.length === 3;
+    const isPartner = (tid) => (tid === p.obligatePartnerId || tid === p.facultativePartnerId);
+    const roleHits = this.targetedThisRoundByRole[p.role] || {};
 
-    // 1. 开局抉择：迁徙（被寄生时 +3 血极高收益）或 繁殖（低血量且不饿时 +2 血）
+    // 1. 开局抉择（长远规划：被寄生高收益迁徙；低血且不饿时繁殖保命；植物冲刺生态繁荣保≥3血）
     if (canMig && paraed && p.hp <= 4.0) {
       p.lastMigrateRound = r;
       p.migrateImmuneUntilRound = r + 3;
@@ -1692,11 +1708,11 @@ class OnlineBioEvolutionGame {
     while (actionsLeft > 0 && p.alive && !this.checkVictory() && !this.destroyed) {
       let acted = false;
 
-      // A. 植物【寄生特化】：仅在生态繁荣已失效或自身濒危(<=2.0)时才转寄生虫
+      // A. 植物【寄生特化】：长远规划——生态繁荣未失效时绝不背叛植物阵营；仅在生态繁荣已失效且自身危急时考虑
       if (actionsLeft === 3 && isPlant(p) && r >= 3 && !this.parasiticSpecUsed && !paraed &&
           p.facultativePartnerId === null && p.obligatePartnerId === null &&
-          ((this.plantProsperityDisabled && p.hp <= 2.5) || p.hp <= 1.5)) {
-        const otherPlants = this.players.filter(t => t.alive && isPlant(t) && t.pid !== p.pid);
+          this.plantProsperityDisabled && p.hp <= 2.0) {
+        const otherPlants = this.players.filter(t => t.alive && isPlant(t) && t.pid !== p.pid && !isPartner(t.pid));
         if (otherPlants.length > 0) {
           const target = otherPlants.sort((a, b) => b.hp - a.hp)[0];
           p.species = "寄生虫"; p.role = "寄生虫"; p.taxonomicGroup = "寄生虫";
@@ -1729,15 +1745,15 @@ class OnlineBioEvolutionGame {
         }
       }
 
-      // C. 寄生虫【宿主转换】：优先挑选高血量、未学免疫/驱虫剂的健康宿主建立双保险
+      // C. 寄生虫【宿主转换】：建立多宿主安全网，优先健康且无抗性的目标
       if (isPara(p) && !didSucc && (r - p.lastHostSwitchRound >= 3) && !(p.isConvertedParasite && r < (p.convertedRound || 0) + 2)) {
         const cands = this.players.filter(t => t.alive && t.pid !== p.pid && t.pid !== p.finalHostId && t.migrateImmuneUntilRound < r && !p.bannedHostIds.has(t.pid));
         if (cands.length > 0) {
           const scoreHost = (t) => {
             let s = t.hp * 2;
-            if (t.learnedImmuneDefense.has(p.pid)) s -= 6;
-            if (t.learnedRepellentFrom.has(p.pid)) s -= 5;
-            if (t.species === "节肢动物" || t.species === "裸子植物") s += 3;
+            if (t.learnedImmuneDefense.has(p.pid)) s -= 7;
+            if (t.learnedRepellentFrom.has(p.pid)) s -= 6;
+            if (t.species === "节肢动物" || t.species === "裸子植物" || t.species === "蕨类植物") s += 3;
             return s;
           };
           const newFh = cands.sort((a, b) => scoreHost(b) - scoreHost(a))[0];
@@ -1755,9 +1771,12 @@ class OnlineBioEvolutionGame {
         }
       }
 
-      // D. 食草动物【心理战】：封锁威胁最大的食肉动物（优先双倍克制自己的或血量高的）
-      if (!didPsych && isHerb(p) && p.psychWarUnlockRound !== null && r >= p.psychWarUnlockRound) {
-        const carns = this.players.filter(t => t.alive && isCarn(t) && (p.predatorBlockedUntil[t.pid] || -1) < r + 2);
+      // D. 食草动物【心理战】（新规则：目标血量 > 2 且冷却 1 回合，且不针对共生伙伴）
+      if (!didPsych && isHerb(p) && p.psychWarUnlockRound !== null && r >= p.psychWarUnlockRound && (r - p.lastPsychWarRound >= 2)) {
+        const carns = this.players.filter(t =>
+          t.alive && isCarn(t) && t.hp > 2.0 && !isPartner(t.pid) &&
+          (p.predatorBlockedUntil[t.pid] || -1) < r + 2
+        );
         if (carns.length > 0) {
           const threatScore = (c) => {
             let s = c.hp;
@@ -1767,16 +1786,17 @@ class OnlineBioEvolutionGame {
           };
           const tc = carns.sort((a, b) => threatScore(b) - threatScore(a))[0];
           p.predatorBlockedUntil[tc.pid] = r + 2;
+          p.lastPsychWarRound = r;
           didPsych = true; actionsLeft--; acted = true;
           this.addLog(`🧠 ${p.name} 对 ${tc.name} 发动【心理战】！`, "skill");
           this.recordInteraction(p.pid, tc.pid, `${p.name} 对 ${tc.name} 发动【心理战】`);
-          this.emitAction(p.pid, tc.pid, "buff", "shield", `🛡️ ${p.name} 心理战封锁 ${tc.name}`);
+          this.emitAction(p.pid, tc.pid, "buff", "shield", `${p.name} 【心理战】震慑 ${tc.name}`, "psych_war");
           await this.pauseAfterAiStep();
           continue;
         }
       }
 
-      // E. 捕食（全面优化目标评估）
+      // E. 捕食（长远规划 + 严禁背刺共生伙伴 + 防止同群体集体围攻单一目标）
       if (!didPrey) {
         if (isPara(p)) {
           const targets = [];
@@ -1791,8 +1811,6 @@ class OnlineBioEvolutionGame {
           if (targets.length > 0) {
             const totalLivingHosts = (p.finalHostId !== null && this.players[p.finalHostId].alive ? 1 : 0) +
               [...p.intermediateHostIds].filter(id => this.players[id].alive).length;
-
-            // 避免把唯一宿主吸死导致自己立刻淘汰！
             const safeTargets = targets.filter(x => !(totalLivingHosts === 1 && x.t.hp <= x.dmg));
             const pool = safeTargets.length > 0 ? safeTargets : (p.hp > 1.0 ? [] : targets);
             if (pool.length > 0) {
@@ -1801,6 +1819,8 @@ class OnlineBioEvolutionGame {
                 if (x.t.learnedRepellentFrom.has(p.pid)) s -= 10;
                 if (x.t.learnedImmuneDefense.has(p.pid)) s -= 4;
                 if (x.t.hasShell) s -= 6;
+                // 若植物生态繁荣即将达成，优先吸取刚好在 3.0~3.5 血的植物打断连胜
+                if (plantProsperityActive && isPlant(x.t) && x.t.hp >= 3.0 && x.t.hp <= 3.5) s += 7;
                 return s;
               };
               const best = pool.sort((a, b) => scoreT(b) - scoreT(a))[0];
@@ -1811,41 +1831,49 @@ class OnlineBioEvolutionGame {
             }
           }
         } else if (isCarn(p) || isHerb(p)) {
-          const cands = this.players.filter(t => t.alive && t.pid !== p.obligatePartnerId && (
+          // 排除专性与兼性共生伙伴
+          const cands = this.players.filter(t => t.alive && !isPartner(t.pid) && (
             isCarn(p) ? (isHerb(t) && (t.predatorBlockedUntil[p.pid] || -1) < r) : isPlant(t)
           ));
           const valid = cands.filter(t => (t.toxinBlockPredator[p.pid] || 0) <= 0);
           cands.forEach(t => { if ((t.toxinBlockPredator[p.pid] || 0) > 0) t.toxinBlockPredator[p.pid] -= 1; });
 
           if (valid.length > 0) {
+            // 反围攻：如果场上存在本回合尚未被同阵营攻击的目标，大幅惩罚已被攻击过的目标
+            const hasFreshTarget = valid.some(t => (roleHits[t.pid] || 0) === 0);
             const scorePrey = (t) => {
-              let s = 10;
+              let s = 12;
+              const hits = roleHits[t.pid] || 0;
+              if (hasFreshTarget && hits > 0) s -= hits * 10; // 强力分散火力，阻止群体围攻赶尽杀绝
+
               if (t.hasShell) s -= 6;
-              if (t.species === "鸟类") s -= 3;
+              if (t.species === "鸟类") s -= 2.5;
               if (t.species === "环节动物" && p.taxonomicGroup === "无脊椎动物") s -= 3;
               if (isPlant(t) && t.learnedToxins.has(p.species)) s -= 8;
               if (isPlant(t) && t.species === "被子植物") s -= 1.5;
 
-              // 双倍克制加分
-              if (p.species === "两栖类" && t.taxonomicGroup === "无脊椎动物") s += 5;
-              if (p.species === "哺乳类" && t.taxonomicGroup === "脊椎动物") s += 5;
+              if (p.species === "两栖类" && t.taxonomicGroup === "无脊椎动物") s += 4.5;
+              if (p.species === "哺乳类" && t.taxonomicGroup === "脊椎动物") s += 4.5;
 
               if (isCarn(p)) {
-                // 若只剩最后 1 只食草动物且场上还有其他食肉/寄生虫，避免吃死导致 3 回合生态崩溃
                 const otherThreats = this.players.filter(x => x.alive && x.pid !== p.pid && (isCarn(x) || isPara(x))).length;
-                if (livingHerbs.length === 1 && t.hp <= 1.0 && otherThreats > 0) s -= 8;
-                else s += (6 - t.hp) * 1.5; // 优先收割残血
+                // 若只剩最后 1 只食草且还有其他竞争者，避免吃死导致生态崩溃
+                if (livingHerbs.length === 1 && t.hp <= 1.0 && otherThreats > 0) s -= 12;
+                // 长远规划：若食草血量很健康(>2.5)可放心捕食；若多个食草存活，避免把单个残血赶尽杀绝，优先打健康食草维持食物链
+                else if (livingHerbs.length >= 2 && t.hp <= 1.5 && otherThreats > 0) s -= 4;
+                else s += t.hp * 0.8;
               } else {
-                // 食草动物：若植物正在冲刺生态繁荣，优先压低血量 >= 4 的植物！
-                if (plantProsperityActive && t.hp >= 4.0) s += 6;
-                // 若只剩最后 1 株植物，避免吃死导致自己 3 回合后崩溃
-                if (livingPlants.length === 1 && t.hp <= 1.0) s -= 9;
-                else s += (6 - t.hp);
+                // 食草动物长远规划：生态繁荣改为连续3回合≥3血，优先打压刚好在3.0~4.0血的植物打断生态繁荣！
+                if (plantProsperityActive && t.hp >= 3.0 && t.hp <= 4.0) s += 8;
+                else if (plantProsperityActive && t.hp > 4.0) s += 4;
+                // 严防吃死最后 1 株植物导致 3 回合生态崩溃
+                if (livingPlants.length === 1 && t.hp <= 1.0) s -= 14;
+                else if (livingPlants.length >= 2 && t.hp <= 1.5) s -= 5; // 不把单株植物赶尽杀绝
+                else s += t.hp * 0.6;
               }
               return s;
             };
             const best = valid.sort((a, b) => scorePrey(b) - scorePrey(a))[0];
-            // 避免因吃死最后食物源而自毁（除非自己即将饿死）
             const wouldSelfCollapse = (isHerb(p) && livingPlants.length === 1 && best.hp <= 1.0 && p.roundsSinceFed === 0);
             if (!wouldSelfCollapse) {
               didPrey = true; actionsLeft--; acted = true;
@@ -1857,10 +1885,10 @@ class OnlineBioEvolutionGame {
           }
         } else if (isPlant(p) && Object.keys(p.carnivorePlantUnlock).length > 0 && (r - p.lastCarnivorePlantRound >= 2)) {
           const targets = Object.entries(p.carnivorePlantUnlock)
-            .filter(([tid, ur]) => r >= ur && this.players[+tid].alive && +tid !== p.obligatePartnerId)
+            .filter(([tid, ur]) => r >= ur && this.players[+tid].alive && !isPartner(+tid))
             .map(([tid]) => this.players[+tid]);
-          // 若正在冲刺生态繁荣且自己血量 < 4，优先留光合作用；否则积极反击
-          if (targets.length > 0 && (!plantProsperityActive || p.hp >= 4.0)) {
+          // 冲刺生态繁荣且自身血量 < 3 时优先留光合作用；否则反制食草/威胁动物
+          if (targets.length > 0 && (!plantProsperityActive || p.hp >= 3.5)) {
             const target = targets.sort((a, b) => a.hp - b.hp)[0];
             p.usedCarnivorePlantThisRound = true; p.lastCarnivorePlantRound = r;
             didPrey = true; actionsLeft--; acted = true;
@@ -1871,7 +1899,7 @@ class OnlineBioEvolutionGame {
         }
       }
 
-      // F. 动物【自我清洁】：只要被寄生就果断清洁
+      // F. 动物【自我清洁】
       if (!didClean && isAnimal(p) && paraed && p.selfCleanImmuneRound < r + 1) {
         p.selfCleanImmuneRound = r + 1;
         didClean = true; actionsLeft--; acted = true;
@@ -1881,15 +1909,13 @@ class OnlineBioEvolutionGame {
         continue;
       }
 
-      // G. 植物【根系扩张】：生态繁荣未失效时，不把队友吸到 < 4 血
-      if (!didRoot && isPlant(p) && p.rootExpansionUnlocked && (r - p.lastRootExpansionRound >= 2)) {
+      // G. 植物【根系扩张】：大幅降低植物互攻——生态繁荣未失效时绝不吸队友；失效后仅在自身残血(<=2.5)急需续命时吸高血量非共生植物
+      if (!didRoot && isPlant(p) && p.rootExpansionUnlocked && (r - p.lastRootExpansionRound >= 2) && this.plantProsperityDisabled && p.hp <= 2.5) {
         const others = this.players.filter(t =>
-          t.alive && isPlant(t) && t.pid !== p.pid && t.pid !== p.obligatePartnerId &&
-          (!plantProsperityActive || t.hp >= 5.0)
+          t.alive && isPlant(t) && t.pid !== p.pid && !isPartner(t.pid) && t.hp >= 4.0
         );
-        if (others.length > 0 && p.hp <= 4.5) {
+        if (others.length > 0) {
           const target = others.sort((a, b) => b.hp - a.hp)[0];
-          this.breakFacultative(p, target);
           this.recordInteraction(p.pid, target.pid, `${p.name} 对 ${target.name} 发动【根系扩张】`);
           this.emitAction(p.pid, target.pid, "attack", "sword", `${p.name} 【根系扩张】穿刺 ${target.name}`, "root_expansion");
           await this.damage(target, 1.0, p, { reason: `遭 ${p.name} 【根系扩张】` });
@@ -1901,19 +1927,18 @@ class OnlineBioEvolutionGame {
         }
       }
 
-      // H. 互利共生（寻找高质量非冲突伙伴）
-      if (!isPara(p) && p.facultativePartnerId === null && p.obligatePartnerId === null && r <= 7 && Math.random() < 0.25) {
+      // H. 互利共生（长远规划：食肉+植物强强联手共享专属胜利；不与残血签专性；非苔藓植物在生态繁荣活跃期保留光合作用）
+      if (!isPara(p) && p.facultativePartnerId === null && p.obligatePartnerId === null && r <= 7 && Math.random() < 0.28) {
         const cands = this.players.filter(t =>
           t.alive && t.pid !== p.pid && !isPara(t) &&
           t.facultativePartnerId === null && t.obligatePartnerId === null && t.hp >= 3.0 &&
           !(isCarn(p) && isHerb(t)) && !(isHerb(p) && isCarn(t)) &&
           !(isHerb(p) && isPlant(t)) && !(isPlant(p) && isHerb(t)) &&
-          !(isPlant(p) && p.species !== "苔藓")
+          !(isPlant(p) && p.species !== "苔藓" && plantProsperityActive)
         );
         if (cands.length > 0) {
-          // 食肉优先找植物结盟
-          const partner = cands.sort((a, b) => ((isCarn(p) && isPlant(b) ? 5 : 0) + b.hp) - ((isCarn(p) && isPlant(a) ? 5 : 0) + a.hp))[0];
-          const isOb = (isCarn(p) && isPlant(partner)) ? Math.random() < 0.6 : Math.random() < 0.35;
+          const partner = cands.sort((a, b) => ((isCarn(p) && isPlant(b) ? 6 : 0) + b.hp) - ((isCarn(p) && isPlant(a) ? 6 : 0) + a.hp))[0];
+          const isOb = (isCarn(p) && isPlant(partner)) ? Math.random() < 0.65 : Math.random() < 0.35;
           let accepted = true;
           if (this.isHumanControlled(partner)) {
             accepted = await this.waitPrompt({
@@ -1941,12 +1966,17 @@ class OnlineBioEvolutionGame {
         }
       }
 
-      // I. 拟寄生（动物专属：选敌对阵营或低血量动物，且自己血量/护盾较稳时发动）
-      if (!didParasitoid && isAnimal(p) && (p.hasShell || p.hp >= 3.0) && Math.random() < 0.45) {
-        const cands = this.players.filter(t => t.alive && t.pid !== p.pid && isAnimal(t) && t.pid !== p.obligatePartnerId);
+      // I. 拟寄生（动物专属：不攻击共生伙伴，长远规划优先削弱敌对高威胁或另一只同阵营食肉）
+      if (!didParasitoid && isAnimal(p) && (p.hasShell || p.hp >= 3.0) && Math.random() < 0.42) {
+        const cands = this.players.filter(t => t.alive && t.pid !== p.pid && isAnimal(t) && !isPartner(t.pid));
         if (cands.length > 0) {
-          const target = cands.sort((a, b) => (a.role !== p.role ? -3 : 0) + a.hp - ((b.role !== p.role ? -3 : 0) + b.hp))[0];
-          this.breakFacultative(p, target);
+          const scoreParaTarget = (t) => {
+            let s = t.hp;
+            if (isCarn(p) && isCarn(t)) s += 4; // 食肉动物削弱竞争同行，铺垫食肉专属胜利
+            if (t.role !== p.role) s += 3;
+            return s;
+          };
+          const target = cands.sort((a, b) => scoreParaTarget(b) - scoreParaTarget(a))[0];
           this.pendingParasitoids.push({ actorId: p.pid, targetId: target.pid, castRound: r, triggerRound: r + 2, interrupted: false });
           didParasitoid = true; actionsLeft--; acted = true;
           this.addLog(`🪲 ${p.name} 对 ${target.name} 发动【拟寄生】。`, "info");
@@ -1957,19 +1987,26 @@ class OnlineBioEvolutionGame {
         }
       }
 
-      // J. 种间竞争（生态繁荣冲刺期植物不内斗；被子植物伤害翻倍更积极；否则仅在血量优势或收残血时发动）
-      if (!didCompete && !isPara(p) && !(isPlant(p) && plantProsperityActive)) {
-        const cands = this.players.filter(t => t.alive && t.pid !== p.pid && t.role === p.role && t.pid !== p.obligatePartnerId);
-        const lowTarget = cands.find(t => t.hp <= 1.5);
-        const shouldCompete = (p.species === "被子植物" && p.hp >= 2.5 && Math.random() < 0.55) ||
-                              (lowTarget && p.hp >= 2.5) ||
-                              (p.hp >= 4.0 && Math.random() < 0.35);
-        if (cands.length > 0 && shouldCompete) {
-          const target = lowTarget || cands.sort((a, b) => a.hp - b.hp)[0];
-          didCompete = true; actionsLeft--; acted = true;
-          await this.executeCompetition(p, target);
-          await this.pauseAfterAiStep();
-          continue;
+      // J. 种间竞争（严禁攻击共生伙伴；大幅减少植物内斗；食肉动物在人数>=2且血量充裕时削弱同行铺垫专属胜利）
+      if (!didCompete && !isPara(p)) {
+        const cands = this.players.filter(t => t.alive && t.pid !== p.pid && t.role === p.role && !isPartner(t.pid));
+        if (cands.length > 0) {
+          let shouldCompete = false;
+          if (isPlant(p)) {
+            // 植物大幅降低互相攻击倾向：生态繁荣未失效绝不竞争，失效后仅极低概率
+            shouldCompete = this.plantProsperityDisabled && p.species === "被子植物" && p.hp >= 3.5 && Math.random() < 0.15;
+          } else if (isCarn(p)) {
+            shouldCompete = livingCarns.length >= 2 && p.hp >= 3.5 && Math.random() < 0.4;
+          } else {
+            shouldCompete = p.hp >= 4.0 && Math.random() < 0.25;
+          }
+          if (shouldCompete) {
+            const target = cands.sort((a, b) => b.hp - a.hp)[0]; // 优先削弱更强同行，不把残血赶尽杀绝
+            didCompete = true; actionsLeft--; acted = true;
+            await this.executeCompetition(p, target);
+            await this.pauseAfterAiStep();
+            continue;
+          }
         }
       }
 
