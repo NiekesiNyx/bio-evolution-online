@@ -137,6 +137,104 @@
       position: absolute; top: 4px; left: 50%; z-index: 30; pointer-events: none;
       animation: floatDelta 1.3s ease-out forwards;
     }
+    /* ==================== 手机横屏 & 强制横屏适配 ==================== */
+    /* 手机横屏（原生旋转或开启强制横屏）自动启用四边紧凑生态岛 */
+    @media (max-width: 1024px) and (orientation: landscape), (max-height: 560px) {
+      header .max-w-\[1480px\] { padding-top: 0.3rem; padding-bottom: 0.3rem; }
+      #eco-table { padding: 0.5rem !important; border-radius: 1rem !important; }
+      #eco-table .island-mid-row {
+        display: grid !important;
+        grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+        gap: 0.45rem !important;
+        margin-top: 0.35rem !important;
+        margin-bottom: 0.35rem !important;
+      }
+      #eco-table .island-left-col,
+      #eco-table .island-center-col,
+      #eco-table .island-right-col {
+        grid-column: span 4 / span 4 !important;
+      }
+      #seat-bottom {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 0.45rem !important;
+      }
+      #table-center { min-height: 130px !important; padding: 0.5rem !important; gap: 0.35rem !important; }
+      .species-card .card-body { padding: 0.35rem !important; gap: 0.25rem !important; }
+      .species-card .portrait-box { width: 2.35rem !important; height: 2.35rem !important; border-radius: 0.5rem !important; }
+      #action-panel { padding: 0.5rem 0.7rem !important; }
+    }
+
+    /* 强制横屏模式（供锁了竖屏的 iOS / 微信浏览器一键横屏） */
+    body.force-landscape {
+      overflow: hidden;
+    }
+    body.force-landscape #landscape-shell {
+      position: fixed;
+      top: 0;
+      left: 100vw;
+      width: 100vh;
+      height: 100vw;
+      transform: rotate(90deg);
+      transform-origin: top left;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background-color: #0b1210;
+      z-index: 40;
+    }
+    body.force-landscape #eco-table { padding: 0.5rem !important; border-radius: 1rem !important; }
+    body.force-landscape #eco-table .island-mid-row {
+      display: grid !important;
+      grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+      gap: 0.45rem !important;
+      margin-top: 0.35rem !important;
+      margin-bottom: 0.35rem !important;
+    }
+    body.force-landscape #eco-table .island-left-col,
+    body.force-landscape #eco-table .island-center-col,
+    body.force-landscape #eco-table .island-right-col {
+      grid-column: span 4 / span 4 !important;
+    }
+    body.force-landscape #seat-bottom {
+      display: grid !important;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 0.45rem !important;
+    }
+    body.force-landscape #table-center { min-height: 130px !important; padding: 0.5rem !important; gap: 0.35rem !important; }
+    body.force-landscape .species-card .card-body { padding: 0.35rem !important; gap: 0.25rem !important; }
+    body.force-landscape .species-card .portrait-box { width: 2.35rem !important; height: 2.35rem !important; border-radius: 0.5rem !important; }
+    body.force-landscape #action-panel { padding: 0.5rem 0.7rem !important; }
+
+    /* 移动端抽屉式侧栏（横屏或窄屏下不挤占生态岛） */
+    @media (max-width: 1279px) {
+      #side-drawer-aside.drawer-closed { display: none; }
+      #side-drawer-aside.drawer-open {
+        display: flex !important;
+        position: fixed;
+        right: 0.75rem;
+        top: 3.4rem;
+        bottom: 0.75rem;
+        width: min(340px, 88vw);
+        height: auto !important;
+        min-height: 0 !important;
+        z-index: 45;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+      }
+    }
+    body.force-landscape #side-drawer-aside.drawer-closed { display: none !important; }
+    body.force-landscape #side-drawer-aside.drawer-open {
+      display: flex !important;
+      position: fixed;
+      right: 0.75rem;
+      top: 3.4rem;
+      bottom: 0.75rem;
+      width: 320px;
+      height: auto !important;
+      min-height: 0 !important;
+      z-index: 45;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+    }
+
     .fx-emblem-burst {
       position: absolute; top: 50%; left: 50%; z-index: 29; pointer-events: none;
       animation: emblemBurst 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -144,6 +242,7 @@
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
+  <div id="landscape-shell" class="min-h-screen flex flex-col">
 
   <!-- 顶部博物学深色木纹导航栏 -->
   <header class="bg-[#101816]/95 backdrop-blur-xs border-b border-[#c9a66b]/25 sticky top-0 z-30 shadow-md">
@@ -159,8 +258,10 @@
         <span id="header-round-badge" class="hidden text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-950/90 text-emerald-300 border border-emerald-500/40">第 1 回合</span>
         <span id="header-conn-badge" class="hidden text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-500/35">● 已连接</span>
       </div>
-      <div class="flex items-center gap-2">
-        <button id="btn-sound" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-[#c9a66b]/30 bg-white/5 hover:bg-white/10 text-[#e8dec9] font-medium transition">音效: 开</button>
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <button id="btn-landscape" type="button" class="text-xs px-2.5 py-1.5 rounded-lg border border-amber-400/45 bg-amber-950/60 hover:bg-amber-900/70 text-amber-200 font-semibold transition">横屏模式</button>
+        <button id="btn-toggle-drawer" type="button" class="hidden xl:hidden text-xs px-2.5 py-1.5 rounded-lg border border-teal-400/45 bg-teal-950/70 hover:bg-teal-900/80 text-teal-200 font-semibold transition relative">日志/聊天<span id="drawer-unread-dot" class="hidden ml-1 px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[10px]">0</span></button>
+        <button id="btn-sound" type="button" class="text-xs px-2.5 py-1.5 rounded-lg border border-[#c9a66b]/30 bg-white/5 hover:bg-white/10 text-[#e8dec9] font-medium transition">音效: 开</button>
         <button id="btn-rules" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-[#c9a66b]/40 bg-[#c9a66b]/15 hover:bg-[#c9a66b]/25 text-[#f5e3be] font-medium transition">规则速查</button>
         <button id="btn-leave-room" type="button" class="hidden text-xs px-3 py-1.5 rounded-lg bg-rose-900/70 hover:bg-rose-800 text-rose-100 border border-rose-500/40 font-medium transition">退出房间</button>
       </div>
@@ -304,6 +405,10 @@
 
     <!-- ==================== 3. 游戏主界面（海面封闭生态岛 + 23动作特效 + 侧栏） ==================== -->
     <section id="view-game" class="hidden space-y-3">
+      <div id="portrait-hint-bar" class="hidden md:hidden bg-amber-950/80 border border-amber-400/40 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs text-amber-100">
+        <span>横置手机或点击右侧按钮，即可看清完整的四边生态岛屿</span>
+        <button id="btn-portrait-go-landscape" type="button" class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-500 text-[#0f1614] font-bold">切换横屏</button>
+      </div>
       <div class="grid grid-cols-1 xl:grid-cols-12 gap-3.5 items-start">
 
         <!-- 左侧 9 列：行动台 + 2.5D 海面油画生态岛 -->
@@ -383,17 +488,17 @@
             </div>
 
             <!-- 岛屿中段：西谷(食草) + 岛心罗盘 + 东崖(食肉) -->
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch my-3 relative z-10">
+            <div class="island-mid-row grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch my-3 relative z-10">
               <!-- 西侧：食草动物 -->
-              <div class="md:col-span-4 flex flex-col justify-center gap-2">
+              <div class="island-left-col md:col-span-4 flex flex-col justify-center gap-2">
                 <div class="text-center md:text-left">
                   <span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-0.5 rounded-full bg-[#241b0b]/85 text-amber-200 border border-amber-400/40 backdrop-blur-xs shadow">西岸河谷 · 食草动物区（第3顺位）</span>
                 </div>
-                <div id="seat-left" class="grid grid-cols-1 gap-2"></div>
+                <div id="seat-left" class="grid grid-cols-2 md:grid-cols-1 gap-2"></div>
               </div>
 
               <!-- 岛屿中央：博物学黄铜罗盘仪表盘 -->
-              <div class="md:col-span-4 flex flex-col justify-center">
+              <div class="island-center-col md:col-span-4 flex flex-col justify-center">
                 <div id="table-center" class="rounded-2xl bg-[#0e1715]/82 backdrop-blur-md border border-[#c9a66b]/45 p-3.5 shadow-xl flex flex-col justify-between gap-2.5 min-h-[215px]">
                   <div class="text-center border-b border-[#c9a66b]/20 pb-2">
                     <div class="text-[10px] font-bold tracking-[0.2em] uppercase text-[#c9a66b]">ISLAND CHRONICLE</div>
@@ -421,11 +526,11 @@
               </div>
 
               <!-- 东侧：食肉动物 -->
-              <div class="md:col-span-4 flex flex-col justify-center gap-2">
+              <div class="island-right-col md:col-span-4 flex flex-col justify-center gap-2">
                 <div class="text-center md:text-right">
                   <span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-0.5 rounded-full bg-[#2a0e12]/85 text-rose-200 border border-rose-400/40 backdrop-blur-xs shadow">东岸岩崖 · 食肉动物区（第2顺位）</span>
                 </div>
-                <div id="seat-right" class="grid grid-cols-1 gap-2"></div>
+                <div id="seat-right" class="grid grid-cols-2 md:grid-cols-1 gap-2"></div>
               </div>
             </div>
 
@@ -434,14 +539,14 @@
               <div class="text-center mb-1.5">
                 <span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-0.5 rounded-full bg-[#0d2418]/85 text-emerald-200 border border-emerald-400/40 backdrop-blur-xs shadow">南岸密林 · 植物区（第4顺位）</span>
               </div>
-              <div id="seat-bottom" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+              <div id="seat-bottom" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
             </div>
           </div>
 
         </div>
 
         <!-- 右侧 3 列：日志 / 真人聊天 侧栏 -->
-        <aside class="xl:col-span-3 bg-[#131d1b]/95 rounded-2xl brass-border shadow-xl flex flex-col xl:sticky xl:top-16 overflow-hidden" style="height: calc(100vh - 5rem); min-height: 460px;">
+        <aside id="side-drawer-aside" class="drawer-closed xl:col-span-3 bg-[#131d1b]/95 rounded-2xl brass-border shadow-xl flex flex-col xl:sticky xl:top-16 overflow-hidden" style="height: calc(100vh - 5rem); min-height: 460px;">
           <div class="grid grid-cols-2 border-b border-white/10 bg-black/25 text-xs font-semibold">
             <button id="tab-btn-log" type="button" class="py-3 text-center border-b-2 border-[#e6c27a] text-[#f5e3be] bg-white/5 transition">
               生态日志 <span id="log-count" class="text-[10px] text-[#9fb0aa] font-normal">(0)</span>
@@ -507,6 +612,8 @@
     </section>
 
   </main>
+
+  </div>
 
   <!-- 智能悬停弹窗 -->
   <div id="hover-popover" class="hidden fixed z-50 pointer-events-none max-w-xs w-72 bg-[#0d1412]/96 text-[#f5ebd6] rounded-xl shadow-2xl border border-[#c9a66b]/50 p-3 text-xs leading-relaxed">
@@ -1093,6 +1200,8 @@ function onStateSnapshot(snap) {
     document.getElementById("header-round-badge").classList.remove("hidden");
     document.getElementById("header-round-badge").textContent = `第 ${Math.max(1, snap.game.roundNum)} 回合`;
     showView("game");
+    document.getElementById("btn-toggle-drawer").classList.remove("hidden");
+    updatePortraitHint();
     renderGame();
   } else if (snap.status === "ended") {
     DisasterFX.stop();
@@ -1174,6 +1283,8 @@ function renderChats(chats, members, myMemberId) {
         const badge = document.getElementById("chat-unread-badge");
         badge.textContent = String(unreadChatCount);
         badge.classList.remove("hidden");
+        const dDot = document.getElementById("drawer-unread-dot");
+        if (dDot) { dDot.textContent = String(unreadChatCount); dDot.classList.remove("hidden"); }
       }
     }
   }
@@ -1730,9 +1841,9 @@ function renderIslandBoard(g, newAnim = null, hpDeltas = {}) {
       ${deltaHtml}
       ${burstEl}
       <div class="h-1 w-full bg-gradient-to-r ${theme.bar}"></div>
-      <div class="p-2.5 flex-1 flex flex-col justify-between gap-1.5">
+      <div class="card-body p-2.5 flex-1 flex flex-col justify-between gap-1.5">
         <div class="flex items-center gap-2.5">
-          <div class="w-14 h-14 shrink-0 rounded-xl overflow-hidden border ${theme.ring} shadow-md bg-black">
+          <div class="portrait-box w-14 h-14 shrink-0 rounded-xl overflow-hidden border ${theme.ring} shadow-md bg-black">
             <img src="${artUrl}" alt="${p.species}" class="w-full h-full object-cover" loading="lazy" />
           </div>
           <div class="min-w-0 flex-1">
@@ -1930,6 +2041,7 @@ window.addEventListener("DOMContentLoaded", () => {
     document.getElementById("header-round-badge").classList.add("hidden");
     document.getElementById("header-conn-badge").classList.add("hidden");
     document.getElementById("btn-leave-room").classList.add("hidden");
+    document.getElementById("btn-toggle-drawer").classList.add("hidden");
     document.getElementById("modal-overlay").classList.add("hidden");
     showView("lobby");
   };
@@ -1956,6 +2068,8 @@ window.addEventListener("DOMContentLoaded", () => {
     if (!isLog) {
       unreadChatCount = 0;
       document.getElementById("chat-unread-badge").classList.add("hidden");
+      const dDot = document.getElementById("drawer-unread-dot");
+      if (dDot) dDot.classList.add("hidden");
       const gl = document.getElementById("game-chat-list");
       gl.scrollTop = gl.scrollHeight;
     }
@@ -1967,6 +2081,69 @@ window.addEventListener("DOMContentLoaded", () => {
   document.getElementById("wait-chat-input").addEventListener("keydown", (e) => { if (e.key === "Enter") sendChatFrom("wait-chat-input", "wait-chat-target"); });
   document.getElementById("game-chat-send").addEventListener("click", () => sendChatFrom("game-chat-input", "game-chat-target"));
   document.getElementById("game-chat-input").addEventListener("keydown", (e) => { if (e.key === "Enter") sendChatFrom("game-chat-input", "game-chat-target"); });
+
+  // 横屏模式切换（优先尝试原生全屏横屏锁定，若 iOS/微信拦截则自动切换为 CSS 强制横屏）
+  function updatePortraitHint() {
+    const bar = document.getElementById("portrait-hint-bar");
+    if (!bar) return;
+    const isPortraitPhone = window.innerWidth < 768 && window.innerHeight > window.innerWidth && !document.body.classList.contains("force-landscape");
+    bar.classList.toggle("hidden", !isPortraitPhone);
+  }
+  window.addEventListener("resize", updatePortraitHint);
+  window.addEventListener("orientationchange", updatePortraitHint);
+
+  async function toggleLandscapeMode() {
+    Sound.play("click");
+    const btn = document.getElementById("btn-landscape");
+    const isForced = document.body.classList.contains("force-landscape");
+
+    if (isForced || document.fullscreenElement) {
+      document.body.classList.remove("force-landscape");
+      if (document.fullscreenElement && document.exitFullscreen) {
+        try { await document.exitFullscreen(); } catch (e) {}
+      }
+      if (screen.orientation && screen.orientation.unlock) {
+        try { screen.orientation.unlock(); } catch (e) {}
+      }
+      btn.textContent = "横屏模式";
+      updatePortraitHint();
+      return;
+    }
+
+    // 尝试原生全屏 + 锁定横屏
+    let lockedNative = false;
+    try {
+      if (document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen();
+      }
+      if (screen.orientation && screen.orientation.lock) {
+        await screen.orientation.lock("landscape");
+        lockedNative = true;
+      }
+    } catch (e) {}
+
+    // 若浏览器不支持原生锁定（如 iOS Safari / 微信内置浏览器）且当前仍为竖屏，则启用 CSS 强制横屏
+    if (!lockedNative && window.innerHeight > window.innerWidth) {
+      document.body.classList.add("force-landscape");
+      showToast("已开启横屏视图，横握手机体验更佳");
+    } else {
+      showToast("已切换横屏全屏模式");
+    }
+    btn.textContent = "退出横屏";
+    updatePortraitHint();
+  }
+
+  document.getElementById("btn-landscape").addEventListener("click", toggleLandscapeMode);
+  document.getElementById("btn-portrait-go-landscape").addEventListener("click", toggleLandscapeMode);
+
+  // 移动端日志/聊天悬浮抽屉开关
+  document.getElementById("btn-toggle-drawer").addEventListener("click", () => {
+    Sound.play("click");
+    const aside = document.getElementById("side-drawer-aside");
+    const opening = aside.classList.contains("drawer-closed");
+    aside.classList.toggle("drawer-closed", !opening);
+    aside.classList.toggle("drawer-open", opening);
+  });
 
   document.getElementById("btn-sound").addEventListener("click", (e) => {
     Sound.enabled = !Sound.enabled;
