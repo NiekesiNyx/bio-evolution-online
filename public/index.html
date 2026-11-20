@@ -239,505 +239,6 @@
       position: absolute; top: 50%; left: 50%; z-index: 29; pointer-events: none;
       animation: emblemBurst 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-
-    /* =========================================================================
-       2.5D 博物学视觉系统增强层（模块化可维护：仅控制视觉呈现，不耦合规则逻辑）
-       L0: 底图微视差 | L1: 色温/暗角/生态光斑/罗盘线 | L2: 大气粒子与海面波光
-       L3: 立体博物学卡牌与岛心罗盘 | L4: 2.5D抛物线战斗特效与避让飘字 | L5: HUD与Tooltip
-       ========================================================================= */
-    :root {
-      --era-accent: #c9a66b;
-      --era-glow: rgba(201, 166, 107, 0.28);
-      --era-tint: rgba(16, 48, 42, 0.08);
-      --era-vignette-edge: rgba(5, 14, 18, 0.62);
-      --parchment-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
-    }
-
-    /* L0: 独立 2.5D 底图与微视差舞台 */
-    .island-stage {
-      background-image: none;
-      background-color: #091315;
-      --px: 0;
-      --py: 0;
-      box-shadow:
-        inset 0 0 90px rgba(3, 10, 13, 0.8),
-        0 24px 60px -16px rgba(0, 0, 0, 0.82),
-        0 0 0 1px rgba(235, 200, 132, 0.16);
-      perspective: 1150px;
-      isolation: isolate;
-    }
-    .island-bg-layer {
-      position: absolute;
-      inset: -16px;
-      z-index: 0;
-      background-image: url('/assets/island_bg.jpg');
-      background-size: cover;
-      background-position: center;
-      transform:
-        translate3d(calc(var(--px) * -6px), calc(var(--py) * -6px), 0)
-        rotateY(calc(var(--px) * 1.35deg))
-        rotateX(calc(var(--py) * -1.35deg))
-        scale(1.04);
-      transform-origin: center center;
-      transition: filter 1.2s ease;
-      will-change: transform, filter;
-      pointer-events: none;
-    }
-
-    /* L1: 年代色温滤镜、丁达尔光束、黄铜罗盘经纬线与四大生态区光影锚点 */
-    .island-atmosphere-layer {
-      position: absolute;
-      inset: 0;
-      z-index: 10;
-      pointer-events: none;
-      overflow: hidden;
-    }
-    .island-era-tint {
-      position: absolute;
-      inset: 0;
-      background:
-        radial-gradient(ellipse at 50% 48%, var(--era-tint) 0%, transparent 62%),
-        radial-gradient(ellipse at 50% 50%, rgba(10, 22, 24, 0.05) 36%, var(--era-vignette-edge) 100%);
-      transition: background 1.2s ease, opacity 1.2s ease;
-    }
-    .island-tyndall {
-      position: absolute;
-      inset: -15%;
-      background:
-        linear-gradient(122deg, transparent 16%, rgba(246, 222, 162, 0.055) 28%, transparent 40%),
-        linear-gradient(128deg, transparent 52%, rgba(167, 243, 208, 0.045) 64%, transparent 76%);
-      opacity: 0.72;
-      animation: tyndallDrift 16s ease-in-out infinite alternate;
-      mix-blend-mode: screen;
-    }
-    @keyframes tyndallDrift {
-      0% { transform: translate3d(-2%, -1%, 0) scale(1); opacity: 0.55; }
-      100% { transform: translate3d(2.5%, 1.5%, 0) scale(1.04); opacity: 0.85; }
-    }
-    .island-compass-grid {
-      position: absolute;
-      inset: 0;
-      opacity: 0.14;
-      background-image:
-        radial-gradient(circle at 50% 50%, transparent 24%, rgba(201, 166, 107, 0.42) 24.2%, transparent 24.6%),
-        radial-gradient(circle at 50% 50%, transparent 44%, rgba(201, 166, 107, 0.28) 44.15%, transparent 44.5%),
-        linear-gradient(to right, transparent 49.92%, rgba(201, 166, 107, 0.22) 50%, transparent 50.08%),
-        linear-gradient(to bottom, transparent 49.92%, rgba(201, 166, 107, 0.22) 50%, transparent 50.08%);
-    }
-
-    /* 四大生态区局部径向呼吸光斑（行动时自动增强锚定焦点） */
-    .biome-glow {
-      position: absolute;
-      border-radius: 9999px;
-      filter: blur(28px);
-      opacity: 0.55;
-      transition: opacity 0.65s ease, transform 0.65s ease;
-      animation: biomeBreathe 6.5s ease-in-out infinite alternate;
-    }
-    .biome-glow-north { top: -8%; left: 50%; width: 46%; height: 28%; transform: translateX(-50%); background: radial-gradient(circle, rgba(168, 85, 247, 0.24), transparent 70%); }
-    .biome-glow-east  { top: 50%; right: -6%; width: 34%; height: 48%; transform: translateY(-50%); background: radial-gradient(circle, rgba(244, 63, 94, 0.22), transparent 70%); animation-delay: -1.6s; }
-    .biome-glow-west  { top: 50%; left: -6%; width: 34%; height: 48%; transform: translateY(-50%); background: radial-gradient(circle, rgba(245, 158, 11, 0.22), transparent 70%); animation-delay: -3.2s; }
-    .biome-glow-south { bottom: -10%; left: 50%; width: 58%; height: 30%; transform: translateX(-50%); background: radial-gradient(circle, rgba(16, 185, 129, 0.24), transparent 70%); animation-delay: -4.8s; }
-    .biome-glow.biome-active {
-      opacity: 1 !important;
-      filter: blur(22px);
-    }
-    .biome-glow-north.biome-active { transform: translateX(-50%) scale(1.16); }
-    .biome-glow-east.biome-active  { transform: translateY(-50%) scale(1.16); }
-    .biome-glow-west.biome-active  { transform: translateY(-50%) scale(1.16); }
-    .biome-glow-south.biome-active { transform: translateX(-50%) scale(1.16); }
-    @keyframes biomeBreathe {
-      0% { opacity: 0.42; }
-      100% { opacity: 0.68; }
-    }
-
-    /* data-era 九大地质年代色温主题 */
-    #eco-table[data-era="泥盆纪"], #eco-table[data-era="志留纪"], #eco-table[data-era="石炭纪"] {
-      --era-accent: #5eead4;
-      --era-glow: rgba(52, 211, 153, 0.34);
-      --era-tint: rgba(20, 125, 92, 0.16);
-    }
-    #eco-table[data-era="泥盆纪"] .island-bg-layer,
-    #eco-table[data-era="志留纪"] .island-bg-layer,
-    #eco-table[data-era="石炭纪"] .island-bg-layer {
-      filter: saturate(1.12) brightness(1.03) hue-rotate(-4deg);
-    }
-    #eco-table[data-era="寒武纪"], #eco-table[data-era="奥陶纪"] {
-      --era-accent: #38bdf8;
-      --era-glow: rgba(56, 189, 248, 0.34);
-      --era-tint: rgba(14, 116, 144, 0.17);
-    }
-    #eco-table[data-era="寒武纪"] .island-bg-layer,
-    #eco-table[data-era="奥陶纪"] .island-bg-layer {
-      filter: saturate(1.06) brightness(0.99) hue-rotate(8deg);
-    }
-    #eco-table[data-era="二叠纪"], #eco-table[data-era="三叠纪"] {
-      --era-accent: #f59e0b;
-      --era-glow: rgba(245, 158, 11, 0.34);
-      --era-tint: rgba(180, 83, 9, 0.16);
-    }
-    #eco-table[data-era="二叠纪"] .island-bg-layer,
-    #eco-table[data-era="三叠纪"] .island-bg-layer {
-      filter: sepia(0.16) saturate(1.12) contrast(1.04);
-    }
-    #eco-table[data-era="侏罗纪"], #eco-table[data-era="白垩纪"] {
-      --era-accent: #f0c975;
-      --era-glow: rgba(240, 201, 117, 0.34);
-      --era-tint: rgba(161, 114, 42, 0.14);
-    }
-
-    /* data-event-mood 地质事件叠加氛围（优先级高于年代，延续整个回合） */
-    #eco-table[data-event-mood="snow"] {
-      --era-accent: #67e8f9;
-      --era-glow: rgba(103, 232, 249, 0.36);
-      --era-tint: rgba(14, 116, 144, 0.24);
-      --era-vignette-edge: rgba(6, 28, 42, 0.72);
-    }
-    #eco-table[data-event-mood="snow"] .island-bg-layer {
-      filter: saturate(0.72) brightness(1.05) hue-rotate(16deg) contrast(1.04);
-    }
-    #eco-table[data-event-mood="ember"] {
-      --era-accent: #fb923c;
-      --era-glow: rgba(249, 115, 22, 0.4);
-      --era-tint: rgba(153, 27, 27, 0.24);
-      --era-vignette-edge: rgba(34, 8, 6, 0.76);
-    }
-    #eco-table[data-event-mood="ember"] .island-bg-layer {
-      filter: sepia(0.24) saturate(1.22) contrast(1.08) brightness(0.92);
-    }
-    #eco-table[data-event-mood="purple"] {
-      --era-accent: #c084fc;
-      --era-glow: rgba(192, 132, 252, 0.38);
-      --era-tint: rgba(88, 28, 135, 0.24);
-      --era-vignette-edge: rgba(24, 8, 38, 0.72);
-    }
-    #eco-table[data-event-mood="rain"] {
-      --era-accent: #60a5fa;
-      --era-glow: rgba(96, 165, 250, 0.35);
-      --era-tint: rgba(30, 58, 138, 0.22);
-    }
-    #eco-table[data-event-mood="rain"] .island-bg-layer {
-      filter: saturate(0.84) brightness(0.92) contrast(1.06);
-    }
-    #eco-table[data-event-mood="plague"] {
-      --era-accent: #fb7185;
-      --era-glow: rgba(244, 63, 94, 0.36);
-      --era-tint: rgba(136, 19, 55, 0.22);
-    }
-
-    /* L2: 大气云雾与海面波光 Canvas（前景视差层） */
-    #table-ambient-canvas {
-      position: absolute;
-      inset: -24px;
-      width: calc(100% + 48px);
-      height: calc(100% + 48px);
-      z-index: 20;
-      pointer-events: none;
-      transform: translate3d(calc(var(--px) * 18px), calc(var(--py) * 14px), 0);
-      will-change: transform;
-    }
-
-    /* L3: 立体卡牌与岛心罗盘层（中景视差层） */
-    #island-cards-layer {
-      position: relative;
-      z-index: 30;
-      transform: translate3d(calc(var(--px) * 8px), calc(var(--py) * 6px), 0);
-      will-change: transform;
-    }
-
-    /* L4: 战斗特效 Canvas / SVG 与顶层飘字避让容器 */
-    #table-fx-canvas, #table-fx-svg { z-index: 40; }
-    #table-float-layer {
-      position: absolute;
-      inset: 0;
-      z-index: 45;
-      pointer-events: none;
-      overflow: visible;
-    }
-
-    /* L5: 骰子对决与地质灾害过场 */
-    #dice-duel-stage, #cinematic-overlay { z-index: 50; }
-
-    /* ==================== 岛心黄铜罗盘编年史 ==================== */
-    .compass-chronicle {
-      position: relative;
-      background:
-        radial-gradient(circle at 50% 42%, rgba(22, 36, 33, 0.88) 0%, rgba(10, 18, 16, 0.94) 100%) !important;
-      border: 1px solid color-mix(in srgb, var(--era-accent) 55%, rgba(201, 166, 107, 0.45)) !important;
-      box-shadow:
-        inset 0 0 0 1px rgba(255, 240, 200, 0.08),
-        inset 0 0 28px var(--era-glow),
-        0 4px 0 rgba(36, 26, 12, 0.85),
-        0 16px 34px -8px rgba(0, 0, 0, 0.82) !important;
-      transition: border-color 0.9s ease, box-shadow 0.9s ease;
-    }
-    .compass-chronicle::before {
-      content: "";
-      position: absolute;
-      inset: 5px;
-      border-radius: 0.85rem;
-      border: 1px dashed rgba(201, 166, 107, 0.22);
-      pointer-events: none;
-    }
-    .compass-rose-bg {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-      opacity: 0.085;
-      color: var(--era-accent);
-      transition: color 0.9s ease;
-    }
-
-    /* ==================== 博物学立体标本卡牌升级 ==================== */
-    .species-card {
-      --mx: 50%;
-      --my: 50%;
-      overflow: visible !important;
-      background: transparent !important;
-      border: 1px solid rgba(201, 166, 107, 0.48) !important;
-      box-shadow:
-        0 3px 0 #3a2a14,
-        0 4px 0 rgba(0, 0, 0, 0.85),
-        0 14px 24px -6px rgba(0, 0, 0, 0.78),
-        inset 0 1px 0 rgba(255, 244, 214, 0.16) !important;
-      transform-style: preserve-3d;
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease;
-    }
-    .species-card-surface {
-      position: relative;
-      border-radius: inherit;
-      overflow: hidden;
-      background: linear-gradient(162deg, rgba(24, 34, 31, 0.94) 0%, rgba(12, 19, 17, 0.97) 100%);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      width: 100%;
-      height: 100%;
-    }
-    /* 羊皮纸颗粒微噪点（约 4.5% 透明度） */
-    .species-card-surface::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-image: var(--parchment-grain);
-      background-size: 140px 140px;
-      opacity: 0.05;
-      mix-blend-mode: overlay;
-      pointer-events: none;
-      z-index: 1;
-    }
-    /* 鼠标追踪 25° 暖金色黄铜镜面扫光 */
-    .species-card-surface::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(
-        circle 150px at var(--mx) var(--my),
-        rgba(246, 217, 148, 0.18) 0%,
-        rgba(201, 166, 107, 0.06) 42%,
-        transparent 72%
-      );
-      opacity: 0;
-      transition: opacity 0.28s ease;
-      pointer-events: none;
-      z-index: 2;
-    }
-    .species-card:hover .species-card-surface::after,
-    .species-card.card-active .species-card-surface::after {
-      opacity: 1;
-    }
-    .species-card:hover {
-      transform: translateY(-4px) rotateX(2.5deg);
-      border-color: rgba(240, 206, 138, 0.85) !important;
-      box-shadow:
-        0 4px 0 #4d3719,
-        0 5px 0 rgba(0, 0, 0, 0.9),
-        0 18px 30px -6px rgba(0, 0, 0, 0.86),
-        0 0 20px rgba(201, 166, 107, 0.22) !important;
-    }
-    .species-card.card-target:hover {
-      transform: translateY(-5px) scale(1.035) rotateX(2.5deg) !important;
-    }
-
-    /* 四角极细黄铜博物学装饰角花 */
-    .brass-corner {
-      position: absolute;
-      width: 9px;
-      height: 9px;
-      pointer-events: none;
-      z-index: 4;
-      border-color: rgba(226, 191, 122, 0.62);
-    }
-    .brass-corner-tl { top: 4px; left: 4px; border-top: 1.5px solid; border-left: 1.5px solid; border-top-left-radius: 3px; }
-    .brass-corner-tr { top: 4px; right: 4px; border-top: 1.5px solid; border-right: 1.5px solid; border-top-right-radius: 3px; }
-    .brass-corner-bl { bottom: 4px; left: 4px; border-bottom: 1.5px solid; border-left: 1.5px solid; border-bottom-left-radius: 3px; }
-    .brass-corner-br { bottom: 4px; right: 4px; border-bottom: 1.5px solid; border-right: 1.5px solid; border-bottom-right-radius: 3px; }
-
-    /* 3D 浮雕凸起立绘框（默认适配现有 .jpg；存在同名 .webp 时自动升级为无框破框立绘） */
-    .portrait-stage-3d {
-      position: relative;
-      transform-style: preserve-3d;
-      overflow: visible;
-    }
-    .portrait-box {
-      position: relative;
-      transform: translateZ(14px);
-      box-shadow:
-        inset 0 0 0 1px rgba(255, 240, 200, 0.22),
-        0 6px 12px -2px rgba(0, 0, 0, 0.78);
-      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease;
-    }
-    .species-card:hover .portrait-box,
-    .species-card.card-active .portrait-box {
-      transform: translateZ(20px) translateY(-2px) scale(1.05);
-      box-shadow:
-        inset 0 0 0 1.5px rgba(245, 215, 145, 0.45),
-        0 10px 18px -2px rgba(0, 0, 0, 0.88);
-    }
-    .portrait-box::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at 50% 42%, transparent 52%, rgba(8, 14, 12, 0.48) 100%);
-      pointer-events: none;
-    }
-    .portrait-cutout-img {
-      position: absolute;
-      inset: -12% -10% -4% -10%;
-      width: 120%;
-      height: 116%;
-      object-fit: contain;
-      pointer-events: none;
-      transform: translateZ(22px) scale(1.06);
-      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.72));
-      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 6;
-    }
-    .species-card:hover .portrait-cutout-img,
-    .species-card.card-active .portrait-cutout-img {
-      transform: translateZ(28px) translateY(-4px) scale(1.12);
-    }
-
-    /* 头像外圈状态符文光环（护盾 / 寄生丝络 / 共生光晕） */
-    .portrait-aura-ring {
-      position: absolute;
-      inset: -3px;
-      border-radius: 0.85rem;
-      pointer-events: none;
-      z-index: 5;
-    }
-    .aura-shield {
-      border: 1.5px solid rgba(56, 189, 248, 0.78);
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.42), inset 0 0 8px rgba(125, 211, 252, 0.25);
-      animation: auraPulse 2.4s ease-in-out infinite;
-    }
-    .aura-parasite {
-      border: 1.5px dashed rgba(192, 132, 252, 0.85);
-      box-shadow: 0 0 14px rgba(168, 85, 247, 0.45);
-      animation: auraParasitePulse 2.1s ease-in-out infinite;
-    }
-    .aura-symbiosis {
-      border: 1.5px solid rgba(45, 212, 191, 0.72);
-      box-shadow: 0 0 10px rgba(45, 212, 191, 0.35);
-    }
-    @keyframes auraPulse {
-      0%, 100% { opacity: 0.65; transform: scale(1); }
-      50% { opacity: 1; transform: scale(1.03); }
-    }
-    @keyframes auraParasitePulse {
-      0%, 100% { opacity: 0.55; filter: hue-rotate(0deg); }
-      50% { opacity: 1; filter: hue-rotate(14deg); }
-    }
-
-    /* 存活生物错峰微呼吸动画 + 低血量暗红脉动 */
-    @keyframes cardIdleBreathe {
-      0%, 100% { transform: translateY(0) scale(1); }
-      50% { transform: translateY(-1.5px) scale(1.014); }
-    }
-    .species-alive-breathe {
-      animation: cardIdleBreathe var(--breathe-dur, 4.4s) ease-in-out var(--breathe-delay, 0s) infinite;
-    }
-    .species-alive-breathe:hover,
-    .species-alive-breathe.card-active,
-    .species-alive-breathe.anim-hit,
-    .species-alive-breathe.anim-act,
-    .species-alive-breathe.anim-fly {
-      animation: none;
-    }
-    @keyframes lowHpPulse {
-      0%, 100% { box-shadow: 0 3px 0 #3a2a14, 0 4px 0 rgba(0,0,0,0.85), 0 0 0 1px rgba(244, 63, 94, 0.38), 0 12px 22px -6px rgba(0,0,0,0.78); }
-      50% { box-shadow: 0 3px 0 #4a1c24, 0 4px 0 rgba(0,0,0,0.85), 0 0 16px 2px rgba(244, 63, 94, 0.52), 0 12px 22px -6px rgba(0,0,0,0.78); }
-    }
-    .card-low-hp:not(.card-active):not(.card-target) {
-      border-color: rgba(244, 63, 94, 0.68) !important;
-      animation: lowHpPulse 2.2s ease-in-out infinite;
-    }
-
-    /* P0-01: 象限避让高对比磨砂深底 Tooltip */
-    #hover-popover {
-      background: linear-gradient(160deg, rgba(11, 18, 16, 0.97) 0%, rgba(7, 12, 11, 0.98) 100%) !important;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(226, 191, 122, 0.62) !important;
-      box-shadow:
-        0 0 0 1px rgba(0, 0, 0, 0.7),
-        0 18px 40px -6px rgba(0, 0, 0, 0.88),
-        inset 0 1px 0 rgba(255, 244, 214, 0.14) !important;
-    }
-
-    /* P0-02: 顶层飘字避让动画（普通向上弧线 + 北岸向内侧下方弧线） */
-    @keyframes floatDeltaUp {
-      0% { opacity: 0; transform: translate(-50%, 6px) scale(0.72); }
-      20% { opacity: 1; transform: translate(-50%, -12px) scale(1.15); }
-      78% { opacity: 1; transform: translate(-50%, -32px) scale(1); }
-      100% { opacity: 0; transform: translate(-50%, -46px) scale(0.9); }
-    }
-    @keyframes floatDeltaInward {
-      0% { opacity: 0; transform: translate(-50%, -4px) scale(0.72); }
-      22% { opacity: 1; transform: translate(-38%, 14px) scale(1.15); }
-      78% { opacity: 1; transform: translate(-26%, 32px) scale(1); }
-      100% { opacity: 0; transform: translate(-20%, 44px) scale(0.9); }
-    }
-    .float-delta-up {
-      position: absolute;
-      z-index: 46;
-      pointer-events: none;
-      animation: floatDeltaUp 1.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-    .float-delta-inward {
-      position: absolute;
-      z-index: 46;
-      pointer-events: none;
-      animation: floatDeltaInward 1.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    /* P3: 错峰猩红爪痕与命中顿帧闪白 */
-    .claw-stroke-1 { stroke-dasharray: 120; animation: slashSweep 0.62s ease-out 0ms forwards; }
-    .claw-stroke-2 { stroke-dasharray: 120; animation: slashSweep 0.62s ease-out 75ms forwards; }
-    .claw-stroke-3 { stroke-dasharray: 120; animation: slashSweep 0.62s ease-out 145ms forwards; }
-    @keyframes hitStopFlash {
-      0% { filter: brightness(1.65) contrast(1.15); }
-      100% { filter: brightness(1) contrast(1); }
-    }
-    .anim-hit-stop { animation: hitStopFlash 0.14s ease-out; }
-
-    /* 移动端强制横屏或减弱动态偏好时禁用重视差，保持触控与性能稳定 */
-    body.force-landscape .island-bg-layer,
-    body.force-landscape #table-ambient-canvas,
-    body.force-landscape #island-cards-layer {
-      transform: none !important;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .species-alive-breathe, .biome-glow, .island-tyndall, .aura-shield, .aura-parasite {
-        animation: none !important;
-      }
-      .island-bg-layer, #table-ambient-canvas, #island-cards-layer {
-        transform: none !important;
-      }
-    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -939,29 +440,14 @@
             </div>
           </div>
 
-          <!-- ==================== 2.5D 海面油画生态岛（六层景深管线 L0-L5） ==================== -->
-          <div id="eco-table" class="island-stage relative rounded-3xl border-2 border-[#c9a66b]/45 p-3 sm:p-4 overflow-hidden" data-era="" data-event-mood="">
-            <!-- L0 · z-0：手绘博物学岛屿底图与微视差基准面 -->
-            <div id="island-bg-layer" class="island-bg-layer"></div>
+          <!-- ==================== 2.5D 海面油画生态岛 ==================== -->
+          <div id="eco-table" class="island-stage relative rounded-3xl border-2 border-[#c9a66b]/45 p-3 sm:p-4 overflow-hidden">
+            <div class="island-vignette pointer-events-none absolute inset-0 z-0"></div>
 
-            <!-- L1 · z-10：年代色温滤镜、丁达尔光束、黄铜罗盘经纬线与四大生态区光影锚点 -->
-            <div id="island-atmosphere-layer" class="island-atmosphere-layer">
-              <div class="island-era-tint"></div>
-              <div class="island-tyndall"></div>
-              <div class="island-compass-grid"></div>
-              <div id="biome-glow-north" class="biome-glow biome-glow-north"></div>
-              <div id="biome-glow-east" class="biome-glow biome-glow-east"></div>
-              <div id="biome-glow-west" class="biome-glow biome-glow-west"></div>
-              <div id="biome-glow-south" class="biome-glow biome-glow-south"></div>
-            </div>
-
-            <!-- L2 · z-20：海面波光与年代大气粒子层（轻量 Canvas 2D） -->
-            <canvas id="table-ambient-canvas"></canvas>
-
-            <!-- L4 · z-40：2.5D 抛物线战斗特效层（Canvas + SVG）与顶层避让飘字层 -->
-            <canvas id="table-fx-canvas" class="pointer-events-none absolute inset-0 w-full h-full"></canvas>
-            <svg id="table-fx-svg" class="pointer-events-none absolute inset-0 w-full h-full"></svg>
-            <div id="table-float-layer"></div>
+            <!-- HTML5 Canvas 23动作实时粒子与自然物理特效层 -->
+            <canvas id="table-fx-canvas" class="pointer-events-none absolute inset-0 w-full h-full z-20"></canvas>
+            <!-- SVG 精密矢量轨迹/爪痕/锁链/藤蔓特效层 -->
+            <svg id="table-fx-svg" class="pointer-events-none absolute inset-0 w-full h-full z-20"></svg>
 
             <!-- 2.5D 双骰子种间竞争物理对决浮层 -->
             <div id="dice-duel-stage" class="hidden pointer-events-none absolute inset-0 z-30 flex items-center justify-center">
@@ -993,10 +479,8 @@
               </div>
             </div>
 
-            <!-- L3 · z-30：立体博物学卡牌层与岛心黄铜罗盘 -->
-            <div id="island-cards-layer">
             <!-- 岛屿北岸（上方）：寄生虫区 -->
-            <div class="mb-3 relative">
+            <div class="mb-3 relative z-10">
               <div class="text-center mb-1.5">
                 <span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-0.5 rounded-full bg-[#1a1026]/85 text-purple-200 border border-purple-400/40 backdrop-blur-xs shadow">北岸暗礁 · 寄生虫区（第1顺位）</span>
               </div>
@@ -1015,16 +499,8 @@
 
               <!-- 岛屿中央：博物学黄铜罗盘仪表盘 -->
               <div class="island-center-col md:col-span-4 flex flex-col justify-center">
-                <div id="table-center" class="compass-chronicle rounded-2xl bg-[#0e1715]/82 backdrop-blur-md border border-[#c9a66b]/45 p-3.5 shadow-xl flex flex-col justify-between gap-2.5 min-h-[215px]">
-                  <div class="compass-rose-bg" aria-hidden="true">
-                    <svg viewBox="0 0 120 120" class="w-40 h-40" fill="none" stroke="currentColor" stroke-width="0.9">
-                      <circle cx="60" cy="60" r="54" stroke-dasharray="2 3"/>
-                      <circle cx="60" cy="60" r="38"/>
-                      <path d="M60 4 L66 54 L116 60 L66 66 L60 116 L54 66 L4 60 L54 54 Z" fill="currentColor" fill-opacity="0.22"/>
-                      <path d="M22 22 L56 56 M98 22 L64 56 M98 98 L64 64 M22 98 L56 64"/>
-                    </svg>
-                  </div>
-                  <div class="relative z-10 text-center border-b border-[#c9a66b]/20 pb-2">
+                <div id="table-center" class="rounded-2xl bg-[#0e1715]/82 backdrop-blur-md border border-[#c9a66b]/45 p-3.5 shadow-xl flex flex-col justify-between gap-2.5 min-h-[215px]">
+                  <div class="text-center border-b border-[#c9a66b]/20 pb-2">
                     <div class="text-[10px] font-bold tracking-[0.2em] uppercase text-[#c9a66b]">ISLAND CHRONICLE</div>
                     <div class="flex items-center justify-center gap-1.5 mt-1.5 flex-wrap">
                       <span id="env-era" class="text-xs font-bold px-2.5 py-0.5 rounded-lg bg-sky-950/90 text-sky-200 border border-sky-400/35">等待开局</span>
@@ -1065,7 +541,6 @@
               </div>
               <div id="seat-bottom" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
             </div>
-            </div><!-- /#island-cards-layer -->
           </div>
 
         </div>
@@ -1288,351 +763,6 @@ const SPECIES_ART_URL = {
   "鸟类": "/assets/bird.jpg",
   "哺乳类": "/assets/mammal.jpg",
   "寄生虫": "/assets/parasite.jpg"
-};
-
-// ============================================================================
-// 1.5 模块化 2.5D 视觉配置与环境引擎（独立于游戏规则，便于后续规则迭代维护）
-// ============================================================================
-
-const VISUAL_CONFIG = {
-  // 九大地质年代对应的轻量大气粒子模式
-  eraParticleMode: {
-    "泥盆纪": "lush",
-    "志留纪": "lush",
-    "石炭纪": "lush",
-    "寒武纪": "ocean",
-    "奥陶纪": "ocean",
-    "二叠纪": "arid",
-    "三叠纪": "arid",
-    "侏罗纪": "sunlit",
-    "白垩纪": "sunlit"
-  },
-  // 地质事件关键词 -> 回合持续氛围模式（新增事件只需追加一行即可）
-  eventMoodRules: [
-    { keys: ["冰河"], mood: "snow" },
-    { keys: ["火山", "极热", "小行星", "灭绝"], mood: "ember" },
-    { keys: ["洪积"], mood: "rain" },
-    { keys: ["紫色"], mood: "purple" },
-    { keys: ["氧化", "富营养"], mood: "ocean" },
-    { keys: ["大爆发", "多样性", "埃迪卡拉"], mood: "lush" }
-  ],
-  // 阵营 -> 四大生态区光斑锚点 ID
-  roleBiomeGlowId: {
-    "寄生虫": "biome-glow-north",
-    "食肉动物": "biome-glow-east",
-    "食草动物": "biome-glow-west",
-    "植物": "biome-glow-south"
-  },
-  // 鼠标微视差参数
-  parallaxDamping: 0.09
-};
-
-// 自动探测 public/assets/<物种>.webp 透明破框图（存在则自动叠加破框立绘，不存在则优雅使用现有 .jpg 3D浮雕框）
-const CutoutAssetProbe = {
-  cache: {},
-  check(artUrl, onReady) {
-    if (!artUrl || !artUrl.endsWith(".jpg")) return;
-    const webpUrl = artUrl.replace(/\.jpg$/i, ".webp");
-    if (this.cache[webpUrl] === true) { onReady(webpUrl); return; }
-    if (this.cache[webpUrl] === false || this.cache[webpUrl] === "pending") return;
-    this.cache[webpUrl] = "pending";
-    const img = new Image();
-    img.onload = () => { this.cache[webpUrl] = true; onReady(webpUrl); };
-    img.onerror = () => { this.cache[webpUrl] = false; };
-    img.src = webpUrl;
-  }
-};
-
-// L0/L2/L3 舞台鼠标微视差控制器（阻尼插值，静止自动休眠）
-const StageParallax = {
-  el: null,
-  tx: 0, ty: 0,
-  cx: 0, cy: 0,
-  rafId: null,
-  bound: false,
-
-  init() {
-    if (this.bound) return;
-    this.el = document.getElementById("eco-table");
-    if (!this.el) return;
-    this.bound = true;
-
-    const isDisabled = () =>
-      document.body.classList.contains("force-landscape") ||
-      (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-
-    this.el.addEventListener("pointermove", (e) => {
-      if (e.pointerType === "touch" || isDisabled()) return;
-      const rect = this.el.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      this.tx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
-      this.ty = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height) * 2 - 1));
-      this.startLoop();
-    }, { passive: true });
-
-    this.el.addEventListener("pointerleave", () => {
-      this.tx = 0; this.ty = 0;
-      this.startLoop();
-    });
-  },
-
-  startLoop() {
-    if (this.rafId || !this.el) return;
-    const tick = () => {
-      const k = VISUAL_CONFIG.parallaxDamping;
-      this.cx += (this.tx - this.cx) * k;
-      this.cy += (this.ty - this.cy) * k;
-      this.el.style.setProperty("--px", this.cx.toFixed(4));
-      this.el.style.setProperty("--py", this.cy.toFixed(4));
-      if (Math.abs(this.tx - this.cx) > 0.001 || Math.abs(this.ty - this.cy) > 0.001) {
-        this.rafId = requestAnimationFrame(tick);
-      } else {
-        this.cx = this.tx; this.cy = this.ty;
-        this.el.style.setProperty("--px", this.cx.toFixed(4));
-        this.el.style.setProperty("--py", this.cy.toFixed(4));
-        this.rafId = null;
-      }
-    };
-    this.rafId = requestAnimationFrame(tick);
-  }
-};
-
-// L2 轻量大气粒子与海岸波光引擎（34个低开销粒子，自动随年代/地质事件切换）
-const AmbientAtmosphereFX = {
-  canvas: null,
-  ctx: null,
-  rafId: null,
-  mode: "sunlit",
-  particles: [],
-  glints: [],
-  t: 0,
-
-  resolveMode(era, eventName, plague) {
-    if (eventName) {
-      for (const rule of VISUAL_CONFIG.eventMoodRules) {
-        if (rule.keys.some(k => eventName.includes(k))) return rule.mood;
-      }
-    }
-    if (plague) return "plague";
-    if (era && VISUAL_CONFIG.eraParticleMode[era]) return VISUAL_CONFIG.eraParticleMode[era];
-    return "sunlit";
-  },
-
-  resolveEventMood(eventName, plague) {
-    if (eventName) {
-      for (const rule of VISUAL_CONFIG.eventMoodRules) {
-        if (rule.keys.some(k => eventName.includes(k))) return rule.mood;
-      }
-    }
-    return plague ? "plague" : "";
-  },
-
-  syncEnvironment(g) {
-    const tableEl = document.getElementById("eco-table");
-    if (!tableEl || !g) return;
-    tableEl.dataset.era = g.currentEra || "";
-    tableEl.dataset.eventMood = this.resolveEventMood(g.currentEvent, g.currentPlague);
-
-    // 同步四大生态区焦点呼吸光斑
-    const activeRole = (g.activePid !== null && g.players[g.activePid]) ? g.players[g.activePid].role : null;
-    const activeGlowId = activeRole ? VISUAL_CONFIG.roleBiomeGlowId[activeRole] : null;
-    Object.values(VISUAL_CONFIG.roleBiomeGlowId).forEach(id => {
-      const glowEl = document.getElementById(id);
-      if (glowEl) glowEl.classList.toggle("biome-active", id === activeGlowId);
-    });
-
-    const nextMode = this.resolveMode(g.currentEra, g.currentEvent, g.currentPlague);
-    if (nextMode !== this.mode || !this.rafId) {
-      this.mode = nextMode;
-      this.start();
-    }
-  },
-
-  ensureCanvas() {
-    if (!this.canvas) {
-      this.canvas = document.getElementById("table-ambient-canvas");
-      if (this.canvas) this.ctx = this.canvas.getContext("2d");
-    }
-    if (!this.canvas || !this.ctx) return false;
-    const rect = this.canvas.getBoundingClientRect();
-    const w = Math.max(1, Math.round(rect.width));
-    const h = Math.max(1, Math.round(rect.height));
-    if (this.canvas.width !== w || this.canvas.height !== h) {
-      this.canvas.width = w;
-      this.canvas.height = h;
-      this.seed(w, h);
-    }
-    return true;
-  },
-
-  seed(w, h) {
-    this.particles = Array.from({ length: 34 }, () => ({
-      x: Math.random() * w,
-      y: Math.random() * h,
-      r: 1.4 + Math.random() * 2.8,
-      vx: (Math.random() - 0.5) * 0.45,
-      vy: (Math.random() - 0.5) * 0.45,
-      phase: Math.random() * Math.PI * 2,
-      alpha: 0.2 + Math.random() * 0.45
-    }));
-    this.glints = Array.from({ length: 12 }, (_, i) => {
-      const edge = i % 4;
-      const x = edge === 0 ? Math.random() * w : (edge === 1 ? w * (0.86 + Math.random() * 0.12) : (edge === 2 ? Math.random() * w : w * (0.02 + Math.random() * 0.12)));
-      const y = edge === 0 ? h * (0.03 + Math.random() * 0.12) : (edge === 2 ? h * (0.86 + Math.random() * 0.11) : Math.random() * h);
-      return { x, y, len: 14 + Math.random() * 22, phase: Math.random() * Math.PI * 2 };
-    });
-  },
-
-  start() {
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (!this.ensureCanvas()) return;
-    if (this.particles.length === 0) this.seed(this.canvas.width, this.canvas.height);
-    if (this.rafId) return;
-
-    const palette = {
-      lush:   ["rgba(110,231,183,0.78)", "rgba(240,201,117,0.68)"],
-      snow:   ["rgba(224,242,254,0.82)", "rgba(125,211,252,0.62)"],
-      ember:  ["rgba(251,146,60,0.85)",  "rgba(248,113,113,0.7)"],
-      rain:   ["rgba(147,197,253,0.65)", "rgba(186,230,253,0.5)"],
-      purple: ["rgba(192,132,252,0.72)", "rgba(232,121,249,0.55)"],
-      plague: ["rgba(251,113,133,0.68)", "rgba(192,132,252,0.5)"],
-      ocean:  ["rgba(125,211,252,0.65)", "rgba(94,234,212,0.55)"],
-      arid:   ["rgba(251,191,36,0.62)",  "rgba(217,119,6,0.48)"],
-      sunlit: ["rgba(245,222,165,0.62)", "rgba(201,166,107,0.48)"]
-    };
-
-    const tick = () => {
-      const gameView = document.getElementById("view-game");
-      if (!gameView || gameView.classList.contains("hidden") || document.hidden) {
-        this.rafId = null;
-        return;
-      }
-      if (!this.ensureCanvas()) { this.rafId = null; return; }
-      const ctx = this.ctx, w = this.canvas.width, h = this.canvas.height;
-      ctx.clearRect(0, 0, w, h);
-      this.t += 0.016;
-
-      // 1. 沿岛屿海岸线的柔和海面波光高光
-      ctx.save();
-      for (const gl of this.glints) {
-        const wave = 0.5 + 0.5 * Math.sin(this.t * 1.45 + gl.phase);
-        ctx.globalAlpha = 0.05 + wave * 0.14;
-        ctx.strokeStyle = this.mode === "ember" ? "#fdba74" : "#bae6fd";
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.moveTo(gl.x - gl.len * 0.5, gl.y);
-        ctx.quadraticCurveTo(gl.x, gl.y - 2.2 * wave, gl.x + gl.len * 0.5, gl.y);
-        ctx.stroke();
-      }
-      ctx.restore();
-
-      // 2. 年代氛围轻量粒子
-      const cols = palette[this.mode] || palette.sunlit;
-      for (let i = 0; i < this.particles.length; i++) {
-        const p = this.particles[i];
-        if (this.mode === "snow") {
-          p.x += Math.sin(this.t + p.phase) * 0.45 - 0.15;
-          p.y += 0.65 + p.r * 0.12;
-        } else if (this.mode === "rain") {
-          p.x -= 1.3;
-          p.y += 5.2;
-        } else if (this.mode === "ember") {
-          p.x += Math.sin(this.t * 1.5 + p.phase) * 0.55;
-          p.y -= 0.75 + p.r * 0.15;
-        } else if (this.mode === "ocean") {
-          p.x += Math.sin(this.t + p.phase) * 0.3;
-          p.y -= 0.42;
-        } else {
-          p.x += Math.sin(this.t * 0.7 + p.phase) * 0.35 + 0.16;
-          p.y -= 0.22 + Math.cos(this.t * 0.6 + p.phase) * 0.12;
-        }
-
-        if (p.y > h + 10) { p.y = -10; p.x = Math.random() * w; }
-        if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
-        if (p.x > w + 10) p.x = -10;
-        if (p.x < -10) p.x = w + 10;
-
-        const pulse = 0.6 + 0.4 * Math.sin(this.t * 1.8 + p.phase);
-        ctx.save();
-        ctx.globalAlpha = p.alpha * pulse;
-        ctx.fillStyle = cols[i % cols.length];
-        if (this.mode === "rain") {
-          ctx.strokeStyle = cols[i % cols.length];
-          ctx.lineWidth = 1.1;
-          ctx.beginPath();
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(p.x - 3, p.y + 11);
-          ctx.stroke();
-        } else if (this.mode === "ocean") {
-          ctx.strokeStyle = cols[i % cols.length];
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r * 1.2, 0, Math.PI * 2);
-          ctx.stroke();
-        } else {
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
-      }
-      this.rafId = requestAnimationFrame(tick);
-    };
-    this.rafId = requestAnimationFrame(tick);
-  },
-
-  stop() {
-    if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; }
-  }
-};
-
-// P0-02: 顶层飘字避让系统（北岸自动向岛心内侧弹出，杜绝与标题栏重叠）
-const FloatDeltaFX = {
-  spawn(pid, diff) {
-    const tableEl = document.getElementById("eco-table");
-    const layer = document.getElementById("table-float-layer");
-    if (!tableEl || !layer || !diff) return;
-    const cardEl = tableEl.querySelector(`[data-pid="${pid}"]`);
-    if (!cardEl) return;
-
-    const tRect = tableEl.getBoundingClientRect();
-    const cRect = cardEl.getBoundingClientRect();
-    const relX = cRect.left - tRect.left + cRect.width * 0.5;
-    const relTop = cRect.top - tRect.top;
-    const isNearTop = relTop < 115 || Boolean(cardEl.closest("#seat-top"));
-
-    const pill = document.createElement("div");
-    pill.className = [
-      isNearTop ? "float-delta-inward" : "float-delta-up",
-      "px-2.5 py-0.5 rounded-full text-xs font-extrabold shadow-xl border border-[#f5e3be]/60",
-      diff > 0 ? "bg-emerald-600/95 text-white" : "bg-rose-600/95 text-white"
-    ].join(" ");
-    pill.textContent = diff > 0 ? `+${fmtHp(diff)}` : fmtHp(diff);
-    pill.style.left = `${relX}px`;
-    pill.style.top = `${isNearTop ? (relTop + cRect.height - 6) : (relTop + 4)}px`;
-    layer.appendChild(pill);
-    setTimeout(() => pill.remove(), 1450);
-  }
-};
-
-// P2: 卡牌鼠标镜面扫光事件委托（零内存泄漏）
-const CardTactileFX = {
-  bound: false,
-  init() {
-    if (this.bound) return;
-    const tableEl = document.getElementById("eco-table");
-    if (!tableEl) return;
-    this.bound = true;
-    tableEl.addEventListener("pointermove", (e) => {
-      if (e.pointerType === "touch") return;
-      const card = e.target.closest(".species-card");
-      if (!card) return;
-      const r = card.getBoundingClientRect();
-      if (!r.width || !r.height) return;
-      card.style.setProperty("--mx", `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
-      card.style.setProperty("--my", `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
-    }, { passive: true });
-  }
 };
 
 function getFxSvgGlyph(symbol, size = 24) {
@@ -1958,80 +1088,27 @@ function showToast(msg) {
 }
 
 const Popover = {
-  anchorEl: null,
-  show(evt, title, bodyHtml, anchorEl = null) {
+  show(evt, title, bodyHtml) {
     const pop = document.getElementById("hover-popover");
-    this.anchorEl = anchorEl;
     document.getElementById("hover-popover-title").textContent = title;
     document.getElementById("hover-popover-body").innerHTML = bodyHtml;
     pop.classList.remove("hidden");
-    this.position(evt, anchorEl);
-  },
-  position(evt, anchorEl = this.anchorEl) {
-    const pop = document.getElementById("hover-popover");
-    if (pop.classList.contains("hidden")) return;
-    const popRect = pop.getBoundingClientRect();
-    const gap = 12;
-
-    // 岛屿物种卡牌：按所在象限智能向岛屿中央空白区展开，绝不遮挡自身血条或溢出到生态日志栏
-    if (anchorEl && anchorEl.classList && anchorEl.classList.contains("species-card")) {
-      const cardRect = anchorEl.getBoundingClientRect();
-      const tableEl = document.getElementById("eco-table");
-      const stageRect = tableEl ? tableEl.getBoundingClientRect() : { left: 10, right: window.innerWidth - 10, top: 10, bottom: window.innerHeight - 10 };
-      const inRight = Boolean(anchorEl.closest("#seat-right"));
-      const inLeft = Boolean(anchorEl.closest("#seat-left"));
-      const inTop = Boolean(anchorEl.closest("#seat-top"));
-      const inBottom = Boolean(anchorEl.closest("#seat-bottom"));
-
-      let x = cardRect.left;
-      let y = cardRect.top;
-
-      if (inRight) {
-        // 东岸食肉区：严格向左侧岛心展开
-        x = cardRect.left - popRect.width - gap;
-        y = cardRect.top + (cardRect.height - popRect.height) * 0.5;
-      } else if (inLeft) {
-        // 西岸食草区：向右侧岛心展开
-        x = cardRect.right + gap;
-        y = cardRect.top + (cardRect.height - popRect.height) * 0.5;
-      } else if (inTop) {
-        // 北岸寄生虫区：向下方岛心展开
-        x = cardRect.left + (cardRect.width - popRect.width) * 0.5;
-        y = cardRect.bottom + gap;
-      } else if (inBottom) {
-        // 南岸植物区：向上方岛心展开
-        x = cardRect.left + (cardRect.width - popRect.width) * 0.5;
-        y = cardRect.top - popRect.height - gap;
-      }
-
-      // 严格约束在岛屿舞台与视口安全边界内，绝不溢出到右侧日志栏
-      const maxX = Math.min(window.innerWidth - 10, stageRect.right - 8) - popRect.width;
-      const minX = Math.max(10, stageRect.left + 8);
-      x = Math.max(minX, Math.min(x, Math.max(minX, maxX)));
-      y = Math.max(10, Math.min(y, window.innerHeight - popRect.height - 10));
-      pop.style.left = `${x}px`;
-      pop.style.top = `${y}px`;
-      return;
-    }
-
-    // 常规按钮等控件：智能跟随指针并避让边缘
-    const pad = 14;
-    let x = evt.clientX + pad, y = evt.clientY + pad;
-    if (x + popRect.width > window.innerWidth - 10) x = Math.max(10, evt.clientX - popRect.width - pad);
-    if (y + popRect.height > window.innerHeight - 10) y = Math.max(10, evt.clientY - popRect.height - pad);
-    pop.style.left = `${x}px`; pop.style.top = `${y}px`;
+    this.move(evt);
   },
   move(evt) {
-    if (this.anchorEl && this.anchorEl.classList && this.anchorEl.classList.contains("species-card")) return;
-    this.position(evt, this.anchorEl);
+    const pop = document.getElementById("hover-popover");
+    if (pop.classList.contains("hidden")) return;
+    const pad = 14;
+    let x = evt.clientX + pad, y = evt.clientY + pad;
+    const rect = pop.getBoundingClientRect();
+    if (x + rect.width > window.innerWidth - 10) x = Math.max(10, evt.clientX - rect.width - pad);
+    if (y + rect.height > window.innerHeight - 10) y = Math.max(10, evt.clientY - rect.height - pad);
+    pop.style.left = `${x}px`; pop.style.top = `${y}px`;
   },
-  hide() {
-    this.anchorEl = null;
-    document.getElementById("hover-popover").classList.add("hidden");
-  }
+  hide() { document.getElementById("hover-popover").classList.add("hidden"); }
 };
 function bindPopover(el, title, bodyHtml) {
-  el.addEventListener("mouseenter", (e) => Popover.show(e, title, bodyHtml, el));
+  el.addEventListener("mouseenter", (e) => Popover.show(e, title, bodyHtml));
   el.addEventListener("mousemove", (e) => Popover.move(e));
   el.addEventListener("mouseleave", () => Popover.hide());
 }
@@ -2133,7 +1210,6 @@ function disconnectStream() {
   if (arrowClearTimer) { clearTimeout(arrowClearTimer); arrowClearTimer = null; }
   if (diceClearTimer) { clearTimeout(diceClearTimer); diceClearTimer = null; }
   DisasterFX.stop();
-  AmbientAtmosphereFX.stop();
 }
 
 function updatePortraitHint() {
@@ -2289,13 +1365,13 @@ function renderWaitingRoom() {
     const m = state.members[i];
     const div = document.createElement("div");
     if (m) {
-      div.className = `p-3 rounded-xl border text-xs flex items-center justify-between gap-2 ${m.isSelf ? "bg-[#c9a66b]/15 border-[#c9a66b]/55 shadow-md" : "bg-white/5 border-white/10"}`;
+      div.className = `p-3 rounded-xl border text-xs flex items-center justify-between ${m.isSelf ? "bg-[#c9a66b]/15 border-[#c9a66b]/55" : "bg-white/5 border-white/10"}`;
       div.innerHTML = `
-        <div class="min-w-0 flex-1">
+        <div class="min-w-0">
           <div class="font-bold text-[#f5ebd6] truncate">${escapeHtml(m.name)} ${m.isHost ? "(房主)" : ""}</div>
           <div class="text-[11px] text-[#9cb0a9]">${m.isSelf ? "我" : "真人玩家"}</div>
         </div>
-        <span class="whitespace-nowrap shrink-0 text-[11px] font-medium px-1.5 py-0.5 rounded-md bg-black/25 ${m.online ? "text-emerald-400" : "text-amber-400"}">${m.online ? "● 在线" : "● 离线"}</span>
+        <span class="text-[11px] font-medium ${m.online ? "text-emerald-400" : "text-amber-400"}">${m.online ? "● 在线" : "● 离线"}</span>
       `;
     } else {
       div.className = "p-3 rounded-xl border border-dashed border-white/15 bg-black/20 text-xs flex items-center justify-between text-[#748781]";
@@ -2402,7 +1478,6 @@ function renderGame() {
   document.getElementById("env-eco").textContent = ecoAlerts.length ? ecoAlerts.join(" · ") : "食物链完整";
   document.getElementById("env-eco-desc").textContent = g.plantProsperityDisabled ? "生态繁荣：失效" : `生态繁荣：${g.prosperityMinStreak}/3`;
 
-  AmbientAtmosphereFX.syncEnvironment(g);
   renderCinematicBanner(g.envBanner);
 
   const me = g.players.find(p => p.isSelf);
@@ -2434,11 +1509,6 @@ function renderGame() {
   renderControlsAndModal(g);
   renderIslandBoard(g, newAnim, hpDeltas);
   renderLogsIncremental(g.logs);
-
-  // P0-02: 在顶层飘字容器生成避让飘字（不压北岸标题栏）
-  Object.entries(hpDeltas).forEach(([pidStr, diff]) => {
-    requestAnimationFrame(() => FloatDeltaFX.spawn(Number(pidStr), diff));
-  });
 
   if (newAnim && newAnim.actorPid !== null) {
     requestAnimationFrame(() => trigger23ActionFx(g, newAnim));
@@ -2529,88 +1599,45 @@ function trigger23ActionFx(g, act) {
     }, 200);
   }
 
-  const actorPlayer = g.players[act.actorPid];
-  const actorRole = actorPlayer ? actorPlayer.role : "";
   const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
   const dx = x2 - x1, dy = y2 - y1;
   const len = Math.hypot(dx, dy) || 1;
-  // 2.5D 抛物线抬高控制点：向视口上方隆起，搭配地面直线投影形成真实空中高度差
-  const lift = Math.min(120, Math.max(44, len * 0.24));
-  const cx = mx - (dy / len) * Math.min(24, len * 0.06);
-  const cy = my - lift;
+  const bend = Math.min(52, len * 0.16);
+  const cx = mx - (dy / len) * bend;
+  const cy = my + (dx / len) * bend;
   const isBi = act.symbol === "bond";
-  const isParasite = act.symbol === "parasite" || actorRole === "寄生虫";
-  const isPlantFx = at === "root_expansion" || act.symbol === "toxin" || actorRole === "植物";
-  const isCarnStrike = (act.symbol === "sword" && at !== "root_expansion" && (actorRole === "食肉动物" || act.kind === "attack"));
 
-  // 食肉动物重击：80ms 命中顿帧闪白 + 轻度岛屿震动
-  if (isCarnStrike) {
-    toEl.classList.remove("anim-hit-stop");
-    void toEl.offsetWidth;
-    toEl.classList.add("anim-hit-stop");
-    if (actorRole === "食肉动物") {
-      tableEl.classList.remove("anim-quake");
-      void tableEl.offsetWidth;
-      tableEl.classList.add("anim-quake");
-    }
-  } else if (actorRole === "食草动物") {
-    TableFX.burst(x1, y1, "#f59e0b", 14, "mist");
-  } else if (isPlantFx) {
-    TableFX.burst(x2, y2, "#34d399", 18, "rise");
-  }
-
-  // 三道错峰猩红爪痕
+  // 捕食/攻击在目标位置叠加三道利爪撕裂痕
   const clawSvg = (act.symbol === "sword" && at !== "root_expansion")
-    ? `<g transform="translate(${x2 - 30}, ${y2 - 30})">
-         <path d="M6 12 L48 46" stroke="#fb7185" stroke-width="4.2" stroke-linecap="round" class="claw-stroke-1"/>
-         <path d="M18 5 L56 39" stroke="#fff1f2" stroke-width="3.2" stroke-linecap="round" class="claw-stroke-2"/>
-         <path d="M2 22 L40 54" stroke="#e11d48" stroke-width="3.6" stroke-linecap="round" class="claw-stroke-3"/>
+    ? `<g transform="translate(${x2 - 28}, ${y2 - 28})">
+         <path d="M8 10 L46 44" stroke="#fb7185" stroke-width="4" stroke-linecap="round" class="claw-stroke"/>
+         <path d="M18 6 L54 40" stroke="#ffe4e6" stroke-width="3" stroke-linecap="round" class="claw-stroke"/>
+         <path d="M4 20 L40 52" stroke="#f43f5e" stroke-width="3.5" stroke-linecap="round" class="claw-stroke"/>
        </g>`
     : "";
-
-  // 寄生虫双螺旋扭曲丝线 / 植物藤蔓 / 共生双链装饰辅助弧
-  const secondArcOffset = isParasite ? 18 : (isBi ? 12 : 0);
-  const secondaryArcSvg = secondArcOffset
-    ? `<path d="M ${x1} ${y1} Q ${cx + secondArcOffset} ${cy + secondArcOffset * 0.7} ${x2} ${y2}"
-         fill="none" stroke="${isParasite ? "#e879f9" : "#f0c975"}" stroke-width="2" stroke-linecap="round"
-         stroke-dasharray="${isParasite ? "5 6" : "8 6"}" opacity="0.82" filter="url(#fx-glow)" />`
-    : "";
-
-  // 徽章悬浮于抛物线顶点
-  const peakX = 0.25 * x1 + 0.5 * cx + 0.25 * x2;
-  const peakY = 0.25 * y1 + 0.5 * cy + 0.25 * y2;
 
   svg.setAttribute("viewBox", `0 0 ${tRect.width} ${tRect.height}`);
   svg.innerHTML = `
     <defs>
       <filter id="fx-glow" x="-30%" y="-30%" width="160%" height="160%">
-        <feGaussianBlur stdDeviation="3.2" result="blur"/>
+        <feGaussianBlur stdDeviation="3" result="blur"/>
         <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-      </filter>
-      <filter id="fx-ground-shadow" x="-20%" y="-20%" width="140%" height="140%">
-        <feGaussianBlur stdDeviation="3.5"/>
       </filter>
       <marker id="ah-${act.id}" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
         <path d="M0,1 L9,5 L0,9 Z" fill="${stroke}" />
       </marker>
     </defs>
-    <!-- 2.5D 地面投影阴影直线（凸显空中抛物线高度差） -->
-    <path d="M ${x1} ${y1 + 6} Q ${mx} ${my + 10} ${x2} ${y2 + 6}"
-      fill="none" stroke="rgba(0,0,0,0.52)" stroke-width="5" stroke-linecap="round" filter="url(#fx-ground-shadow)" />
-    <!-- 2.5D 空中二次贝塞尔抛物线弧光 -->
     <path d="M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}"
       fill="none" stroke="${stroke}" stroke-width="3.8" stroke-linecap="round" filter="url(#fx-glow)"
       ${isBi ? 'stroke-dasharray="9 6"' : ''}
       marker-end="url(#ah-${act.id})" />
-    ${secondaryArcSvg}
     ${clawSvg}
-    <ellipse cx="${peakX}" cy="${my + 8}" rx="14" ry="5" fill="rgba(0,0,0,0.4)" filter="url(#fx-ground-shadow)" />
-    <circle cx="${peakX}" cy="${peakY}" r="18" fill="#131d1b" stroke="${stroke}" stroke-width="2.5" filter="url(#fx-glow)" />
-    <g transform="translate(${peakX - 11}, ${peakY - 11})" color="${stroke}">${getFxSvgGlyph(act.symbol, 22)}</g>
+    <circle cx="${cx}" cy="${cy}" r="18" fill="#131d1b" stroke="${stroke}" stroke-width="2.5" filter="url(#fx-glow)" />
+    <g transform="translate(${cx - 11}, ${cy - 11})" color="${stroke}">${getFxSvgGlyph(act.symbol, 22)}</g>
   `;
 
   if (arrowClearTimer) clearTimeout(arrowClearTimer);
-  arrowClearTimer = setTimeout(() => { svg.innerHTML = ""; }, 1350);
+  arrowClearTimer = setTimeout(() => { svg.innerHTML = ""; }, 1300);
 }
 
 function renderControlsAndModal(g) {
@@ -2790,21 +1817,12 @@ function renderIslandBoard(g, newAnim = null, hpDeltas = {}) {
     if (!animCls && hpDeltas[p.pid] < 0) animCls = "anim-hit";
     else if (!animCls && hpDeltas[p.pid] > 0) animCls = "anim-heal";
 
-    const isLowHp = p.alive && p.hp <= 1.5;
     const card = document.createElement("div");
     card.dataset.pid = String(p.pid);
-    if (p.alive) {
-      // 错峰呼吸周期（3.8s - 5.2s 确定性偏移，避免全场同步晃动）
-      const dur = (3.8 + ((p.pid * 7) % 15) * 0.1).toFixed(2);
-      const delay = (-((p.pid * 1.37) % 4.5)).toFixed(2);
-      card.style.setProperty("--breathe-dur", `${dur}s`);
-      card.style.setProperty("--breathe-delay", `${delay}s`);
-    }
     card.className = [
-      "species-card rounded-2xl relative flex flex-col justify-between",
+      "species-card rounded-2xl overflow-hidden relative flex flex-col justify-between",
       compactWidth ? "w-full sm:w-72" : "w-full",
-      p.alive ? "species-alive-breathe" : "opacity-45 grayscale",
-      isLowHp ? "card-low-hp" : "",
+      p.alive ? "" : "opacity-45 grayscale",
       isActive ? "card-active" : "",
       p.isSelf && p.alive ? "ring-1 ring-[#e6c27a]" : "",
       isTargetable ? "card-target" : "",
@@ -2860,76 +1878,50 @@ function renderIslandBoard(g, newAnim = null, hpDeltas = {}) {
         : `<span class="text-[10px] px-1.5 py-0.5 rounded font-semibold ${p.isSelf ? "bg-[#c9a66b] text-[#0f1614]" : "bg-white/15 text-[#f5ebd6]"}">${p.isSelf ? "我" : "真人"}${p.online ? "" : "·离线"}</span>`)
       : `<span class="text-[10px] px-1.5 py-0.5 rounded font-medium bg-white/10 text-[#9cb0a9]">AI</span>`;
 
-    // 状态可视化光环（护盾符文环 / 紫色寄生丝络 / 共生光晕）
-    const isHosted = paraList.some(para => para.finalHostId === p.pid || para.intermediateHostIds.includes(p.pid));
-    const hasShieldAura = p.alive && (p.hasShell || p.migrateImmuneUntilRound >= g.roundNum || p.selfCleanImmuneRound >= g.roundNum);
-    const hasSymbAura = p.alive && (p.obligatePartnerId !== null || p.facultativePartnerId !== null);
-    const auraHtml = isHosted
-      ? `<div class="portrait-aura-ring aura-parasite" aria-hidden="true"></div>`
-      : (hasShieldAura
-        ? `<div class="portrait-aura-ring aura-shield" aria-hidden="true"></div>`
-        : (hasSymbAura ? `<div class="portrait-aura-ring aura-symbiosis" aria-hidden="true"></div>` : ""));
+    const deltaHtml = hpDeltas[p.pid]
+      ? `<div class="float-delta px-2.5 py-0.5 rounded-full text-xs font-extrabold shadow-lg border border-white/30 ${hpDeltas[p.pid] > 0 ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"}">${hpDeltas[p.pid] > 0 ? `+${fmtHp(hpDeltas[p.pid])}` : fmtHp(hpDeltas[p.pid])}</div>`
+      : "";
 
     const artUrl = SPECIES_ART_URL[p.species] || "/assets/moss.jpg";
 
     card.innerHTML = `
+      ${deltaHtml}
       ${burstEl}
-      <div class="species-card-surface">
-        <span class="brass-corner brass-corner-tl" aria-hidden="true"></span>
-        <span class="brass-corner brass-corner-tr" aria-hidden="true"></span>
-        <span class="brass-corner brass-corner-bl" aria-hidden="true"></span>
-        <span class="brass-corner brass-corner-br" aria-hidden="true"></span>
-        <div class="h-1 w-full bg-gradient-to-r ${theme.bar} relative z-10"></div>
-        <div class="card-body p-2.5 flex-1 flex flex-col justify-between gap-1.5 relative z-10">
-          <div class="flex items-center gap-2.5">
-            <div class="portrait-stage-3d shrink-0">
-              ${auraHtml}
-              <div class="portrait-box w-14 h-14 shrink-0 rounded-xl overflow-hidden border ${theme.ring} shadow-md bg-black">
-                <img src="${artUrl}" alt="${p.species}" class="w-full h-full object-cover" loading="lazy" />
+      <div class="h-1 w-full bg-gradient-to-r ${theme.bar}"></div>
+      <div class="card-body p-2.5 flex-1 flex flex-col justify-between gap-1.5">
+        <div class="flex items-center gap-2.5">
+          <div class="portrait-box w-14 h-14 shrink-0 rounded-xl overflow-hidden border ${theme.ring} shadow-md bg-black">
+            <img src="${artUrl}" alt="${p.species}" class="w-full h-full object-cover" loading="lazy" />
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center gap-1 min-w-0">
+                <span class="text-[10px] font-bold text-[#c9a66b]">#${p.pid + 1}</span>
+                <span class="font-bold text-xs sm:text-sm text-[#fbf4e4] truncate">${escapeHtml(p.name)}</span>
+                ${identityBadge}
               </div>
+              <span class="font-bold text-xs ${p.hp <= 1.5 ? "text-rose-400" : "text-[#f5ebd6]"} shrink-0">${p.alive ? `${fmtHp(p.hp)}/6` : "已灭绝"}</span>
             </div>
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center justify-between gap-1">
-                <div class="flex items-center gap-1 min-w-0">
-                  <span class="text-[10px] font-bold text-[#c9a66b]">#${p.pid + 1}</span>
-                  <span class="font-bold text-xs sm:text-sm text-[#fbf4e4] truncate">${escapeHtml(p.name)}</span>
-                  ${identityBadge}
-                </div>
-                <span class="font-bold text-xs ${p.hp <= 1.5 ? "text-rose-400" : "text-[#f5ebd6]"} shrink-0">${p.alive ? `${fmtHp(p.hp)}/6` : "已灭绝"}</span>
-              </div>
-              <div class="flex items-center justify-between text-[11px] mt-0.5">
-                <span class="font-semibold text-[#e6c27a] font-serif-title">${p.species}</span>
-                <span class="text-[10px] text-[#9fb0aa] truncate ml-1">${attrText}</span>
-              </div>
-              <div class="w-full h-1.5 bg-black/50 rounded-full overflow-hidden mt-1.5 border border-white/10">
-                <div class="hp-bar h-full ${hpColor} rounded-full" style="width:${hpPct}%"></div>
-              </div>
+            <div class="flex items-center justify-between text-[11px] mt-0.5">
+              <span class="font-semibold text-[#e6c27a] font-serif-title">${p.species}</span>
+              <span class="text-[10px] text-[#9fb0aa] truncate ml-1">${attrText}</span>
+            </div>
+            <div class="w-full h-1.5 bg-black/50 rounded-full overflow-hidden mt-1.5 border border-white/10">
+              <div class="hp-bar h-full ${hpColor} rounded-full" style="width:${hpPct}%"></div>
             </div>
           </div>
+        </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] min-h-[16px]">
-            <div class="flex flex-wrap gap-1">
-              ${tags.length ? tags.join("") : `<span class="text-[#7c9089]">${p.alive ? "悬停查看天赋与互动" : `第${p.deathRound}回合灭绝`}</span>`}
-            </div>
-            ${state.isHost && p.isHuman && !p.isSelf && p.alive && !p.online && !p.aiTakeover
-              ? `<button type="button" data-takeover="${p.pid}" class="takeover-btn px-1.5 py-0.5 rounded bg-amber-600 text-white font-semibold hover:bg-amber-500">AI接管</button>`
-              : ""}
+        <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] min-h-[16px]">
+          <div class="flex flex-wrap gap-1">
+            ${tags.length ? tags.join("") : `<span class="text-[#7c9089]">${p.alive ? "悬停查看天赋与互动" : `第${p.deathRound}回合灭绝`}</span>`}
           </div>
+          ${state.isHost && p.isHuman && !p.isSelf && p.alive && !p.online && !p.aiTakeover
+            ? `<button type="button" data-takeover="${p.pid}" class="takeover-btn px-1.5 py-0.5 rounded bg-amber-600 text-white font-semibold hover:bg-amber-500">AI接管</button>`
+            : ""}
         </div>
       </div>
     `;
-
-    // 若 public/assets/ 存在同名透明 .webp 抠图，自动叠加破框立绘层
-    const portraitStage = card.querySelector(".portrait-stage-3d");
-    CutoutAssetProbe.check(artUrl, (webpUrl) => {
-      if (!portraitStage || portraitStage.querySelector(".portrait-cutout-img")) return;
-      const cutImg = document.createElement("img");
-      cutImg.src = webpUrl;
-      cutImg.alt = "";
-      cutImg.setAttribute("aria-hidden", "true");
-      cutImg.className = "portrait-cutout-img";
-      portraitStage.appendChild(cutImg);
-    });
 
     const tkBtn = card.querySelector(".takeover-btn");
     if (tkBtn) {
@@ -3013,13 +2005,6 @@ function renderGameOver() {
 // ============================================================================
 
 window.addEventListener("DOMContentLoaded", () => {
-  StageParallax.init();
-  CardTactileFX.init();
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) AmbientAtmosphereFX.stop();
-    else if (state && state.status === "playing") AmbientAtmosphereFX.start();
-  });
-
   const nickInput = document.getElementById("input-nickname");
   const codeInput = document.getElementById("input-room-code");
 
