@@ -501,6 +501,42 @@ img,video{max-width:100%;height:auto}
 .xl\:hidden{display:none}
 .xl\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}
 }
+  
+    /* 升级版音频控制面板样式 */
+    .audio-control-wrap { position: relative; }
+    .audio-popover {
+      position: absolute; top: calc(100% + 8px); right: 0; width: 252px; z-index: 60;
+      padding: 12px 13px; border-radius: 14px;
+      background: linear-gradient(180deg, rgba(19, 31, 28, 0.98), rgba(11, 19, 17, 0.98));
+      border: 1px solid rgba(201, 166, 107, 0.42);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 240, 200, 0.08);
+      color: #f2e8d4;
+    }
+    .audio-row { display: grid; gap: 6px; padding: 7px 0; }
+    .audio-row + .audio-row { border-top: 1px solid rgba(201, 166, 107, 0.16); }
+    .audio-row-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
+    .audio-slider {
+      width: 100%; height: 5px; border-radius: 999px; appearance: none; -webkit-appearance: none;
+      background: rgba(201, 166, 107, 0.24); outline: none; cursor: pointer;
+    }
+    .audio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 14px; height: 14px; border-radius: 50%;
+      background: #e6c27a; border: 2px solid #101816; box-shadow: 0 0 0 1px rgba(230, 194, 122, 0.6);
+      cursor: pointer;
+    }
+    .audio-slider::-moz-range-thumb {
+      width: 14px; height: 14px; border-radius: 50%;
+      background: #e6c27a; border: 2px solid #101816; cursor: pointer;
+    }
+    .audio-pill {
+      font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 600;
+      border: 1px solid rgba(201, 166, 107, 0.35); background: rgba(255, 255, 255, 0.06);
+      color: #e9d9b8; transition: background .15s, border-color .15s, color .15s;
+    }
+    .audio-pill.is-on {
+      background: rgba(16, 185, 129, 0.18); border-color: rgba(52, 211, 153, 0.45); color: #a7f3d0;
+    }
+
   </style>
   <style id="theme-custom">
     /* ========================================================================
@@ -1464,7 +1500,42 @@ img,video{max-width:100%;height:auto}
       <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
         <button id="btn-landscape" type="button" class="text-xs px-2.5 py-1.5 rounded-lg border border-amber-400/45 bg-amber-950/60 hover:bg-amber-900/70 text-amber-200 font-semibold transition">横屏模式</button>
         <button id="btn-toggle-drawer" type="button" aria-controls="side-drawer-aside" aria-expanded="false" class="hidden xl:hidden text-xs px-2.5 py-1.5 rounded-lg border border-teal-400/45 bg-teal-950/70 hover:bg-teal-900/80 text-teal-200 font-semibold transition relative">日志/聊天<span id="drawer-unread-dot" class="hidden ml-1 px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[10px]">0</span></button>
-        <button id="btn-sound" type="button" class="text-xs px-2.5 py-1.5 rounded-lg border border-[#c9a66b]/30 bg-white/5 hover:bg-white/10 text-[#e8dec9] font-medium transition">音效: 开</button>
+        <div class="audio-control-wrap" id="audio-control-wrap">
+          <button id="btn-sound" type="button" aria-expanded="false" aria-controls="audio-popover" class="text-xs px-2.5 py-1.5 rounded-lg border border-[#c9a66b]/35 bg-white/5 hover:bg-white/10 text-[#e8dec9] font-medium transition inline-flex items-center gap-1.5">
+            <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-[#e6c27a]" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z" stroke-linejoin="round"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.8 5.5a9 9 0 0 1 0 13" stroke-linecap="round"/></svg>
+            <span id="btn-sound-label">音频: 开</span>
+          </button>
+          <div id="audio-popover" class="audio-popover hidden" role="dialog" aria-label="音频设置">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-bold tracking-wider text-[#f3dfb6] font-serif-title">博物音景设置</span>
+              <span id="audio-mood-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-white/5 border border-[#c9a66b]/25 text-[#b7c7c0]">大厅静谧</span>
+            </div>
+            <div class="audio-row">
+              <div class="audio-row-head">
+                <span class="text-[#e6dac3] font-medium">循环背景音乐 (BGM)</span>
+                <div class="flex items-center gap-1.5">
+                  <span id="bgm-vol-text" class="text-[11px] font-mono text-[#b7c7c0]">52%</span>
+                  <button id="btn-toggle-bgm" type="button" class="audio-pill is-on">开</button>
+                </div>
+              </div>
+              <input id="slider-bgm-vol" class="audio-slider" type="range" min="0" max="100" value="52" aria-label="背景音乐音量">
+            </div>
+            <div class="audio-row">
+              <div class="audio-row-head">
+                <span class="text-[#e6dac3] font-medium">游戏交互音效 (SFX)</span>
+                <div class="flex items-center gap-1.5">
+                  <span id="sfx-vol-text" class="text-[11px] font-mono text-[#b7c7c0]">82%</span>
+                  <button id="btn-toggle-sfx" type="button" class="audio-pill is-on">开</button>
+                </div>
+              </div>
+              <input id="slider-sfx-vol" class="audio-slider" type="range" min="0" max="100" value="82" aria-label="游戏音效音量">
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2 mt-1 border-t border-[#c9a66b]/20">
+              <button id="btn-audio-test" type="button" class="flex-1 text-[11px] py-1.5 rounded-lg bg-[#c9a66b]/15 hover:bg-[#c9a66b]/25 text-[#f5e3be] border border-[#c9a66b]/35 font-medium transition">试听音效</button>
+              <button id="btn-audio-mute-all" type="button" class="flex-1 text-[11px] py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-[#d8cfc0] border border-white/15 font-medium transition">全部静音</button>
+            </div>
+          </div>
+        </div>
         <button id="btn-rules" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-[#c9a66b]/40 bg-[#c9a66b]/15 hover:bg-[#c9a66b]/25 text-[#f5e3be] font-medium transition">规则速查</button>
         <button id="btn-leave-room" type="button" class="hidden text-xs px-3 py-1.5 rounded-lg bg-rose-900/70 hover:bg-rose-800 text-rose-100 border border-rose-500/40 font-medium transition">退出房间</button>
       </div>
@@ -1972,6 +2043,7 @@ img,video{max-width:100%;height:auto}
 
   </div>
 
+<script src="/audio.js"></script>
 <script>
 // ============================================================================
 // 1. 12 物种博物学油画立绘映射 + 精密矢量图标
@@ -2607,70 +2679,7 @@ function trigger23ActionFx(g, act) {
 // 3. 音效、悬停弹窗与通用工具
 // ============================================================================
 
-const Sound = {
-  enabled: true,
-  ctx: null,
-  init() {
-    if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
-      try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
-    }
-    if (this.ctx && this.ctx.state === "suspended") {
-      try { this.ctx.resume(); } catch (e) {}
-    }
-  },
-  play(type) {
-    if (!this.enabled) return;
-    this.init();
-    if (!this.ctx) return;
-    try {
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.connect(gain); gain.connect(this.ctx.destination);
-      const now = this.ctx.currentTime;
-      if (type === "click") {
-        osc.frequency.setValueAtTime(520, now);
-        gain.gain.setValueAtTime(0.05, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-        osc.start(now); osc.stop(now + 0.08);
-      } else if (type === "hit") {
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(185, now);
-        osc.frequency.exponentialRampToValueAtTime(75, now + 0.16);
-        gain.gain.setValueAtTime(0.09, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
-        osc.start(now); osc.stop(now + 0.17);
-      } else if (type === "heal") {
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(440, now);
-        osc.frequency.exponentialRampToValueAtTime(660, now + 0.16);
-        gain.gain.setValueAtTime(0.05, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-        osc.start(now); osc.stop(now + 0.18);
-      } else if (type === "alert") {
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(640, now);
-        osc.frequency.setValueAtTime(860, now + 0.11);
-        gain.gain.setValueAtTime(0.06, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-        osc.start(now); osc.stop(now + 0.24);
-      } else if (type === "chat") {
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(760, now);
-        gain.gain.setValueAtTime(0.04, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-        osc.start(now); osc.stop(now + 0.09);
-      } else if (type === "win") {
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(523, now);
-        osc.frequency.setValueAtTime(659, now + 0.12);
-        osc.frequency.setValueAtTime(784, now + 0.24);
-        gain.gain.setValueAtTime(0.08, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-        osc.start(now); osc.stop(now + 0.45);
-      }
-    } catch (e) {}
-  }
-};
+// Sound 引擎由 /audio.js 提供 (window.Sound)
 
 function fmtHp(v) { return Number.isInteger(v) ? String(v) : Number(v).toFixed(1); }
 function escapeHtml(str) {
@@ -2910,6 +2919,7 @@ function onStateSnapshot(snap) {
     lastRenderedLogId = 0; lastActionAnimId = 0; lastEnvBannerId = 0; prevHpByPid = {};
     document.getElementById("panel-log").innerHTML = "";
     document.getElementById("header-round-badge").classList.add("hidden");
+    Sound.setMood("lobby");
     showView("waiting");
     renderWaitingRoom();
   } else if (snap.status === "playing") {
@@ -2926,7 +2936,14 @@ function onStateSnapshot(snap) {
     document.getElementById("modal-overlay").classList.add("hidden");
     showView("gameover");
     renderGameOver();
-    if (!playedWinSound) { Sound.play("win"); playedWinSound = true; }
+    Sound.setMood("gameover");
+    if (!playedWinSound) {
+      const me = snap.game?.players?.find(p => p.isSelf);
+      const winners = snap.game?.winnerIds || [];
+      const didWin = me ? winners.includes(me.pid) : winners.length > 0;
+      Sound.play(didWin ? "win" : "lose");
+      playedWinSound = true;
+    }
   }
 }
 
@@ -3156,7 +3173,7 @@ function renderCinematicBanner(banner) {
   progress.style.animation = reducedMotion.matches ? "none" : `cinematic-progress ${duration}ms linear -${duration - remaining}ms both`;
   progress.style.transform = reducedMotion.matches ? `scaleX(${remaining / duration})` : "";
   cinematicTimer = setTimeout(() => overlay.classList.add("hidden"), remaining);
-  Sound.play(banner.kind === "plague" || quake ? "hit" : "alert");
+  Sound.playBanner(banner, theme);
   if (quake) stageQuake(tableEl);
   return true;
 }
@@ -3205,18 +3222,24 @@ function renderGame() {
     lastActionAnimId = g.lastAction.id;
     newAnim = g.lastAction;
     renderActionSpotlight(newAnim);
-    if (newAnim.kind === "attack" || newAnim.kind === "compete") Sound.play("hit");
-    else if (newAnim.kind === "heal" || newAnim.kind === "symbiosis") Sound.play("heal");
+    Sound.playAction(g, newAnim);
   }
 
+  const weatherMode = GEOLOGICAL_WEATHER[g.currentEvent] || "";
+  const isCrisis = Boolean(g.currentPlague) || ["ember", "meteor", "split"].includes(weatherMode);
+  Sound.setMood(isCrisis ? "tense" : "playing");
+
   const hpDeltas = {};
+  let anyNewDeath = false;
   g.players.forEach(p => {
     if (prevHpByPid[p.pid] !== undefined) {
       const diff = +(p.hp - prevHpByPid[p.pid]).toFixed(2);
       if (diff !== 0) hpDeltas[p.pid] = diff;
+      if (prevHpByPid[p.pid] > 0 && p.hp <= 0) anyNewDeath = true;
     }
     prevHpByPid[p.pid] = p.hp;
   });
+  if (anyNewDeath) Sound.play("death");
 
   renderControlsAndModal(g);
   const plagueRevealPending = Boolean(g.currentPlague && g.envBanner?.round === g.roundNum && ["era", "plague"].includes(g.envBanner.kind));
@@ -3285,6 +3308,10 @@ function renderControlsAndModal(g) {
     for (const timer of [timerBadge, modalTimer]) {
       if (sec <= 15) timer.dataset.urgency = sec <= 5 ? "critical" : "warning";
       else delete timer.dataset.urgency;
+    }
+    if (sec > 0 && sec <= 5 && updateTimer._lastTickSec !== sec) {
+      updateTimer._lastTickSec = sec;
+      Sound.play("countdown");
     }
   };
   if (prompt) { updateTimer(); countdownTimer = setInterval(updateTimer, 1000); }
@@ -3950,10 +3977,100 @@ window.addEventListener("DOMContentLoaded", () => {
     else if (drawerToggle.getAttribute("aria-expanded") === "true") setDrawer(false);
   });
 
-  document.getElementById("btn-sound").addEventListener("click", (e) => {
-    Sound.enabled = !Sound.enabled;
-    e.currentTarget.textContent = Sound.enabled ? "音效: 开" : "音效: 关";
-    if (Sound.enabled) Sound.play("click");
+  const audioWrap = document.getElementById("audio-control-wrap");
+  const audioBtn = document.getElementById("btn-sound");
+  const audioLabel = document.getElementById("btn-sound-label");
+  const audioPop = document.getElementById("audio-popover");
+  const btnToggleBgm = document.getElementById("btn-toggle-bgm");
+  const btnToggleSfx = document.getElementById("btn-toggle-sfx");
+  const sliderBgm = document.getElementById("slider-bgm-vol");
+  const sliderSfx = document.getElementById("slider-sfx-vol");
+  const bgmVolText = document.getElementById("bgm-vol-text");
+  const sfxVolText = document.getElementById("sfx-vol-text");
+  const btnMuteAll = document.getElementById("btn-audio-mute-all");
+  const btnAudioTest = document.getElementById("btn-audio-test");
+  const moodBadge = document.getElementById("audio-mood-badge");
+
+  const MOOD_LABELS = { lobby: "大厅静谧", playing: "岛屿演化", tense: "生态危机", gameover: "纪元终章" };
+
+  function syncAudioUI(st) {
+    const s = st || Sound.getState();
+    const bgmPct = Math.round(s.bgmVolume * 100);
+    const sfxPct = Math.round(s.sfxVolume * 100);
+    sliderBgm.value = String(bgmPct);
+    sliderSfx.value = String(sfxPct);
+    bgmVolText.textContent = `${bgmPct}%`;
+    sfxVolText.textContent = `${sfxPct}%`;
+
+    btnToggleBgm.textContent = s.bgmEnabled ? "开" : "关";
+    btnToggleBgm.classList.toggle("is-on", s.bgmEnabled);
+    btnToggleSfx.textContent = s.sfxEnabled ? "开" : "关";
+    btnToggleSfx.classList.toggle("is-on", s.sfxEnabled);
+
+    const anyOn = s.bgmEnabled || s.sfxEnabled;
+    if (s.bgmEnabled && s.sfxEnabled) audioLabel.textContent = "音频: 开";
+    else if (s.sfxEnabled) audioLabel.textContent = "仅音效";
+    else if (s.bgmEnabled) audioLabel.textContent = "仅音乐";
+    else audioLabel.textContent = "静音";
+
+    btnMuteAll.textContent = anyOn ? "全部静音" : "全部开启";
+    moodBadge.textContent = MOOD_LABELS[s.mood] || "大厅静谧";
+  }
+
+  Sound.onChange(syncAudioUI);
+  syncAudioUI();
+
+  audioBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    Sound.unlock();
+    const open = audioPop.classList.toggle("hidden") === false;
+    audioBtn.setAttribute("aria-expanded", String(open));
+    if (Sound.sfxEnabled) Sound.play("click");
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!audioPop.classList.contains("hidden") && !audioWrap.contains(e.target)) {
+      audioPop.classList.add("hidden");
+      audioBtn.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !audioPop.classList.contains("hidden")) {
+      audioPop.classList.add("hidden");
+      audioBtn.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  btnToggleBgm.addEventListener("click", () => {
+    Sound.setBgmEnabled(!Sound.bgmEnabled);
+    if (Sound.sfxEnabled) Sound.play("click");
+  });
+
+  btnToggleSfx.addEventListener("click", () => {
+    Sound.setSfxEnabled(!Sound.sfxEnabled);
+    if (Sound.sfxEnabled) Sound.play("click");
+  });
+
+  sliderBgm.addEventListener("input", (e) => {
+    Sound.setBgmVolume(Number(e.target.value) / 100);
+  });
+
+  sliderSfx.addEventListener("input", (e) => {
+    Sound.setSfxVolume(Number(e.target.value) / 100);
+  });
+  sliderSfx.addEventListener("change", () => {
+    if (Sound.sfxEnabled) Sound.play("alert");
+  });
+
+  btnAudioTest.addEventListener("click", () => {
+    Sound.unlock();
+    if (!Sound.sfxEnabled) Sound.setSfxEnabled(true);
+    Sound.play("heal");
+  });
+
+  btnMuteAll.addEventListener("click", () => {
+    Sound.toggleMuteAll();
   });
 
   const rulesOverlay = document.getElementById("rules-overlay");
@@ -3963,7 +4080,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
   document.querySelectorAll(".rule-tab-btn").forEach(btn => {
     btn.addEventListener("click", () => {
-      Sound.play("click");
+      Sound.play("tab");
       const tab = btn.dataset.rtab;
       document.querySelectorAll(".rule-tab-btn").forEach(b => {
         const active = b.dataset.rtab === tab;

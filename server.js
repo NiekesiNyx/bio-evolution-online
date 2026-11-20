@@ -369,12 +369,30 @@ const server = http.createServer(async (req, res) => {
       return res.end(content);
     }
 
-    // 静态美术资源分发 (/assets/*.jpg|png|webp)
+    // 静态音频引擎脚本分发 (/audio.js)
+    if (req.method === "GET" && pathname === "/audio.js") {
+      const jsPath = path.join(PUBLIC_DIR, "audio.js");
+      if (fs.existsSync(jsPath)) {
+        res.writeHead(200, { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "public, max-age=3600" });
+        return res.end(fs.readFileSync(jsPath, "utf-8"));
+      }
+    }
+
+    // 静态美术与音频资源分发 (/assets/*.jpg|png|webp|mp3|ogg|wav)
     if (req.method === "GET" && /^\/assets\/[a-zA-Z0-9_.-]+$/.test(pathname)) {
       const fp = path.join(PUBLIC_DIR, pathname.slice(1));
       if (fs.existsSync(fp)) {
         const ext = path.extname(fp).toLowerCase();
-        const mime = ext === ".png" ? "image/png" : (ext === ".webp" ? "image/webp" : "image/jpeg");
+        const mimeMap = {
+          ".png": "image/png",
+          ".webp": "image/webp",
+          ".jpg": "image/jpeg",
+          ".jpeg": "image/jpeg",
+          ".mp3": "audio/mpeg",
+          ".ogg": "audio/ogg",
+          ".wav": "audio/wav"
+        };
+        const mime = mimeMap[ext] || "application/octet-stream";
         res.writeHead(200, { "Content-Type": mime, "Cache-Control": "public, max-age=86400" });
         return res.end(fs.readFileSync(fp));
       }
