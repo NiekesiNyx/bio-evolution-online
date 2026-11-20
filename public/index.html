@@ -502,7 +502,10 @@ img,video{max-width:100%;height:auto}
 .xl\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}
 }
   </style>
-  <style>
+  <style id="theme-custom">
+    /* ========================================================================
+       1. 设计令牌、字体回退与基础排版
+       ======================================================================== */
     :root {
       color-scheme: dark;
       --brass: #d6b075;
@@ -516,11 +519,12 @@ img,video{max-width:100%;height:auto}
       --corner-top-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M27 26V1H2m21 17V5H10m9 7-3-3 3-3 3 3z' fill='none' stroke='%23d6b075' stroke-width='1'/%3E%3C/svg%3E");
       --corner-bottom-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M1 2v25h25M5 10v13h13m-9-7 3 3-3 3-3-3z' fill='none' stroke='%23d6b075' stroke-width='1'/%3E%3C/svg%3E");
       --corner-bottom-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cpath d='M27 2v25H2m21-17v13H10m9-7-3 3 3 3 3-3z' fill='none' stroke='%23d6b075' stroke-width='1'/%3E%3C/svg%3E");
-      --serif: "Noto Serif SC", "Songti SC", "Noto Serif CJK SC", SimSun, Georgia, serif;
+      --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "Noto Serif CJK SC", "FangSong", Georgia, serif;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
     }
     body {
       margin: 0;
-      font-family: Inter, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      font-family: var(--sans);
       background: radial-gradient(ellipse at 50% 0, #193033, transparent 62%), #091416;
       color: var(--paper);
     }
@@ -529,11 +533,16 @@ img,video{max-width:100%;height:auto}
     .brass-border { border: 1px solid var(--line); }
     :where(button, input, select, [tabindex]):focus-visible { outline: 2px solid #f1c988; outline-offset: 3px; }
     .log-scroll { scrollbar-width: thin; scrollbar-color: #92754d66 #0c171946; }
-    header { background: #0b181af5 !important; border-color: #aa85503d !important; }
-    header > div { min-height: 58px; }
-    header h1 { letter-spacing: .16em; }
-    header button { border-radius: 5px !important; }
-    main { padding-bottom: 24px !important; }
+
+    body header.site-header {
+      background: #0b181af5;
+      border-color: #aa85503d;
+    }
+    header.site-header > div { min-height: 54px; }
+    header.site-header h1 { letter-spacing: .16em; }
+    header.site-header button { border-radius: 5px; }
+    body main.site-main { padding-bottom: 24px; }
+
     .ornamented {
       position: relative;
       --corner-size: 22px;
@@ -551,14 +560,16 @@ img,video{max-width:100%;height:auto}
       z-index: 2;
       opacity: .68;
     }
-    .museum-panel {
-      background: var(--grain), linear-gradient(135deg, #17282a, #0e1b1e 66%) !important;
-      border-radius: 10px !important;
+    div.museum-panel {
+      background: var(--grain), linear-gradient(135deg, #17282a, #0e1b1e 66%);
+      border-radius: 10px;
       box-shadow: 0 16px 55px #0005, inset 0 1px #eed19d14;
     }
     .atlas-engraving { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
-    /* 大厅与等待区 */
+    /* ========================================================================
+       2. 大厅与等待区
+       ======================================================================== */
     #view-lobby { max-width: 980px; }
     .lobby-cover { isolation: isolate; min-height: clamp(253px, 35vw, 390px); align-items: center; padding: clamp(27px, 6vw, 70px); }
     .lobby-cover::after {
@@ -575,6 +586,7 @@ img,video{max-width:100%;height:auto}
       z-index: -2;
       background: #132b2d url('/assets/island_bg.jpg') center 48% / cover;
       animation: cover-drift 52s ease-in-out infinite alternate;
+      will-change: transform;
     }
     @keyframes cover-drift { to { transform: scale(1.11) translate(-1.3%,1.2%); } }
     .lobby-cover .atlas-engraving { opacity: .20; color: #e9c88c; }
@@ -583,14 +595,20 @@ img,video{max-width:100%;height:auto}
     .lobby-cover h2 { margin: 12px 0 14px; font-size: clamp(44px, 7.6vw, 82px); line-height: 1.1; letter-spacing: .08em; text-shadow: 0 3px 16px #000b; }
     .cover-copy p { color: #e5d8be; text-wrap: balance; line-height: 1.65; }
     .lobby-form { padding: clamp(18px, 3.8vw, 36px); }
-    .lobby-choice { border-color: #9f80584d !important; background: linear-gradient(145deg,#243337,#121f21 75%) !important; border-radius: 7px !important; }
+    div.lobby-choice {
+      border-color: #9f80584d;
+      background: linear-gradient(145deg,#243337,#121f21 75%);
+      border-radius: 7px;
+    }
     .lobby-choice h3 { font-size: 15px; }
     .lobby-choice :is(input,select) { background: #0d181a; }
-    #btn-create-room, #btn-start-online-game, #btn-play-again {
-      background: linear-gradient(155deg,#f0d39e,#b2874f) !important;
-      color: #241a0c !important; border: 1px solid #f4dcaa87; border-radius: 6px;
+    button#btn-create-room, button#btn-start-online-game, button#btn-play-again {
+      background: linear-gradient(155deg,#f0d39e,#b2874f);
+      color: #241a0c;
+      border: 1px solid #f4dcaa87;
+      border-radius: 6px;
     }
-    #btn-create-room:hover, #btn-start-online-game:hover, #btn-play-again:hover { filter: brightness(1.12); }
+    button#btn-create-room:hover, button#btn-start-online-game:hover, button#btn-play-again:hover { filter: brightness(1.12); }
     .faction-totems > div {
       padding: 10px 6px;
       border-radius: 5px;
@@ -622,9 +640,11 @@ img,video{max-width:100%;height:auto}
     .wait-seat-head { display: flex; min-width: 0; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 3px; }
     .seat-stamp { border: 1px solid #c9a66b77; border-radius: 3px; padding: 1px 4px; color: var(--gold); font: 600 10px/1.25 Georgia,serif; }
     .seat-online { animation: online-glow 3.5s ease-in-out infinite; }
-    @keyframes online-glow { 50% { text-shadow: 0 0 8px #64e0aa; } }
+    @keyframes online-glow { 50% { opacity: .72; } }
 
-    /* 岛屿大气层 */
+    /* ========================================================================
+       3. 岛屿大气层与天气渲染（GPU 合成层优化）
+       ======================================================================== */
     #eco-table {
       --era-light: #edd3a1;
       --island-filter: saturate(.97) brightness(.94);
@@ -665,20 +685,23 @@ img,video{max-width:100%;height:auto}
       box-shadow: inset 0 0 32px #06131980;
       transition: background-color 1.4s;
     }
+    /* 使用柔和渐变 + opacity/transform 替代持续 filter: blur(5px) 重绘 */
     #eco-table[data-weather="ember"] .island-tone::after {
       content: "";
       position: absolute; inset: 35% 0 0;
-      background: repeating-radial-gradient(ellipse at 50% 100%,#ffbb6d44 0 5px,transparent 12px 24px);
-      mask-image: linear-gradient(transparent 12%,#000 90%);
-      filter: blur(5px);
+      background:
+        radial-gradient(ellipse 70% 55% at 32% 100%, #ffbb6d38, transparent 70%),
+        radial-gradient(ellipse 75% 60% at 68% 100%, #ff8f4a33, transparent 72%);
       animation: heat-shimmer 6s ease-in-out infinite alternate;
+      will-change: opacity, transform;
     }
-    @keyframes heat-shimmer { from { opacity: .14; transform: scaleY(.8); } to { opacity: .40; transform: scaleY(1.08); } }
+    @keyframes heat-shimmer { from { opacity: .22; transform: scaleY(.86); } to { opacity: .55; transform: scaleY(1.06); } }
     .island-swell {
       background: radial-gradient(ellipse at 6% 25%,#d7fff64b,transparent 24%),
         radial-gradient(ellipse at 90% 76%,#86dce25c,transparent 26%);
       mix-blend-mode: screen;
       animation: sea-sheen 18s ease-in-out infinite alternate;
+      will-change: opacity, transform;
     }
     @keyframes sea-sheen { from { opacity: .28; transform: translate(-1%,2%); } to { opacity: .75; transform: translate(3%,-2%); } }
     .island-cloud {
@@ -690,6 +713,7 @@ img,video{max-width:100%;height:auto}
         radial-gradient(ellipse at 72% 53%,#dce7e427,transparent 24%),
         radial-gradient(ellipse at 80% 69%,#051319a1,transparent 26%);
       animation: clouds-passage 55s ease-in-out infinite alternate;
+      will-change: transform;
     }
     @keyframes clouds-passage { from { transform: translate(-17%,-12%); } to { transform: translate(16%,8%); } }
     .island-rays {
@@ -698,6 +722,7 @@ img,video{max-width:100%;height:auto}
       opacity: .14;
       mix-blend-mode: screen;
       animation: sunlight-drift 34s ease-in-out infinite alternate;
+      will-change: opacity, transform;
     }
     @keyframes sunlight-drift { to { opacity: .24; transform: translateX(4%); } }
     .island-frost { color: #d8faff; opacity: 0; transition: opacity 1.4s; }
@@ -708,7 +733,7 @@ img,video{max-width:100%;height:auto}
       opacity: 0;
       transition: opacity 1s;
     }
-    #eco-table[data-outbreak] .island-plague { opacity: .65; animation: plague-breath 5.4s ease-in-out infinite; }
+    #eco-table[data-outbreak] .island-plague { opacity: .65; animation: plague-breath 5.4s ease-in-out infinite; will-change: opacity; }
     @keyframes plague-breath { 50% { opacity: .93; } }
     #table-ambient { z-index: 1; }
     #table-web-svg { z-index: 2; overflow: visible; }
@@ -722,7 +747,9 @@ img,video{max-width:100%;height:auto}
     #table-web-svg.has-focus .web-edge.is-related { opacity: 1; stroke-width: 2.2; filter: drop-shadow(0 0 3px var(--edge-color)); }
     @keyframes link-flow { to { stroke-dashoffset: -48; } }
 
-    /* 岛心罗盘与席位 */
+    /* ========================================================================
+       4. 岛心罗盘与席位
+       ======================================================================== */
     .seat-zone { min-width: 0; }
     .shore-title {
       display: inline-flex; align-items: center; justify-content: center; gap: 5px;
@@ -770,7 +797,9 @@ img,video{max-width:100%;height:auto}
     #eco-sprouts .is-lit { color: #c4f69b; filter: drop-shadow(0 0 4px #83df72); }
     #eco-sprouts[data-disabled] { color: #928378; transform: scaleY(.72) rotate(-8deg); }
 
-    /* 标本立牌 */
+    /* ========================================================================
+       5. 标本立牌（合成层脉冲 + @supports 流光边框降级）
+       ======================================================================== */
     .species-card {
       --corner-size: 13px;
       --corner-gap: 4px;
@@ -792,12 +821,34 @@ img,video{max-width:100%;height:auto}
     .species-card[data-benefit] { border-color: #f4cd85; box-shadow: 0 3px #473522,0 4px #a18250,0 0 17px #f3c77773; }
     .species-card[data-benefit] .species-name { color: #fff1ba; text-shadow: 0 0 10px #f5ce7f81; }
     .species-card::after { content:""; position:absolute; inset: -2px; pointer-events:none; border-radius: inherit; z-index:-1; }
-    .species-card[data-infected] .card-body { border-radius: inherit; animation: host-infection 3.8s ease-in-out infinite; animation-delay: var(--seat-delay); }
-    @keyframes host-infection { 50% { box-shadow: inset 0 0 14px #ae4d825d,0 0 13px #919946a3; } }
-    .species-card[data-critical] .hp-track { animation: critical-pulse 2.7s ease-in-out infinite; }
-    @keyframes critical-pulse { 40%,60% { box-shadow: 0 0 5px #fc596580; } }
-    .species-card[data-critical]::after { box-shadow: 0 0 14px 2px #f64f5b99; animation: infection-edge 2.7s ease-in-out infinite; }
-    @keyframes infection-edge { 0%,100% { opacity: .2; } 50% { opacity: .93; } }
+
+    /* 用伪元素 opacity 替代 box-shadow 关键帧重绘 */
+    .species-card[data-infected] .card-body { position: relative; border-radius: inherit; }
+    .species-card[data-infected] .card-body::before {
+      content: "";
+      position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+      box-shadow: inset 0 0 14px #ae4d8266, 0 0 12px #91994699;
+      opacity: .22;
+      animation: pulse-opacity 3.8s ease-in-out infinite;
+      animation-delay: var(--seat-delay);
+      will-change: opacity;
+    }
+    .species-card[data-critical] .hp-track { position: relative; }
+    .species-card[data-critical] .hp-track::after {
+      content: "";
+      position: absolute; inset: -1px; border-radius: 3px; pointer-events: none;
+      box-shadow: 0 0 6px #fc596599;
+      opacity: .2;
+      animation: pulse-opacity 2.4s ease-in-out infinite;
+      will-change: opacity;
+    }
+    .species-card[data-critical]::after {
+      box-shadow: 0 0 14px 2px #f64f5b99;
+      animation: pulse-opacity 2.7s ease-in-out infinite;
+      will-change: opacity;
+    }
+    @keyframes pulse-opacity { 0%,100% { opacity: .2; } 50% { opacity: .92; } }
+
     .card-body { display: grid; grid-template-columns: clamp(61px,6.2vw,91px) minmax(0,1fr); gap: 9px; padding: 8px; align-items: center; }
     .portrait-box {
       position: relative;
@@ -831,20 +882,17 @@ img,video{max-width:100%;height:auto}
     .card-identity[data-takeover] { color: #f1ce91; border-color: #cc984e60; }
     .card-identity[data-self] { color: #241900; background: var(--gold); }
     .species-name { color: var(--faction); font: 700 12px/1.4 var(--serif); }
-    .hp-number { color: var(--paper); font: 700 10px/1.35 Inter,sans-serif; font-variant-numeric: tabular-nums; margin-left: auto; white-space: nowrap; }
+    .hp-number { color: var(--paper); font: 700 10px/1.35 var(--sans); font-variant-numeric: tabular-nums; margin-left: auto; white-space: nowrap; }
     [data-critical] .hp-number { color: #ffabac; }
     .card-attributes { font-size: 9px; line-height: 1.4; color: #becbc2; overflow-wrap: anywhere; }
     .hp-track { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 2px; min-width: 0; }
     .hp-segment {
       height: 6px; border: 1px solid #dac69930; border-radius: 2px; background: #090f11;
-      position: relative; overflow: hidden;
+      position: relative; overflow: hidden; isolation: isolate;
     }
     .hp-segment::before, .hp-segment.has-loss::after { content: ""; position: absolute; inset: 0; transform-origin: left; }
-    .hp-segment::before { background: linear-gradient(#fff5,var(--hp-ink)),var(--hp-ink); transform: scaleX(var(--hp-fill)); }
-    .hp-segment.has-loss::after { background: #fff1d2; transform: scaleX(var(--hp-before)); animation: blood-trail .85s .12s both; z-index: -1; }
-    .hp-segment { isolation: isolate; }
-    .hp-segment::before { z-index: 1; }
-    .hp-segment.has-loss::after { z-index: 0; }
+    .hp-segment::before { background: linear-gradient(#fff5,var(--hp-ink)),var(--hp-ink); transform: scaleX(var(--hp-fill)); z-index: 1; }
+    .hp-segment.has-loss::after { background: #fff1d2; transform: scaleX(var(--hp-before)); animation: blood-trail .85s .12s both; z-index: 0; }
     @keyframes blood-trail { from { opacity: .94; } to { opacity: 0; transform: scaleX(var(--hp-fill)); } }
     .status-strip { display: flex; gap: 3px; align-items: flex-start; flex-wrap: wrap; min-width: 0; }
     .status-tag {
@@ -862,26 +910,44 @@ img,video{max-width:100%;height:auto}
     .portrait-aura[data-tone="violet"] { inset: -2px 0; border-style: dotted; transform: rotate(-5deg); box-shadow: 0 0 7px #c98fef; }
     .portrait-aura[data-tone="violet"]::after { content: ""; position: absolute; inset: 1px; border: 1px solid #d5a8e9aa; border-radius: 45% 18%; transform: rotate(7deg); }
     .portrait-aura[data-tone="gold"], .portrait-aura[data-tone="teal"] { inset: 2px; border-style: double; border-width: 3px; clip-path: polygon(0 0,30% 0,30% 30%,100% 30%,100% 100%,70% 100%,70% 70%,0 70%); }
-    .portrait-aura[data-tone="green"] { inset: 0; box-shadow: inset 0 0 12px 3px #a8eb54bd; border: 0; animation: infection-edge 3s ease-in-out infinite; }
+    .portrait-aura[data-tone="green"] { inset: 0; box-shadow: inset 0 0 12px 3px #a8eb54bd; border: 0; animation: pulse-opacity 3s ease-in-out infinite; }
     @keyframes shield-trace { 50% { transform: rotate(4deg); opacity: .94; } }
-    .card-active::after, .card-target::after {
-      z-index: 2; padding: 2px; border: none;
-      background: repeating-conic-gradient(from var(--frame-angle, 0deg),#f7df9f 0deg,#c08f4a 52deg,#f6bd5b 100deg,#f7df9f 120deg);
-      mask: linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
-      mask-composite: exclude;
-      animation: frame-flow 4s linear infinite !important;
+
+    /* 流光边框基础兜底（兼容不支持 @property / mask-composite 的旧版内核） */
+    .species-card.card-active::after,
+    .species-card.card-target::after {
+      z-index: 2;
+      border: 2px solid #f7d484;
+      box-shadow: 0 0 12px #f6bd5b88, inset 0 0 6px #f7df9f55;
+      opacity: .95;
+      animation: none;
     }
     @property --frame-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
     @keyframes frame-flow { to { --frame-angle: 360deg; } }
+    @supports (background: conic-gradient(red, blue)) and ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
+      .species-card.card-active::after,
+      .species-card.card-target::after {
+        padding: 2px;
+        border: none;
+        box-shadow: none;
+        background: repeating-conic-gradient(from var(--frame-angle, 0deg),#f7df9f 0deg,#c08f4a 52deg,#f6bd5b 100deg,#f7df9f 120deg);
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        mask-composite: exclude;
+        animation: frame-flow 4s linear infinite;
+      }
+    }
+
     .card-target { cursor: pointer; translate: 0 -3px; box-shadow: 0 0 16px #ffc47294,0 5px #83643f,0 13px 24px #050b0bcc; }
     .card-target .portrait-box { outline: 1px dashed #ffcd7b; outline-offset: 3px; }
     .card-target .portrait-box::after { content: ""; position: absolute; inset: -6px; border: 1px solid #ffc46e; border-radius: 50%; animation: target-focus 1.7s infinite; pointer-events: none; }
     @keyframes target-focus { to { transform: scale(1.2); opacity: 0; } }
-    #eco-table[data-picking] .species-card:not(.card-target) { opacity: .58; filter: saturate(.49) brightness(.79); }
+    #eco-table[data-picking] .species-card:not(.card-target) { opacity: .52; filter: saturate(.42) brightness(.76); }
     #eco-table[data-picking] .species-card:not(.card-target):hover { translate: none; }
     .float-delta {
       position: absolute; top: 0; left: 50%; z-index: 4; pointer-events: none;
-      font: 800 12px/1 Inter,sans-serif; color: #fff0df; background: #7b2534; border: 1px solid #ffb1b0;
+      font: 800 12px/1 var(--sans); color: #fff0df; background: #7b2534; border: 1px solid #ffb1b0;
       border-radius: 4px; padding: 3px 5px; white-space: nowrap;
       animation: float-delta .93s ease-out both;
     }
@@ -919,7 +985,9 @@ img,video{max-width:100%;height:auto}
     .popover-portrait { display: block; width: 100%; height: min(220px,36dvh); object-fit: contain; background: #0b1517; border: 1px solid #c9a66b88; border-radius: 4px; margin: 6px 0 9px; }
     .popover-status { padding-top: 5px; margin-top: 6px; border-top: 1px solid #b497613d; color: #f1dbb3; }
 
-    /* 动作调度与过场 */
+    /* ========================================================================
+       6. 动作调度、过场与骰子对决
+       ======================================================================== */
     .fx-trail { fill: none; stroke-linecap: round; animation: trail-fade .72s both; }
     @keyframes trail-fade { 0% { opacity: 0; } 24% { opacity: 1; } 100% { opacity: 0; } }
     .claw-stroke { fill: none; stroke-linecap: round; stroke-dasharray: 68; animation: claw-rake .39s ease-out both; }
@@ -947,26 +1015,66 @@ img,video{max-width:100%;height:auto}
     #cinematic-progress { position: absolute; inset: auto 0 0; height: 3px; background: var(--era-light); transform-origin: left; animation: cinematic-progress var(--banner-duration,1500ms) linear both; }
     @keyframes cinematic-progress { to { transform: scaleX(0); } }
     #dice-duel-stage > div { border-radius: 7px; margin: 12px; max-width: calc(100% - 24px); box-shadow: 0 12px 25px #000a,0 4px #55432b; }
-    .dice-face {
-      border-radius: 7px !important; background: linear-gradient(145deg,#ffefcf,#c6a672) !important;
+    #dice-duel-stage .dice-face {
+      border-radius: 7px;
+      background: linear-gradient(145deg,#ffefcf,#c6a672);
       box-shadow: inset 2px 2px 3px #fff9, inset -2px -3px 6px #6b4e3a75,0 4px #755b42,0 8px 10px #080e10;
     }
-    .dice-face[data-result="win"] { background: linear-gradient(145deg,#ffefbf,#e4ac51) !important; box-shadow: 0 0 16px #f9c775,0 4px #8c6332; }
-    .dice-face[data-result="loss"] { color: #681e2f; background: linear-gradient(145deg,#ffd7c1,#df927b) !important; box-shadow: 0 0 13px #f260687a,0 4px #883e41; }
+    #dice-duel-stage .dice-face[data-result="win"] { background: linear-gradient(145deg,#ffefbf,#e4ac51); box-shadow: 0 0 16px #f9c775,0 4px #8c6332; }
+    #dice-duel-stage .dice-face[data-result="loss"] { color: #681e2f; background: linear-gradient(145deg,#ffd7c1,#df927b); box-shadow: 0 0 13px #f260687a,0 4px #883e41; }
 
-    /* 控制台、日志与荣誉展台 */
-    #action-panel { border-radius: 8px; background: var(--grain),linear-gradient(145deg,#172a2b,#101d1f); }
-    #human-secret-bar { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 3px 8px; align-items: start; border-radius: 4px; border-left: 2px solid var(--brass); }
+    /* ========================================================================
+       7. 行动控制台（状态区与操作区视觉分层）、日志与荣誉展台
+       ======================================================================== */
+    #action-panel {
+      border-radius: 9px;
+      background: var(--grain), linear-gradient(145deg, #172a2c, #0f1d20);
+      box-shadow: 0 10px 26px #0006, inset 0 1px #eed19d1a;
+    }
+    #human-secret-bar {
+      display: grid;
+      grid-template-columns: auto minmax(0,1fr);
+      gap: 2px 8px;
+      align-items: start;
+      border-radius: 5px;
+      border-left: 2px solid var(--brass);
+      background: #0c1f1d8c;
+    }
     #human-secret-bar > svg { color: var(--gold); grid-row: span 2; margin-top: 2px; }
-    #action-buttons { align-items: center; gap: 7px 12px; }
-    .action-group { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
-    .action-group + .action-group { padding-left: 10px; border-left: 1px solid #d6b07552; }
-    .action-group button { display: inline-flex; align-items: center; gap: 5px; border-radius: 4px; text-align: left; }
-    .action-group button:disabled { color: #a4aca8; opacity: .64; }
+    #human-secret-attrs, #human-secret-talent { grid-column: 2; min-width: 0; }
+    /* 将可执行操作按钮放进独立深色槽区，与上方回合状态/身份信息拉开视觉层次 */
+    #action-buttons {
+      align-items: center;
+      gap: 7px 12px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: #0812147a;
+      border: 1px solid #c9a66b2b;
+      box-shadow: inset 0 1px 4px #0006;
+    }
+    .action-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .action-group + .action-group { padding-left: 10px; border-left: 1px solid #d6b0754a; }
+    .action-group button {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border-radius: 5px;
+      text-align: left;
+      transition: transform .14s ease, filter .14s ease, opacity .14s ease, background-color .14s ease;
+    }
+    .action-group button:not(:disabled):hover { transform: translateY(-1px); filter: brightness(1.08); }
+    .action-group button:disabled {
+      color: #8b9692;
+      opacity: .42;
+      filter: saturate(.35);
+      background: #ffffff08;
+      border-color: #ffffff12;
+    }
     .action-group svg { flex: none; }
-    :is(#turn-timer-badge,#modal-timer)[data-urgency] { color: #ffd090; animation: timer-pulse 1.3s ease-in-out infinite; }
+    :is(#turn-timer-badge,#modal-timer)[data-urgency] { color: #ffd090; animation: timer-pulse 1.3s ease-in-out infinite; will-change: opacity, transform; }
     :is(#turn-timer-badge,#modal-timer)[data-urgency="critical"] { color: #ffd4ca; background: #741b2b; border-color: #e9787b; }
-    @keyframes timer-pulse { 50% { box-shadow: 0 0 11px #ff967278; } }
+    @keyframes timer-pulse { 50% { opacity: .76; transform: scale(1.04); } }
+
     #side-drawer-aside { border-radius: 8px; background: var(--grain),#102023; }
     .drawer-scrim { display: none; }
     .log-entry { --log-tone:#8baca1; padding: 5px 8px; border-left: 2px solid var(--log-tone); overflow-wrap: anywhere; }
@@ -992,11 +1100,14 @@ img,video{max-width:100%;height:auto}
     .result-specimen::before { content: ""; width: 3px; align-self: stretch; background: var(--faction); border-radius: 2px; flex: none; }
     #view-gameover th { color: var(--gold); }
 
+    /* ========================================================================
+       8. 响应式、移动端性能优化与一屏横屏适配
+       ======================================================================== */
     @media (max-width: 1279px) {
       #side-drawer-aside.drawer-closed { display: none; }
-      #side-drawer-aside.drawer-open {
-        position: fixed; right: 8px; top: 8px; bottom: 8px; width: min(340px,88vw); height: auto !important;
-        min-height: 0 !important; z-index: 46; box-shadow: 0 12px 50px #000c; border-left: 1px solid #d6b075a8;
+      aside#side-drawer-aside.drawer-open {
+        position: fixed; right: 8px; top: 8px; bottom: 8px; width: min(340px,88vw);
+        height: auto; min-height: 0; z-index: 46; box-shadow: 0 12px 50px #000c; border-left: 1px solid #d6b075a8;
       }
       .drawer-scrim.is-open { display: block; position: fixed; inset: 0; z-index: 45; background: #050d1283; }
     }
@@ -1007,7 +1118,7 @@ img,video{max-width:100%;height:auto}
       #table-center { min-height: 180px; }
     }
     @media (max-width: 1024px) and (orientation: landscape), (max-width: 520px), (max-height: 560px) {
-      header > div { min-height: 0; }
+      header.site-header > div { min-height: 0; }
       #eco-table { padding: 10px; }
       .island-mid-row, #seat-bottom { gap: 8px; }
       .island-mid-row { margin-block: 8px; }
@@ -1025,49 +1136,271 @@ img,video{max-width:100%;height:auto}
       #wait-member-grid { gap: 5px; }
       .wait-seat { min-height: 60px; padding: 5px; }
     }
-    body.force-landscape { overflow: hidden; }
+    /* 触控/移动端自动简化高开销大气混合图层，保证帧率与续航 */
+    @media (pointer: coarse), (max-width: 1024px) {
+      .island-swell, .island-rays { mix-blend-mode: normal; animation: none; opacity: .12; }
+      .island-cloud { animation: none; opacity: .45; }
+      .species-card:not(.card-fossil) .portrait-box img { animation: none; }
+    }
+
+    /* 强制横屏容器（旋转后内部弹窗/浮层同步横置） */
+    body.force-landscape { overflow: hidden; overscroll-behavior: none; }
     body.force-landscape #landscape-shell {
       position: fixed; top: 0; left: 100vw; width: 100dvh; height: 100vw;
       transform: rotate(90deg); transform-origin: top left;
-      overflow: auto; overflow-x: hidden; z-index: 40; background: #0b181a;
+      overflow: auto; overflow-x: hidden; overscroll-behavior: contain;
+      z-index: 40; background: #0b181a;
+      padding-left: env(safe-area-inset-top, 0px);
+      padding-right: env(safe-area-inset-bottom, 0px);
     }
-    body.force-landscape #eco-table { padding: 10px; }
-    body.force-landscape .island-mid-row, body.force-landscape #seat-bottom { gap: 8px; }
-    body.force-landscape .island-mid-row { margin-block: 8px; }
-    body.force-landscape .card-body { grid-template-columns: 47px minmax(0,1fr); gap: 5px; padding: 5px; }
-    body.force-landscape #table-center { padding: 10px; min-height: 170px; }
-    body.force-landscape #btn-toggle-drawer:not(.hidden) { display: inline-flex !important; }
+    body.force-landscape #btn-toggle-drawer:not(.hidden) { display: inline-flex; }
     body.force-landscape #side-drawer-aside.drawer-closed { display: none; }
-    body.force-landscape #side-drawer-aside.drawer-open {
+    body.force-landscape aside#side-drawer-aside.drawer-open {
       display: flex; position: fixed; right: 8px; top: 8px; bottom: 8px; width: min(320px,44dvh);
-      height: auto !important; min-height: 0 !important; z-index: 46; box-shadow: 0 12px 50px #000c;
+      height: auto; min-height: 0; z-index: 46; box-shadow: 0 12px 50px #000c;
     }
     body.force-landscape .drawer-scrim.is-open { display: block; position: fixed; inset: 0; z-index: 45; background: #050d1283; }
-    body.force-landscape #portrait-hint-bar { display: none !important; }
-    .short-landscape .game-play-area {
-      display: grid;
-      grid-template-columns: minmax(140px,20.5%) minmax(0,1fr);
-      align-items: start;
-      gap: 8px;
+    body.force-landscape #portrait-hint-bar { display: none; }
+    body.force-landscape #hover-popover { width: min(320px, calc(100dvh - 20px)); max-height: calc(100vw - 16px); }
+
+    /* ========================================================================
+       9. 手机横屏一屏完整适配（北岸寄生虫 + 中段三栏 + 南岸植物零滚动同屏）
+       ======================================================================== */
+    body.short-landscape.is-game-view {
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
     }
-    .short-landscape .game-play-area > #eco-table { margin: 0; padding: 8px; }
-    .short-landscape #action-panel { padding: 7px; }
-    .short-landscape #human-secret-bar { font-size: 10px; padding: 4px; }
-    .short-landscape #turn-title { font-size: 12px; }
-    .short-landscape #action-buttons { gap: 5px; }
-    .short-landscape .action-group + .action-group { padding: 5px 0 0; border: 0; border-top: 1px solid #d6b07552; }
-    .short-landscape .action-group button { padding: 3px 5px; font-size: 10px; }
-    .short-landscape .island-mid-row, .short-landscape #seat-bottom { gap: 7px; }
-    .short-landscape .island-mid-row { margin-block: 7px; }
-    .short-landscape .seat-zone, .short-landscape #seat-left, .short-landscape #seat-right { gap: 6px; }
-    .short-landscape .shore-title { font-size: 9px; }
-    .short-landscape #table-center { min-height: 145px; padding: 9px; gap: 4px; }
-    .short-landscape #table-center > div { padding-block: 2px; }
-    .short-landscape #table-center :is(#action-spotlight,#env-event-desc) { font-size: 10px; }
-    .short-landscape .card-body { grid-template-columns: 43px minmax(0,1fr); padding-block: 3px; }
-    .short-landscape .card-info { gap: 2px; line-height: 1.16; }
-    .short-landscape .card-attributes { display: none; }
-    .short-landscape .card-fossil .card-attributes { display: block; }
+    body.short-landscape.is-game-view #landscape-shell {
+      min-height: 0;
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+    }
+    body.force-landscape.short-landscape.is-game-view #landscape-shell {
+      height: 100vw;
+      max-height: 100vw;
+      overflow: hidden;
+    }
+    body.short-landscape.is-game-view header.site-header > div {
+      min-height: 0;
+      height: 30px;
+      padding: 2px 8px;
+      flex-wrap: nowrap;
+      gap: 6px;
+    }
+    body.short-landscape.is-game-view header.site-header h1 { font-size: 13px; letter-spacing: .08em; white-space: nowrap; }
+    body.short-landscape.is-game-view header.site-header .w-8 { width: 20px; height: 20px; border-radius: 5px; }
+    body.short-landscape.is-game-view header.site-header .w-8 svg { width: 13px; height: 13px; }
+    body.short-landscape.is-game-view header.site-header span[id^="header-"] { font-size: 10px; padding: 1px 6px; white-space: nowrap; }
+    body.short-landscape.is-game-view header.site-header button { font-size: 10px; padding: 2px 7px; white-space: nowrap; }
+    body.short-landscape.is-game-view main.site-main {
+      flex: 1 1 0%;
+      min-height: 0;
+      padding: 3px 6px 4px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    body.short-landscape.is-game-view #view-game {
+      flex: 1 1 0%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      margin: 0;
+    }
+    body.short-landscape.is-game-view #view-game > .grid {
+      flex: 1 1 0%;
+      min-height: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    body.short-landscape.is-game-view .game-play-area {
+      flex: 1 1 0%;
+      min-height: 0;
+      height: 100%;
+      display: grid;
+      grid-template-columns: minmax(146px, 21.5%) minmax(0, 1fr);
+      align-items: stretch;
+      gap: 6px;
+    }
+    body.short-landscape.is-game-view .game-play-area > * { margin-top: 0; }
+
+    /* 左侧操作栏：独立内部滚动，不撑高整屏 */
+    body.short-landscape.is-game-view #action-panel {
+      height: 100%;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    body.short-landscape.is-game-view #action-panel .action-panel-head { margin-bottom: 0; padding-bottom: 4px; gap: 4px; }
+    body.short-landscape.is-game-view #turn-title { font-size: 11px; line-height: 1.25; }
+    body.short-landscape.is-game-view #turn-actions-left,
+    body.short-landscape.is-game-view #turn-timer-badge { font-size: 10px; padding: 1px 6px; }
+    body.short-landscape.is-game-view #human-secret-bar { font-size: 9.5px; line-height: 1.25; padding: 4px 5px; margin-bottom: 0; gap: 1px 5px; }
+    body.short-landscape.is-game-view #action-buttons { padding: 5px; gap: 4px; }
+    body.short-landscape.is-game-view .action-group { gap: 4px; }
+    body.short-landscape.is-game-view .action-group + .action-group { padding: 4px 0 0; border: 0; border-top: 1px solid #d6b07544; width: 100%; }
+    body.short-landscape.is-game-view .action-group button { padding: 3px 6px; font-size: 10px; line-height: 1.2; }
+    body.short-landscape.is-game-view #target-prompt { margin-top: 0; padding: 5px; gap: 4px; }
+    body.short-landscape.is-game-view #target-prompt-text { font-size: 10px; line-height: 1.25; }
+
+    /* 右侧生态岛：三段垂直网格锁定一屏高度 */
+    body.short-landscape.is-game-view #eco-table {
+      height: 100%;
+      min-height: 0;
+      margin: 0;
+      padding: 4px 6px;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: 3px;
+      align-content: stretch;
+    }
+    body.short-landscape.is-game-view .island-north-band {
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 0;
+    }
+    body.short-landscape.is-game-view .island-north-band .island-shore-head { margin: 0; flex: 0 1 auto; }
+    body.short-landscape.is-game-view #seat-top { gap: 5px; flex: 0 1 255px; justify-content: center; }
+    body.short-landscape.is-game-view #seat-top .species-card { width: 100%; max-width: 255px; }
+
+    body.short-landscape.is-game-view .island-mid-row {
+      margin: 0;
+      min-height: 0;
+      height: 100%;
+      gap: 5px;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr) minmax(0, 1fr);
+      align-items: stretch;
+    }
+    body.short-landscape.is-game-view .seat-zone { gap: 2px; min-height: 0; justify-content: center; }
+    body.short-landscape.is-game-view #seat-left,
+    body.short-landscape.is-game-view #seat-right { gap: 3px; min-height: 0; }
+
+    body.short-landscape.is-game-view .island-south-band {
+      margin: 0;
+      display: grid;
+      gap: 2px;
+      min-height: 0;
+    }
+    body.short-landscape.is-game-view .island-south-band .island-shore-head { margin: 0; }
+    body.short-landscape.is-game-view #seat-bottom { gap: 5px; }
+
+    body.short-landscape.is-game-view .shore-title {
+      font-size: 9px;
+      line-height: 1.1;
+      padding: 1px 5px;
+      gap: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    body.short-landscape.is-game-view .shore-title svg { width: 10px; height: 10px; }
+
+    /* 岛心编年史面板紧凑适配 */
+    body.short-landscape.is-game-view #table-center {
+      min-height: 0;
+      height: 100%;
+      padding: 5px 7px;
+      gap: 2px;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+    body.short-landscape.is-game-view #table-center > div { padding-block: 2px; }
+    body.short-landscape.is-game-view #table-center .chronicle-key { font-size: 8.5px; letter-spacing: .12em; }
+    body.short-landscape.is-game-view #table-center #env-era,
+    body.short-landscape.is-game-view #table-center #env-plague { font-size: 9.5px; padding: 1px 5px; }
+    body.short-landscape.is-game-view #table-center #env-era-desc { font-size: 9px; margin-top: 1px; line-height: 1.15; }
+    body.short-landscape.is-game-view #table-center #env-event { font-size: 11px; line-height: 1.2; }
+    body.short-landscape.is-game-view #table-center #env-event-desc {
+      font-size: 9.5px;
+      line-height: 1.2;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    body.short-landscape.is-game-view #table-center #action-spotlight {
+      font-size: 9.5px;
+      line-height: 1.2;
+      padding: 3px 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    body.short-landscape.is-game-view #table-center .eco-status { gap: 2px; padding-top: 3px; font-size: 9px; line-height: 1.15; }
+    body.short-landscape.is-game-view #eco-sprouts svg { width: 11px; height: 11px; }
+
+    /* 紧凑标本卡：保留单行属性预览，点击卡片即可弹层看完整属性与履历 */
+    body.short-landscape.is-game-view .species-card {
+      --corner-size: 8px;
+      --corner-gap: 2px;
+      box-shadow: inset 0 0 0 1px #121b1b90, 0 2px #141715, 0 3px 0 1px #655237, 0 4px 8px #050c0ca0;
+    }
+    body.short-landscape.is-game-view .card-body {
+      grid-template-columns: 36px minmax(0,1fr);
+      gap: 4px;
+      padding: 2.5px 5px;
+    }
+    body.short-landscape.is-game-view .portrait-box {
+      width: 36px;
+      height: 36px;
+      aspect-ratio: 1;
+      padding: 2px;
+      margin-top: 0;
+    }
+    body.short-landscape.is-game-view .card-info { gap: 1px; line-height: 1.12; }
+    body.short-landscape.is-game-view .card-heading,
+    body.short-landscape.is-game-view .card-health { flex-wrap: nowrap; gap: 3px; }
+    body.short-landscape.is-game-view .card-seat { font-size: 9px; }
+    body.short-landscape.is-game-view .card-nickname,
+    body.short-landscape.is-game-view .species-name {
+      font-size: 10px;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    body.short-landscape.is-game-view .card-identity { font-size: 8px; padding: 0 2px; }
+    body.short-landscape.is-game-view .hp-number { font-size: 9px; }
+    body.short-landscape.is-game-view .hp-segment { height: 4px; }
+    body.short-landscape.is-game-view .card-attributes {
+      display: block;
+      font-size: 8.5px;
+      line-height: 1.12;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #c2d1c8;
+    }
+    body.short-landscape.is-game-view .status-strip { gap: 2px; flex-wrap: nowrap; overflow: hidden; }
+    body.short-landscape.is-game-view .status-tag { font-size: 8px; line-height: 1.1; padding: 0 2px; }
+    body.short-landscape.is-game-view .status-tag svg { width: 8px; height: 8px; }
+    body.short-landscape.is-game-view .fossil-stamp { font-size: 7.5px; padding: 0 2px; }
+
+    /* 极矮横屏（≤385px，如 iPhone SE / 常规 360-375px 横屏）进一步压缩卡内行高与头像，确保北中南零重叠零滚动 */
+    @media (max-height: 385px) {
+      body.short-landscape.is-game-view .card-body { grid-template-columns: 32px minmax(0,1fr); gap: 3px; padding: 1.5px 4px; }
+      body.short-landscape.is-game-view .portrait-box { width: 32px; height: 32px; }
+      body.short-landscape.is-game-view #seat-left,
+      body.short-landscape.is-game-view #seat-right { gap: 2px; }
+      body.short-landscape.is-game-view .card-attributes { font-size: 8px; line-height: 1.05; }
+    }
+    @media (max-height: 365px) {
+      body.short-landscape.is-game-view .card-attributes { display: none; }
+      body.short-landscape.is-game-view .card-fossil .card-attributes { display: block; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
       .float-delta, .fx-emblem-burst { animation: none !important; transform: translate(-50%,-70%); }
@@ -1115,7 +1448,7 @@ img,video{max-width:100%;height:auto}
   <div id="landscape-shell" class="min-h-screen flex flex-col">
 
   <!-- 顶部博物学深色木纹导航栏 -->
-  <header class="bg-[#101816]/95 backdrop-blur-xs border-b border-[#c9a66b]/25 sticky top-0 z-30 shadow-md">
+  <header class="site-header bg-[#101816]/95 backdrop-blur-xs border-b border-[#c9a66b]/25 sticky top-0 z-30 shadow-md">
     <div class="max-w-[1480px] mx-auto px-4 py-2 flex items-center justify-between gap-2 flex-wrap">
       <div class="flex items-center gap-2.5">
         <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#c9a66b] to-[#7c5c2b] flex items-center justify-center text-[#0e1513] shadow-sm">
@@ -1138,7 +1471,7 @@ img,video{max-width:100%;height:auto}
     </div>
   </header>
 
-  <main class="flex-1 max-w-[1480px] w-full mx-auto px-3 sm:px-4 py-3">
+  <main class="site-main flex-1 max-w-[1480px] w-full mx-auto px-3 sm:px-4 py-3">
 
     <!-- ==================== 1. 联机大厅界面 ==================== -->
     <section id="view-lobby" class="max-w-3xl mx-auto my-4 sm:my-8 space-y-4">
@@ -1288,7 +1621,7 @@ img,video{max-width:100%;height:auto}
 
           <!-- 行动控制台 -->
           <div id="action-panel" class="bg-[#131d1b]/95 rounded-2xl brass-border p-3.5 shadow-lg">
-            <div class="flex items-center justify-between flex-wrap gap-2 mb-2.5 pb-2 border-b border-white/10">
+            <div class="action-panel-head flex items-center justify-between flex-wrap gap-2 mb-2.5 pb-2 border-b border-white/10">
               <div class="flex items-center gap-2">
                 <span id="turn-indicator-dot" class="w-2.5 h-2.5 rounded-full bg-[#e6c27a] shadow-[0_0_8px_#e6c27a]"></span>
                 <h3 id="turn-title" class="font-bold text-[#f7eedb] text-sm sm:text-base font-serif-title">等待服务器同步...</h3>
@@ -1368,8 +1701,8 @@ img,video{max-width:100%;height:auto}
             </div>
 
             <!-- 岛屿北岸（上方）：寄生虫区 -->
-            <div class="mb-3 relative z-10">
-              <div class="text-center mb-1.5">
+            <div class="island-north-band mb-3 relative z-10">
+              <div class="island-shore-head text-center mb-1.5">
                 <span class="shore-title" data-faction="parasite"><span data-totem="parasite" aria-hidden="true"></span>北岸暗礁 · 寄生虫区（第1顺位）</span>
               </div>
               <div id="seat-top" class="flex flex-wrap justify-center gap-2.5"></div>
@@ -1427,8 +1760,8 @@ img,video{max-width:100%;height:auto}
             </div>
 
             <!-- 岛屿南林（下方）：植物区 -->
-            <div class="mt-3 relative z-10">
-              <div class="text-center mb-1.5">
+            <div class="island-south-band mt-3 relative z-10">
+              <div class="island-shore-head text-center mb-1.5">
                 <span class="shore-title" data-faction="plant"><span data-totem="plant" aria-hidden="true"></span>南岸密林 · 植物区（第4顺位）</span>
               </div>
               <div id="seat-bottom" class="grid"></div>
@@ -1506,8 +1839,6 @@ img,video{max-width:100%;height:auto}
     </section>
 
   </main>
-
-  </div>
 
   <!-- 智能悬停弹窗 -->
   <div id="hover-popover" class="hidden fixed z-50 pointer-events-none max-w-xs w-72 bg-[#0d1412]/96 text-[#f5ebd6] rounded-xl shadow-2xl border border-[#c9a66b]/50 p-3 text-xs leading-relaxed">
@@ -1638,6 +1969,8 @@ img,video{max-width:100%;height:auto}
   </div>
 
   <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-[#182421] text-[#f5ebd6] border border-[#c9a66b]/50 text-xs sm:text-sm shadow-xl"></div>
+
+  </div>
 
 <script>
 // ============================================================================
@@ -1788,7 +2121,7 @@ const IslandAtmosphere = {
     this.lastTime = time;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    const density = width < 630 ? .64 : 1;
+    const density = (width < 630 || document.body.classList.contains("short-landscape")) ? .45 : 1;
     for (const { mode, particles } of this.layers) {
       const style = WEATHER_PARTICLES[mode];
       ctx.strokeStyle = ctx.fillStyle = style.color;
@@ -2367,25 +2700,46 @@ const Popover = {
     document.getElementById("hover-popover-body").innerHTML = bodyHtml;
     pop.scrollTop = 0;
     pop.classList.remove("hidden");
+    const bounds = this.bounds();
     if (owner) {
-      const rect = owner.getBoundingClientRect();
+      const box = this.ownerBox(owner);
       const width = pop.offsetWidth;
       // Place the interactive panel beside its card so the pointer can enter it.
-      const left = rect.right + width + 12 < window.innerWidth ? rect.right + 5 : rect.left - width - 5;
-      this.position(left, rect.top);
+      const left = box.right + width + 12 < bounds.width ? box.right + 5 : box.left - width - 5;
+      this.position(left, box.top);
     } else this.move(point);
+  },
+  bounds() {
+    if (document.body.classList.contains("force-landscape")) {
+      const shell = document.getElementById("landscape-shell");
+      return { width: shell.clientWidth, height: shell.clientHeight };
+    }
+    return { width: window.innerWidth, height: window.innerHeight };
+  },
+  ownerBox(owner) {
+    const rect = owner.getBoundingClientRect();
+    if (!document.body.classList.contains("force-landscape")) return rect;
+    // Map rotated screen rect back into #landscape-shell local coordinates.
+    const left = rect.top;
+    const top = window.innerWidth - rect.right;
+    return { left, top, right: left + rect.height, bottom: top + rect.width };
   },
   position(left, top) {
     const pop = document.getElementById("hover-popover");
-    pop.style.left = `${Math.max(10, Math.min(left, window.innerWidth - pop.offsetWidth - 10))}px`;
-    pop.style.top = `${Math.max(10, Math.min(top, window.innerHeight - pop.offsetHeight - 10))}px`;
+    const bounds = this.bounds();
+    pop.style.left = `${Math.max(10, Math.min(left, bounds.width - pop.offsetWidth - 10))}px`;
+    pop.style.top = `${Math.max(10, Math.min(top, bounds.height - pop.offsetHeight - 10))}px`;
   },
   move(evt) {
     const pop = document.getElementById("hover-popover");
     if (pop.classList.contains("hidden") || this.owner) return;
+    const bounds = this.bounds();
+    const forced = document.body.classList.contains("force-landscape");
+    const cx = forced ? evt.clientY : evt.clientX;
+    const cy = forced ? (window.innerWidth - evt.clientX) : evt.clientY;
     const pad = 14;
-    const x = evt.clientX + pop.offsetWidth + pad < window.innerWidth ? evt.clientX + pad : evt.clientX - pop.offsetWidth - pad;
-    const y = evt.clientY + pop.offsetHeight + pad < window.innerHeight ? evt.clientY + pad : evt.clientY - pop.offsetHeight - pad;
+    const x = cx + pop.offsetWidth + pad < bounds.width ? cx + pad : cx - pop.offsetWidth - pad;
+    const y = cy + pop.offsetHeight + pad < bounds.height ? cy + pad : cy - pop.offsetHeight - pad;
     this.position(x, y);
   },
   deferHide(owner) {
@@ -2527,9 +2881,14 @@ function updatePortraitHint() {
   const forced = document.body.classList.contains("force-landscape");
   const width = forced ? window.innerHeight : window.innerWidth;
   const height = forced ? window.innerWidth : window.innerHeight;
-  document.body.classList.toggle("short-landscape", width >= 730 && height <= 500);
+  const isShortLandscape = width > height && height <= 540;
+  document.body.classList.toggle("short-landscape", isShortLandscape);
   const isPortraitPhone = !forced && width < 768 && height > width;
   bar.classList.toggle("hidden", !isPortraitPhone);
+  if (currentView === "game") {
+    RelationshipWeb.schedule();
+    IslandAtmosphere.schedule();
+  }
 }
 
 function onStateSnapshot(snap) {
@@ -2602,9 +2961,11 @@ function showView(name) {
     }
     currentView = name;
   }
+  document.body.classList.toggle("is-game-view", name === "game");
   ["lobby", "waiting", "game", "gameover"].forEach(v => {
     document.getElementById(`view-${v}`).classList.toggle("hidden", v !== name);
   });
+  updatePortraitHint();
 }
 
 // ============================================================================
@@ -3167,8 +3528,12 @@ function createSpecimenCard(pid) {
     if (event.target.closest(".takeover-btn")) return;
     if (pendingTargetPick) {
       selectSpeciesTarget(pid);
-    } else if (window.matchMedia("(hover: none)").matches) {
-      open(event);
+    } else if (window.matchMedia("(hover: none)").matches || document.body.classList.contains("short-landscape")) {
+      if (Popover.owner === card && !document.getElementById("hover-popover").classList.contains("hidden")) {
+        Popover.hide();
+      } else {
+        open(event);
+      }
     }
   });
   return card;
