@@ -159,6 +159,7 @@ class OnlineBioEvolutionGame {
         hpGe4StreakFromR3: 0,
         learnedToxins: new Set(),
         toxinBlockPredator: {},
+        toxinHitCounts: {},
         damageFromAnimal: {},
         carnivorePlantUnlock: {},
         lastCarnivorePlantRound: -99,
@@ -454,12 +455,12 @@ class OnlineBioEvolutionGame {
       ).map(t => t.pid);
       actions.push({
         type: "symbiosis_facultative", label: "🤝 兼性共生",
-        tip: "需对方同意：偶数回合双方各+0.5血；一方死亡另一方-3血；互攻即立刻破裂。植物加入须放弃光合作用与寄生特化。",
+        tip: "需对方同意：每回合双方各+0.5血；一方死亡另一方-2血；互攻即立刻破裂。植物加入须放弃光合作用与寄生特化。",
         color: "default", needsTarget: true, validTargets: symCands, enabled: symCands.length > 0
       });
       actions.push({
         type: "symbiosis_obligate", label: "🔗 专性共生",
-        tip: "需对方同意：偶数回合双方各+1血；不可互攻；一方死亡另一方连带出局；一方满足胜利条件或仅剩双方时共同获胜。植物加入须放弃光合作用与寄生特化。",
+        tip: "需对方同意：每回合双方各+0.5血；不可互攻；一方死亡另一方连带出局；一方满足胜利条件或仅剩双方时共同获胜。植物加入须放弃光合作用与寄生特化。",
         color: "default", needsTarget: true, validTargets: symCands, enabled: symCands.length > 0
       });
     }
@@ -683,7 +684,7 @@ class OnlineBioEvolutionGame {
       p.facultativePartnerId = null;
       if (partner.alive) {
         partner.facultativePartnerId = null;
-        await this.damage(partner, 3.0, null, { reason: `兼性共生伙伴 ${p.name} 死亡` });
+        await this.damage(partner, 2.0, null, { reason: `兼性共生伙伴 ${p.name} 死亡` });
       }
     }
 
@@ -897,6 +898,14 @@ class OnlineBioEvolutionGame {
       this.addLog(`☠️ ${pred.name} 下次捕食无法以 ${prey.name} 为目标。`, "info");
       this.recordInteraction(pred.pid, prey.pid, `${pred.name} 捕食 ${prey.name} 触发【毒素】`);
       this.emitAction(prey.pid, pred.pid, "attack", "toxin", `☠️ ${prey.name} 毒素反制 ${pred.name}`, null, null, "release_toxin");
+      if (isHerb(pred)) {
+        prey.toxinHitCounts[pred.pid] = (prey.toxinHitCounts[pred.pid] || 0) + 1;
+        if (prey.toxinHitCounts[pred.pid] >= 2) {
+          prey.learnedToxins.delete(pred.species);
+          delete prey.toxinHitCounts[pred.pid];
+          this.addLog(`🧪 ${pred.name} 累计被 ${prey.name} 的该【毒素】攻击 2 次，该毒素已失效（${prey.name} 可随时再次产生针对它的毒素）。`, "info");
+        }
+      }
       return actual > 0;
     }
 
@@ -992,7 +1001,7 @@ class OnlineBioEvolutionGame {
         learnToxin = await this.waitPrompt({
           pid: prey.pid, kind: "modal", icon: "☠️",
           title: `${prey.name} 遭到 ${pred.name}(${pred.species}) 捕食！`,
-          desc: `当前血量：${fmtHp(prey.hp)}。\n是否发动【释放毒素】？（本次承受 2 点伤害，永久习得针对所有「${pred.species}」的毒素）`,
+          desc: `当前血量：${fmtHp(prey.hp)}。\n是否发动【释放毒素】？（本次承受 2 点伤害，习得针对「${pred.species}」的毒素；食草动物累计被同一毒素攻击 2 次后该毒素失效，可随时再次产生）`,
           options: [
             { label: "正常承受伤害", value: false },
             { label: "☠️ 释放毒素 (受2伤习得)", value: true, primary: true }
@@ -1005,6 +1014,7 @@ class OnlineBioEvolutionGame {
       }
       if (learnToxin) {
         prey.learnedToxins.add(pred.species);
+        prey.toxinHitCounts[pred.pid] = 0;
         this.addLog(`☠️ ${prey.name} 选择承受 2 伤，习得针对【${pred.species}】的毒素！`, "skill");
         this.recordInteraction(prey.pid, pred.pid, `${prey.name} 承受2伤习得针对 ${pred.species} 的毒素`);
         this.emitAction(prey.pid, pred.pid, "attack", "toxin", `☠️ ${prey.name} 释放毒素并习得抗性`, null, null, "release_toxin");
@@ -1252,22 +1262,22 @@ class OnlineBioEvolutionGame {
       }
     }
 
-    if (r % 2 === 0) {
+    {
       const visited = new Set();
       for (const p of this.players) {
         if (!p.alive || visited.has(p.pid)) continue;
         if (p.facultativePartnerId !== null) {
           const partner = this.players[p.facultativePartnerId];
           if (partner.alive) {
-            this.heal(p, 0.5, "兼性共生偶数回合");
-            this.heal(partner, 0.5, "兼性共生偶数回合");
+            this.heal(p, 0.5, "兼性共生每回合");
+            this.heal(partner, 0.5, "兼性共生每回合");
             visited.add(p.pid); visited.add(partner.pid);
           }
         } else if (p.obligatePartnerId !== null) {
           const partner = this.players[p.obligatePartnerId];
           if (partner.alive) {
-            this.heal(p, 1.0, "专性共生偶数回合");
-            this.heal(partner, 1.0, "专性共生偶数回合");
+            this.heal(p, 0.5, "专性共生每回合");
+            this.heal(partner, 0.5, "专性共生每回合");
             visited.add(p.pid); visited.add(partner.pid);
           }
         }
@@ -1553,8 +1563,8 @@ class OnlineBioEvolutionGame {
           pid: target.pid, kind: "modal", icon: "🤝",
           title: `${p.name} 邀请 ${target.name} 建立【${isOb ? "专性" : "兼性"}互利共生】`,
           desc: isOb
-            ? "专性互利共生：偶数回合双方各+1血，不可互攻，同生共死，一方获胜另一方连带获胜。植物加入将放弃光合作用与寄生特化。"
-            : "兼性互利共生：偶数回合双方各+0.5血，一方死亡另一方-3血，互攻即破裂。植物加入将放弃光合作用与寄生特化。",
+            ? "专性互利共生：每回合双方各+0.5血，不可互攻，同生共死，一方获胜另一方连带获胜。植物加入将放弃光合作用与寄生特化。"
+            : "兼性互利共生：每回合双方各+0.5血，一方死亡另一方-2血，互攻即破裂。植物加入将放弃光合作用与寄生特化。",
           options: [{ label: "拒绝", value: false }, { label: "同意结盟", value: true, primary: true }],
           defaultVal: false
         });

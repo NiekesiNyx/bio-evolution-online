@@ -218,6 +218,8 @@
 
     // 四首 MP3 独立音轨 Deck（永不同时稳定发声，仅在交叉淡化窗口平滑过渡）
     _decks: {},
+    _preloadedAudio: {},
+    _sfxNodesReady: false,
     _desiredTrackKey: "river",
     _activeTrackKey: null,
     _bgmRunning: false,
@@ -258,22 +260,9 @@
           this.masterComp.release.setValueAtTime(0.18, this.ctx.currentTime);
           this.masterComp.connect(this.ctx.destination);
 
-          // 混响仅服务于合成音效总线，保持原创 MP3 母带清晰度与空间感原汁原味
-          this.convolver = this.ctx.createConvolver();
-          this.convolver.buffer = createHallReverbBuffer(this.ctx, 2.3, 2.7);
-          const reverbReturn = this.ctx.createGain();
-          reverbReturn.gain.value = 0.42;
-          this.convolver.connect(reverbReturn);
-          reverbReturn.connect(this.masterComp);
-
           this.sfxBus = this.ctx.createGain();
           this.sfxBus.gain.value = prefs.sfxEnabled ? prefs.sfxVolume : 0;
           this.sfxBus.connect(this.masterComp);
-
-          this.sfxReverbSend = this.ctx.createGain();
-          this.sfxReverbSend.gain.value = 0.28;
-          this.sfxBus.connect(this.sfxReverbSend);
-          this.sfxReverbSend.connect(this.convolver);
 
           // BGM 独立总线（支持音量控制 + 事件自动闪避）
           this.bgmBus = this.ctx.createGain();
@@ -284,13 +273,14 @@
           this.bgmBus.connect(this.bgmDuckGain);
           this.bgmDuckGain.connect(this.masterComp);
 
-          this.noise = createNoiseBuffers(this.ctx);
-          this.curves = {
-            soft: makeDistortionCurve(18),
-            brutal: makeDistortionCurve(85),
-            harsh: makeDistortionCurve(150)
-          };
+          // 混响与噪声缓冲区延迟到空闲或首次播放音效时再生成，避免阻塞首曲 BGM 立即起播
           this.ready = true;
+          const warmSfx = () => this._ensureSfxNodes();
+          if (typeof global.requestIdleCallback === "function") {
+            global.requestIdleCallback(warmSfx, { timeout: 600 });
+          } else {
+            setTimeout(warmSfx, 350);
+          }
         } catch (e) {
           this.ctx = null;
         }
@@ -299,7 +289,7 @@
         try {
           this.ctx.resume().then(() => {
             if (prefs.bgmEnabled && (this._bgmPendingStart || !this._activeTrackKey)) {
-              this.setBgmTrack(this._desiredTrackKey, { fadeSec: 1.0 });
+              this.setBgmTrack(this._desiredTrackKey, { fadeSec: 0.35 });
             }
           }).catch(() => {});
         } catch (e) {}
@@ -307,12 +297,56 @@
       return Boolean(this.ctx);
     },
 
+    _ensureSfxNodes() {
+      if (this._sfxNodesReady || !this.ctx || !this.sfxBus || !this.masterComp) return;
+      this._sfxNodesReady = true;
+      try {
+        // 混响仅服务于合成音效总线，保持原创 MP3 母带清晰度与空间感原汁原味
+        this.convolver = this.ctx.createConvolver();
+        this.convolver.buffer = createHallReverbBuffer(this.ctx, 2.3, 2.7);
+        const reverbReturn = this.ctx.createGain();
+        reverbReturn.gain.value = 0.42;
+        this.convolver.connect(reverbReturn);
+        reverbReturn.connect(this.masterComp);
+
+        this.sfxReverbSend = this.ctx.createGain();
+        this.sfxReverbSend.gain.value = 0.28;
+        this.sfxBus.connect(this.sfxReverbSend);
+        this.sfxReverbSend.connect(this.convolver);
+
+        this.noise = createNoiseBuffers(this.ctx);
+        this.curves = {
+          soft: makeDistortionCurve(18),
+          brutal: makeDistortionCurve(85),
+          harsh: makeDistortionCurve(150)
+        };
+      } catch (e) {
+        this._sfxNodesReady = false;
+      }
+    },
+
+    preloadBgm(trackKey = "river") {
+      if (!prefs.bgmEnabled || !global.Audio) return;
+      const meta = BGM_TRACKS[trackKey];
+      if (!meta || this._decks[trackKey] || this._preloadedAudio[trackKey]) return;
+      try {
+        const audio = new global.Audio();
+        audio.crossOrigin = "anonymous";
+        audio.preload = "auto";
+        audio.loop = Boolean(meta.loop);
+        audio.src = meta.url;
+        audio.load();
+        this._preloadedAudio[trackKey] = audio;
+      } catch (e) {}
+    },
+
     _ensureDeck(trackKey) {
       if (this._decks[trackKey]) return this._decks[trackKey];
       const meta = BGM_TRACKS[trackKey];
       if (!meta || !this.ctx || !global.Audio) return null;
 
-      const audio = new global.Audio(meta.url);
+      const audio = this._preloadedAudio[trackKey] || new global.Audio(meta.url);
+      delete this._preloadedAudio[trackKey];
       audio.loop = Boolean(meta.loop);
       audio.preload = "auto";
       audio.crossOrigin = "anonymous";
@@ -345,12 +379,8 @@
     unlockAndAutoStartBgm() {
       this.init();
       if (!prefs.bgmEnabled) return;
-      if (this.ctx && this.ctx.state === "running") {
-        if (!this._activeTrackKey || this._bgmPendingStart) {
-          this.setBgmTrack(this._desiredTrackKey, { fadeSec: 1.0 });
-        }
-      } else {
-        this._bgmPendingStart = true;
+      if (!this._activeTrackKey || this._bgmPendingStart || !this._bgmRunning) {
+        this.setBgmTrack(this._desiredTrackKey, { fadeSec: 0.35, fromGesture: true });
       }
     },
 
@@ -376,7 +406,7 @@
       }
 
       if (!this.init()) return;
-      if (this.ctx.state !== "running") {
+      if (this.ctx.state !== "running" && !opts.fromGesture) {
         this._bgmPendingStart = true;
         this._notify();
         return;
@@ -451,7 +481,7 @@
       }
 
       // 首次从静音开始使用稍柔和淡入，切歌使用完整交叉淡化时长
-      const inFade = prevActive ? fadeSec : Math.min(fadeSec, 1.0);
+      const inFade = prevActive ? fadeSec : Math.min(fadeSec, 0.35);
       if (target.source) {
         const startVal = (prevActive === trackKey && !target.audio.paused && !forceRestart)
           ? Math.max(0.0001, target.gain.gain.value)
@@ -648,6 +678,7 @@
       filterType = null, filterFreq = 2400, filterFreqEnd = null, filterQ = 1.0,
       pan = 0, distort = null, dest = null
     }) {
+      this._ensureSfxNodes();
       const ctx = this.ctx;
       const t0 = start || ctx.currentTime;
       const osc = ctx.createOscillator();
@@ -705,6 +736,8 @@
       attack = 0.005, filterType = "bandpass", filterFreq = 1200,
       filterFreqEnd = null, filterQ = 1.2, pan = 0, distort = null, dest = null
     }) {
+      this._ensureSfxNodes();
+      if (!this.noise) return;
       const ctx = this.ctx;
       const t0 = start || ctx.currentTime;
       const src = ctx.createBufferSource();

@@ -124,10 +124,17 @@ function createStaticHandler(publicDir, rootDir) {
       }
     }
 
+    const audioEtag = `"${stat.size.toString(16)}-${Math.floor(stat.mtimeMs).toString(16)}"`;
+    if (req.headers["if-none-match"] === audioEtag) {
+      res.writeHead(304, { "ETag": audioEtag, "Cache-Control": "public, max-age=86400" });
+      res.end();
+      return true;
+    }
     res.writeHead(200, {
       "Content-Type": "audio/mpeg",
       "Content-Length": total,
       "Accept-Ranges": "bytes",
+      "ETag": audioEtag,
       "Cache-Control": "public, max-age=86400"
     });
     if (req.method === "HEAD") {

@@ -320,7 +320,7 @@ const aiMethods = {
             accepted = await this.waitPrompt({
               pid: partner.pid, kind: "modal", icon: "🤝",
               title: `${p.name}(AI) 邀请 ${partner.name} 建立【${isOb ? "专性" : "兼性"}互利共生】`,
-              desc: isOb ? "偶数回合+1血，同生共死，连带获胜。" : "偶数回合+0.5血，一方死亡另一方-3血。",
+              desc: isOb ? "每回合+0.5血，同生共死，连带获胜。" : "每回合+0.5血，一方死亡另一方-2血。",
               options: [{ label: "拒绝", value: false }, { label: "同意结盟", value: true, primary: true }],
               defaultVal: false
             });

@@ -395,13 +395,13 @@ function specimenStatuses(p, g, parasites) {
     const partnerName = named(p.facultativePartnerId);
     add("兼性", "bond", "teal", `兼性共生：${partnerName}`, true,
       `兼性互利共生 · 伙伴：${partnerName}`,
-      "偶数回合开始时双方各 +0.5 血；若一方死亡，另一方血量 -3；任意一方以任意手段攻击对方（无论是否造成伤害），共生关系立刻消失。植物加入须放弃光合作用与寄生特化。");
+      "每回合开始时双方各 +0.5 血；若一方死亡，另一方血量 -2；任意一方以任意手段攻击对方（无论是否造成伤害），共生关系立刻消失。植物加入须放弃光合作用与寄生特化。");
   }
   if (p.obligatePartnerId != null) {
     const partnerName = named(p.obligatePartnerId);
     add("专性", "bond", "gold", `专性共生：${partnerName}`, true,
       `专性互利共生 · 伙伴：${partnerName}`,
-      "偶数回合开始时双方各 +1 血，不可互攻且不可取消；同生共死（一方死亡另一方连带出局）；场上仅剩双方或其中一方满足任意胜利条件时，双方共同获胜。植物加入须放弃光合作用与寄生特化。");
+      "每回合开始时双方各 +0.5 血，不可互攻且不可取消；同生共死（一方死亡另一方连带出局）；场上仅剩双方或其中一方满足任意胜利条件时，双方共同获胜。植物加入须放弃光合作用与寄生特化。");
   }
   if (p.rootExpansionUnlocked) {
     add("根系", "sprout", "green", "根系扩张（已解锁）", false,
@@ -412,7 +412,7 @@ function specimenStatuses(p, g, parasites) {
     const targets = p.learnedToxins.join("、");
     add("毒素", "toxin", "green", `毒素(${targets})`, true,
       `植物特有 · 毒素抗性（针对：${targets}）`,
-      "再次被上述分类物种捕食时：50% 概率自身 -0.5 血且捕食者血量不变，50% 概率自身 -1 血且捕食者 -0.5 血；无论哪种情况，该捕食者下一次捕食均不能以本植物为目标。");
+      "再次被上述分类物种捕食时：50% 概率自身 -0.5 血且捕食者血量不变，50% 概率自身 -1 血且捕食者 -0.5 血；无论哪种情况，该捕食者下一次捕食均不能以本植物为目标。当某一食草动物累计被同一毒素攻击 2 次后，该毒素失效，植物可随时再次产生针对它的毒素。");
   }
   if (p.learnedRepellentCount) {
     add("驱虫", "toxin", "green", "天然驱虫剂（已习得）", true,
