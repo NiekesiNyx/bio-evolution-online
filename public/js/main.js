@@ -305,7 +305,7 @@ window.addEventListener("DOMContentLoaded", () => {
   syncAudioButtons();
 
   // 页面加载后立即预缓冲首曲 MP3，并在首次有效用户手势时秒开背景音乐（兼容 iOS Safari / 微信）
-  Sound.preloadBgm("river");
+  if (typeof Sound.preloadBgm === "function") Sound.preloadBgm("river");
   const unlockEvents = ["pointerdown", "touchend", "click", "keydown"];
   const autoStartAudio = () => {
     Sound.unlockAndAutoStartBgm();
