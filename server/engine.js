@@ -39,7 +39,6 @@ const ATTR_PAIRS = [
   ["大型", "小型"]
 ];
 
-const ERAS = ["奥陶纪", "志留纪", "泥盆纪", "石炭纪", "二叠纪", "三叠纪", "侏罗纪", "白垩纪", "寒武纪"];
 const ERA_BUFFS = {
   "奥陶纪": ["软体动物"],
   "志留纪": ["蕨类植物", "环节动物"],
@@ -52,12 +51,36 @@ const ERA_BUFFS = {
   "寒武纪": ["节肢动物"]
 };
 
-const EVENTS = [
-  "紫色地球事件", "休伦冰河期", "古新世始新世极热事件", "寒武纪生命大爆发",
-  "卡尼期洪积事件", "大氧化事件", "泥盆纪海洋富营养化事件", "西伯利亚火山大爆发",
-  "小行星坠落", "白垩纪末大灭绝", "盘古大陆分裂", "二叠纪末大灭绝",
-  "埃迪卡拉纪", "志留纪生物多样性事件"
-];
+const ERA_SOUNDS = {
+  "奥陶纪": "era_ordovician",
+  "志留纪": "era_silurian",
+  "泥盆纪": "era_devonian",
+  "石炭纪": "era_carboniferous",
+  "二叠纪": "era_permian",
+  "三叠纪": "era_triassic",
+  "侏罗纪": "era_jurassic",
+  "白垩纪": "era_cretaceous",
+  "寒武纪": "era_cambrian"
+};
+const ERAS = Object.keys(ERA_SOUNDS);
+
+const EVENT_SOUNDS = {
+  "紫色地球事件": "purple_earth",
+  "休伦冰河期": "huronian_glaciation",
+  "古新世始新世极热事件": "paleocene_eocene_heat",
+  "寒武纪生命大爆发": "cambrian_explosion",
+  "卡尼期洪积事件": "carnian_pluvial",
+  "大氧化事件": "great_oxidation",
+  "泥盆纪海洋富营养化事件": "devonian_eutrophication",
+  "西伯利亚火山大爆发": "siberian_traps",
+  "小行星坠落": "asteroid_impact",
+  "白垩纪末大灭绝": "cretaceous_extinction",
+  "盘古大陆分裂": "pangaea_breakup",
+  "二叠纪末大灭绝": "permian_extinction",
+  "埃迪卡拉纪": "ediacaran",
+  "志留纪生物多样性事件": "silurian_diversity"
+};
+const EVENTS = Object.keys(EVENT_SOUNDS);
 
 const EVENT_DESC = {
   "紫色地球事件": "古菌覆盖地球遮挡阳光，所有植物血量 -1",
@@ -132,6 +155,8 @@ class OnlineBioEvolutionGame {
     // 行动箭头/符号动画事件
     this.lastAction = null;
     this.actionSeq = 1;
+    this.soundEvents = [];
+    this.soundSeq = 1;
 
     // 独立环境演出事件（地质年代 / 瘟疫 / 地质事件各自独立展示）
     this.envBanner = null;
@@ -288,7 +313,7 @@ class OnlineBioEvolutionGame {
    * 广播操作视觉事件（前端绘制箭头、护盾、红十字、剑刃等符号动画）
    * symbol: "sword" | "shield" | "cross" | "dice" | "bond" | "parasite" | "toxin" | "clean"
    */
-  emitAction(actorPid, targetPid, kind, symbol, label, animType = null, meta = null, sfx = null) {
+  emitAction(actorPid, targetPid, kind, symbol, label, { animType = null, meta = null, cue = animType } = {}) {
     this.lastAction = {
       id: this.actionSeq++,
       actorPid,
@@ -296,12 +321,17 @@ class OnlineBioEvolutionGame {
       kind,
       symbol,
       animType: animType || symbol,
-      sfx: sfx || animType || null,
       meta,
       label,
       ts: Date.now()
     };
+    if (cue) this.queueSound(cue);
     this.emit();
+  }
+
+  queueSound(cue) {
+    this.soundEvents.push({ id: this.soundSeq++, cue, ts: Date.now() });
+    if (this.soundEvents.length > 24) this.soundEvents.shift();
   }
 
   /**
@@ -316,10 +346,11 @@ class OnlineBioEvolutionGame {
       title,
       subtitle,
       affectedText,
-      eventName: kind === "event" ? this.currentEvent : null,
-      eraName: kind === "era" ? this.currentEra : null,
       ts: Date.now()
     };
+    const sound = kind === "era" ? ERA_SOUNDS[this.currentEra]
+      : kind === "event" ? EVENT_SOUNDS[this.currentEvent] : "plague";
+    if (sound) this.queueSound(sound);
     this.emit();
     await sleep(this.envPause);
   }
@@ -614,6 +645,7 @@ class OnlineBioEvolutionGame {
       ? Math.min(...plants.map(p => p.hpGe4StreakFromR3))
       : 0;
 
+    const soundCutoff = Date.now() - 4200;
     return {
       roundNum: this.roundNum,
       phase: this.phase,
@@ -634,19 +666,21 @@ class OnlineBioEvolutionGame {
       logs: this.logs,
       lastAction: this.lastAction,
       envBanner: this.envBanner,
+      soundEvents: this.soundEvents.filter(event => event.ts >= soundCutoff),
       myPrompt,
       waitingForName
     };
   }
 
   heal(p, amount, reason = "") {
-    if (!p.alive || amount <= 0) return;
+    if (!p.alive || amount <= 0) return 0;
     const old = p.hp;
     p.hp = Math.min(6.0, +(p.hp + amount).toFixed(2));
     const diff = +(p.hp - old).toFixed(2);
     if (diff > 0 && reason) {
       this.addLog(`${p.name}(${p.species}) ${reason}，血量 +${fmtHp(diff)} → ${fmtHp(p.hp)}`, "heal");
     }
+    return diff;
   }
 
   async damage(p, amount, source = null, opts = {}) {
@@ -656,7 +690,7 @@ class OnlineBioEvolutionGame {
     if (p.hasShell) {
       p.hasShell = false;
       this.addLog(`🐚 ${p.name}(软体动物) 触发贝壳抵御了本次伤害！`, "info");
-      this.emitAction(p.pid, p.pid, "buff", "shield", `🛡️ ${p.name} 贝壳抵御伤害！`, null, null, "shell_block");
+      this.emitAction(p.pid, p.pid, "buff", "shield", `🛡️ ${p.name} 贝壳抵御伤害！`, { cue: "shell" });
       return 0;
     }
 
@@ -716,7 +750,7 @@ class OnlineBioEvolutionGame {
       if (doHatch && p.alive && !p.amnioticEggUsed) {
         p.amnioticEggUsed = true;
         this.heal(p, 3.0, "孵化羊膜卵");
-        this.emitAction(p.pid, p.pid, "heal", "cross", `${p.name} 破壳【孵化羊膜卵】+3 血`, "hatch_egg");
+        this.emitAction(p.pid, p.pid, "heal", "cross", `${p.name} 破壳【孵化羊膜卵】+3 血`, { animType: "hatch_egg" });
       }
     }
 
@@ -736,12 +770,14 @@ class OnlineBioEvolutionGame {
     this.pendingParasitoids = this.pendingParasitoids.filter(x => x.actorId !== p.pid);
 
     if (["植物", "无脊椎动物", "脊椎动物"].includes(p.taxonomicGroup)) {
+      let recovered = false;
       for (const o of this.players) {
         if (o.alive && o.taxonomicGroup === p.taxonomicGroup) {
           const bonus = o.competedWith.has(p.pid) ? 2.0 : 1.0;
-          this.heal(o, bonus, "触发【竞争释放】");
+          if (this.heal(o, bonus, "触发【竞争释放】") > 0) recovered = true;
         }
       }
+      if (recovered) this.queueSound("competitive_release");
     }
 
     if (p.facultativePartnerId !== null) {
@@ -880,7 +916,7 @@ class OnlineBioEvolutionGame {
     const isFinal = (p.finalHostId === target.pid);
     const dmg = isFinal ? 0.5 : 1.0;
 
-    this.emitAction(p.pid, target.pid, "attack", "parasite", `🦠 ${p.name} 捕食宿主 ${target.name}`, null, null, "parasite_feed");
+    this.emitAction(p.pid, target.pid, "attack", "parasite", `🦠 ${p.name} 捕食宿主 ${target.name}`, { cue: "parasite_feed" });
 
     if (target.species === "被子植物" && Math.random() < 0.25) {
       this.heal(p, 0.5, `捕食 ${target.name}(被子植物触发25%免伤)`);
@@ -894,7 +930,7 @@ class OnlineBioEvolutionGame {
     if (isPlant(target) && target.learnedRepellentFrom.has(p.pid)) {
       this.addLog(`🌿 ${target.name} 触发【天然驱虫剂】！`, "skill");
       this.recordInteraction(p.pid, target.pid, `${p.name} 捕食 ${target.name} 触发【天然驱虫剂】反伤`);
-      this.emitAction(target.pid, p.pid, "attack", "toxin", `🌿 ${target.name} 天然驱虫剂反伤 ${p.name}`, null, null, "natural_repellent");
+      this.emitAction(target.pid, p.pid, "attack", "toxin", `🌿 ${target.name} 天然驱虫剂反伤 ${p.name}`, { cue: "natural_repellent" });
       await this.damage(target, 0.5, p, { reason: `被 ${p.name} 捕食(驱虫剂减伤)` });
       p.fedThisRound = true;
       p.roundsSinceFed = 0;
@@ -919,7 +955,7 @@ class OnlineBioEvolutionGame {
     if (isAnimal(target) && target.alive && target.learnedImmuneDefense.has(p.pid) && Math.random() < 0.5) {
       this.addLog(`🛡️ ${target.name} 触发【免疫防御】，彻底清除了体内的 ${p.name}！`, "skill");
       this.recordInteraction(target.pid, p.pid, `${target.name} 触发【免疫防御】彻底清除 ${p.name}`);
-      this.emitAction(target.pid, p.pid, "buff", "shield", `${target.name} 【免疫防御】彻底清除 ${p.name}！`, "immune_clear");
+      this.emitAction(target.pid, p.pid, "buff", "shield", `${target.name} 【免疫防御】彻底清除 ${p.name}！`, { animType: "immune_clear" });
       p.bannedHostIds.add(target.pid);
       if (p.finalHostId === target.pid) {
         p.finalHostId = null;
@@ -942,12 +978,13 @@ class OnlineBioEvolutionGame {
   async executePredation(pred, prey) {
     const r = this.roundNum;
     this.breakFacultative(pred, prey);
-    this.emitAction(pred.pid, prey.pid, "attack", "sword", `⚔️ ${pred.name}(${pred.species}) 捕食 ${prey.name}(${prey.species})`, null, null, isPlant(pred) ? "carnivore_plant" : "predation");
+    const cue = isPlant(pred) ? "carnivore_plant" : "predation";
+    this.emitAction(pred.pid, prey.pid, "attack", "sword", `⚔️ ${pred.name}(${pred.species}) 捕食 ${prey.name}(${prey.species})`, { cue });
 
     if (prey.species === "被子植物" && Math.random() < 0.25) {
       this.heal(pred, 1.0, `捕食 ${prey.name}(被子植物触发25%免伤)`);
       this.recordInteraction(pred.pid, prey.pid, `${pred.name} 捕食 ${prey.name}（被子植物25%免伤）`);
-      this.emitAction(prey.pid, pred.pid, "buff", "shield", `🛡️ ${prey.name} 触发25%免伤`, null, null, "angiosperm_evade");
+      this.emitAction(prey.pid, pred.pid, "buff", "shield", `🛡️ ${prey.name} 触发25%免伤`, { cue: "dodge" });
       return true;
     }
 
@@ -962,21 +999,21 @@ class OnlineBioEvolutionGame {
       prey.toxinBlockPredator[pred.pid] = 1;
       this.addLog(`☠️ ${pred.name} 下次捕食无法以 ${prey.name} 为目标。`, "info");
       this.recordInteraction(pred.pid, prey.pid, `${pred.name} 捕食 ${prey.name} 触发【毒素】`);
-      this.emitAction(prey.pid, pred.pid, "attack", "toxin", `☠️ ${prey.name} 毒素反制 ${pred.name}`, null, null, "release_toxin");
+      this.emitAction(prey.pid, pred.pid, "attack", "toxin", `☠️ ${prey.name} 毒素反制 ${pred.name}`, { cue: "toxin" });
       return actual > 0;
     }
 
     if (prey.species === "鸟类" && Math.random() < 0.5) {
       this.addLog(`🦅 ${prey.name}(鸟类) 触发【飞行】躲避了 ${pred.name} 的捕食！`, "skill");
       this.recordInteraction(pred.pid, prey.pid, `${pred.name} 捕食 ${prey.name}（鸟类飞行闪避）`);
-      this.emitAction(prey.pid, pred.pid, "buff", "shield", `${prey.name} 展翅【飞行】闪避！`, "bird_fly");
+      this.emitAction(prey.pid, pred.pid, "buff", "shield", `${prey.name} 展翅【飞行】闪避！`, { animType: "bird_fly" });
       return false;
     }
 
     if (prey.species === "环节动物" && pred.taxonomicGroup === "无脊椎动物" && Math.random() < 0.5) {
       this.addLog(`🪱 ${prey.name}(环节动物) 躲避了无脊椎动物 ${pred.name} 的捕食！`, "skill");
       this.recordInteraction(pred.pid, prey.pid, `${pred.name} 捕食 ${prey.name}（环节动物闪避）`);
-      this.emitAction(prey.pid, pred.pid, "buff", "shield", `🛡️ ${prey.name} 闪避成功！`, null, null, "annelid_evade");
+      this.emitAction(prey.pid, pred.pid, "buff", "shield", `🛡️ ${prey.name} 闪避成功！`, { cue: "dodge" });
       return false;
     }
 
@@ -1023,7 +1060,7 @@ class OnlineBioEvolutionGame {
       if (reaction === "counter") {
         this.addLog(`💥 ${prey.name} 发动【绝地反击】对抗 ${pred.name}！`, "skill");
         this.recordInteraction(prey.pid, pred.pid, `${prey.name} 绝地反击 ${pred.name}（自身-1.5/对方-0.5，禁捕1回合）`);
-        this.emitAction(prey.pid, pred.pid, "attack", "sword", `${prey.name} 【绝地反击】反制 ${pred.name}！`, "desperate_counter");
+        this.emitAction(prey.pid, pred.pid, "attack", "sword", `${prey.name} 【绝地反击】反制 ${pred.name}！`, { animType: "desperate_counter" });
         await this.damage(prey, 1.5, pred, { reason: "绝地反击自损" });
         await this.damage(pred, 0.5, prey, { reason: `遭 ${prey.name} 绝地反击` });
         prey.predatorBlockedUntil[pred.pid] = r + 1;
@@ -1039,7 +1076,7 @@ class OnlineBioEvolutionGame {
         if (roll < 0.25) {
           this.addLog(`🛡️ ${prey.name} 【防御】大成功！免受伤害且 ${pred.name} 捕食失败。`, "skill");
           this.recordInteraction(pred.pid, prey.pid, `${pred.name} 捕食 ${prey.name}（防御大成功免伤）`);
-          this.emitAction(prey.pid, pred.pid, "buff", "shield", `🛡️ ${prey.name} 防御大成功！`, null, null, "defend");
+          this.emitAction(prey.pid, pred.pid, "buff", "shield", `🛡️ ${prey.name} 防御大成功！`, { cue: "defense" });
           return false;
         } else if (roll < 0.75) {
           dmg = 1.0 * baseDmg;
@@ -1048,6 +1085,7 @@ class OnlineBioEvolutionGame {
           dmg = 2.0 * baseDmg;
           this.addLog(`🛡️ ${prey.name} 【防御】失误，承受 ${fmtHp(dmg)} 点伤害。`, "warn");
         }
+        this.queueSound("defense");
       }
     }
 
@@ -1073,7 +1111,7 @@ class OnlineBioEvolutionGame {
         prey.learnedToxins.add(pred.species);
         this.addLog(`☠️ ${prey.name} 选择承受 2 伤，习得针对【${pred.species}】的毒素！`, "skill");
         this.recordInteraction(prey.pid, pred.pid, `${prey.name} 承受2伤习得针对 ${pred.species} 的毒素`);
-        this.emitAction(prey.pid, pred.pid, "attack", "toxin", `☠️ ${prey.name} 释放毒素并习得抗性`, null, null, "release_toxin");
+        this.queueSound("toxin");
         const actual = await this.damage(prey, 2.0, pred, { reason: `释放毒素承受 ${pred.name} 捕食` });
         if (actual > 0) {
           this.heal(pred, 1.0, `成功捕食 ${prey.name}`);
@@ -1125,7 +1163,7 @@ class OnlineBioEvolutionGame {
         if (chosenPeer) {
           this.breakFacultative(prey, chosenPeer);
           this.recordInteraction(prey.pid, chosenPeer.pid, `${prey.name} 对 ${chosenPeer.name} 发动【似然竞争】(-1血)`);
-          this.emitAction(prey.pid, chosenPeer.pid, "attack", "sword", `🎯 ${prey.name} 似然竞争 ➔ ${chosenPeer.name}`, null, null, "apparent_competition");
+          this.emitAction(prey.pid, chosenPeer.pid, "attack", "sword", `🎯 ${prey.name} 似然竞争 ➔ ${chosenPeer.name}`, { cue: "apparent_competition" });
           await this.damage(chosenPeer, 1.0, prey, { reason: `遭 ${prey.name} 发动【似然竞争】` });
         }
       }
@@ -1146,7 +1184,7 @@ class OnlineBioEvolutionGame {
 
     this.addLog(`🎲 ${actor.name} 对 ${target.name} 发动【种间竞争】：骰子 ${r1} vs ${r2}${mult > 1 ? "（被子植物伤害翻倍）" : ""}`, "info");
     this.recordInteraction(actor.pid, target.pid, `${actor.name} 与 ${target.name} 种间竞争（${r1} vs ${r2}）`);
-    this.emitAction(actor.pid, target.pid, "compete", "dice", `${actor.name} vs ${target.name} 种间竞争 (${r1}:${r2})`, "competition", { r1, r2 });
+    this.emitAction(actor.pid, target.pid, "compete", "dice", `${actor.name} vs ${target.name} 种间竞争 (${r1}:${r2})`, { animType: "competition", meta: { r1, r2 } });
 
     if (r1 === r2) {
       await this.damage(actor, 1.0, target, { reason: "种间竞争平局" });
@@ -1196,7 +1234,7 @@ class OnlineBioEvolutionGame {
     const initHost = this.players[para.finalHostId];
     this.addLog(`🦠 寄生虫 ${para.name} 开局指定 ${initHost.name}(${initHost.species}) 为终宿主。`, "info");
     this.recordInteraction(para.pid, initHost.pid, `${para.name} 开局指定 ${initHost.name} 为终宿主`);
-    this.emitAction(para.pid, initHost.pid, "special", "parasite", `🦠 ${para.name} 锁定终宿主 ${initHost.name}`, null, null, "host_lock");
+    this.emitAction(para.pid, initHost.pid, "special", "parasite", `🦠 ${para.name} 锁定终宿主 ${initHost.name}`, { cue: "host_mark" });
     await this.pauseAfterAiStep();
 
     while (!this.destroyed && !this.winType && this.roundNum < 60) {
@@ -1307,6 +1345,7 @@ class OnlineBioEvolutionGame {
         const actor = this.players[para.actorId];
         const target = this.players[para.targetId];
         if (actor.alive && !para.interrupted) {
+          this.queueSound("parasitoid");
           this.heal(actor, 2.0, `对 ${target.name} 的【拟寄生】生效`);
           this.recordInteraction(actor.pid, target.pid, `${actor.name} 的【拟寄生】生效（+2/-1）`);
           if (target.alive) await this.damage(target, 1.0, actor, { reason: `受到 ${actor.name} 的【拟寄生】结算` });
@@ -1322,11 +1361,11 @@ class OnlineBioEvolutionGame {
     for (const p of [...this.players]) {
       if (!p.alive) continue;
       if (p.pendingReproduceRound === r) {
-        this.heal(p, 2.0, "【繁殖】生效");
+        if (this.heal(p, 2.0, "【繁殖】生效") > 0) this.queueSound("reproduce");
         p.pendingReproduceRound = null;
       }
       if (p.pendingMigrateHealRound === r) {
-        this.heal(p, 3.0, "【迁徙】摆脱寄生回血");
+        if (this.heal(p, 3.0, "【迁徙】摆脱寄生回血") > 0) this.queueSound("recovery");
         p.pendingMigrateHealRound = null;
       }
     }
@@ -1338,15 +1377,17 @@ class OnlineBioEvolutionGame {
         if (p.facultativePartnerId !== null) {
           const partner = this.players[p.facultativePartnerId];
           if (partner.alive) {
-            this.heal(p, 0.5, "兼性共生偶数回合");
-            this.heal(partner, 0.5, "兼性共生偶数回合");
+            const recovered = this.heal(p, 0.5, "兼性共生偶数回合");
+            const partnerRecovery = this.heal(partner, 0.5, "兼性共生偶数回合");
+            if (recovered > 0 || partnerRecovery > 0) this.queueSound("symbiosis_facultative");
             visited.add(p.pid); visited.add(partner.pid);
           }
         } else if (p.obligatePartnerId !== null) {
           const partner = this.players[p.obligatePartnerId];
           if (partner.alive) {
-            this.heal(p, 1.0, "专性共生偶数回合");
-            this.heal(partner, 1.0, "专性共生偶数回合");
+            const recovered = this.heal(p, 1.0, "专性共生偶数回合");
+            const partnerRecovery = this.heal(partner, 1.0, "专性共生偶数回合");
+            if (recovered > 0 || partnerRecovery > 0) this.queueSound("symbiosis_obligate");
             visited.add(p.pid); visited.add(partner.pid);
           }
         }
@@ -1501,7 +1542,7 @@ class OnlineBioEvolutionGame {
         p.lastReproduceRound = r;
         p.pendingReproduceRound = r + 1;
         this.addLog(`🐣 ${p.name} 选择【繁殖】，下回合血量 +2，本回合结束。`, "info");
-        this.emitAction(p.pid, p.pid, "heal", "cross", `${p.name} 【繁殖】孕育生命`, "reproduce");
+        this.emitAction(p.pid, p.pid, "heal", "cross", `${p.name} 【繁殖】孕育生命`, { animType: "reproduce" });
         return;
       } else if (choiceVal === "migrate") {
         p.lastMigrateRound = r;
@@ -1509,7 +1550,7 @@ class OnlineBioEvolutionGame {
         const paraed = this.isParasitized(p);
         if (paraed) p.pendingMigrateHealRound = r + 1;
         this.addLog(`🏃 ${p.name} 选择【迁徙】（未来3回合不被新寄生${paraed ? "，下回合免寄生捕食且+3血" : ""}），本回合结束。`, "info");
-        this.emitAction(p.pid, p.pid, "buff", "shield", `${p.name} 跨海【迁徙】`, "migrate");
+        this.emitAction(p.pid, p.pid, "buff", "shield", `${p.name} 跨海【迁徙】`, { animType: "migrate" });
         return;
       }
     }
@@ -1544,7 +1585,7 @@ class OnlineBioEvolutionGame {
 
     if (p.alive && isPlant(p) && !p.gaveUpPhotosynthesis && !p.usedCarnivorePlantThisRound) {
       this.heal(p, 1.0, "自动发动【光合作用】");
-      this.emitAction(p.pid, p.pid, "heal", "cross", `${p.name} 【光合作用】+1 血`, "photosynthesis");
+      this.emitAction(p.pid, p.pid, "heal", "cross", `${p.name} 【光合作用】+1 血`, { animType: "photosynthesis" });
     }
     this.emit();
   }
@@ -1574,7 +1615,7 @@ class OnlineBioEvolutionGame {
       st.didHostSuccession = true; st.actionsLeft--;
       this.addLog(`👑 ${p.name} 指定 ${target.name} 继任为新终宿主。`, "skill");
       this.recordInteraction(p.pid, target.pid, `${p.name} 指定 ${target.name} 继任终宿主`);
-      this.emitAction(p.pid, target.pid, "special", "parasite", `👑 ${p.name} 宿主继任 ➔ ${target.name}`, null, null, "host_succession");
+      this.emitAction(p.pid, target.pid, "special", "parasite", `👑 ${p.name} 宿主继任 ➔ ${target.name}`, { cue: "host_succession" });
     } else if (type === "host_switch") {
       if (p.finalHostId !== null && this.players[p.finalHostId].alive) p.intermediateHostIds.add(p.finalHostId);
       p.intermediateHostIds.delete(target.pid);
@@ -1584,7 +1625,7 @@ class OnlineBioEvolutionGame {
       st.actionsLeft--;
       this.addLog(`🔄 ${p.name} 将终宿主转换为 ${target.name}(${target.species})。`, "skill");
       this.recordInteraction(p.pid, target.pid, `${p.name} 将终宿主转换为 ${target.name}`);
-      this.emitAction(p.pid, target.pid, "special", "parasite", `🔄 ${p.name} 宿主转换 ➔ ${target.name}`, null, null, "host_switch");
+      this.emitAction(p.pid, target.pid, "special", "parasite", `🔄 ${p.name} 宿主转换 ➔ ${target.name}`, { cue: "host_switch" });
     } else if (type === "compete") {
       st.didCompete = true; st.actionsLeft--;
       await this.executeCompetition(p, target);
@@ -1594,23 +1635,23 @@ class OnlineBioEvolutionGame {
       st.didParasitoid = true; st.actionsLeft--;
       this.addLog(`🪲 ${p.name} 对 ${target.name} 发动【拟寄生】（第 ${r + 2} 回合结算）。`, "info");
       this.recordInteraction(p.pid, target.pid, `${p.name} 对 ${target.name} 发动【拟寄生】`);
-      this.emitAction(p.pid, target.pid, "special", "parasite", `🪲 ${p.name} 拟寄生 ➔ ${target.name}`, null, null, "parasitoid");
+      this.emitAction(p.pid, target.pid, "special", "parasite", `🪲 ${p.name} 拟寄生 ➔ ${target.name}`, { cue: "parasitoid" });
     } else if (type === "self_clean") {
       p.selfCleanImmuneRound = r + 1;
       st.didSelfClean = true; st.actionsLeft--;
       this.addLog(`🧼 ${p.name} 发动【自我清洁】，下回合免疫寄生虫捕食。`, "skill");
-      this.emitAction(p.pid, p.pid, "buff", "shield", `${p.name} 发动【自我清洁】`, "self_clean");
+      this.emitAction(p.pid, p.pid, "buff", "shield", `${p.name} 发动【自我清洁】`, { animType: "self_clean" });
     } else if (type === "psych_war") {
       p.predatorBlockedUntil[target.pid] = r + 2;
       p.lastPsychWarRound = r;
       st.didPsychWar = true; st.actionsLeft--;
       this.addLog(`🧠 ${p.name} 对 ${target.name} 发动【心理战】，未来2回合无法捕食自己！`, "skill");
       this.recordInteraction(p.pid, target.pid, `${p.name} 对 ${target.name} 发动【心理战】`);
-      this.emitAction(p.pid, target.pid, "buff", "shield", `${p.name} 【心理战】震慑 ${target.name}`, "psych_war");
+      this.emitAction(p.pid, target.pid, "buff", "shield", `${p.name} 【心理战】震慑 ${target.name}`, { animType: "psych_war" });
     } else if (type === "root_expansion") {
       this.breakFacultative(p, target);
       this.recordInteraction(p.pid, target.pid, `${p.name} 对 ${target.name} 发动【根系扩张】`);
-      this.emitAction(p.pid, target.pid, "attack", "sword", `${p.name} 【根系扩张】穿刺 ${target.name}`, "root_expansion");
+      this.emitAction(p.pid, target.pid, "attack", "sword", `${p.name} 【根系扩张】穿刺 ${target.name}`, { animType: "root_expansion" });
       await this.damage(target, 1.0, p, { reason: `遭 ${p.name} 【根系扩张】吸取` });
       this.heal(p, 1.0, "【根系扩张】");
       p.lastRootExpansionRound = r;
@@ -1623,7 +1664,7 @@ class OnlineBioEvolutionGame {
       st.actionsLeft--;
       this.addLog(`🦠 ${p.name} 发动【寄生特化】转为寄生虫，指定 ${target.name} 为终宿主！生态繁荣永久失效。`, "warn");
       this.recordInteraction(p.pid, target.pid, `${p.name} 寄生特化并指定 ${target.name} 为终宿主`);
-      this.emitAction(p.pid, target.pid, "special", "parasite", `🦠 ${p.name} 寄生特化 ➔ ${target.name}`, null, null, "parasitic_spec");
+      this.emitAction(p.pid, target.pid, "special", "parasite", `🦠 ${p.name} 寄生特化 ➔ ${target.name}`, { cue: "parasitic_spec" });
     } else if (type === "symbiosis_facultative" || type === "symbiosis_obligate") {
       const isOb = (type === "symbiosis_obligate");
       let accepted = false;
@@ -1648,7 +1689,7 @@ class OnlineBioEvolutionGame {
         if (isPlant(target)) target.gaveUpPhotosynthesis = true;
         this.addLog(`🤝 ${p.name} 与 ${target.name} 达成【${isOb ? "专性" : "兼性"}互利共生】！`, "skill");
         this.recordInteraction(p.pid, target.pid, `${p.name} 与 ${target.name} 达成${isOb ? "专性" : "兼性"}互利共生`);
-        this.emitAction(p.pid, target.pid, "symbiosis", "bond", `🤝 ${p.name} & ${target.name} 达成${isOb ? "专性" : "兼性"}共生！`, null, null, isOb ? "symbiosis_obligate" : "symbiosis_facultative");
+        this.emitAction(p.pid, target.pid, "symbiosis", "bond", `🤝 ${p.name} & ${target.name} 达成${isOb ? "专性" : "兼性"}共生！`, { cue: type });
       } else {
         this.addLog(`🚫 ${target.name} 拒绝了 ${p.name} 的${isOb ? "专性" : "兼性"}互利共生邀请。`, "info");
       }
@@ -1693,7 +1734,7 @@ class OnlineBioEvolutionGame {
       p.migrateImmuneUntilRound = r + 3;
       p.pendingMigrateHealRound = r + 1;
       this.addLog(`🏃 ${p.name} 选择【迁徙】摆脱寄生（下回合+3血）。`, "info");
-      this.emitAction(p.pid, p.pid, "buff", "shield", `${p.name} 跨海【迁徙】摆脱寄生`, "migrate");
+      this.emitAction(p.pid, p.pid, "buff", "shield", `${p.name} 跨海【迁徙】摆脱寄生`, { animType: "migrate" });
       await this.pauseAfterAiStep();
       return;
     }
@@ -1701,7 +1742,7 @@ class OnlineBioEvolutionGame {
       p.lastReproduceRound = r;
       p.pendingReproduceRound = r + 1;
       this.addLog(`🐣 ${p.name} 选择【繁殖】（下回合 +2 血）。`, "info");
-      this.emitAction(p.pid, p.pid, "heal", "cross", `${p.name} 【繁殖】孕育生命`, "reproduce");
+      this.emitAction(p.pid, p.pid, "heal", "cross", `${p.name} 【繁殖】孕育生命`, { animType: "reproduce" });
       await this.pauseAfterAiStep();
       return;
     }
@@ -1726,7 +1767,7 @@ class OnlineBioEvolutionGame {
           actionsLeft--; acted = true;
           this.addLog(`🦠 ${p.name} 发动【寄生特化】转为寄生虫，宿主：${target.name}！`, "warn");
           this.recordInteraction(p.pid, target.pid, `${p.name} 寄生特化并指定 ${target.name} 为终宿主`);
-          this.emitAction(p.pid, target.pid, "special", "parasite", `🦠 ${p.name} 寄生特化 ➔ ${target.name}`, null, null, "parasitic_spec");
+          this.emitAction(p.pid, target.pid, "special", "parasite", `🦠 ${p.name} 寄生特化 ➔ ${target.name}`, { cue: "parasitic_spec" });
           await this.pauseAfterAiStep();
           continue;
         }
@@ -1743,7 +1784,7 @@ class OnlineBioEvolutionGame {
           didSucc = true; actionsLeft--; acted = true;
           this.addLog(`👑 ${p.name} 指定 ${this.players[newFh].name} 继任终宿主。`, "skill");
           this.recordInteraction(p.pid, newFh, `${p.name} 指定 ${this.players[newFh].name} 继任终宿主`);
-          this.emitAction(p.pid, newFh, "special", "parasite", `👑 ${p.name} 宿主继任 ➔ ${this.players[newFh].name}`, null, null, "host_succession");
+          this.emitAction(p.pid, newFh, "special", "parasite", `👑 ${p.name} 宿主继任 ➔ ${this.players[newFh].name}`, { cue: "host_succession" });
           await this.pauseAfterAiStep();
           continue;
         }
@@ -1769,7 +1810,7 @@ class OnlineBioEvolutionGame {
           actionsLeft--; acted = true;
           this.addLog(`🔄 ${p.name} 转换终宿主为 ${newFh.name}(${newFh.species})。`, "skill");
           this.recordInteraction(p.pid, newFh.pid, `${p.name} 将终宿主转换为 ${newFh.name}`);
-          this.emitAction(p.pid, newFh.pid, "special", "parasite", `🔄 ${p.name} 宿主转换 ➔ ${newFh.name}`, null, null, "host_switch");
+          this.emitAction(p.pid, newFh.pid, "special", "parasite", `🔄 ${p.name} 宿主转换 ➔ ${newFh.name}`, { cue: "host_switch" });
           await this.pauseAfterAiStep();
           continue;
         }
@@ -1794,7 +1835,7 @@ class OnlineBioEvolutionGame {
           didPsych = true; actionsLeft--; acted = true;
           this.addLog(`🧠 ${p.name} 对 ${tc.name} 发动【心理战】！`, "skill");
           this.recordInteraction(p.pid, tc.pid, `${p.name} 对 ${tc.name} 发动【心理战】`);
-          this.emitAction(p.pid, tc.pid, "buff", "shield", `${p.name} 【心理战】震慑 ${tc.name}`, "psych_war");
+          this.emitAction(p.pid, tc.pid, "buff", "shield", `${p.name} 【心理战】震慑 ${tc.name}`, { animType: "psych_war" });
           await this.pauseAfterAiStep();
           continue;
         }
@@ -1908,7 +1949,7 @@ class OnlineBioEvolutionGame {
         p.selfCleanImmuneRound = r + 1;
         didClean = true; actionsLeft--; acted = true;
         this.addLog(`🧼 ${p.name} 发动【自我清洁】。`, "skill");
-        this.emitAction(p.pid, p.pid, "buff", "shield", `${p.name} 发动【自我清洁】`, "self_clean");
+        this.emitAction(p.pid, p.pid, "buff", "shield", `${p.name} 发动【自我清洁】`, { animType: "self_clean" });
         await this.pauseAfterAiStep();
         continue;
       }
@@ -1921,7 +1962,7 @@ class OnlineBioEvolutionGame {
         if (others.length > 0) {
           const target = others.sort((a, b) => b.hp - a.hp)[0];
           this.recordInteraction(p.pid, target.pid, `${p.name} 对 ${target.name} 发动【根系扩张】`);
-          this.emitAction(p.pid, target.pid, "attack", "sword", `${p.name} 【根系扩张】穿刺 ${target.name}`, "root_expansion");
+          this.emitAction(p.pid, target.pid, "attack", "sword", `${p.name} 【根系扩张】穿刺 ${target.name}`, { animType: "root_expansion" });
           await this.damage(target, 1.0, p, { reason: `遭 ${p.name} 【根系扩张】` });
           this.heal(p, 1.0, "【根系扩张】");
           p.lastRootExpansionRound = r;
@@ -1963,7 +2004,8 @@ class OnlineBioEvolutionGame {
             if (isPlant(partner)) partner.gaveUpPhotosynthesis = true;
             this.addLog(`🤝 ${p.name} 与 ${partner.name} 建立了【${isOb ? "专性" : "兼性"}互利共生】！`, "skill");
             this.recordInteraction(p.pid, partner.pid, `${p.name} 与 ${partner.name} 达成${isOb ? "专性" : "兼性"}互利共生`);
-            this.emitAction(p.pid, partner.pid, "symbiosis", "bond", `🤝 ${p.name} & ${partner.name} 达成共生`, null, null, isOb ? "symbiosis_obligate" : "symbiosis_facultative");
+            const cue = isOb ? "symbiosis_obligate" : "symbiosis_facultative";
+            this.emitAction(p.pid, partner.pid, "symbiosis", "bond", `🤝 ${p.name} & ${partner.name} 达成共生`, { cue });
           }
           await this.pauseAfterAiStep();
           continue;
@@ -1985,7 +2027,7 @@ class OnlineBioEvolutionGame {
           didParasitoid = true; actionsLeft--; acted = true;
           this.addLog(`🪲 ${p.name} 对 ${target.name} 发动【拟寄生】。`, "info");
           this.recordInteraction(p.pid, target.pid, `${p.name} 对 ${target.name} 发动【拟寄生】`);
-          this.emitAction(p.pid, target.pid, "special", "parasite", `🪲 ${p.name} 拟寄生 ➔ ${target.name}`, null, null, "parasitoid");
+          this.emitAction(p.pid, target.pid, "special", "parasite", `🪲 ${p.name} 拟寄生 ➔ ${target.name}`, { cue: "parasitoid" });
           await this.pauseAfterAiStep();
           continue;
         }
@@ -2019,7 +2061,7 @@ class OnlineBioEvolutionGame {
 
     if (p.alive && isPlant(p) && !p.gaveUpPhotosynthesis && !p.usedCarnivorePlantThisRound) {
       this.heal(p, 1.0, "【光合作用】");
-      this.emitAction(p.pid, p.pid, "heal", "cross", `${p.name} 【光合作用】+1 血`, "photosynthesis");
+      this.emitAction(p.pid, p.pid, "heal", "cross", `${p.name} 【光合作用】+1 血`, { animType: "photosynthesis" });
       await this.pauseAfterAiStep();
     }
     this.emit();

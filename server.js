@@ -8,6 +8,12 @@ const { OnlineBioEvolutionGame } = require("./server/engine");
 
 const PORT = parseInt(process.env.PORT || "3000", 10);
 const PUBLIC_DIR = path.join(__dirname, "public");
+const AUDIO_FILES = new Map([
+  ["/audio.js", "text/javascript; charset=utf-8"],
+  ["/audio/effects.json", "application/json; charset=utf-8"],
+  ["/audio/effects.mp3", "audio/mpeg"],
+  ["/audio/theme.mp3", "audio/mpeg"]
+]);
 
 const rooms = new Map();
 const ALLOWED_AI_SPEEDS = [1200, 1400, 1800, 2400];
@@ -76,6 +82,7 @@ function getRoomSnapshot(room, viewerToken) {
   return {
     code: room.code,
     status: room.status,
+    gameNumber: room.gameNumber,
     aiSpeed: room.aiSpeed,
     isHost: Boolean(member && member.token === room.hostToken),
     myTokenValid: Boolean(member),
@@ -170,6 +177,7 @@ const server = http.createServer(async (req, res) => {
         nextChatId: 1,
         clients: new Map(),
         game: null,
+        gameNumber: 0,
         lastActiveAt: Date.now()
       };
       rooms.set(code, room);
@@ -268,6 +276,7 @@ const server = http.createServer(async (req, res) => {
 
       if (room.game) room.game.destroy();
       room.status = "playing";
+      room.gameNumber++;
       room.game = new OnlineBioEvolutionGame({
         humans: room.members.map(m => ({ token: m.token, name: m.name })),
         aiSpeed: room.aiSpeed,
@@ -369,11 +378,22 @@ const server = http.createServer(async (req, res) => {
       return res.end(content);
     }
 
-    if (req.method === "GET" && pathname === "/audio-engine.js") {
-      const jsPath = path.join(PUBLIC_DIR, "audio-engine.js");
-      if (fs.existsSync(jsPath)) {
-        res.writeHead(200, { "Content-Type": "application/javascript; charset=utf-8", "Cache-Control": "no-cache" });
-        return res.end(fs.readFileSync(jsPath, "utf-8"));
+    const audioType = AUDIO_FILES.get(pathname);
+    if (audioType && (req.method === "GET" || req.method === "HEAD")) {
+      const file = path.join(PUBLIC_DIR, pathname.slice(1));
+      const stat = fs.statSync(file, { throwIfNoEntry: false });
+      if (stat?.isFile()) {
+        res.writeHead(200, {
+          "Content-Type": audioType,
+          "Content-Length": stat.size,
+          "Cache-Control": "public, max-age=3600"
+        });
+        if (req.method === "HEAD") return res.end();
+        const stream = fs.createReadStream(file);
+        stream.on("error", () => res.destroy());
+        res.on("close", () => stream.destroy());
+        stream.pipe(res);
+        return;
       }
     }
 
