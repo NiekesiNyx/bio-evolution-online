@@ -1,10 +1,14 @@
 "use strict";
 
 // ============================================================================
-// 《生物进化》升级版 Web Audio 声音引擎 (v2.0)
+// 《生物进化》升级版 Web Audio 声音引擎 (v2.1)
 // - 23 项核心技能 + 衍生天赋专属精细合成音效（捕食竞争残酷感 / 回血光明感）
 // - 14 项地质事件 + 地质年代 + 瘟疫高冲击力宏大电影级音效
-// - 16 小节无缝循环《进化史诗》多乐器和弦管弦乐背景音乐（支持自动闪避 Ducking）
+// - 四首原创管弦乐 MP3 场景动态配乐 + 平滑交叉淡化（Crossfade）+ 自动闪避（Ducking）
+//   1. The River of Life : 主界面 / 等待区（循环）
+//   2. Natural Selection : 对局进行中（循环）
+//   3. Predatory Pulse   : 场上存活 ≤4 人或发生食物链崩溃（循环）
+//   4. Echoes of Life    : 结算界面专属（仅播放一次）
 // ============================================================================
 
 (function (global) {
@@ -24,6 +28,40 @@
     const name = FLAT_MAP[m[1]] || m[1];
     return NOTE_FREQ[`${name}${m[2]}`] || 440;
   }
+
+  // 四首原创场景背景音乐目录
+  const BGM_TRACKS = {
+    river: {
+      key: "river",
+      title: "The River of Life",
+      scene: "主界面 / 等待区（循环播放）",
+      url: "/assets/audio/" + encodeURIComponent("The River of Life.mp3"),
+      loop: true
+    },
+    natural: {
+      key: "natural",
+      title: "Natural Selection",
+      scene: "游戏开始后常规阶段（循环播放）",
+      url: "/assets/audio/" + encodeURIComponent("Natural Selection.mp3"),
+      loop: true
+    },
+    predatory: {
+      key: "predatory",
+      title: "Predatory Pulse",
+      scene: "存活 ≤4 人或食物链崩溃（循环播放）",
+      url: "/assets/audio/" + encodeURIComponent("Predatory Pulse.mp3"),
+      loop: true
+    },
+    echoes: {
+      key: "echoes",
+      title: "Echoes of Life",
+      scene: "结算界面专属（仅播放一次）",
+      url: "/assets/audio/" + encodeURIComponent("Echoes of Life.mp3"),
+      loop: false
+    }
+  };
+  const BGM_ORDER = ["river", "natural", "predatory", "echoes"];
+  const DEFAULT_CROSSFADE_SEC = 1.6;
 
   // 23 项技能完整目录（供程序路由与前端试听室使用）
   const SKILL_CATALOG = [
@@ -81,11 +119,11 @@
           sfxEnabled: p.sfxEnabled !== false,
           bgmEnabled: p.bgmEnabled !== false,
           sfxVolume: typeof p.sfxVolume === "number" ? Math.max(0, Math.min(1, p.sfxVolume)) : 0.85,
-          bgmVolume: typeof p.bgmVolume === "number" ? Math.max(0, Math.min(1, p.bgmVolume)) : 0.55
+          bgmVolume: typeof p.bgmVolume === "number" ? Math.max(0, Math.min(1, p.bgmVolume)) : 0.65
         };
       }
     } catch (e) {}
-    return { sfxEnabled: true, bgmEnabled: true, sfxVolume: 0.85, bgmVolume: 0.55 };
+    return { sfxEnabled: true, bgmEnabled: true, sfxVolume: 0.85, bgmVolume: 0.65 };
   }
 
   function savePrefs(prefs) {
@@ -149,7 +187,6 @@
         const t = i / len;
         const env = Math.pow(1 - t, decay);
         const n = (Math.random() * 2 - 1) * env;
-        // 温暖大厅高频自然滚降
         lp = lp * 0.55 + n * 0.45;
         data[i] = lp * (i < sr * 0.018 ? i / (sr * 0.018) : 1);
       }
@@ -163,6 +200,8 @@
   const prefs = loadPrefs();
 
   const SoundEngine = {
+    BGM_TRACKS,
+    BGM_ORDER,
     SKILL_CATALOG,
     EVENT_CATALOG,
 
@@ -174,11 +213,19 @@
     bgmDuckGain: null,
     convolver: null,
     sfxReverbSend: null,
-    bgmReverbSend: null,
     noise: null,
     curves: null,
 
-    // 兼容旧版 Sound.enabled 属性
+    // 四首 MP3 独立音轨 Deck（永不同时稳定发声，仅在交叉淡化窗口平滑过渡）
+    _decks: {},
+    _desiredTrackKey: "river",
+    _activeTrackKey: null,
+    _bgmRunning: false,
+    _bgmPendingStart: false,
+    _transitionSeq: 0,
+    _duckReleaseTimer: null,
+    _onStateChange: [],
+
     get enabled() { return prefs.sfxEnabled; },
     set enabled(v) { this.setSfxEnabled(Boolean(v)); },
 
@@ -187,14 +234,7 @@
 
     get sfxVolume() { return prefs.sfxVolume; },
     get bgmVolume() { return prefs.bgmVolume; },
-
-    _bgmRunning: false,
-    _bgmTimer: null,
-    _bgmStep: 0,
-    _bgmNextNoteTime: 0,
-    _bgmPendingStart: false,
-    _duckReleaseTimer: null,
-    _onStateChange: [],
+    get currentTrackKey() { return this._activeTrackKey || this._desiredTrackKey; },
 
     onChange(cb) {
       if (typeof cb === "function") this._onStateChange.push(cb);
@@ -211,13 +251,14 @@
           this.ctx = new AudioCtx();
 
           this.masterComp = this.ctx.createDynamicsCompressor();
-          this.masterComp.threshold.setValueAtTime(-13, this.ctx.currentTime);
+          this.masterComp.threshold.setValueAtTime(-12, this.ctx.currentTime);
           this.masterComp.knee.setValueAtTime(18, this.ctx.currentTime);
-          this.masterComp.ratio.setValueAtTime(4, this.ctx.currentTime);
+          this.masterComp.ratio.setValueAtTime(3.5, this.ctx.currentTime);
           this.masterComp.attack.setValueAtTime(0.004, this.ctx.currentTime);
           this.masterComp.release.setValueAtTime(0.18, this.ctx.currentTime);
           this.masterComp.connect(this.ctx.destination);
 
+          // 混响仅服务于合成音效总线，保持原创 MP3 母带清晰度与空间感原汁原味
           this.convolver = this.ctx.createConvolver();
           this.convolver.buffer = createHallReverbBuffer(this.ctx, 2.3, 2.7);
           const reverbReturn = this.ctx.createGain();
@@ -234,18 +275,14 @@
           this.sfxBus.connect(this.sfxReverbSend);
           this.sfxReverbSend.connect(this.convolver);
 
+          // BGM 独立总线（支持音量控制 + 事件自动闪避）
           this.bgmBus = this.ctx.createGain();
-          this.bgmBus.gain.value = prefs.bgmEnabled ? prefs.bgmVolume * 0.62 : 0;
+          this.bgmBus.gain.value = prefs.bgmEnabled ? prefs.bgmVolume : 0;
           this.bgmDuckGain = this.ctx.createGain();
           this.bgmDuckGain.gain.value = 1.0;
 
           this.bgmBus.connect(this.bgmDuckGain);
           this.bgmDuckGain.connect(this.masterComp);
-
-          this.bgmReverbSend = this.ctx.createGain();
-          this.bgmReverbSend.gain.value = 0.45;
-          this.bgmDuckGain.connect(this.bgmReverbSend);
-          this.bgmReverbSend.connect(this.convolver);
 
           this.noise = createNoiseBuffers(this.ctx);
           this.curves = {
@@ -261,8 +298,8 @@
       if (this.ctx && this.ctx.state === "suspended") {
         try {
           this.ctx.resume().then(() => {
-            if (prefs.bgmEnabled && (this._bgmPendingStart || !this._bgmRunning)) {
-              this.startBgm();
+            if (prefs.bgmEnabled && (this._bgmPendingStart || !this._activeTrackKey)) {
+              this.setBgmTrack(this._desiredTrackKey, { fadeSec: 1.0 });
             }
           }).catch(() => {});
         } catch (e) {}
@@ -270,15 +307,273 @@
       return Boolean(this.ctx);
     },
 
+    _ensureDeck(trackKey) {
+      if (this._decks[trackKey]) return this._decks[trackKey];
+      const meta = BGM_TRACKS[trackKey];
+      if (!meta || !this.ctx || !global.Audio) return null;
+
+      const audio = new global.Audio(meta.url);
+      audio.loop = Boolean(meta.loop);
+      audio.preload = "auto";
+      audio.crossOrigin = "anonymous";
+
+      const gain = this.ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+      gain.connect(this.bgmBus);
+
+      let source = null;
+      try {
+        source = this.ctx.createMediaElementSource(audio);
+        source.connect(gain);
+      } catch (e) {
+        // 极端环境回退：直接控制 HTMLAudioElement 音量
+        audio.volume = 0;
+      }
+
+      const deck = { key: trackKey, meta, audio, source, gain, fadeTimer: null };
+      audio.addEventListener("ended", () => {
+        if (!meta.loop && this._activeTrackKey === trackKey) {
+          this._bgmRunning = false;
+          this._notify();
+        }
+      });
+
+      this._decks[trackKey] = deck;
+      return deck;
+    },
+
     unlockAndAutoStartBgm() {
       this.init();
-      if (prefs.bgmEnabled && !this._bgmRunning) {
-        if (this.ctx && this.ctx.state === "running") {
-          this.startBgm();
-        } else {
-          this._bgmPendingStart = true;
+      if (!prefs.bgmEnabled) return;
+      if (this.ctx && this.ctx.state === "running") {
+        if (!this._activeTrackKey || this._bgmPendingStart) {
+          this.setBgmTrack(this._desiredTrackKey, { fadeSec: 1.0 });
+        }
+      } else {
+        this._bgmPendingStart = true;
+      }
+    },
+
+    /**
+     * 核心切歌方法：严格单曲激活 + 平滑交叉淡化（Crossfade）
+     * - 任何时刻只有一个目标曲目处于活跃淡入/播放状态
+     * - 其余全部音轨立即平滑淡出并在淡出结束后强制 pause() + 归零，杜绝双曲重叠
+     */
+    setBgmTrack(trackKey, opts = {}) {
+      const meta = BGM_TRACKS[trackKey];
+      if (!meta) return;
+      const forceRestart = Boolean(opts.forceRestart);
+      const fadeSec = typeof opts.fadeSec === "number" ? Math.max(0.05, opts.fadeSec) : DEFAULT_CROSSFADE_SEC;
+
+      this._desiredTrackKey = trackKey;
+
+      if (!prefs.bgmEnabled) {
+        this._pauseAllDecksImmediate();
+        this._activeTrackKey = null;
+        this._bgmRunning = false;
+        this._notify();
+        return;
+      }
+
+      if (!this.init()) return;
+      if (this.ctx.state !== "running") {
+        this._bgmPendingStart = true;
+        this._notify();
+        return;
+      }
+
+      // 已经在当前曲目上（循环曲正在播放，或单次曲 Echoes of Life 已在本局结算触发过）则不重复触发
+      if (this._activeTrackKey === trackKey && !forceRestart) {
+        const existing = this._decks[trackKey];
+        if (!meta.loop) {
+          // 结算专属单次播放曲：已经播放或播放完毕则保持现状，不循环重播
+          return;
+        }
+        if (existing && !existing.audio.paused) {
+          return;
         }
       }
+
+      const seq = ++this._transitionSeq;
+      const now = this.ctx.currentTime;
+      const prevActive = this._activeTrackKey;
+      this._activeTrackKey = trackKey;
+      this._bgmPendingStart = false;
+
+      // 1. 将所有非目标音轨平滑淡出并在结束后严格暂停归零
+      for (const k of Object.keys(this._decks)) {
+        if (k === trackKey) continue;
+        const other = this._decks[k];
+        if (!other) continue;
+        if (other.fadeTimer) {
+          clearTimeout(other.fadeTimer);
+          other.fadeTimer = null;
+        }
+        if (!other.audio.paused) {
+          if (other.source) {
+            const cur = Math.max(0.0001, other.gain.gain.value);
+            other.gain.gain.cancelScheduledValues(now);
+            other.gain.gain.setValueAtTime(cur, now);
+            other.gain.gain.linearRampToValueAtTime(0.0001, now + fadeSec);
+          } else {
+            other.audio.volume = 0;
+          }
+          other.fadeTimer = setTimeout(() => {
+            other.fadeTimer = null;
+            if (this._activeTrackKey !== k) {
+              try {
+                other.audio.pause();
+                other.audio.currentTime = 0;
+                if (other.source && this.ctx) {
+                  other.gain.gain.cancelScheduledValues(this.ctx.currentTime);
+                  other.gain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+                }
+              } catch (e) {}
+            }
+          }, Math.round((fadeSec + 0.08) * 1000));
+        } else {
+          try { other.audio.currentTime = 0; } catch (e) {}
+        }
+      }
+
+      // 2. 启动并平滑淡入目标音轨
+      const target = this._ensureDeck(trackKey);
+      if (!target) return;
+
+      if (target.fadeTimer) {
+        clearTimeout(target.fadeTimer);
+        target.fadeTimer = null;
+      }
+
+      target.audio.loop = Boolean(meta.loop);
+      if (forceRestart || target.audio.paused || target.audio.ended || prevActive !== trackKey) {
+        try { target.audio.currentTime = 0; } catch (e) {}
+      }
+
+      // 首次从静音开始使用稍柔和淡入，切歌使用完整交叉淡化时长
+      const inFade = prevActive ? fadeSec : Math.min(fadeSec, 1.0);
+      if (target.source) {
+        const startVal = (prevActive === trackKey && !target.audio.paused && !forceRestart)
+          ? Math.max(0.0001, target.gain.gain.value)
+          : 0.0001;
+        target.gain.gain.cancelScheduledValues(now);
+        target.gain.gain.setValueAtTime(startVal, now);
+        target.gain.gain.linearRampToValueAtTime(1.0, now + inFade);
+      } else {
+        target.audio.volume = prefs.bgmVolume;
+      }
+
+      try {
+        const playPromise = target.audio.play();
+        this._bgmRunning = true;
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(() => {
+            if (this._transitionSeq === seq) {
+              this._bgmRunning = false;
+              this._bgmPendingStart = true;
+              this._activeTrackKey = null;
+              this._notify();
+            }
+          });
+        }
+      } catch (e) {
+        this._bgmRunning = false;
+        this._bgmPendingStart = true;
+      }
+
+      this._notify();
+    },
+
+    /**
+     * 权威场景音乐判定器（严格优先级）：
+     * 1) 结算条件 / 结算界面（snap.status === "ended" || viewName === "gameover" || snap.game?.winType）
+     *    → 直接播放 Echoes of Life（单次），即使同时满足 ≤4 人或食物链崩溃也直接跳过 Natural Selection / Predatory Pulse！
+     * 2) 主界面 / 等待区（!snap || viewName === "lobby" || viewName === "waiting" || snap.status === "waiting"）
+     *    → The River of Life（循环）
+     * 3) 对局进行中（snap.status === "playing" && snap.game）：
+     *    - 场上存活玩家 ≤ 4，或已发生食物链崩溃（carnivoreCollapseRound != null || herbivoreCollapseRound != null）
+     *      → Predatory Pulse（循环）
+     *    - 否则 → Natural Selection（循环）
+     */
+    resolveTrackForState(snap, viewName = "lobby") {
+      if (viewName === "gameover" || snap?.status === "ended" || snap?.game?.winType) {
+        return "echoes";
+      }
+      if (!snap || viewName === "lobby" || viewName === "waiting" || snap.status === "waiting") {
+        return "river";
+      }
+      if (snap.status === "playing" && snap.game) {
+        const players = Array.isArray(snap.game.players) ? snap.game.players : [];
+        const aliveCount = players.filter(p => p.alive).length;
+        const hasCollapse = (snap.game.carnivoreCollapseRound !== null && snap.game.carnivoreCollapseRound !== undefined)
+          || (snap.game.herbivoreCollapseRound !== null && snap.game.herbivoreCollapseRound !== undefined);
+        if ((players.length > 0 && aliveCount <= 4) || hasCollapse) {
+          return "predatory";
+        }
+        return "natural";
+      }
+      return "river";
+    },
+
+    syncBgmForGameState(snap, viewName = "lobby") {
+      const nextTrack = this.resolveTrackForState(snap, viewName);
+      // 从非结算切入结算时，确保 Echoes of Life 从头单次播放
+      const enteringGameOver = (nextTrack === "echoes" && this._activeTrackKey !== "echoes");
+      this.setBgmTrack(nextTrack, { forceRestart: enteringGameOver });
+      return nextTrack;
+    },
+
+    _pauseAllDecksImmediate() {
+      for (const k of Object.keys(this._decks)) {
+        const d = this._decks[k];
+        if (!d) continue;
+        if (d.fadeTimer) { clearTimeout(d.fadeTimer); d.fadeTimer = null; }
+        try {
+          d.audio.pause();
+          if (d.source && this.ctx) {
+            d.gain.gain.cancelScheduledValues(this.ctx.currentTime);
+            d.gain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+          }
+        } catch (e) {}
+      }
+    },
+
+    startBgm() {
+      if (!prefs.bgmEnabled) return;
+      this.setBgmTrack(this._desiredTrackKey || "river", { fadeSec: 1.0 });
+    },
+
+    stopBgm() {
+      this._bgmPendingStart = false;
+      this._bgmRunning = false;
+      this._activeTrackKey = null;
+      this._transitionSeq++;
+      const fadeOutSec = 0.45;
+      if (this.ctx) {
+        const now = this.ctx.currentTime;
+        for (const k of Object.keys(this._decks)) {
+          const d = this._decks[k];
+          if (!d) continue;
+          if (d.fadeTimer) { clearTimeout(d.fadeTimer); d.fadeTimer = null; }
+          if (!d.audio.paused) {
+            if (d.source) {
+              const cur = Math.max(0.0001, d.gain.gain.value);
+              d.gain.gain.cancelScheduledValues(now);
+              d.gain.gain.setValueAtTime(cur, now);
+              d.gain.gain.linearRampToValueAtTime(0.0001, now + fadeOutSec);
+            }
+            d.fadeTimer = setTimeout(() => {
+              d.fadeTimer = null;
+              if (!prefs.bgmEnabled || this._activeTrackKey !== k) {
+                try { d.audio.pause(); } catch (e) {}
+              }
+            }, Math.round((fadeOutSec + 0.06) * 1000));
+          }
+        }
+      } else {
+        this._pauseAllDecksImmediate();
+      }
+      this._notify();
     },
 
     setSfxEnabled(flag) {
@@ -306,7 +601,11 @@
       savePrefs(prefs);
       if (prefs.bgmEnabled) {
         this.init();
-        this.startBgm();
+        if (this.bgmBus && this.ctx) {
+          this.bgmBus.gain.cancelScheduledValues(this.ctx.currentTime);
+          this.bgmBus.gain.setTargetAtTime(prefs.bgmVolume, this.ctx.currentTime, 0.04);
+        }
+        this.setBgmTrack(this._desiredTrackKey || "river", { fadeSec: 0.9 });
       } else {
         this.stopBgm();
       }
@@ -317,7 +616,11 @@
       prefs.bgmVolume = Math.max(0, Math.min(1, Number(vol) || 0));
       savePrefs(prefs);
       if (this.bgmBus && this.ctx && prefs.bgmEnabled) {
-        this.bgmBus.gain.setTargetAtTime(prefs.bgmVolume * 0.62, this.ctx.currentTime, 0.05);
+        this.bgmBus.gain.setTargetAtTime(prefs.bgmVolume, this.ctx.currentTime, 0.05);
+      }
+      for (const k of Object.keys(this._decks)) {
+        const d = this._decks[k];
+        if (d && !d.source) d.audio.volume = prefs.bgmVolume;
       }
       this._notify();
     },
@@ -327,7 +630,7 @@
       if (!this.bgmDuckGain || !this.ctx || !this._bgmRunning) return;
       const now = this.ctx.currentTime;
       this.bgmDuckGain.gain.cancelScheduledValues(now);
-      this.bgmDuckGain.gain.setTargetAtTime(Math.max(0.15, 1 - amount), now, 0.04);
+      this.bgmDuckGain.gain.setTargetAtTime(Math.max(0.18, 1 - amount), now, 0.04);
       clearTimeout(this._duckReleaseTimer);
       this._duckReleaseTimer = setTimeout(() => {
         if (this.bgmDuckGain && this.ctx) {
@@ -337,7 +640,7 @@
     },
 
     // ========================================================================
-    // 底层合成原语（供技能、地质事件与管弦乐 BGM 共享）
+    // 底层合成原语（供 23 技能与 14 地质事件音效共享）
     // ========================================================================
     _tone({
       type = "sine", freq = 440, freqEnd = null, start = 0, dur = 0.25,
@@ -516,7 +819,6 @@
       }
 
       if (type === "click") {
-        // 博物学黄铜木质清脆按键声
         this._tone({ type: "triangle", freq: 680, freqEnd: 460, start: now, dur: 0.055, gain: 0.09, attack: 0.002 });
         this._noise({ color: "white", start: now, dur: 0.025, gain: 0.045, filterType: "bandpass", filterFreq: 2600, filterQ: 2.5 });
       } else if (type === "chat") {
@@ -531,13 +833,11 @@
         this.playSkill("photosynthesis");
       } else if (type === "death") {
         this.duckBgm(0.35, 1.0);
-        // 物种灭绝：庄严肃穆的低音大提琴与深钟丧音
         this._tone({ type: "sawtooth", freq: hz("D2"), freqEnd: hz("C#2"), start: now, dur: 1.35, gain: 0.22, attack: 0.04, filterType: "lowpass", filterFreq: 380, filterFreqEnd: 140 });
         this._fmBell({ freq: hz("A2"), modRatio: 1.414, modIndex: 130, start: now, dur: 1.5, gain: 0.16, attack: 0.01 });
         this._noise({ color: "brown", start: now + 0.08, dur: 1.2, gain: 0.16, attack: 0.15, filterType: "lowpass", filterFreq: 420, filterFreqEnd: 110 });
       } else if (type === "win") {
-        this.duckBgm(0.55, 2.2);
-        // 进化凯旋宏大交响号角
+        this.duckBgm(0.45, 2.0);
         const chords = [
           { t: 0.0, notes: ["D4", "A4", "D5", "F#5"], dur: 0.45 },
           { t: 0.38, notes: ["G4", "B4", "D5", "G5"], dur: 0.45 },
@@ -577,7 +877,6 @@
       }
     },
 
-    // 根据后端广播的 lastAction 智能路由到最精确的技能音效
     playActionEvent(act, game) {
       if (!act) return;
       if (act.sfx && this._skillSynth[act.sfx]) {
@@ -615,7 +914,6 @@
     },
 
     _skillSynth: {
-      // 1. 光合作用（光明感 · 晨曦竖琴与晶体光辉）
       photosynthesis(now) {
         const notes = ["D5", "F#5", "A5", "C#6", "E6", "A6"];
         notes.forEach((n, i) => {
@@ -623,29 +921,23 @@
           this._tone({ type: "triangle", freq: hz(n), start: t, dur: 0.65, gain: 0.11, attack: 0.006, pan: -0.45 + i * 0.18 });
           this._fmBell({ freq: hz(n), modRatio: 3, modIndex: 35, start: t, dur: 0.55, gain: 0.06, pan: 0.45 - i * 0.18 });
         });
-        // 温暖阳光呼吸铺底
         ["D4", "A4", "F#5"].forEach(n => {
           this._tone({ type: "sine", freq: hz(n), start: now, dur: 0.95, gain: 0.065, attack: 0.14 });
         });
       },
 
-      // 2. 捕食（残酷感 · 猛兽低吼扑杀 + 骨骼撕咬爆裂重击）
       predation(now) {
         this.duckBgm(0.32, 0.7);
-        // 猛兽扑击低吼（失真锯齿波 + 共振带通扫描）
         this._tone({
           type: "sawtooth", freq: 155, freqEnd: 58, start: now, dur: 0.26,
           gain: 0.24, attack: 0.012, distort: "brutal",
           filterType: "bandpass", filterFreq: 680, filterFreqEnd: 210, filterQ: 2.2
         });
-        // 重击胸腔低频冲击
         this._subImpact(now + 0.04, 130, 34, 0.34, 0.42);
-        // 撕裂肉骨的高频爆裂噪音
         this._noise({
           color: "white", start: now + 0.045, dur: 0.16, gain: 0.3,
           attack: 0.002, filterType: "bandpass", filterFreq: 1950, filterFreqEnd: 520, filterQ: 1.4, distort: "brutal"
         });
-        // 二次咬合骨骼脆裂
         this._noise({
           color: "white", start: now + 0.14, dur: 0.09, gain: 0.24,
           attack: 0.002, filterType: "highpass", filterFreq: 1600, filterQ: 1.8
@@ -653,17 +945,14 @@
         this._tone({ type: "square", freq: 310, freqEnd: 92, start: now + 0.13, dur: 0.11, gain: 0.14, attack: 0.003, filterType: "lowpass", filterFreq: 950 });
       },
 
-      // 2b. 寄生捕食（湿黏吸血汲取）
       parasite_feed(now) {
         this._tone({ type: "sawtooth", freq: 240, freqEnd: 98, start: now, dur: 0.38, gain: 0.15, attack: 0.02, filterType: "bandpass", filterFreq: 900, filterFreqEnd: 260, filterQ: 4.5 });
         this._noise({ color: "pink", start: now + 0.04, dur: 0.32, gain: 0.2, attack: 0.02, filterType: "bandpass", filterFreq: 1400, filterFreqEnd: 480, filterQ: 3.8 });
-        // 汲取脉动
         for (let i = 0; i < 3; i++) {
           this._tone({ type: "sine", freq: 110 + i * 28, freqEnd: 75, start: now + i * 0.11, dur: 0.12, gain: 0.16, attack: 0.01 });
         }
       },
 
-      // 3. 防御（沉稳硬质角质/盾牌格挡反震）
       defend(now) {
         this._subImpact(now, 140, 58, 0.22, 0.28);
         this._fmBell({ freq: 420, modRatio: 2.76, modIndex: 220, start: now, dur: 0.42, gain: 0.19, attack: 0.003 });
@@ -671,42 +960,32 @@
         this._noise({ color: "white", start: now, dur: 0.07, gain: 0.18, attack: 0.002, filterType: "bandpass", filterFreq: 2800, filterQ: 2.0 });
       },
 
-      // 4. 种间竞争（残酷角力 · 骨骰急促翻滚 → 犄角金属爆裂撞击 + 不协和短号）
       competition(now) {
         this.duckBgm(0.3, 0.85);
-        // 5 声清脆骨骰快速滚动碰撞
         const clicks = [0, 0.055, 0.105, 0.15, 0.195];
         clicks.forEach((dt, i) => {
           const f = 980 + (i % 3) * 260 + Math.random() * 140;
           this._tone({ type: "triangle", freq: f, freqEnd: f * 0.65, start: now + dt, dur: 0.04, gain: 0.13, attack: 0.002, pan: (i % 2 ? 0.35 : -0.35) });
           this._noise({ color: "white", start: now + dt, dur: 0.028, gain: 0.09, filterType: "bandpass", filterFreq: 2400 + i * 250, filterQ: 3 });
         });
-        // 胜负对撞残酷冲击
         const hit = now + 0.27;
         this._subImpact(hit, 125, 36, 0.42, 0.4);
         this._noise({ color: "white", start: hit, dur: 0.2, gain: 0.28, attack: 0.002, filterType: "bandpass", filterFreq: 1450, filterFreqEnd: 380, filterQ: 1.5, distort: "brutal" });
-        // 紧张小二度铜管短刺（残酷竞争张力）
         this._tone({ type: "sawtooth", freq: hz("D3"), start: hit, dur: 0.42, gain: 0.14, attack: 0.015, filterType: "lowpass", filterFreq: 1600, filterFreqEnd: 420, pan: -0.3 });
         this._tone({ type: "sawtooth", freq: hz("Eb3"), start: hit + 0.01, dur: 0.42, gain: 0.14, attack: 0.015, filterType: "lowpass", filterFreq: 1600, filterFreqEnd: 420, pan: 0.3 });
       },
 
-      // 5. 拟寄生（昆虫振翅 + 锐利产卵管穿刺 + 暗伏脉动）
       parasitoid(now) {
-        // 高频昆虫翅振
         for (let i = 0; i < 6; i++) {
           this._tone({ type: "sawtooth", freq: 720 + (i % 2) * 110, start: now + i * 0.032, dur: 0.04, gain: 0.075, attack: 0.003, filterType: "bandpass", filterFreq: 1900, filterQ: 3.5 });
         }
-        // 锐利穿刺针击
         const sting = now + 0.19;
         this._tone({ type: "sawtooth", freq: 1850, freqEnd: 290, start: sting, dur: 0.14, gain: 0.2, attack: 0.002, distort: "soft" });
         this._noise({ color: "white", start: sting, dur: 0.06, gain: 0.18, filterType: "highpass", filterFreq: 3200 });
-        // 潜伏低频蠕动
         this._tone({ type: "triangle", freq: 92, freqEnd: 64, start: sting + 0.04, dur: 0.48, gain: 0.18, attack: 0.03, filterType: "lowpass", filterFreq: 320 });
       },
 
-      // 6. 竞争释放（光明舒展 · 生态位敞开的明亮五度号角与晨露琶音）
       competitive_release(now) {
-        // 温暖五度铜管舒展
         ["G3", "D4", "G4", "B4"].forEach((n, i) => {
           this._tone({
             type: i < 2 ? "sawtooth" : "triangle", freq: hz(n), start: now, dur: 0.85,
@@ -719,15 +998,12 @@
         });
       },
 
-      // 7. 孵化羊膜卵（破壳三连脆响 → 金色光明新生大七和弦）
       hatch_egg(now) {
         this.duckBgm(0.25, 0.9);
-        // 三声清脆蛋壳裂纹
         [0, 0.11, 0.21].forEach((dt, i) => {
           this._noise({ color: "white", start: now + dt, dur: 0.032, gain: 0.22 + i * 0.04, attack: 0.001, filterType: "bandpass", filterFreq: 2600 + i * 500, filterQ: 2.8 });
           this._tone({ type: "triangle", freq: 900 + i * 240, freqEnd: 320, start: now + dt, dur: 0.035, gain: 0.12, attack: 0.001 });
         });
-        // 破壳刹那金色光辉绽放
         const bloom = now + 0.30;
         const chord = ["C5", "E5", "G5", "B5", "D6", "G6"];
         chord.forEach((n, i) => {
@@ -738,7 +1014,6 @@
         });
       },
 
-      // 8. 兼性互利共生（双声部马林巴/木管交织和谐共鸣）
       symbiosis_facultative(now) {
         const leftNotes = ["F4", "A4", "C5", "F5"];
         const rightNotes = ["C5", "E5", "G5", "A5"];
@@ -750,14 +1025,11 @@
         });
       },
 
-      // 9. 专性互利共生（神圣金钟 + 宏大八度誓约共鸣）
       symbiosis_obligate(now) {
         this.duckBgm(0.32, 1.1);
-        // 圣殿金钟重击共鸣
         this._fmBell({ freq: hz("D4"), modRatio: 2.0, modIndex: 110, start: now, dur: 1.45, gain: 0.18, pan: -0.25 });
         this._fmBell({ freq: hz("A4"), modRatio: 2.0, modIndex: 95, start: now + 0.06, dur: 1.4, gain: 0.16, pan: 0.25 });
         this._fmBell({ freq: hz("D5"), modRatio: 3.0, modIndex: 65, start: now + 0.14, dur: 1.35, gain: 0.12 });
-        // 庄严丝绒弦乐誓约铺底
         ["D3", "A3", "F#4", "D5"].forEach((n, i) => {
           this._tone({
             type: "triangle", freq: hz(n), start: now + 0.1, dur: 1.35, gain: 0.09,
@@ -766,19 +1038,15 @@
         });
       },
 
-      // 10. 似然竞争（祸水东引 · 弹射鞭裂 + 迅猛冷酷追击刺击）
       apparent_competition(now) {
-        // 鞭裂转嫁弹射
         this._tone({ type: "sawtooth", freq: 380, freqEnd: 1450, start: now, dur: 0.11, gain: 0.15, attack: 0.004, filterType: "bandpass", filterFreq: 1400, filterQ: 2.4 });
         this._noise({ color: "white", start: now + 0.09, dur: 0.09, gain: 0.25, attack: 0.002, filterType: "highpass", filterFreq: 2200, distort: "soft" });
-        // 落点残酷刺击
         const hit = now + 0.16;
         this._subImpact(hit, 118, 40, 0.28, 0.34);
         this._tone({ type: "sawtooth", freq: hz("F#3"), freqEnd: hz("F3"), start: hit, dur: 0.26, gain: 0.18, attack: 0.005, distort: "brutal", filterType: "lowpass", filterFreq: 1300 });
         this._tone({ type: "sawtooth", freq: hz("G3"), freqEnd: hz("F#3"), start: hit + 0.01, dur: 0.25, gain: 0.14, attack: 0.005, filterType: "lowpass", filterFreq: 1500 });
       },
 
-      // 11. 飞行闪避（羽翼三连振风 + 凌空清越哨音）
       bird_fly(now) {
         [0, 0.11, 0.22].forEach((dt, i) => {
           this._noise({
@@ -791,12 +1059,9 @@
         this._tone({ type: "triangle", freq: 1380, freqEnd: 2480, start: now + 0.16, dur: 0.32, gain: 0.06, attack: 0.04 });
       },
 
-      // 12. 繁殖（温暖双搏生命心跳 + 明亮五声生机星辉）
       reproduce(now) {
-        // 两次温暖心跳
         this._subImpact(now, 88, 42, 0.18, 0.32);
         this._subImpact(now + 0.17, 98, 44, 0.22, 0.28);
-        // 生命繁茂五声琶音（光明感）
         const notes = ["G4", "A4", "B4", "D5", "E5", "G5", "B5"];
         notes.forEach((n, i) => {
           const t = now + 0.24 + i * 0.058;
@@ -805,52 +1070,40 @@
         });
       },
 
-      // 13. 迁徙（海风呼啸 + 辽阔远行圆号）
       migrate(now) {
-        // 海面长风扫过
         this._noise({
           color: "pink", start: now, dur: 0.85, gain: 0.22, attack: 0.12,
           filterType: "bandpass", filterFreq: 380, filterFreqEnd: 1450, filterQ: 1.6
         });
-        // 远航圆号五度呼唤
         this._tone({ type: "sawtooth", freq: hz("D4"), start: now + 0.08, dur: 0.34, gain: 0.12, attack: 0.05, filterType: "lowpass", filterFreq: 1100, filterFreqEnd: 1700, pan: -0.25 });
         this._tone({ type: "sawtooth", freq: hz("A4"), start: now + 0.32, dur: 0.58, gain: 0.13, attack: 0.06, filterType: "lowpass", filterFreq: 1300, filterFreqEnd: 1950, pan: 0.25 });
         this._tone({ type: "triangle", freq: hz("D5"), start: now + 0.45, dur: 0.5, gain: 0.08, attack: 0.08 });
       },
 
-      // 14. 根系扩张（地底轰鸣 + 木质根须穿刺 + 汲取养分）
       root_expansion(now) {
         this._noise({ color: "brown", start: now, dur: 0.45, gain: 0.3, attack: 0.03, filterType: "lowpass", filterFreq: 260, filterFreqEnd: 95 });
-        // 木质根须爆裂穿刺
         [0.08, 0.16, 0.23].forEach((dt, i) => {
           this._noise({ color: "white", start: now + dt, dur: 0.055, gain: 0.2, attack: 0.002, filterType: "bandpass", filterFreq: 780 + i * 320, filterQ: 3.2, distort: "soft" });
           this._tone({ type: "sawtooth", freq: 180 + i * 55, freqEnd: 82, start: now + dt, dur: 0.09, gain: 0.14, attack: 0.003, filterType: "lowpass", filterFreq: 680 });
         });
-        // 养分回流滋养上扬
         this._tone({ type: "triangle", freq: 240, freqEnd: 587, start: now + 0.28, dur: 0.38, gain: 0.12, attack: 0.04, filterType: "bandpass", filterFreq: 900, filterQ: 1.5 });
       },
 
-      // 15. 释放毒素（毒雾高压喷射 + 酸液沸腾气泡 + 增四度毒刺）
       release_toxin(now) {
-        // 高压毒雾嘶鸣
         this._noise({
           color: "white", start: now, dur: 0.52, gain: 0.24, attack: 0.015,
           filterType: "bandpass", filterFreq: 3400, filterFreqEnd: 920, filterQ: 2.8
         });
-        // 腐蚀酸液气泡（随机跳频正弦）
         for (let i = 0; i < 6; i++) {
           const t = now + 0.05 + i * 0.065;
           const base = 280 + (i % 3) * 140;
           this._tone({ type: "sine", freq: base, freqEnd: base * 1.85, start: t, dur: 0.06, gain: 0.11, attack: 0.005, pan: -0.4 + i * 0.16 });
         }
-        // 危险增四度毒刺
         this._tone({ type: "sawtooth", freq: hz("F#4"), freqEnd: hz("C4"), start: now + 0.04, dur: 0.36, gain: 0.13, attack: 0.01, filterType: "bandpass", filterFreq: 1200, filterQ: 2.5 });
       },
 
-      // 16. 寄生特化（植物异变扭曲堕落为寄生虫）
       parasitic_spec(now) {
         this.duckBgm(0.4, 1.2);
-        // 原本明亮的植物和弦骤然向下弯音畸变
         ["D4", "F#4", "A4"].forEach((n, i) => {
           this._tone({
             type: "sawtooth", freq: hz(n), freqEnd: hz(n) * 0.58, start: now, dur: 0.95,
@@ -858,84 +1111,60 @@
             filterType: "lowpass", filterFreq: 2200, filterFreqEnd: 280, pan: -0.35 + i * 0.35
           });
         });
-        // 暗黑深渊脉动与虫群嘶鸣
         this._subImpact(now + 0.25, 95, 32, 0.75, 0.36);
         this._noise({ color: "pink", start: now + 0.15, dur: 0.8, gain: 0.2, attack: 0.08, filterType: "bandpass", filterFreq: 1800, filterFreqEnd: 420, filterQ: 4.5 });
       },
 
-      // 17. 食肉者（残酷捕虫草 · 锯齿巨夹猛然咬合 + 酸液嘶响）
       carnivore_plant(now) {
         this.duckBgm(0.32, 0.75);
-        // 藤蔓鞭甩
         this._noise({ color: "pink", start: now, dur: 0.11, gain: 0.18, attack: 0.01, filterType: "bandpass", filterFreq: 700, filterFreqEnd: 2400, filterQ: 2 });
-        // 捕虫夹重型锯齿咬合（高冲击力）
         const snap = now + 0.1;
         this._subImpact(snap, 145, 36, 0.32, 0.4);
         this._noise({ color: "white", start: snap, dur: 0.14, gain: 0.32, attack: 0.002, filterType: "bandpass", filterFreq: 1650, filterFreqEnd: 450, filterQ: 1.6, distort: "harsh" });
         this._tone({ type: "sawtooth", freq: 220, freqEnd: 62, start: snap, dur: 0.24, gain: 0.22, attack: 0.003, distort: "brutal", filterType: "lowpass", filterFreq: 920 });
-        // 消化酸液嘶鸣余韵
         this._noise({ color: "white", start: snap + 0.12, dur: 0.34, gain: 0.14, attack: 0.02, filterType: "highpass", filterFreq: 2600 });
       },
 
-      // 18. 绝地反击（惨烈不屈 · 冲击波爆鸣 + 咆哮铜管 + 双重重击反杀）
       desperate_counter(now) {
         this.duckBgm(0.42, 0.95);
-        // 第一击：迎面爆裂反击
         this._subImpact(now, 150, 34, 0.42, 0.46);
         this._noise({ color: "white", start: now, dur: 0.22, gain: 0.34, attack: 0.002, filterType: "bandpass", filterFreq: 1900, filterFreqEnd: 420, filterQ: 1.3, distort: "harsh" });
-        // 金属冲击波锐鸣
         this._fmBell({ freq: 520, modRatio: 2.38, modIndex: 320, start: now, dur: 0.48, gain: 0.18, attack: 0.002 });
-        // 不屈战号五度咆哮
         this._tone({ type: "sawtooth", freq: hz("A3"), start: now + 0.05, dur: 0.55, gain: 0.17, attack: 0.02, distort: "soft", filterType: "lowpass", filterFreq: 1850, filterFreqEnd: 650, pan: -0.3 });
         this._tone({ type: "sawtooth", freq: hz("E4"), start: now + 0.07, dur: 0.55, gain: 0.16, attack: 0.02, distort: "soft", filterType: "lowpass", filterFreq: 2100, filterFreqEnd: 750, pan: 0.3 });
-        // 第二击：惨烈反制余震
         this._subImpact(now + 0.2, 110, 30, 0.38, 0.38);
       },
 
-      // 19. 心理战（双耳失谐精神震慑波 + 空灵威压低脉动）
       psych_war(now) {
         this.duckBgm(0.3, 0.9);
-        // 双耳微差失谐震荡（营造强烈心理压迫与眩晕感）
         this._tone({ type: "sine", freq: 392, freqEnd: 370, start: now, dur: 0.85, gain: 0.16, attack: 0.04, pan: -0.6 });
         this._tone({ type: "sine", freq: 400, freqEnd: 379, start: now, dur: 0.85, gain: 0.16, attack: 0.04, pan: 0.6 });
-        // 水晶钵神秘脉冲泛音
         this._fmBell({ freq: 784, modRatio: 1.5, modIndex: 90, start: now + 0.06, dur: 0.75, gain: 0.11 });
-        // 低频震慑心跳
         this._tone({ type: "triangle", freq: 72, freqEnd: 46, start: now, dur: 0.78, gain: 0.24, attack: 0.05, filterType: "lowpass", filterFreq: 220 });
       },
 
-      // 20. 天然驱虫剂（草本清冽喷雾 + 辛辣铃响退散）
       natural_repellent(now) {
-        // 高频草本雾气喷射
         this._noise({
           color: "white", start: now, dur: 0.32, gain: 0.24, attack: 0.008,
           filterType: "bandpass", filterFreq: 4200, filterFreqEnd: 1800, filterQ: 2.2
         });
-        // 清脆辛辣驱散高音
         ["E5", "B5", "F#6"].forEach((n, i) => {
           this._fmBell({ freq: hz(n), modRatio: 2.5, modIndex: 65, start: now + i * 0.045, dur: 0.36, gain: 0.09, pan: -0.3 + i * 0.3 });
         });
       },
 
-      // 21. 自我清洁（清泉水花 + 晶莹气泡涟漪 + 纯净光明风铃）
       self_clean(now) {
-        // 轻快水花滤波噪音
         this._noise({ color: "pink", start: now, dur: 0.26, gain: 0.16, attack: 0.015, filterType: "bandpass", filterFreq: 1600, filterFreqEnd: 3600, filterQ: 2.5 });
-        // 5 颗跃动清澈气泡音
         [520, 680, 860, 1080, 1340].forEach((f, i) => {
           this._tone({ type: "sine", freq: f, freqEnd: f * 1.48, start: now + 0.03 + i * 0.055, dur: 0.085, gain: 0.1, attack: 0.004, pan: -0.4 + i * 0.2 });
         });
-        // 洁净五度微光
         this._fmBell({ freq: hz("A5"), modRatio: 2, modIndex: 25, start: now + 0.24, dur: 0.55, gain: 0.085 });
         this._fmBell({ freq: hz("E6"), modRatio: 2, modIndex: 20, start: now + 0.30, dur: 0.55, gain: 0.075 });
       },
 
-      // 22. 免疫防御（圣光净化波 + 金色三和弦彻底肃清）
       immune_clear(now) {
         this.duckBgm(0.32, 0.95);
-        // 净化扫频光波
         this._noise({ color: "pink", start: now, dur: 0.55, gain: 0.18, attack: 0.03, filterType: "bandpass", filterFreq: 480, filterFreqEnd: 4600, filterQ: 2.6 });
-        // 璀璨大调圣光和弦
         ["D5", "F#5", "A5", "D6", "A6"].forEach((n, i) => {
           this._fmBell({ freq: hz(n), modRatio: 2, modIndex: 40, start: now + 0.08 + i * 0.055, dur: 0.95, gain: 0.11, pan: -0.4 + i * 0.2 });
         });
@@ -944,16 +1173,13 @@
         });
       },
 
-      // 23. 宿主转换（潜行相位滑移 + 诡异湿黏重新吸附）
       host_switch(now) {
         this._tone({ type: "sine", freq: 420, freqEnd: 160, start: now, dur: 0.22, gain: 0.15, attack: 0.015, pan: -0.5 });
         this._tone({ type: "sine", freq: 170, freqEnd: 510, start: now + 0.2, dur: 0.24, gain: 0.15, attack: 0.015, pan: 0.5 });
         this._noise({ color: "pink", start: now + 0.05, dur: 0.36, gain: 0.16, attack: 0.03, filterType: "bandpass", filterFreq: 750, filterFreqEnd: 2100, filterQ: 3.5 });
-        // 终末吸附咔哒
         this._subImpact(now + 0.42, 130, 52, 0.16, 0.24);
       },
 
-      // 衍生技能：宿主继任（暗黑王冠交接）
       host_succession(now) {
         ["D3", "Ab3", "D4"].forEach((n, i) => {
           this._tone({ type: "sawtooth", freq: hz(n), start: now + i * 0.08, dur: 0.65, gain: 0.11, attack: 0.03, filterType: "lowpass", filterFreq: 1100 });
@@ -961,21 +1187,18 @@
         this._fmBell({ freq: hz("A4"), modRatio: 1.414, modIndex: 110, start: now + 0.22, dur: 0.7, gain: 0.12 });
       },
 
-      // 衍生技能：开局锁定终宿主
       host_lock(now) {
         this._fmBell({ freq: 660, modRatio: 1.5, modIndex: 80, start: now, dur: 0.25, gain: 0.1 });
         this._fmBell({ freq: 495, modRatio: 1.5, modIndex: 90, start: now + 0.16, dur: 0.35, gain: 0.12 });
         this._subImpact(now + 0.16, 100, 48, 0.22, 0.22);
       },
 
-      // 衍生天赋：软体动物贝壳抵御
       shell_block(now) {
         this._fmBell({ freq: 880, modRatio: 2.15, modIndex: 95, start: now, dur: 0.36, gain: 0.15, attack: 0.002 });
         this._fmBell({ freq: 1320, modRatio: 1.5, modIndex: 45, start: now + 0.02, dur: 0.32, gain: 0.1 });
         this._subImpact(now, 150, 72, 0.15, 0.2);
       },
 
-      // 衍生天赋：被子植物 25% 免伤
       angiosperm_evade(now) {
         this._noise({ color: "pink", start: now, dur: 0.24, gain: 0.14, attack: 0.01, filterType: "highpass", filterFreq: 2200 });
         ["E5", "G#5", "B5"].forEach((n, i) => {
@@ -983,7 +1206,6 @@
         });
       },
 
-      // 衍生天赋：环节动物钻地闪避
       annelid_evade(now) {
         this._noise({ color: "brown", start: now, dur: 0.24, gain: 0.22, attack: 0.01, filterType: "bandpass", filterFreq: 420, filterFreqEnd: 150, filterQ: 1.8 });
         this._tone({ type: "triangle", freq: 290, freqEnd: 110, start: now, dur: 0.18, gain: 0.12, attack: 0.005 });
@@ -1010,7 +1232,6 @@
       if (!this.init()) return;
       this.duckBgm(0.32, 1.1);
       const now = this.ctx.currentTime;
-      // 根据年代微调主音色（奥陶/志留/泥盆/石炭/二叠/三叠/侏罗/白垩/寒武）
       const roots = {
         "奥陶纪": "C4", "志留纪": "D4", "泥盆纪": "E4", "石炭纪": "F4",
         "二叠纪": "G4", "三叠纪": "A3", "侏罗纪": "Bb3", "白垩纪": "C4", "寒武纪": "D4"
@@ -1033,7 +1254,6 @@
       if (!this.init()) return;
       this.duckBgm(0.48, 1.5);
       const now = this.ctx.currentTime;
-      // 生物危害不协和警报低吼 + 传染沸泡嘶鸣
       this._subImpact(now, 96, 36, 0.6, 0.35);
       this._tone({ type: "sawtooth", freq: hz("Eb3"), freqEnd: hz("D3"), start: now, dur: 1.25, gain: 0.16, attack: 0.05, distort: "soft", filterType: "bandpass", filterFreq: 720, filterFreqEnd: 290, filterQ: 2.2, pan: -0.35 });
       this._tone({ type: "sawtooth", freq: hz("E3"), freqEnd: hz("Eb3"), start: now + 0.04, dur: 1.25, gain: 0.15, attack: 0.05, filterType: "bandpass", filterFreq: 860, filterFreqEnd: 340, filterQ: 2.2, pan: 0.35 });
@@ -1044,10 +1264,8 @@
     },
 
     _geoSynth: {
-      // 1. 紫色地球事件（异星紫雾遮天 + 日蚀圣咏低震）
       "紫色地球事件"(now) {
         this._subImpact(now, 86, 30, 1.1, 0.42);
-        // 诡异星云紫雾扫频铺底
         ["D3", "Ab3", "B3", "F4"].forEach((n, i) => {
           this._tone({
             type: "sawtooth", freq: hz(n), freqEnd: hz(n) * 0.96, start: now + 0.05, dur: 1.75,
@@ -1058,36 +1276,27 @@
         this._noise({ color: "pink", start: now, dur: 1.65, gain: 0.2, attack: 0.18, filterType: "bandpass", filterFreq: 950, filterFreqEnd: 280, filterQ: 2.0 });
       },
 
-      // 2. 休伦冰河期（极地狂风呼啸 + 巨型冰川炸裂 + 碎冰晶铃）
       "休伦冰河期"(now) {
-        // 极地暴风雪
         this._noise({ color: "pink", start: now, dur: 1.9, gain: 0.28, attack: 0.15, filterType: "bandpass", filterFreq: 680, filterFreqEnd: 2200, filterQ: 3.6 });
         this._noise({ color: "white", start: now + 0.1, dur: 1.75, gain: 0.16, attack: 0.2, filterType: "highpass", filterFreq: 3200 });
-        // 冰川开裂深沉巨响
         this._subImpact(now + 0.12, 110, 32, 0.95, 0.44);
-        // 晶莹冰晶炸裂高音
         ["C6", "F#6", "B6", "E6", "A6"].forEach((n, i) => {
           this._fmBell({ freq: hz(n), modRatio: 2.75, modIndex: 180, start: now + 0.16 + i * 0.11, dur: 0.85, gain: 0.09, pan: -0.5 + i * 0.25 });
         });
       },
 
-      // 3. 古新世始新世极热事件（烈日耀斑热浪轰鸣 + 焦土爆裂火星）
       "古新世始新世极热事件"(now) {
         this._subImpact(now, 105, 38, 0.9, 0.38);
-        // 酷热热浪失真扫频
         this._noise({ color: "brown", start: now, dur: 1.8, gain: 0.34, attack: 0.12, filterType: "bandpass", filterFreq: 340, filterFreqEnd: 1150, filterQ: 1.8, distort: "soft" });
         this._tone({ type: "sawtooth", freq: hz("E2"), freqEnd: hz("F2"), start: now + 0.06, dur: 1.65, gain: 0.16, attack: 0.18, distort: "soft", filterType: "lowpass", filterFreq: 850, filterFreqEnd: 320 });
-        // 干裂野火火星噼啪爆响
         for (let i = 0; i < 9; i++) {
           this._noise({ color: "white", start: now + 0.12 + i * 0.15 + Math.random() * 0.05, dur: 0.03, gain: 0.16, attack: 0.001, filterType: "highpass", filterFreq: 3600, pan: (Math.random() * 1.4 - 0.7) });
         }
       },
 
-      // 4. 寒武纪生命大爆发（史诗宏大黎明号角 + 生命绽放竖琴星瀑）
       "寒武纪生命大爆发"(now) {
         this._subImpact(now, 96, 40, 0.75, 0.36);
         this._subImpact(now + 0.52, 112, 44, 0.9, 0.38);
-        // 宏大管弦大九和弦铜管弦乐齐鸣
         ["D3", "A3", "D4", "F#4", "A4", "E5"].forEach((n, i) => {
           this._tone({
             type: i < 3 ? "sawtooth" : "triangle", freq: hz(n), start: now + 0.04, dur: 1.9,
@@ -1095,70 +1304,51 @@
             pan: -0.45 + i * 0.18
           });
         });
-        // 璀璨生命大爆发星瀑琶音
         ["D5", "F#5", "A5", "C#6", "D6", "F#6", "A6"].forEach((n, i) => {
           this._fmBell({ freq: hz(n), modRatio: 2, modIndex: 42, start: now + 0.25 + i * 0.085, dur: 1.15, gain: 0.095, pan: -0.5 + i * 0.16 });
         });
       },
 
-      // 5. 卡尼期洪积事件（霹雳雷霆 + 百万年倾盆暴雨与洪峰）
       "卡尼期洪积事件"(now) {
-        // 闪电撕裂尖峰
         this._noise({ color: "white", start: now, dur: 0.14, gain: 0.34, attack: 0.002, filterType: "highpass", filterFreq: 1800, distort: "soft" });
-        // 滚雷轰鸣
         this._subImpact(now + 0.05, 118, 28, 1.1, 0.48);
         this._noise({ color: "brown", start: now + 0.06, dur: 1.45, gain: 0.38, attack: 0.04, filterType: "lowpass", filterFreq: 420, filterFreqEnd: 110 });
-        // 倾盆暴雨与洪水奔涌
         this._noise({ color: "pink", start: now + 0.12, dur: 1.85, gain: 0.28, attack: 0.18, filterType: "bandpass", filterFreq: 1650, filterFreqEnd: 980, filterQ: 0.9 });
       },
 
-      // 6. 大氧化事件（行星大气狂飙 + 臭氧电离高频闪烁 + 宏大空灵氧化）
       "大氧化事件"(now) {
         this._noise({ color: "pink", start: now, dur: 1.8, gain: 0.3, attack: 0.15, filterType: "bandpass", filterFreq: 320, filterFreqEnd: 3400, filterQ: 1.8 });
-        // 上升玻璃圣咏和声
         ["A3", "E4", "B4", "E5"].forEach((n, i) => {
           this._tone({ type: "triangle", freq: hz(n), freqEnd: hz(n) * 1.06, start: now + 0.08, dur: 1.65, gain: 0.09, attack: 0.25, pan: -0.4 + i * 0.26 });
         });
-        // 臭氧电离火花
         for (let i = 0; i < 8; i++) {
           this._fmBell({ freq: 1800 + i * 260, modRatio: 2.7, modIndex: 210, start: now + 0.15 + i * 0.12, dur: 0.28, gain: 0.065, pan: -0.5 + (i % 2) });
         }
       },
 
-      // 7. 泥盆纪海洋富营养化事件（深海高压低吟 + 浓密窒息气泡 + 悲怆鲸鸣）
       "泥盆纪海洋富营养化事件"(now) {
-        // 深海压迫低频
         this._noise({ color: "brown", start: now, dur: 1.85, gain: 0.34, attack: 0.2, filterType: "lowpass", filterFreq: 240, filterFreqEnd: 95 });
-        // 悲怆深海长鸣
         this._tone({ type: "sine", freq: hz("G3"), freqEnd: hz("D3"), start: now + 0.12, dur: 1.45, gain: 0.2, attack: 0.22 });
         this._tone({ type: "triangle", freq: hz("Bb3"), freqEnd: hz("F3"), start: now + 0.25, dur: 1.35, gain: 0.11, attack: 0.25, filterType: "lowpass", filterFreq: 480 });
-        // 浓密藻华窒息气泡
         for (let i = 0; i < 10; i++) {
           const f = 190 + (i % 4) * 95;
           this._tone({ type: "sine", freq: f, freqEnd: f * 1.75, start: now + 0.1 + i * 0.13, dur: 0.09, gain: 0.095, attack: 0.008, pan: -0.5 + (i % 5) * 0.25 });
         }
       },
 
-      // 8. 西伯利亚火山大爆发（超级火山地壳核爆 + 熔岩咆哮 + 碎石雨）
       "西伯利亚火山大爆发"(now) {
-        // 双重超低频地壳引爆
         this._subImpact(now, 125, 24, 1.35, 0.56);
         this._subImpact(now + 0.22, 95, 26, 1.2, 0.48);
-        // 火山碎屑流过载轰鸣
         this._noise({ color: "brown", start: now, dur: 2.1, gain: 0.45, attack: 0.02, filterType: "lowpass", filterFreq: 780, filterFreqEnd: 160, distort: "brutal" });
         this._noise({ color: "white", start: now + 0.04, dur: 0.65, gain: 0.3, attack: 0.005, filterType: "bandpass", filterFreq: 1350, filterFreqEnd: 320, filterQ: 1.1, distort: "harsh" });
-        // 熔岩与火山石坠落余响
         for (let i = 0; i < 7; i++) {
           this._noise({ color: "white", start: now + 0.45 + i * 0.18, dur: 0.07, gain: 0.17, attack: 0.002, filterType: "bandpass", filterFreq: 950 + i * 180, filterQ: 2.2, pan: (Math.random() * 1.4 - 0.7) });
         }
       },
 
-      // 9. 小行星坠落（超音速大气尖啸俯冲 → 灭世级撞击核爆冲击波）
       "小行星坠落"(now) {
-        // 0.0–0.46s: 超音速大气层撕裂尖啸（多普勒急剧下坠）
         this._tone({ type: "sawtooth", freq: 2400, freqEnd: 130, start: now, dur: 0.46, gain: 0.19, attack: 0.04, filterType: "bandpass", filterFreq: 2600, filterFreqEnd: 360, filterQ: 2.6 });
         this._noise({ color: "pink", start: now, dur: 0.48, gain: 0.26, attack: 0.05, filterType: "bandpass", filterFreq: 2200, filterFreqEnd: 420, filterQ: 2.0 });
-        // 0.46s: 灭世级撞击冲击波核爆！
         const boom = now + 0.46;
         this._subImpact(boom, 165, 22, 1.55, 0.6);
         this._noise({ color: "white", start: boom, dur: 1.1, gain: 0.46, attack: 0.002, filterType: "lowpass", filterFreq: 2800, filterFreqEnd: 180, distort: "harsh" });
@@ -1166,10 +1356,8 @@
         this._fmBell({ freq: 260, modRatio: 1.414, modIndex: 280, start: boom, dur: 1.25, gain: 0.16, attack: 0.002 });
       },
 
-      // 10. 白垩纪末大灭绝（末日巨兽铜管 BRAAAM + 震荡余烬寒风）
       "白垩纪末大灭绝"(now) {
         this._subImpact(now, 130, 26, 1.3, 0.52);
-        // 电影级末日铜管 BRAAAM（三全音/小二度叠加）
         ["D2", "A2", "Eb3", "D3"].forEach((n, i) => {
           this._tone({
             type: "sawtooth", freq: hz(n), freqEnd: hz(n) * 0.97, start: now + 0.03, dur: 1.75,
@@ -1180,28 +1368,21 @@
         this._noise({ color: "brown", start: now + 0.15, dur: 1.85, gain: 0.32, attack: 0.15, filterType: "bandpass", filterFreq: 520, filterFreqEnd: 160, filterQ: 1.4 });
       },
 
-      // 11. 盘古大陆分裂（超级大陆板块撕裂碾压 + 共生锁链崩断 + 大洋奔涌）
       "盘古大陆分裂"(now) {
-        // 地壳板块剧烈摩擦撕裂
         this._subImpact(now, 95, 25, 1.4, 0.5);
         this._noise({ color: "brown", start: now, dur: 1.75, gain: 0.42, attack: 0.05, filterType: "lowpass", filterFreq: 480, filterFreqEnd: 140, distort: "brutal" });
-        // 板块崩裂金属/岩石断裂声（左右声道分离象征大陆裂开）
         [0.18, 0.36, 0.56].forEach((dt, i) => {
           this._fmBell({ freq: 310 + i * 140, modRatio: 2.8, modIndex: 260, start: now + dt, dur: 0.42, gain: 0.16, attack: 0.002, pan: i % 2 === 0 ? -0.75 : 0.75 });
           this._noise({ color: "white", start: now + dt, dur: 0.11, gain: 0.25, attack: 0.002, filterType: "bandpass", filterFreq: 1800, filterQ: 2.2, pan: i % 2 === 0 ? -0.75 : 0.75 });
         });
-        // 大洋海水灌入裂谷
         this._noise({ color: "pink", start: now + 0.65, dur: 1.25, gain: 0.26, attack: 0.15, filterType: "bandpass", filterFreq: 850, filterFreqEnd: 1850, filterQ: 1.2 });
       },
 
-      // 12. 二叠纪末大灭绝（史上最大灭绝 · 双重地壳震爆 + 末日丧钟铜管 + 死寂虚空）
       "二叠纪末大灭绝"(now) {
         this._subImpact(now, 140, 22, 1.4, 0.58);
         this._subImpact(now + 0.45, 115, 22, 1.3, 0.5);
-        // 巨型末日金属丧钟
         this._fmBell({ freq: hz("C2"), modRatio: 1.414, modIndex: 220, start: now, dur: 2.1, gain: 0.24, attack: 0.008 });
         this._fmBell({ freq: hz("F#2"), modRatio: 1.618, modIndex: 180, start: now + 0.45, dur: 1.8, gain: 0.2, attack: 0.01 });
-        // 黑暗管弦葬礼不协和低音簇
         ["C2", "Db2", "G2", "C3"].forEach((n, i) => {
           this._tone({
             type: "sawtooth", freq: hz(n), start: now + 0.1, dur: 1.9, gain: 0.13,
@@ -1212,11 +1393,8 @@
         this._noise({ color: "pink", start: now + 0.2, dur: 1.9, gain: 0.24, attack: 0.2, filterType: "bandpass", filterFreq: 640, filterFreqEnd: 220, filterQ: 2.4 });
       },
 
-      // 13. 埃迪卡拉纪（太古海洋清澈光晕 + 透明水下竖琴泛音）
       "埃迪卡拉纪"(now) {
-        // 温柔太古海浪呼吸
         this._noise({ color: "pink", start: now, dur: 1.6, gain: 0.15, attack: 0.25, filterType: "lowpass", filterFreq: 720, filterFreqEnd: 320 });
-        // 透明水下和弦与竖琴泛音
         ["F3", "C4", "G4", "A4"].forEach((n, i) => {
           this._tone({ type: "sine", freq: hz(n), start: now + 0.05, dur: 1.65, gain: 0.09, attack: 0.2, pan: -0.35 + i * 0.23 });
         });
@@ -1225,269 +1403,16 @@
         });
       },
 
-      // 14. 志留纪生物多样性事件（远古森林苏醒 · 木琴/长笛琶音 + 翡翠利底亚光辉）
       "志留纪生物多样性事件"(now) {
-        // 林海微风
         this._noise({ color: "pink", start: now, dur: 1.5, gain: 0.16, attack: 0.2, filterType: "bandpass", filterFreq: 1250, filterFreqEnd: 2400, filterQ: 1.4 });
-        // 翡翠利底亚大调弦乐铺底 (G Lydian: G-B-D-F#-A-C#)
         ["G3", "D4", "B4", "F#5"].forEach((n, i) => {
           this._tone({ type: "triangle", freq: hz(n), start: now, dur: 1.75, gain: 0.085, attack: 0.18, pan: -0.4 + i * 0.26 });
         });
-        // 生机勃勃的木琴与竖琴跃动琶音
         ["G4", "B4", "D5", "F#5", "A5", "B5", "D6"].forEach((n, i) => {
           const t = now + 0.12 + i * 0.085;
           this._tone({ type: "triangle", freq: hz(n), start: t, dur: 0.42, gain: 0.11, attack: 0.005, pan: -0.45 + i * 0.15 });
           this._fmBell({ freq: hz(n), modRatio: 3, modIndex: 24, start: t, dur: 0.48, gain: 0.055 });
         });
-      }
-    },
-
-    // ========================================================================
-    // 4. 《进化史诗》16 小节无缝循环多乐器管弦乐背景音乐引擎
-    //    调性：D 多利亚 / D 小调 → F 大调 → Bb 大调 → C 大调（92 BPM）
-    //    编制：温暖弦乐铺底 + 史诗圆号主旋律 + 立体声竖琴/马林巴分解和弦
-    //         + 深沉低音提琴 + 晶莹钢片琴副旋律 + 史诗定音鼓/太鼓与沙锤节奏
-    // ========================================================================
-    startBgm() {
-      if (!prefs.bgmEnabled) return;
-      if (!this.init()) return;
-      if (this.ctx.state === "suspended") {
-        this._bgmPendingStart = true;
-        return;
-      }
-      if (this._bgmRunning) return;
-
-      this._bgmRunning = true;
-      this._bgmPendingStart = false;
-      this._bgmStep = 0;
-      this._bgmNextNoteTime = this.ctx.currentTime + 0.08;
-
-      const now = this.ctx.currentTime;
-      this.bgmBus.gain.cancelScheduledValues(now);
-      this.bgmBus.gain.setValueAtTime(0.0001, now);
-      this.bgmBus.gain.linearRampToValueAtTime(prefs.bgmVolume * 0.62, now + 1.2);
-
-      // 35ms 高精度前瞻调度器（抗卡顿、节拍零漂移）
-      this._bgmTimer = setInterval(() => this._scheduleBgm(), 35);
-      this._notify();
-    },
-
-    stopBgm() {
-      this._bgmPendingStart = false;
-      if (this._bgmTimer) {
-        clearInterval(this._bgmTimer);
-        this._bgmTimer = null;
-      }
-      this._bgmRunning = false;
-      if (this.bgmBus && this.ctx) {
-        const now = this.ctx.currentTime;
-        this.bgmBus.gain.cancelScheduledValues(now);
-        this.bgmBus.gain.setTargetAtTime(0.0001, now, 0.12);
-      }
-      this._notify();
-    },
-
-    _scheduleBgm() {
-      if (!this._bgmRunning || !this.ctx || this.ctx.state !== "running") return;
-      const stepDur = 60 / 92 / 2; // 八分音符网格（每小节 8 拍，16 小节共 128 步）
-      const lookahead = 0.18;
-
-      while (this._bgmNextNoteTime < this.ctx.currentTime + lookahead) {
-        this._renderBgmStep(this._bgmStep, this._bgmNextNoteTime, stepDur);
-        this._bgmNextNoteTime += stepDur;
-        this._bgmStep = (this._bgmStep + 1) % 128;
-      }
-    },
-
-    _renderBgmStep(step, t, stepDur) {
-      const bar = Math.floor(step / 8); // 0..15
-      const beat8 = step % 8;           // 0..7 (8th notes within bar)
-      const phrase = Math.floor(bar / 4); // 0: 初萌, 1: 适应辐射, 2: 纪元崛起, 3: 演化长河
-
-      // 16 小节史诗和弦进行（每小节一个和弦）
-      const PROGRESSION = [
-        // Phrase A (Bars 0–3): Primordial Dawn
-        { bass: "D2", pad: ["D3", "A3", "E4", "F4"], arp: ["D4", "A4", "E5", "F5", "A4", "E5", "D5", "A4"] },
-        { bass: "Bb1", pad: ["Bb2", "F3", "A3", "D4"], arp: ["Bb3", "F4", "A4", "D5", "F4", "A4", "C5", "F4"] },
-        { bass: "F2", pad: ["F3", "C4", "E4", "A4"], arp: ["F4", "C5", "E5", "A5", "C5", "G5", "E5", "C5"] },
-        { bass: "C2", pad: ["C3", "G3", "D4", "E4"], arp: ["C4", "G4", "D5", "E5", "G4", "D5", "C5", "G4"] },
-        // Phrase B (Bars 4–7): Adaptive Radiation
-        { bass: "D2", pad: ["D3", "A3", "C4", "F4"], arp: ["D4", "F4", "A4", "C5", "F5", "C5", "A4", "F4"] },
-        { bass: "E2", pad: ["E3", "G3", "C4", "G4"], arp: ["E4", "G4", "C5", "E5", "G5", "E5", "C5", "G4"] },
-        { bass: "F2", pad: ["F3", "A3", "C4", "E4"], arp: ["F4", "A4", "C5", "E5", "A5", "E5", "C5", "A4"] },
-        { bass: "A1", pad: ["A2", "E3", "G3", "C#4"], arp: ["A3", "E4", "A4", "D5", "C#5", "A4", "E4", "G4"] },
-        // Phrase C (Bars 8–11): Epochal Ascent (高潮乐段)
-        { bass: "Bb1", pad: ["Bb2", "F3", "A3", "D4", "F4"], arp: ["Bb3", "F4", "A4", "D5", "F5", "D5", "A4", "F4"] },
-        { bass: "C2", pad: ["C3", "G3", "B3", "E4", "G4"], arp: ["C4", "G4", "B4", "E5", "G5", "E5", "B4", "G4"] },
-        { bass: "D2", pad: ["D3", "A3", "E4", "F4", "A4"], arp: ["D4", "A4", "E5", "F5", "A5", "F5", "E5", "A4"] },
-        { bass: "A1", pad: ["A2", "F3", "C4", "F4", "A4"], arp: ["A3", "F4", "C5", "F5", "A5", "F5", "C5", "A4"] },
-        // Phrase D (Bars 12–15): Eternal Cycle (辉煌回环)
-        { bass: "G1", pad: ["G2", "D3", "F3", "A3", "Bb3"], arp: ["G3", "D4", "F4", "A4", "Bb4", "A4", "F4", "D4"] },
-        { bass: "F2", pad: ["F3", "A3", "D4", "F4"], arp: ["F4", "A4", "D5", "F5", "A5", "F5", "D5", "A4"] },
-        { bass: "Bb1", pad: ["Bb2", "F3", "A3", "D4"], arp: ["Bb3", "F4", "A4", "D5", "F5", "D5", "C5", "A4"] },
-        { bass: "A1", pad: ["A2", "E3", "A3", "D4", "C#4"], arp: ["A3", "E4", "A4", "D5", "C#5", "E5", "A4", "E4"] }
-      ];
-
-      const ch = PROGRESSION[bar];
-      const barDur = stepDur * 8;
-
-      // 1) 温暖管弦弦乐和弦铺底（每小节首拍触发，平滑呼吸）
-      if (beat8 === 0) {
-        const padGain = phrase === 2 ? 0.058 : (phrase === 0 ? 0.042 : 0.05);
-        ch.pad.forEach((note, idx) => {
-          const pan = -0.55 + (idx / Math.max(1, ch.pad.length - 1)) * 1.1;
-          this._tone({
-            type: idx === 0 ? "triangle" : "sawtooth",
-            freq: hz(note), detune: idx % 2 === 0 ? -5 : 5,
-            start: t, dur: barDur * 1.06, gain: padGain,
-            attack: 0.42, filterType: "lowpass",
-            filterFreq: phrase === 2 ? 1450 : 980, filterFreqEnd: 650,
-            pan, dest: this.bgmBus
-          });
-        });
-      }
-
-      // 2) 深沉低音提琴 / 大提琴根音律动（第 0、3、6 八分音符营造史诗推进感）
-      if (beat8 === 0 || (phrase >= 1 && beat8 === 3) || (phrase >= 2 && beat8 === 6)) {
-        const bDur = beat8 === 0 ? stepDur * 3.1 : stepDur * 2.1;
-        const bGain = beat8 === 0 ? 0.14 : 0.095;
-        this._tone({
-          type: "triangle", freq: hz(ch.bass), start: t, dur: bDur,
-          gain: bGain, attack: 0.03, filterType: "lowpass", filterFreq: 320,
-          dest: this.bgmBus
-        });
-        this._tone({
-          type: "sawtooth", freq: hz(ch.bass) * 2, start: t, dur: bDur * 0.9,
-          gain: bGain * 0.38, attack: 0.04, filterType: "lowpass", filterFreq: 480,
-          dest: this.bgmBus
-        });
-      }
-
-      // 3) 立体声竖琴 / 马林巴分解和弦织体（全曲灵动演化韵律）
-      const arpNote = ch.arp[beat8];
-      if (arpNote) {
-        const accent = (beat8 === 0 || beat8 === 3 || beat8 === 6) ? 1.15 : 0.78;
-        const pan = ((beat8 % 4) - 1.5) * 0.32;
-        this._tone({
-          type: "triangle", freq: hz(arpNote), start: t, dur: stepDur * 1.75,
-          gain: 0.055 * accent, attack: 0.008,
-          filterType: "lowpass", filterFreq: 2600, filterFreqEnd: 900,
-          pan, dest: this.bgmBus
-        });
-      }
-
-      // 4) 史诗圆号主旋律（在 Phrase B、C、D 昂扬奏响，Phrase A 轻柔木管呼应）
-      const MELODY = {
-        // Phrase A: 轻柔木管引子
-        8:  { n: "A4", d: 3, inst: "flute" },
-        12: { n: "F4", d: 2, inst: "flute" },
-        14: { n: "G4", d: 2, inst: "flute" },
-        16: { n: "A4", d: 4, inst: "flute" },
-        24: { n: "G4", d: 4, inst: "flute" },
-        // Phrase B: 史诗圆号主题
-        32: { n: "D4", d: 3, inst: "horn" },
-        35: { n: "F4", d: 2, inst: "horn" },
-        37: { n: "A4", d: 3, inst: "horn" },
-        40: { n: "G4", d: 4, inst: "horn" },
-        44: { n: "E4", d: 2, inst: "horn" },
-        46: { n: "G4", d: 2, inst: "horn" },
-        48: { n: "A4", d: 4, inst: "horn" },
-        52: { n: "C5", d: 2, inst: "horn" },
-        54: { n: "A4", d: 2, inst: "horn" },
-        56: { n: "A4", d: 4, inst: "horn" },
-        60: { n: "G4", d: 2, inst: "horn" },
-        62: { n: "E4", d: 2, inst: "horn" },
-        // Phrase C: 纪元崛起高潮圆号
-        64: { n: "F4", d: 3, inst: "horn", boost: 1.25 },
-        67: { n: "A4", d: 2, inst: "horn", boost: 1.25 },
-        69: { n: "D5", d: 3, inst: "horn", boost: 1.3 },
-        72: { n: "C5", d: 4, inst: "horn", boost: 1.25 },
-        76: { n: "B4", d: 2, inst: "horn", boost: 1.2 },
-        78: { n: "C5", d: 2, inst: "horn", boost: 1.2 },
-        80: { n: "D5", d: 5, inst: "horn", boost: 1.35 },
-        85: { n: "E5", d: 3, inst: "horn", boost: 1.3 },
-        88: { n: "F5", d: 4, inst: "horn", boost: 1.35 },
-        92: { n: "E5", d: 2, inst: "horn", boost: 1.25 },
-        94: { n: "C5", d: 2, inst: "horn", boost: 1.2 },
-        // Phrase D: 演化长河归宿与升华
-        96:  { n: "D5", d: 4, inst: "horn", boost: 1.2 },
-        100: { n: "Bb4", d: 2, inst: "horn", boost: 1.15 },
-        102: { n: "A4", d: 2, inst: "horn", boost: 1.15 },
-        104: { n: "A4", d: 4, inst: "horn", boost: 1.15 },
-        108: { n: "F4", d: 4, inst: "horn", boost: 1.1 },
-        112: { n: "F4", d: 3, inst: "horn", boost: 1.1 },
-        115: { n: "G4", d: 2, inst: "horn", boost: 1.1 },
-        117: { n: "A4", d: 3, inst: "horn", boost: 1.15 },
-        120: { n: "A4", d: 4, inst: "horn", boost: 1.1 },
-        124: { n: "G4", d: 2, inst: "flute" },
-        126: { n: "E4", d: 2, inst: "flute" }
-      };
-
-      const m = MELODY[step];
-      if (m) {
-        const dur = stepDur * m.d * 1.04;
-        const boost = m.boost || 1.0;
-        if (m.inst === "horn") {
-          // 史诗圆号：锯齿+三角双层，滤波器随起音温暖张开
-          this._tone({
-            type: "sawtooth", freq: hz(m.n), start: t, dur,
-            gain: 0.082 * boost, attack: 0.085,
-            filterType: "lowpass", filterFreq: 520, filterFreqEnd: 1650 * boost, filterQ: 1.2,
-            pan: -0.12, dest: this.bgmBus
-          });
-          this._tone({
-            type: "triangle", freq: hz(m.n) * 2, start: t, dur: dur * 0.9,
-            gain: 0.025 * boost, attack: 0.1, pan: 0.12, dest: this.bgmBus
-          });
-        } else {
-          // 博物学自然长笛
-          this._tone({
-            type: "sine", freq: hz(m.n), start: t, dur,
-            gain: 0.068, attack: 0.075, pan: 0.2, dest: this.bgmBus
-          });
-          this._tone({
-            type: "triangle", freq: hz(m.n) * 2, start: t, dur: dur * 0.75,
-            gain: 0.018, attack: 0.09, pan: 0.2, dest: this.bgmBus
-          });
-        }
-      }
-
-      // 5) 晶莹钢片琴副旋律点缀（Phrase C 高潮段）
-      if (phrase === 2 && (beat8 === 0 || beat8 === 4 || beat8 === 6)) {
-        const celNote = ch.arp[(beat8 + 2) % ch.arp.length];
-        if (celNote) {
-          this._fmBell({
-            freq: hz(celNote) * 2, modRatio: 2, modIndex: 25,
-            start: t, dur: stepDur * 2.5, gain: 0.032,
-            pan: beat8 === 0 ? -0.45 : 0.45, dest: this.bgmBus
-          });
-        }
-      }
-
-      // 6) 史诗定音鼓 / 太鼓与自然沙锤打击乐韵律
-      // 轻柔沙锤推进
-      if (beat8 % 2 === 1 || (phrase >= 2 && beat8 === 6)) {
-        this._noise({
-          color: "white", start: t, dur: 0.045, gain: phrase === 0 ? 0.018 : 0.032,
-          attack: 0.004, filterType: "highpass", filterFreq: 5600,
-          pan: beat8 % 4 === 1 ? -0.35 : 0.35, dest: this.bgmBus
-        });
-      }
-      // 史诗太鼓/定音鼓（Phrase B/C/D 节奏渐强）
-      if (phrase >= 1) {
-        const isHeavy = beat8 === 0 || (phrase >= 2 && beat8 === 3) || (bar % 2 === 1 && beat8 === 6);
-        const isFill = (bar === 7 || bar === 11 || bar === 15) && beat8 >= 5;
-        if (isHeavy || isFill) {
-          const drumGain = beat8 === 0 ? (phrase === 2 ? 0.19 : 0.14) : 0.105;
-          this._tone({
-            type: "sine", freq: beat8 === 0 ? 96 : 112, freqEnd: 40,
-            start: t, dur: 0.28, gain: drumGain, attack: 0.004, dest: this.bgmBus
-          });
-          this._noise({
-            color: "brown", start: t, dur: 0.11, gain: drumGain * 0.5,
-            attack: 0.003, filterType: "lowpass", filterFreq: 320, dest: this.bgmBus
-          });
-        }
       }
     }
   };

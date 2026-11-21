@@ -377,6 +377,44 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
+    // 静态原创背景音乐分发 (/assets/audio/*.mp3，支持 HTTP Range 断点流式播放与循环)
+    if (req.method === "GET" && pathname.startsWith("/assets/audio/")) {
+      let relName = "";
+      try { relName = decodeURIComponent(pathname.slice("/assets/audio/".length)); } catch (e) { relName = ""; }
+      if (relName && !relName.includes("/") && !relName.includes("\\") && !relName.includes("..") && relName.toLowerCase().endsWith(".mp3")) {
+        const fp = path.join(PUBLIC_DIR, "assets", "audio", relName);
+        if (fs.existsSync(fp)) {
+          const stat = fs.statSync(fp);
+          const total = stat.size;
+          const range = req.headers.range;
+          if (range) {
+            const m = /^bytes=(\d*)-(\d*)$/.exec(range);
+            if (m) {
+              const start = m[1] ? parseInt(m[1], 10) : 0;
+              const end = m[2] ? Math.min(total - 1, parseInt(m[2], 10)) : total - 1;
+              if (start <= end && start < total) {
+                res.writeHead(206, {
+                  "Content-Range": `bytes ${start}-${end}/${total}`,
+                  "Accept-Ranges": "bytes",
+                  "Content-Length": end - start + 1,
+                  "Content-Type": "audio/mpeg",
+                  "Cache-Control": "public, max-age=86400"
+                });
+                return fs.createReadStream(fp, { start, end }).pipe(res);
+              }
+            }
+          }
+          res.writeHead(200, {
+            "Content-Type": "audio/mpeg",
+            "Content-Length": total,
+            "Accept-Ranges": "bytes",
+            "Cache-Control": "public, max-age=86400"
+          });
+          return fs.createReadStream(fp).pipe(res);
+        }
+      }
+    }
+
     // 静态美术资源分发 (/assets/*.jpg|png|webp)
     if (req.method === "GET" && /^\/assets\/[a-zA-Z0-9_.-]+$/.test(pathname)) {
       const fp = path.join(PUBLIC_DIR, pathname.slice(1));

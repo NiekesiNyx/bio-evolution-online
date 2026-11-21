@@ -1976,14 +1976,14 @@ img,video{max-width:100%;height:auto}
       <div class="px-5 py-3.5 border-b border-white/10 flex items-center justify-between bg-black/25">
         <div>
           <h3 class="font-bold text-[#f7eedb] font-serif-title">声音系统控制台 · 音效试听室</h3>
-          <p class="text-[11px] text-[#9fb0aa] mt-0.5">《进化史诗》多乐器循环配乐 · 23项技能与14项地质事件独立声景</p>
+          <p class="text-[11px] text-[#9fb0aa] mt-0.5">四首原创场景管弦乐交叉淡化切歌 · 23项技能与14项地质事件独立声景</p>
         </div>
         <button id="btn-close-audio-studio" type="button" class="text-[#a9b8b2] hover:text-white text-lg font-bold px-2">✕</button>
       </div>
       <div class="p-4 border-b border-white/10 bg-black/15 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
         <div class="p-3 rounded-xl bg-white/5 border border-[#c9a66b]/25 space-y-2">
           <div class="flex items-center justify-between">
-            <span class="font-bold text-[#f5e3be]">进化史诗背景音乐 (BGM)</span>
+            <span class="font-bold text-[#f5e3be]">原创场景背景音乐 (BGM)</span>
             <button id="studio-toggle-bgm" type="button" class="px-2.5 py-1 rounded-lg bg-[#c9a66b]/25 hover:bg-[#c9a66b]/35 text-[#f5e3be] font-semibold transition">播放中</button>
           </div>
           <div class="flex items-center gap-2">
@@ -2005,6 +2005,10 @@ img,video{max-width:100%;height:auto}
         </div>
       </div>
       <div class="p-4 overflow-y-auto log-scroll space-y-4 text-xs">
+        <div>
+          <h4 class="font-bold text-[#f0c975] mb-2">四首原创背景音乐（点击体验交叉淡化切歌）</h4>
+          <div id="studio-bgm-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
         <div>
           <h4 class="font-bold text-[#f0c975] mb-2">23 项核心技能独立音效（点击试听）</h4>
           <div id="studio-skills-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2"></div>
@@ -2903,13 +2907,22 @@ function onStateSnapshot(snap) {
 
   renderChats(snap.chats || [], snap.members || [], snap.myMemberId);
 
-  if (snap.status === "waiting") {
+  if (snap.status === "ended" || snap.game?.winType) {
+    document.getElementById("header-round-badge").classList.remove("hidden");
+    document.getElementById("header-round-badge").textContent = `已结束 (第 ${snap.game.roundNum} 回合)`;
+    document.getElementById("modal-overlay").classList.add("hidden");
+    showView("gameover");
+    renderGameOver();
+    Sound.syncBgmForGameState(snap, "gameover");
+    playedWinSound = true;
+  } else if (snap.status === "waiting") {
     playedWinSound = false;
     lastRenderedLogId = 0; lastActionAnimId = 0; lastEnvBannerId = 0; prevHpByPid = {};
     document.getElementById("panel-log").innerHTML = "";
     document.getElementById("header-round-badge").classList.add("hidden");
     showView("waiting");
     renderWaitingRoom();
+    Sound.syncBgmForGameState(snap, "waiting");
   } else if (snap.status === "playing") {
     playedWinSound = false;
     document.getElementById("header-round-badge").classList.remove("hidden");
@@ -2918,13 +2931,7 @@ function onStateSnapshot(snap) {
     document.getElementById("btn-toggle-drawer").classList.remove("hidden");
     updatePortraitHint();
     renderGame();
-  } else if (snap.status === "ended") {
-    document.getElementById("header-round-badge").classList.remove("hidden");
-    document.getElementById("header-round-badge").textContent = `已结束 (第 ${snap.game.roundNum} 回合)`;
-    document.getElementById("modal-overlay").classList.add("hidden");
-    showView("gameover");
-    renderGameOver();
-    if (!playedWinSound) { Sound.play("win"); playedWinSound = true; }
+    Sound.syncBgmForGameState(snap, "game");
   }
 }
 
@@ -3853,6 +3860,7 @@ window.addEventListener("DOMContentLoaded", () => {
     document.getElementById("btn-toggle-drawer").classList.add("hidden");
     document.getElementById("modal-overlay").classList.add("hidden");
     showView("lobby");
+    Sound.syncBgmForGameState(null, "lobby");
   };
   document.getElementById("btn-leave-room").addEventListener("click", leaveRoom);
   document.getElementById("btn-back-lobby").addEventListener("click", leaveRoom);
@@ -3962,7 +3970,13 @@ window.addEventListener("DOMContentLoaded", () => {
     if (btnBgm) btnBgm.textContent = Sound.bgmEnabled ? "音乐: 开" : "音乐: 关";
     const sBgmBtn = document.getElementById("studio-toggle-bgm");
     const sSfxBtn = document.getElementById("studio-toggle-sfx");
-    if (sBgmBtn) sBgmBtn.textContent = Sound.bgmEnabled ? (Sound._bgmRunning ? "播放中" : "待唤醒") : "已关闭";
+    if (sBgmBtn) sBgmBtn.textContent = Sound.bgmEnabled ? (Sound._bgmRunning ? "播放中" : (Sound._activeTrackKey === "echoes" ? "已播完" : "待唤醒")) : "已关闭";
+    const bgmCards = document.querySelectorAll("[data-bgm-track]");
+    bgmCards.forEach(el => {
+      const isCur = el.dataset.bgmTrack === Sound.currentTrackKey && Sound.bgmEnabled;
+      el.classList.toggle("ring", isCur);
+      el.classList.toggle("border-[#e6c27a]", isCur);
+    });
     if (sSfxBtn) sSfxBtn.textContent = Sound.enabled ? "已开启" : "已静音";
     const bgmSlider = document.getElementById("studio-bgm-vol");
     const sfxSlider = document.getElementById("studio-sfx-vol");
@@ -4011,6 +4025,24 @@ window.addEventListener("DOMContentLoaded", () => {
     disaster: "border-amber-400/40 bg-amber-950/45 hover:bg-amber-900/55 text-amber-100",
     blessing: "border-emerald-400/45 bg-emerald-950/55 hover:bg-emerald-900/65 text-emerald-100"
   };
+
+  const bgmGrid = document.getElementById("studio-bgm-grid");
+  if (bgmGrid && Sound.BGM_ORDER && Sound.BGM_TRACKS) {
+    Sound.BGM_ORDER.forEach(key => {
+      const tr = Sound.BGM_TRACKS[key];
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.dataset.bgmTrack = key;
+      btn.className = "text-left p-2.5 rounded-xl border border-[#c9a66b]/35 bg-[#c9a66b]/15 hover:bg-[#c9a66b]/25 text-[#f5e3be] transition";
+      btn.innerHTML = `<div class="font-bold">${escapeHtml(tr.title)}</div><div class="text-[10px] text-[#c9d6cf] mt-0.5">${escapeHtml(tr.scene)}</div>`;
+      btn.addEventListener("click", () => {
+        if (!Sound.bgmEnabled) Sound.setBgmEnabled(true);
+        Sound.setBgmTrack(key, { forceRestart: true, fadeSec: 1.4 });
+      });
+      bgmGrid.appendChild(btn);
+    });
+    syncAudioButtons();
+  }
 
   if (skillsGrid && Sound.SKILL_CATALOG) {
     Sound.SKILL_CATALOG.forEach(item => {
