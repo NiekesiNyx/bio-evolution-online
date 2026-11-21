@@ -112,7 +112,8 @@ function createStaticHandler(publicDir, rootDir) {
             "Accept-Ranges": "bytes",
             "Content-Length": end - start + 1,
             "Content-Type": "audio/mpeg",
-            "Cache-Control": "public, max-age=86400"
+            "Cache-Control": "public, max-age=86400",
+            "Access-Control-Allow-Origin": "*"
           });
           if (req.method === "HEAD") {
             res.end();
@@ -135,7 +136,8 @@ function createStaticHandler(publicDir, rootDir) {
       "Content-Length": total,
       "Accept-Ranges": "bytes",
       "ETag": audioEtag,
-      "Cache-Control": "public, max-age=86400"
+      "Cache-Control": "public, max-age=86400",
+      "Access-Control-Allow-Origin": "*"
     });
     if (req.method === "HEAD") {
       res.end();

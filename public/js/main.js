@@ -306,15 +306,35 @@ window.addEventListener("DOMContentLoaded", () => {
 
   // 页面加载后立即预缓冲首曲 MP3，并在首次有效用户手势时秒开背景音乐（兼容 iOS Safari / 微信）
   if (typeof Sound.preloadBgm === "function") Sound.preloadBgm("river");
-  const unlockEvents = ["pointerdown", "touchend", "click", "keydown"];
+  const unlockEvents = ["touchend", "click", "keydown"];
+  let unlockListenersActive = true;
+  const detachUnlockListeners = () => {
+    if (!unlockListenersActive) return;
+    unlockListenersActive = false;
+    unlockEvents.forEach(ev => document.removeEventListener(ev, autoStartAudio, true));
+  };
   const autoStartAudio = () => {
     Sound.unlockAndAutoStartBgm();
     syncAudioButtons();
-    if (!Sound.bgmEnabled || Sound._bgmRunning) {
-      unlockEvents.forEach(ev => document.removeEventListener(ev, autoStartAudio, true));
+    if (Sound.ctx && Sound.ctx.state === "running" && (!Sound.bgmEnabled || Sound._bgmRunning)) {
+      detachUnlockListeners();
     }
   };
   unlockEvents.forEach(ev => document.addEventListener(ev, autoStartAudio, { capture: true, passive: true }));
+  document.addEventListener("WeixinJSBridgeReady", () => {
+    Sound.unlockAndAutoStartBgm();
+    syncAudioButtons();
+  }, false);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && Sound.ctx && Sound.ctx.state !== "running") {
+      try { Sound.ctx.resume().catch(() => {}); } catch (e) {}
+    }
+  });
+  Sound.onChange(() => {
+    if (Sound.ctx && Sound.ctx.state === "running" && (!Sound.bgmEnabled || Sound._bgmRunning)) {
+      detachUnlockListeners();
+    }
+  });
 
   document.getElementById("btn-sound").addEventListener("click", () => {
     Sound.setSfxEnabled(!Sound.enabled);
@@ -351,7 +371,7 @@ window.addEventListener("DOMContentLoaded", () => {
       btn.innerHTML = `<div class="font-bold">${escapeHtml(tr.title)}</div><div class="text-[10px] text-[#c9d6cf] mt-0.5">${escapeHtml(tr.scene)}</div>`;
       btn.addEventListener("click", () => {
         if (!Sound.bgmEnabled) Sound.setBgmEnabled(true);
-        Sound.setBgmTrack(key, { forceRestart: true, fadeSec: 1.4 });
+        Sound.setBgmTrack(key, { forceRestart: true, fadeSec: 1.4, fromGesture: true });
       });
       bgmGrid.appendChild(btn);
     });
