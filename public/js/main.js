@@ -313,10 +313,18 @@ window.addEventListener("DOMContentLoaded", () => {
     unlockListenersActive = false;
     unlockEvents.forEach(ev => document.removeEventListener(ev, autoStartAudio, true));
   };
+  const isAudioReadyToDetach = () => {
+    if (!Sound.bgmEnabled) return true;
+    if (!Sound._bgmRunning) return false;
+    if (Sound._isIosLike && Sound._isIosLike()) {
+      return Boolean(Sound.ctx && Sound.ctx.state === "running");
+    }
+    return true;
+  };
   const autoStartAudio = () => {
     Sound.unlockAndAutoStartBgm();
     syncAudioButtons();
-    if (Sound.ctx && Sound.ctx.state === "running" && (!Sound.bgmEnabled || Sound._bgmRunning)) {
+    if (isAudioReadyToDetach()) {
       detachUnlockListeners();
     }
   };
@@ -331,7 +339,7 @@ window.addEventListener("DOMContentLoaded", () => {
     }
   });
   Sound.onChange(() => {
-    if (Sound.ctx && Sound.ctx.state === "running" && (!Sound.bgmEnabled || Sound._bgmRunning)) {
+    if (isAudioReadyToDetach()) {
       detachUnlockListeners();
     }
   });
