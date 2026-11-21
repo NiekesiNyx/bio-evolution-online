@@ -118,7 +118,9 @@ function createStaticHandler(publicDir, rootDir) {
           if (req.method === "HEAD") {
             res.end();
           } else {
-            fs.createReadStream(fp, { start, end }).pipe(res);
+            const stream = fs.createReadStream(fp, { start, end });
+            res.on("close", () => stream.destroy());
+            stream.pipe(res);
           }
           return true;
         }
@@ -142,7 +144,9 @@ function createStaticHandler(publicDir, rootDir) {
     if (req.method === "HEAD") {
       res.end();
     } else {
-      fs.createReadStream(fp).pipe(res);
+      const stream = fs.createReadStream(fp);
+      res.on("close", () => stream.destroy());
+      stream.pipe(res);
     }
     return true;
   }

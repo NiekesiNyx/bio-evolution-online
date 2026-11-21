@@ -242,6 +242,7 @@
     _desiredTrackKey: "river",
     _activeTrackKey: null,
     _bgmRunning: false,
+    _bgmLoading: false,
     _bgmPendingStart: false,
     _transitionSeq: 0,
     _duckReleaseTimer: null,
@@ -410,8 +411,31 @@
         fadeLevel: 0
       };
 
+      audio.addEventListener("waiting", () => {
+        if (this._activeTrackKey === trackKey && !audio.paused) {
+          this._bgmLoading = true;
+          this._notify();
+        }
+      });
+      audio.addEventListener("playing", () => {
+        if (this._activeTrackKey === trackKey) {
+          this._bgmLoading = false;
+          this._bgmRunning = true;
+          this._bgmPendingStart = false;
+          this._notify();
+        }
+      });
+      audio.addEventListener("error", () => {
+        if (this._activeTrackKey === trackKey) {
+          this._bgmLoading = false;
+          this._bgmRunning = false;
+          this._bgmPendingStart = true;
+          this._notify();
+        }
+      });
       audio.addEventListener("ended", () => {
         if (!meta.loop && this._activeTrackKey === trackKey) {
+          this._bgmLoading = false;
           this._bgmRunning = false;
           this._notify();
         }
@@ -474,6 +498,8 @@
       const prevActive = this._activeTrackKey;
       this._activeTrackKey = trackKey;
       this._bgmPendingStart = false;
+      this._bgmLoading = true;
+      this._bgmRunning = false;
 
       // 1. 平滑淡出并暂停其它音轨
       for (const k of Object.keys(this._streamDecks)) {
@@ -513,6 +539,7 @@
         if (playPromise && typeof playPromise.then === "function") {
           playPromise.then(() => {
             if (this._transitionSeq === seq && prefs.bgmEnabled) {
+              this._bgmLoading = false;
               this._bgmRunning = true;
               this._bgmPendingStart = false;
               this._rampStreamDeck(target, 1.0, inFade);
@@ -520,6 +547,7 @@
             }
           }).catch(() => {
             if (this._transitionSeq === seq) {
+              this._bgmLoading = false;
               this._bgmRunning = false;
               this._bgmPendingStart = true;
               this._activeTrackKey = null;
@@ -528,11 +556,13 @@
             }
           });
         } else {
+          this._bgmLoading = false;
           this._bgmRunning = true;
           this._bgmPendingStart = false;
           this._rampStreamDeck(target, 1.0, inFade);
         }
       } catch (e) {
+        this._bgmLoading = false;
         this._bgmRunning = false;
         this._bgmPendingStart = true;
         this._activeTrackKey = null;
@@ -683,6 +713,9 @@
           this.bgmBus.gain.setValueAtTime(prefs.bgmVolume, this.ctx.currentTime);
         }
 
+        this._bgmLoading = true;
+        this._notify();
+
         this._getBgmBuffer(trackKey).then(buffer => {
           if (this._transitionSeq !== seq || !prefs.bgmEnabled) return;
           if (!this.ctx || this.ctx.state !== "running") {
@@ -724,10 +757,12 @@
           this._currentVoice = voice;
           this._activeTrackKey = trackKey;
           this._bgmPendingStart = false;
+          this._bgmLoading = false;
           this._bgmRunning = true;
           this._notify();
         }).catch(() => {
           if (this._transitionSeq === seq && prefs.bgmEnabled) {
+            this._bgmLoading = false;
             this._bgmRunning = false;
             this._bgmPendingStart = true;
             this._notify();
@@ -844,6 +879,7 @@
 
     stopBgm() {
       this._bgmPendingStart = false;
+      this._bgmLoading = false;
       this._bgmRunning = false;
       this._activeTrackKey = null;
       this._currentVoice = null;

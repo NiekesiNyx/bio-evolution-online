@@ -280,7 +280,7 @@ window.addEventListener("DOMContentLoaded", () => {
     if (btnBgm) btnBgm.textContent = Sound.bgmEnabled ? "音乐: 开" : "音乐: 关";
     const sBgmBtn = document.getElementById("studio-toggle-bgm");
     const sSfxBtn = document.getElementById("studio-toggle-sfx");
-    if (sBgmBtn) sBgmBtn.textContent = Sound.bgmEnabled ? (Sound._bgmRunning ? "播放中" : (Sound._activeTrackKey === "echoes" ? "已播完" : "待唤醒")) : "已关闭";
+    if (sBgmBtn) sBgmBtn.textContent = Sound.bgmEnabled ? (Sound._bgmRunning ? "播放中" : (Sound._bgmLoading ? "缓冲中..." : (Sound._activeTrackKey === "echoes" ? "已播完" : "待唤醒"))) : "已关闭";
     const bgmCards = document.querySelectorAll("[data-bgm-track]");
     bgmCards.forEach(el => {
       const isCur = el.dataset.bgmTrack === Sound.currentTrackKey && Sound.bgmEnabled;
