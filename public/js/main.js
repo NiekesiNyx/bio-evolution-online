@@ -1,0 +1,421 @@
+// ============================================================================
+// 7. 事件绑定与初始化
+// ============================================================================
+
+window.addEventListener("DOMContentLoaded", () => {
+  for (const { key, icon } of Object.values(FACTION_PRESENTATION)) {
+    document.querySelectorAll(`[data-totem="${key}"]`).forEach(el => { el.innerHTML = getFxSvgGlyph(icon, el.closest(".shore-title") ? 13 : 22); });
+  }
+  const sprouts = document.getElementById("eco-sprouts");
+  sprouts.innerHTML = getFxSvgGlyph("sprout", 15).repeat(3);
+  document.getElementById("human-secret-bar").insertAdjacentHTML("afterbegin", getFxSvgGlyph("archive", 16));
+  const table = document.getElementById("eco-table");
+  const resizeStage = () => {
+    if (currentView !== "game") return;
+    RelationshipWeb.schedule();
+    IslandAtmosphere.schedule();
+  };
+  if ("ResizeObserver" in window) new ResizeObserver(resizeStage).observe(table);
+  reducedMotion.addEventListener?.("change", resizeStage);
+  Popover.initialize();
+
+  // 角色技能/状态徽章专属悬停详细说明（替代浏览器默认白底黑字 title）
+  const StatusTip = {
+    activeTag: null,
+    el() { return document.getElementById("status-tip-popover"); },
+    show(tag, evt) {
+      const tip = this.el();
+      if (!tip || !tag) return;
+      this.activeTag = tag;
+      document.getElementById("status-tip-title").textContent = tag.dataset.tipTitle || tag.textContent || "";
+      document.getElementById("status-tip-body").textContent = tag.dataset.tipDesc || "";
+      tip.classList.remove("hidden");
+      this.position(tag, evt);
+    },
+    position(tag, evt) {
+      const tip = this.el();
+      if (!tip || tip.classList.contains("hidden")) return;
+      const bounds = Popover.bounds();
+      const forced = document.body.classList.contains("force-landscape");
+      let cx, cy;
+      if (evt && typeof evt.clientX === "number") {
+        cx = forced ? evt.clientY : evt.clientX;
+        cy = forced ? (window.innerWidth - evt.clientX) : evt.clientY;
+      } else {
+        const box = Popover.ownerBox(tag);
+        cx = box.left + (box.right - box.left) / 2;
+        cy = box.top;
+      }
+      const pad = 12;
+      const w = tip.offsetWidth;
+      const h = tip.offsetHeight;
+      const left = Math.max(10, Math.min(cx - w / 2, bounds.width - w - 10));
+      const top = (cy - h - pad >= 10) ? (cy - h - pad) : Math.min(bounds.height - h - 10, cy + pad + 14);
+      tip.style.left = `${left}px`;
+      tip.style.top = `${Math.max(10, top)}px`;
+    },
+    hide() {
+      this.activeTag = null;
+      this.el()?.classList.add("hidden");
+    }
+  };
+  table.addEventListener("pointerover", evt => {
+    const tag = evt.target.closest?.(".status-tag[data-tip-desc]");
+    if (tag) StatusTip.show(tag, evt);
+  });
+  table.addEventListener("pointermove", evt => {
+    if (StatusTip.activeTag) {
+      const tag = evt.target.closest?.(".status-tag[data-tip-desc]");
+      if (tag === StatusTip.activeTag) StatusTip.position(tag, evt);
+      else StatusTip.hide();
+    }
+  });
+  table.addEventListener("pointerout", evt => {
+    if (StatusTip.activeTag && evt.target.closest?.(".status-tag") === StatusTip.activeTag) {
+      const rel = evt.relatedTarget?.closest?.(".status-tag");
+      if (rel !== StatusTip.activeTag) StatusTip.hide();
+    }
+  });
+  table.addEventListener("pointerleave", () => StatusTip.hide());
+
+  const nickInput = document.getElementById("input-nickname");
+  const codeInput = document.getElementById("input-room-code");
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const invitedCode = (urlParams.get("room") || "").trim().toUpperCase();
+  if (invitedCode) codeInput.value = invitedCode;
+
+  const saved = loadSession();
+  if (saved && saved.code && saved.token) {
+    if (saved.name && !nickInput.value) nickInput.value = saved.name;
+    document.getElementById("reconnect-banner").classList.remove("hidden");
+    document.getElementById("reconnect-desc").textContent = `房间 ${saved.code} · 昵称：${saved.name || "玩家"}`;
+
+    document.getElementById("btn-do-reconnect").addEventListener("click", async () => {
+      try {
+        const data = await apiPost(`/api/rooms/${saved.code}/join`, { token: saved.token, name: saved.name });
+        document.getElementById("reconnect-banner").classList.add("hidden");
+        lastRenderedChatId = 0;
+        onStateSnapshot(data.snapshot);
+        connectStream(data.code, data.token);
+        showToast("已恢复对局连接！");
+      } catch (e) {
+        showToast(e.message || "该房间已关闭");
+        clearSession();
+        document.getElementById("reconnect-banner").classList.add("hidden");
+      }
+    });
+    document.getElementById("btn-clear-reconnect").addEventListener("click", () => {
+      clearSession();
+      document.getElementById("reconnect-banner").classList.add("hidden");
+    });
+  }
+
+  document.getElementById("btn-create-room").addEventListener("click", async () => {
+    Sound.init(); Sound.play("click");
+    const name = nickInput.value.trim() || "房主";
+    const aiSpeed = parseInt(document.getElementById("opt-ai-speed").value, 10);
+    try {
+      const data = await apiPost("/api/rooms", { name, aiSpeed });
+      saveSession(data.code, data.token, name);
+      lastRenderedChatId = 0;
+      onStateSnapshot(data.snapshot);
+      connectStream(data.code, data.token);
+    } catch (e) { showToast(e.message); }
+  });
+
+  document.getElementById("btn-join-room").addEventListener("click", async () => {
+    Sound.init(); Sound.play("click");
+    const code = codeInput.value.trim().toUpperCase();
+    if (!code) { showToast("请输入房间号"); return; }
+    const name = nickInput.value.trim() || "玩家";
+    const savedSess = loadSession();
+    const reuseToken = (savedSess && savedSess.code === code) ? savedSess.token : undefined;
+    try {
+      const data = await apiPost(`/api/rooms/${code}/join`, { name, token: reuseToken });
+      saveSession(data.code, data.token, name);
+      lastRenderedChatId = 0;
+      onStateSnapshot(data.snapshot);
+      connectStream(data.code, data.token);
+    } catch (e) { showToast(e.message); }
+  });
+
+  document.getElementById("btn-copy-link").addEventListener("click", () => {
+    Sound.play("click");
+    copyText(`${window.location.origin}${window.location.pathname}?room=${state.code}`);
+  });
+
+  const startOrRestart = async () => {
+    Sound.play("click");
+    try { await apiPost(`/api/rooms/${roomCode}/start`, { token: myToken }); pollStateOnce(); }
+    catch (e) { showToast(e.message); }
+  };
+  document.getElementById("btn-start-online-game").addEventListener("click", startOrRestart);
+  document.getElementById("btn-play-again").addEventListener("click", startOrRestart);
+
+  const leaveRoom = () => {
+    disconnectStream(); Popover.hide();
+    roomCode = null; myToken = null; state = null; lastStateRev = 0;
+    pendingTargetPick = null; lastRenderedLogId = 0; lastRenderedChatId = 0; lastActionAnimId = 0; lastEnvBannerId = 0; prevHpByPid = {};
+    document.getElementById("header-room-badge").classList.add("hidden");
+    document.getElementById("header-round-badge").classList.add("hidden");
+    document.getElementById("header-conn-badge").classList.add("hidden");
+    document.getElementById("btn-leave-room").classList.add("hidden");
+    document.getElementById("btn-toggle-drawer").classList.add("hidden");
+    document.getElementById("modal-overlay").classList.add("hidden");
+    showView("lobby");
+    Sound.syncBgmForGameState(null, "lobby");
+  };
+  document.getElementById("btn-leave-room").addEventListener("click", leaveRoom);
+  document.getElementById("btn-back-lobby").addEventListener("click", leaveRoom);
+
+  document.getElementById("btn-cancel-target").addEventListener("click", () => {
+    pendingTargetPick = null;
+    document.getElementById("target-prompt").classList.add("hidden");
+    if (state && state.game) renderIslandBoard(state.game);
+  });
+
+  const switchTab = (tab) => {
+    activeSideTab = tab;
+    const isLog = tab === "log";
+    document.getElementById("panel-log").classList.toggle("hidden", !isLog);
+    document.getElementById("panel-chat").classList.toggle("hidden", isLog);
+    document.getElementById("tab-btn-log").className = isLog
+      ? "py-3 text-center border-b-2 border-[#e6c27a] text-[#f5e3be] bg-white/5 transition"
+      : "py-3 text-center border-b-2 border-transparent text-[#9fb0aa] hover:text-[#f5ebd6] transition";
+    document.getElementById("tab-btn-chat").className = !isLog
+      ? "py-3 text-center border-b-2 border-[#e6c27a] text-[#f5e3be] bg-white/5 transition relative"
+      : "py-3 text-center border-b-2 border-transparent text-[#9fb0aa] hover:text-[#f5ebd6] transition relative";
+    if (!isLog) {
+      unreadChatCount = 0;
+      document.getElementById("chat-unread-badge").classList.add("hidden");
+      const dDot = document.getElementById("drawer-unread-dot");
+      if (dDot) dDot.classList.add("hidden");
+      const gl = document.getElementById("game-chat-list");
+      gl.scrollTop = gl.scrollHeight;
+    }
+  };
+  document.getElementById("tab-btn-log").addEventListener("click", () => switchTab("log"));
+  document.getElementById("tab-btn-chat").addEventListener("click", () => switchTab("chat"));
+
+  document.getElementById("wait-chat-send").addEventListener("click", () => sendChatFrom("wait-chat-input", "wait-chat-target"));
+  document.getElementById("wait-chat-input").addEventListener("keydown", (e) => { if (e.key === "Enter") sendChatFrom("wait-chat-input", "wait-chat-target"); });
+  document.getElementById("game-chat-send").addEventListener("click", () => sendChatFrom("game-chat-input", "game-chat-target"));
+  document.getElementById("game-chat-input").addEventListener("keydown", (e) => { if (e.key === "Enter") sendChatFrom("game-chat-input", "game-chat-target"); });
+
+  // 横屏模式切换（优先尝试原生全屏横屏锁定，若 iOS/微信拦截则自动切换为 CSS 强制横屏）
+  let resizeRaf = 0;
+  window.addEventListener("resize", () => {
+    StatusTip.hide();
+    if (resizeRaf) return;
+    resizeRaf = requestAnimationFrame(() => {
+      resizeRaf = 0;
+      updatePortraitHint();
+      if (window.innerWidth >= 1280 && !document.body.classList.contains("force-landscape")) setDrawer(false, false);
+    });
+  });
+  window.addEventListener("orientationchange", updatePortraitHint);
+
+  async function toggleLandscapeMode() {
+    Sound.play("click");
+    setDrawer(false, false);
+    const btn = document.getElementById("btn-landscape");
+    const isForced = document.body.classList.contains("force-landscape");
+
+    if (isForced || document.fullscreenElement) {
+      document.body.classList.remove("force-landscape");
+      if (document.fullscreenElement && document.exitFullscreen) {
+        try { await document.exitFullscreen(); } catch (e) {}
+      }
+      if (screen.orientation && screen.orientation.unlock) {
+        try { screen.orientation.unlock(); } catch (e) {}
+      }
+      btn.textContent = "横屏模式";
+      updatePortraitHint();
+      return;
+    }
+
+    // 尝试原生全屏 + 锁定横屏
+    let lockedNative = false;
+    try {
+      if (document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen();
+      }
+      if (screen.orientation && screen.orientation.lock) {
+        await screen.orientation.lock("landscape");
+        lockedNative = true;
+      }
+    } catch (e) {}
+
+    // 若浏览器不支持原生锁定（如 iOS Safari / 微信内置浏览器）且当前仍为竖屏，则启用 CSS 强制横屏
+    if (!lockedNative && window.innerHeight > window.innerWidth) {
+      document.body.classList.add("force-landscape");
+      showToast("已开启横屏视图，横握手机体验更佳");
+    } else {
+      showToast("已切换横屏全屏模式");
+    }
+    btn.textContent = "退出横屏";
+    updatePortraitHint();
+  }
+
+  document.getElementById("btn-landscape").addEventListener("click", toggleLandscapeMode);
+  document.getElementById("btn-portrait-go-landscape").addEventListener("click", toggleLandscapeMode);
+
+  const drawerToggle = document.getElementById("btn-toggle-drawer");
+  drawerToggle.addEventListener("click", () => {
+    Sound.play("click");
+    setDrawer(drawerToggle.getAttribute("aria-expanded") !== "true");
+  });
+  document.getElementById("drawer-scrim").addEventListener("click", () => setDrawer(false));
+  document.addEventListener("keydown", event => {
+    if (event.key !== "Escape") return;
+    if (!document.getElementById("hover-popover").classList.contains("hidden")) Popover.hide();
+    else if (drawerToggle.getAttribute("aria-expanded") === "true") setDrawer(false);
+  });
+
+  const syncAudioButtons = () => {
+    const btnSfx = document.getElementById("btn-sound");
+    const btnBgm = document.getElementById("btn-bgm");
+    if (btnSfx) btnSfx.textContent = Sound.enabled ? "音效: 开" : "音效: 关";
+    if (btnBgm) btnBgm.textContent = Sound.bgmEnabled ? "音乐: 开" : "音乐: 关";
+    const sBgmBtn = document.getElementById("studio-toggle-bgm");
+    const sSfxBtn = document.getElementById("studio-toggle-sfx");
+    if (sBgmBtn) sBgmBtn.textContent = Sound.bgmEnabled ? (Sound._bgmRunning ? "播放中" : (Sound._activeTrackKey === "echoes" ? "已播完" : "待唤醒")) : "已关闭";
+    const bgmCards = document.querySelectorAll("[data-bgm-track]");
+    bgmCards.forEach(el => {
+      const isCur = el.dataset.bgmTrack === Sound.currentTrackKey && Sound.bgmEnabled;
+      el.classList.toggle("ring", isCur);
+      el.classList.toggle("border-[#e6c27a]", isCur);
+    });
+    if (sSfxBtn) sSfxBtn.textContent = Sound.enabled ? "已开启" : "已静音";
+    const bgmSlider = document.getElementById("studio-bgm-vol");
+    const sfxSlider = document.getElementById("studio-sfx-vol");
+    if (bgmSlider) {
+      const bv = Math.round(Sound.bgmVolume * 100);
+      bgmSlider.value = String(bv);
+      document.getElementById("studio-bgm-vol-val").textContent = `${bv}%`;
+    }
+    if (sfxSlider) {
+      const sv = Math.round(Sound.sfxVolume * 100);
+      sfxSlider.value = String(sv);
+      document.getElementById("studio-sfx-vol-val").textContent = `${sv}%`;
+    }
+  };
+  Sound.onChange(syncAudioButtons);
+  syncAudioButtons();
+
+  // 首次用户交互自动解锁 AudioContext 并启动史诗循环背景音乐
+  const autoStartAudioOnce = () => {
+    Sound.unlockAndAutoStartBgm();
+    syncAudioButtons();
+  };
+  document.addEventListener("pointerdown", autoStartAudioOnce, { once: true });
+  document.addEventListener("keydown", autoStartAudioOnce, { once: true });
+
+  document.getElementById("btn-sound").addEventListener("click", () => {
+    Sound.setSfxEnabled(!Sound.enabled);
+    if (Sound.enabled) Sound.play("click");
+  });
+
+  document.getElementById("btn-bgm").addEventListener("click", () => {
+    Sound.setBgmEnabled(!Sound.bgmEnabled);
+    if (Sound.enabled) Sound.play("click");
+  });
+
+  // 音频控制台与 23 技能 / 14 地质事件试听室
+  const audioStudioOverlay = document.getElementById("audio-studio-overlay");
+  const skillsGrid = document.getElementById("studio-skills-grid");
+  const eventsGrid = document.getElementById("studio-events-grid");
+  const catStyle = {
+    brutal: "border-rose-400/40 bg-rose-950/50 hover:bg-rose-900/60 text-rose-100",
+    heal: "border-emerald-400/40 bg-emerald-950/50 hover:bg-emerald-900/60 text-emerald-100",
+    defense: "border-sky-400/40 bg-sky-950/50 hover:bg-sky-900/60 text-sky-100",
+    parasite: "border-purple-400/40 bg-purple-950/50 hover:bg-purple-900/60 text-purple-100",
+    cataclysm: "border-orange-400/45 bg-orange-950/55 hover:bg-orange-900/65 text-orange-100",
+    disaster: "border-amber-400/40 bg-amber-950/45 hover:bg-amber-900/55 text-amber-100",
+    blessing: "border-emerald-400/45 bg-emerald-950/55 hover:bg-emerald-900/65 text-emerald-100"
+  };
+
+  const bgmGrid = document.getElementById("studio-bgm-grid");
+  if (bgmGrid && Sound.BGM_ORDER && Sound.BGM_TRACKS) {
+    Sound.BGM_ORDER.forEach(key => {
+      const tr = Sound.BGM_TRACKS[key];
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.dataset.bgmTrack = key;
+      btn.className = "text-left p-2.5 rounded-xl border border-[#c9a66b]/35 bg-[#c9a66b]/15 hover:bg-[#c9a66b]/25 text-[#f5e3be] transition";
+      btn.innerHTML = `<div class="font-bold">${escapeHtml(tr.title)}</div><div class="text-[10px] text-[#c9d6cf] mt-0.5">${escapeHtml(tr.scene)}</div>`;
+      btn.addEventListener("click", () => {
+        if (!Sound.bgmEnabled) Sound.setBgmEnabled(true);
+        Sound.setBgmTrack(key, { forceRestart: true, fadeSec: 1.4 });
+      });
+      bgmGrid.appendChild(btn);
+    });
+    syncAudioButtons();
+  }
+
+  if (skillsGrid && Sound.SKILL_CATALOG) {
+    Sound.SKILL_CATALOG.forEach(item => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `text-left p-2.5 rounded-xl border transition ${catStyle[item.category] || catStyle.defense}`;
+      btn.innerHTML = `<div class="font-bold">${item.num}. ${escapeHtml(item.name)}</div><div class="text-[10px] opacity-80 mt-0.5 leading-snug">${escapeHtml(String(item.desc || "").replace(/（[^）]*）\s*$/g, ""))}</div>`;
+      btn.addEventListener("click", () => Sound.playSkill(item.key));
+      skillsGrid.appendChild(btn);
+    });
+  }
+  if (eventsGrid && Sound.EVENT_CATALOG) {
+    Sound.EVENT_CATALOG.forEach(item => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `text-left p-2.5 rounded-xl border transition ${catStyle[item.category] || catStyle.disaster}`;
+      btn.innerHTML = `<div class="font-bold">${escapeHtml(item.key)}</div><div class="text-[10px] opacity-80 mt-0.5 leading-snug">${escapeHtml(String(item.desc || "").replace(/（[^）]*）\s*$/g, ""))}</div>`;
+      btn.addEventListener("click", () => Sound.playGeologicalEvent(item.key));
+      eventsGrid.appendChild(btn);
+    });
+  }
+
+  document.querySelectorAll("[data-audition-misc]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const k = btn.dataset.auditionMisc;
+      if (k === "era") Sound.playEraBanner("寒武纪");
+      else if (k === "plague") Sound.playPlagueBanner();
+      else if (k === "parasite_feed" || k === "shell_block") Sound.playSkill(k);
+      else Sound.play(k);
+    });
+  });
+
+  document.getElementById("btn-audio-studio").addEventListener("click", () => {
+    Sound.unlockAndAutoStartBgm();
+    Sound.play("click");
+    syncAudioButtons();
+    audioStudioOverlay.classList.remove("hidden");
+  });
+  document.getElementById("btn-close-audio-studio").addEventListener("click", () => audioStudioOverlay.classList.add("hidden"));
+  audioStudioOverlay.addEventListener("click", (e) => { if (e.target === audioStudioOverlay) audioStudioOverlay.classList.add("hidden"); });
+  document.getElementById("studio-toggle-bgm").addEventListener("click", () => Sound.setBgmEnabled(!Sound.bgmEnabled));
+  document.getElementById("studio-toggle-sfx").addEventListener("click", () => { Sound.setSfxEnabled(!Sound.enabled); if (Sound.enabled) Sound.play("click"); });
+  document.getElementById("studio-bgm-vol").addEventListener("input", (e) => Sound.setBgmVolume(Number(e.target.value) / 100));
+  document.getElementById("studio-sfx-vol").addEventListener("input", (e) => Sound.setSfxVolume(Number(e.target.value) / 100));
+
+  const rulesOverlay = document.getElementById("rules-overlay");
+  document.getElementById("btn-rules").addEventListener("click", () => { Sound.play("click"); rulesOverlay.classList.remove("hidden"); });
+  document.getElementById("btn-close-rules").addEventListener("click", () => rulesOverlay.classList.add("hidden"));
+  rulesOverlay.addEventListener("click", (e) => { if (e.target === rulesOverlay) rulesOverlay.classList.add("hidden"); });
+
+  document.querySelectorAll(".rule-tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      Sound.play("click");
+      const tab = btn.dataset.rtab;
+      document.querySelectorAll(".rule-tab-btn").forEach(b => {
+        const active = b.dataset.rtab === tab;
+        b.className = active
+          ? "rule-tab-btn px-4 py-2.5 border-b-2 border-[#e6c27a] text-[#f5e3be] shrink-0"
+          : "rule-tab-btn px-4 py-2.5 border-b-2 border-transparent text-[#9fb0aa] hover:text-white shrink-0";
+      });
+      document.querySelectorAll(".rule-tab-panel").forEach(p => {
+        p.classList.toggle("hidden", p.id !== `rtab-${tab}`);
+      });
+    });
+  });
+});
