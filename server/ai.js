@@ -464,7 +464,7 @@ const aiMethods = {
 
   /**
    * 食草动物被食肉动物捕食时的被动响应决策（防御 / 绝地反击 / 不操作）
-   * 综合考量：潜行伏击、2倍物种克制、心理战解锁价值、以及扣血后能否挺过下回合严重自然灾害
+   * 综合考量：潜行伏击、物种天赋伤害+1、心理战解锁价值、以及扣血后能否挺过下回合严重自然灾害
    */
   _aiDecideHerbReaction(prey, pred, baseDmg, isAmbush) {
     // 1. 面对【潜行伏击】（无法防御也无法绝地反击，猎物只能承伤）
@@ -506,8 +506,8 @@ const aiMethods = {
 
     const psychUnlocked = (pred.pid in prey.psychWarUnlockByPredator);
 
-    // 3. 面对 2 倍物种克制（两栖打无脊椎 / 哺乳打脊椎，基础伤害 2.0）：
-    //    防御有 25% 承受 4 伤暴毙、50% 承受 2 伤；绝地反击固定 2 伤且阻止对方回血+解锁心理战
+    // 3. 面对物种天赋伤害+1（两栖打无脊椎 / 哺乳打脊椎，基础伤害 2.0）：
+    //    防御为 25% 扣 1（对方失败）/ 50% 扣 2 / 25% 扣 3；绝地反击固定 2 伤且阻止对方回血+解锁心理战
     if (baseDmg >= 2.0) {
       if (effectiveHpAfterCounter > 0 && (survivesTypicalDisaster || prey.hp <= 3.5)) {
         return "counter";
@@ -1034,6 +1034,7 @@ const aiMethods = {
             this.recordInteraction(p.pid, target.pid, `${p.name} 对 ${target.name} 发动【根系扩张】`);
             this.emitAction(p.pid, target.pid, "attack", "sword", `${p.name} 【根系扩张】穿刺 ${target.name}`, "root_expansion");
             await this.damage(target, 1.0, p, { reason: `遭 ${p.name} 【根系扩张】` });
+            if (this.checkVictory()) return;
             this.heal(p, 1.0, "【根系扩张】");
             p.lastRootExpansionRound = r;
             didRoot = true; actionsLeft--; acted = true;
@@ -1103,6 +1104,8 @@ const aiMethods = {
 
       if (!acted) break;
     }
+
+    if (this.destroyed || this.checkVictory()) return;
 
     if (p.alive && isPlant(p) && !p.gaveUpPhotosynthesis && !p.usedCarnivorePlantThisRound) {
       this.heal(p, 1.0, "【光合作用】");
@@ -1222,7 +1225,7 @@ const aiMethods = {
     const r = this.roundNum;
     const cands = curHerbs.filter(t => !isPartner(t.pid) && (t.predatorBlockedUntil[p.pid] || -1) < r);
     const valid = cands.filter(t => (t.toxinBlockPredator[p.pid] || 0) <= 0);
-    const consumeToxinBlock = () => cands.forEach(t => { if ((t.toxinBlockPredator[p.pid] || 0) > 0) t.toxinBlockPredator[p.pid] -= 1; });
+    const consumeToxinBlock = () => { p.didAnimalPreyThisRound = true; cands.forEach(t => { if ((t.toxinBlockPredator[p.pid] || 0) > 0) { t.toxinBlockPredator[p.pid] -= 1; if (t.toxinBlockPredator[p.pid] <= 0) { delete t.toxinBlockPredator[p.pid]; delete t.toxinBlockSetRound[p.pid]; } } }); };
 
     const otherThreats = curLiving.filter(x => x.pid !== p.pid && (isCarn(x) || isPara(x))).length;
 
@@ -1344,9 +1347,7 @@ const aiMethods = {
     };
 
     const best = pickBest(valid, scorePrey).item;
-    let estBestDmg = 1.0;
-    if (p.species === "两栖类" && best.taxonomicGroup === "无脊椎动物") estBestDmg = 2.0;
-    else if (p.species === "哺乳类" && best.taxonomicGroup === "脊椎动物") estBestDmg = 2.0;
+    const estBestDmg = getPredationBaseDamage(p, best);
 
     // 若唯一食草处于危险血量(打完<=1.5甚至会死)且还有其他威胁（杀掉不能赢），且自己本回合不饿，选择【停手保护猎物】！
     const wouldEndangerLastHerb = (
@@ -1372,7 +1373,7 @@ const aiMethods = {
   async _aiDoHerbivorePrey(p, curLiving, curPlants, curHerbs, curCarns, curParas, prosperity, isPartner, roleHits) {
     const cands = curPlants.filter(t => !isPartner(t.pid));
     const valid = cands.filter(t => (t.toxinBlockPredator[p.pid] || 0) <= 0);
-    const consumeToxinBlock = () => cands.forEach(t => { if ((t.toxinBlockPredator[p.pid] || 0) > 0) t.toxinBlockPredator[p.pid] -= 1; });
+    const consumeToxinBlock = () => { p.didAnimalPreyThisRound = true; cands.forEach(t => { if ((t.toxinBlockPredator[p.pid] || 0) > 0) { t.toxinBlockPredator[p.pid] -= 1; if (t.toxinBlockPredator[p.pid] <= 0) { delete t.toxinBlockPredator[p.pid]; delete t.toxinBlockSetRound[p.pid]; } } }); };
     if (valid.length === 0) return false;
 
     // 1. 【残局直接斩杀植物获胜】

@@ -24,6 +24,7 @@ const {
   sleep,
   fmtHp,
   roundHp,
+  getPredationBonusDamage,
   getPredationBaseDamage,
   isPlant,
   isHerb,
@@ -57,6 +58,8 @@ class OnlineBioEvolutionGame {
     this.pendingBroodParasitisms = [];
     this.targetedThisRoundByRole = {}; // 本回合各阵营对各目标的攻击计数（防集火围攻）
     this._lastMultiObligateLogRound = -1;
+    this._deferCompetitiveRelease = false;
+    this._deferredReleaseDeaths = [];
 
     this.currentEra = "";
     this.currentPlague = null;
@@ -133,6 +136,7 @@ class OnlineBioEvolutionGame {
 
         roundsSinceFed: 0,
         fedThisRound: false,
+        didAnimalPreyThisRound: false,
 
         lastReproduceRound: -99,
         lastMigrateRound: -99,
@@ -164,7 +168,6 @@ class OnlineBioEvolutionGame {
         amnioticEggUsed: false,
 
         hpGe3Streak: 0,
-        dippedBelow3ThisRound: false,
         rootExpansionUnlocked: false,
         lastRootExpansionRound: -99,
 
@@ -172,6 +175,7 @@ class OnlineBioEvolutionGame {
         learnedToxins: new Set(),
         toxinUnlockRound: {},
         toxinBlockPredator: {},
+        toxinBlockSetRound: {},
         toxinHitCounts: {},
         damageFromAnimal: {},
         carnivorePlantUnlock: {},
@@ -306,7 +310,7 @@ class OnlineBioEvolutionGame {
 
   waitPrompt({ pid, kind, icon = "⚡", title, desc, options, defaultVal, timeoutMs = 90000 }) {
     const p = this.players[pid];
-    if (this.destroyed || !p || !this.isHumanControlled(p)) {
+    if (this.destroyed || this.winType || this.checkVictory() || !p || !this.isHumanControlled(p)) {
       return Promise.resolve(defaultVal);
     }
     return new Promise(resolve => {
@@ -391,7 +395,7 @@ class OnlineBioEvolutionGame {
       const validIds = cands.filter(t => (t.toxinBlockPredator[p.pid] || 0) <= 0).map(t => t.pid);
       actions.push({
         type: "animal_prey", label: "🍖 捕食",
-        tip: "食肉捕食食草，食草捕食植物。捕食成功猎物-1、自身+1（两栖对无脊椎/哺乳对脊椎伤害翻倍）。连续2回合不捕食或失败自身-1血。",
+        tip: "食肉捕食食草，食草捕食植物。捕食成功猎物-1、自身+1（两栖对无脊椎/哺乳对脊椎伤害+1）。连续2回合不捕食或失败自身-1血。",
         color: "danger", needsTarget: true, validTargets: validIds, enabled: !st.didPrey && validIds.length > 0
       });
       if (isCarn(p)) {
@@ -484,7 +488,7 @@ class OnlineBioEvolutionGame {
       const otherPlants = this.players.filter(t => t.alive && isPlant(t) && t.pid !== p.pid && t.pid !== p.obligatePartnerId).map(t => t.pid);
       actions.push({
         type: "root_expansion", label: "🌱 根系扩张",
-        tip: "连续2回合血量始终≥3解锁：指定另一植物-1血、自身+1血，发动后冷却1回合。",
+        tip: "连续2回合结束时血量≥3解锁：指定另一植物-1血、自身+1血，发动后冷却1回合。",
         color: "emerald", needsTarget: true, validTargets: otherPlants, enabled: canRoot && otherPlants.length > 0
       });
     }
@@ -505,12 +509,12 @@ class OnlineBioEvolutionGame {
       ).map(t => t.pid);
       actions.push({
         type: "symbiosis_facultative", label: "🤝 兼性共生",
-        tip: "需对方同意：每回合双方各+0.5血；一方死亡另一方-2血；互攻即立刻破裂。植物加入须放弃光合作用与寄生特化。",
+        tip: "需对方同意：每回合双方各+0.5血；一方死亡另一方-2血；互攻即立刻破裂。植物共生期间失去光合作用与寄生特化，解除后恢复。",
         color: "default", needsTarget: true, validTargets: symCands, enabled: symCands.length > 0
       });
       actions.push({
         type: "symbiosis_obligate", label: "🔗 专性共生",
-        tip: "需对方同意：每回合双方各+0.5血；不可互攻；一方死亡另一方连带出局；一方满足胜利条件或仅剩双方时共同获胜（若场上存在≥2个专性共生关系且各自同时达到获胜条件，需等到场上仅剩唯一一对专性共生关系才能结算胜利）。植物加入须放弃光合作用与寄生特化。",
+        tip: "需对方同意：每回合双方各+0.5血；不可互攻；同生共死；一方获胜或仅剩双方时共赢（≥2对同时达标须待仅剩唯一一对时结算）。植物共生期间失去光合作用与寄生特化，解除后恢复。",
         color: "default", needsTarget: true, validTargets: symCands, enabled: symCands.length > 0
       });
     }
@@ -655,7 +659,6 @@ class OnlineBioEvolutionGame {
 
     p.hp = roundHp(p.hp - amount);
     p.tookDamageThisRound = true;
-    if (p.hp < 3.0) p.dippedBelow3ThisRound = true;
 
     if (reason) {
       this.addLog(`${p.name}(${p.species}) ${reason}，血量 -${fmtHp(amount)} → ${fmtHp(Math.max(0, p.hp))}`, "damage");
@@ -690,6 +693,8 @@ class OnlineBioEvolutionGame {
       await this.handleDeath(p, source);
       return amount;
     }
+
+    if (this.winType || this.checkVictory()) return amount;
 
     if (p.species === "爬行类" && !p.amnioticEggUsed && p.hp > 0 && p.hp <= 2.0) {
       let doHatch = true;
@@ -729,11 +734,10 @@ class OnlineBioEvolutionGame {
     this.pendingBroodParasitisms = this.pendingBroodParasitisms.filter(x => x.actorId !== p.pid);
 
     if (["植物", "无脊椎动物", "脊椎动物"].includes(p.taxonomicGroup)) {
-      for (const o of this.players) {
-        if (o.alive && o.taxonomicGroup === p.taxonomicGroup) {
-          const bonus = o.competedWith.has(p.pid) ? 2.0 : 1.0;
-          this.heal(o, bonus, "触发【竞争释放】");
-        }
+      if (this._deferCompetitiveRelease) {
+        this._deferredReleaseDeaths.push(p);
+      } else {
+        this._applyCompetitiveReleaseFor(p);
       }
     }
 
@@ -742,6 +746,7 @@ class OnlineBioEvolutionGame {
       p.facultativePartnerId = null;
       if (partner.alive) {
         partner.facultativePartnerId = null;
+        if (isPlant(partner)) partner.gaveUpPhotosynthesis = false;
         await this.damage(partner, 2.0, null, { reason: `兼性共生伙伴 ${p.name} 死亡` });
       }
     }
@@ -809,10 +814,47 @@ class OnlineBioEvolutionGame {
     }
   }
 
+  _applyCompetitiveReleaseFor(deadPlayer) {
+    if (!deadPlayer || !["植物", "无脊椎动物", "脊椎动物"].includes(deadPlayer.taxonomicGroup)) return;
+    for (const o of this.players) {
+      if (o.alive && o.taxonomicGroup === deadPlayer.taxonomicGroup) {
+        const bonus = o.competedWith.has(deadPlayer.pid) ? 2.0 : 1.0;
+        this.heal(o, bonus, "触发【竞争释放】");
+      }
+    }
+  }
+
+  _flushDeferredCompetitiveRelease() {
+    this._deferCompetitiveRelease = false;
+    if (this._deferredReleaseDeaths.length === 0) return;
+    const deaths = this._deferredReleaseDeaths;
+    this._deferredReleaseDeaths = [];
+    for (const deadPlayer of deaths) {
+      this._applyCompetitiveReleaseFor(deadPlayer);
+    }
+  }
+
+  _decayUnusedToxinBlocksFor(p) {
+    if (!p || !p.alive || p.didAnimalPreyThisRound) return;
+    const r = this.roundNum;
+    for (const t of this.players) {
+      if (!t.alive) continue;
+      if ((t.toxinBlockPredator[p.pid] || 0) > 0 && (t.toxinBlockSetRound[p.pid] || 0) < r) {
+        t.toxinBlockPredator[p.pid] -= 1;
+        if (t.toxinBlockPredator[p.pid] <= 0) {
+          delete t.toxinBlockPredator[p.pid];
+          delete t.toxinBlockSetRound[p.pid];
+        }
+      }
+    }
+  }
+
   breakFacultative(a, b) {
     if (a.facultativePartnerId === b.pid) {
       a.facultativePartnerId = null;
       b.facultativePartnerId = null;
+      if (isPlant(a)) a.gaveUpPhotosynthesis = false;
+      if (isPlant(b)) b.gaveUpPhotosynthesis = false;
       this.addLog(`💔 ${a.name} 对 ${b.name} 发动攻击，兼性互利共生关系破裂！`, "warn");
       this.recordInteraction(a.pid, b.pid, `${a.name} 攻击 ${b.name}，兼性共生破裂`);
     }
@@ -939,12 +981,14 @@ class OnlineBioEvolutionGame {
       await this.damage(target, 0.5, p, { reason: `被 ${p.name} 捕食(驱虫剂减伤)` });
       p.fedThisRound = true;
       p.roundsSinceFed = 0;
+      if (this.checkVictory()) return true;
       await this.damage(p, 0.5, target, { reason: `中了 ${target.name} 的天然驱虫剂` });
       return true;
     }
 
     const actual = await this.damage(target, dmg, p, { reason: `被寄生虫 ${p.name} 捕食(${isFinal ? "终宿主" : "中间宿主"})` });
     if (actual <= 0) return false;
+    if (this.checkVictory()) return true;
 
     this.recordInteraction(p.pid, target.pid, `${p.name} 捕食 ${target.name}（造成 ${fmtHp(actual)} 伤害）`);
     this.heal(p, 0.5, `成功捕食 ${target.name}`);
@@ -1008,11 +1052,15 @@ class OnlineBioEvolutionGame {
       let actual = 0;
       if (Math.random() < 0.5) {
         actual = await this.damage(prey, 0.5, pred, { reason: `触发【毒素】对抗 ${pred.name}(捕食者不回血)` });
+        if (this.checkVictory()) return actual > 0;
       } else {
         actual = await this.damage(prey, 1.0, pred, { reason: `触发【毒素】反伤 ${pred.name}` });
+        if (this.checkVictory()) return actual > 0;
         await this.damage(pred, 0.5, prey, { reason: `中了 ${prey.name} 的毒素` });
+        if (this.checkVictory()) return actual > 0;
       }
       prey.toxinBlockPredator[pred.pid] = 1;
+      prey.toxinBlockSetRound[pred.pid] = r;
       this.addLog(`☠️ ${pred.name} 下次捕食无法以 ${prey.name} 为目标。`, "info");
       this.recordInteraction(pred.pid, prey.pid, `${pred.name} 捕食 ${prey.name} 触发【毒素】`);
       this.emitAction(prey.pid, pred.pid, "attack", "toxin", `☠️ ${prey.name} 毒素反制 ${pred.name}`, null, null, "release_toxin");
@@ -1042,7 +1090,8 @@ class OnlineBioEvolutionGame {
       return false;
     }
 
-    const baseDmg = isAmbush ? 3.0 : getPredationBaseDamage(pred, prey);
+    const bonusDmg = isAmbush ? 0.0 : getPredationBonusDamage(pred, prey);
+    const baseDmg = isAmbush ? 3.0 : (1.0 + bonusDmg);
 
     let dmg = baseDmg;
 
@@ -1050,16 +1099,19 @@ class OnlineBioEvolutionGame {
     if (!this.targetedThisRoundByRole[pred.role]) this.targetedThisRoundByRole[pred.role] = {};
     this.targetedThisRoundByRole[pred.role][prey.pid] = (this.targetedThisRoundByRole[pred.role][prey.pid] || 0) + 1;
 
-    // 食草动物被动防御/绝地反击（潜行伏击时无法防御也无法绝地反击，猎物只能直接承伤）
+    // 食草动物被动防御/绝地反击（潜行伏击时无视两栖/哺乳天赋，且无法防御或绝地反击，猎物直接-3、捕食者+2）
     if (isHerb(prey) && isCarn(pred) && !isAmbush) {
       let reaction = "defend";
       if (this.isHumanControlled(prey)) {
+        const defendLabel = bonusDmg > 0
+          ? "🛡️ 防御 (25%-1且对方失败/50%-2/25%-3)"
+          : "🛡️ 防御 (25%免伤/50%-1/25%-2)";
         reaction = await this.waitPrompt({
           pid: prey.pid, kind: "modal", icon: "⚔️",
           title: `${prey.name} 遭到 ${pred.name}(${pred.species}) 捕食！`,
-          desc: `当前血量：${fmtHp(prey.hp)}（基础伤害 ${fmtHp(baseDmg)}）\n请选择你的被动响应（需先放弃防御才能发动绝地反击）：`,
+          desc: `当前血量：${fmtHp(prey.hp)}（基础伤害 ${fmtHp(baseDmg)}${bonusDmg > 0 ? "，含物种天赋+1" : ""}）\n请选择你的被动响应（需先放弃防御才能发动绝地反击）：`,
           options: [
-            { label: "🛡️ 防御 (25%免伤/50%-1/25%-2)", value: "defend", primary: true },
+            { label: defendLabel, value: "defend", primary: true },
             { label: "💥 绝地反击 (自身-2,对方血量不变)", value: "counter", danger: true },
             { label: "不操作 (承受基础伤害)", value: "none" }
           ],
@@ -1068,12 +1120,14 @@ class OnlineBioEvolutionGame {
       } else {
         reaction = this._aiDecideHerbReaction(prey, pred, baseDmg, false);
       }
+      if (this.destroyed || this.checkVictory()) return false;
 
       if (reaction === "counter") {
         this.addLog(`💥 ${prey.name} 发动【绝地反击】对抗 ${pred.name}！`, "skill");
         this.recordInteraction(prey.pid, pred.pid, `${prey.name} 绝地反击 ${pred.name}（自身-2/对方血量不变）`);
         this.emitAction(prey.pid, pred.pid, "attack", "sword", `${prey.name} 【绝地反击】反制 ${pred.name}！`, "desperate_counter");
         await this.damage(prey, 2.0, pred, { reason: "绝地反击自损" });
+        if (this.checkVictory()) return false;
         prey.desperateCounterCount += 1;
         if (prey.alive && !(pred.pid in prey.psychWarUnlockByPredator)) {
           prey.psychWarUnlockByPredator[pred.pid] = r + 1;
@@ -1084,15 +1138,22 @@ class OnlineBioEvolutionGame {
       } else if (reaction === "defend") {
         const roll = Math.random();
         if (roll < 0.25) {
-          this.addLog(`🛡️ ${prey.name} 【防御】大成功！免受伤害且 ${pred.name} 捕食失败。`, "skill");
-          this.recordInteraction(pred.pid, prey.pid, `${pred.name} 捕食 ${prey.name}（防御大成功免伤）`);
-          this.emitAction(prey.pid, pred.pid, "buff", "shield", `🛡️ ${prey.name} 防御大成功！`, null, null, "defend");
+          if (bonusDmg > 0) {
+            this.addLog(`🛡️ ${prey.name} 【防御】成功阻断捕食！因 ${pred.name}(${pred.species}) 天赋伤害+1，承受 ${fmtHp(bonusDmg)} 点伤害，${pred.name} 捕食失败。`, "skill");
+            this.recordInteraction(pred.pid, prey.pid, `${pred.name} 捕食 ${prey.name}（防御阻断捕食，天赋扣${fmtHp(bonusDmg)}血）`);
+            this.emitAction(prey.pid, pred.pid, "buff", "shield", `🛡️ ${prey.name} 防御阻断捕食！`, null, null, "defend");
+            await this.damage(prey, bonusDmg, pred, { reason: `防御阻断 ${pred.name}(${pred.species}) 捕食(天赋伤害+1)` });
+          } else {
+            this.addLog(`🛡️ ${prey.name} 【防御】大成功！免受伤害且 ${pred.name} 捕食失败。`, "skill");
+            this.recordInteraction(pred.pid, prey.pid, `${pred.name} 捕食 ${prey.name}（防御大成功免伤）`);
+            this.emitAction(prey.pid, pred.pid, "buff", "shield", `🛡️ ${prey.name} 防御大成功！`, null, null, "defend");
+          }
           return false;
         } else if (roll < 0.75) {
-          dmg = 1.0 * baseDmg;
+          dmg = 1.0 + bonusDmg;
           this.addLog(`🛡️ ${prey.name} 【防御】普通生效，承受 ${fmtHp(dmg)} 点伤害。`, "info");
         } else {
-          dmg = 2.0 * baseDmg;
+          dmg = 2.0 + bonusDmg;
           this.addLog(`🛡️ ${prey.name} 【防御】失误，承受 ${fmtHp(dmg)} 点伤害。`, "warn");
         }
       }
@@ -1163,6 +1224,8 @@ class OnlineBioEvolutionGame {
       this.heal(pred, isAmbush ? 2.0 : 1.0, isAmbush ? `【潜行伏击】成功捕食 ${prey.name}` : `成功捕食 ${prey.name}`);
     }
 
+    if (this.destroyed || this.checkVictory()) return true;
+
     if (prey.alive && ((isPlant(prey) && isHerb(pred)) || (isHerb(prey) && isCarn(pred)))) {
       const eligiblePeers = this.players.filter(t =>
         t.alive && t.role === prey.role && t.pid !== prey.pid &&
@@ -1213,12 +1276,15 @@ class OnlineBioEvolutionGame {
 
     if (r1 === r2) {
       await this.damage(actor, 1.0, target, { reason: "种间竞争平局" });
+      if (this.checkVictory()) return;
       await this.damage(target, 1.0 * mult, actor, { reason: "种间竞争平局" });
     } else if (r1 > r2) {
       await this.damage(actor, 0.5, target, { reason: "种间竞争胜出" });
+      if (this.checkVictory()) return;
       await this.damage(target, 1.5 * mult, actor, { reason: "种间竞争落败" });
     } else {
       await this.damage(actor, 1.5, target, { reason: "种间竞争落败" });
+      if (this.checkVictory()) return;
       await this.damage(target, 0.5 * mult, actor, { reason: "种间竞争胜出" });
     }
     this.emit();
@@ -1273,9 +1339,9 @@ class OnlineBioEvolutionGame {
     for (const p of this.players) {
       if (!p.alive) continue;
       p.fedThisRound = false;
+      p.didAnimalPreyThisRound = false;
       p.tookDamageThisRound = false;
       p.usedCarnivorePlantThisRound = false;
-      p.dippedBelow3ThisRound = (p.hp < 3.0);
       if (p.stealthAmbush && p.stealthAmbush.activeRound < r) {
         p.stealthAmbush = null;
       }
@@ -1321,17 +1387,24 @@ class OnlineBioEvolutionGame {
       this.addLog(`☣️ 随机瘟疫爆发！目标群体：【${this.currentPlague}】`, "warn");
       const plaguedNames = [];
       const plagueDamages = [];
-      for (const p of this.players) {
-        if (p.alive && p.taxonomicGroup === this.currentPlague) {
-          if (p.species === "蕨类植物") {
-            this.addLog(`🌿 ${p.name}(蕨类植物) 免疫植物瘟疫。`, "info");
-            continue;
+      this._deferCompetitiveRelease = true;
+      this._deferredReleaseDeaths = [];
+      try {
+        for (const p of this.players) {
+          if (p.alive && p.taxonomicGroup === this.currentPlague) {
+            if (p.species === "蕨类植物") {
+              this.addLog(`🌿 ${p.name}(蕨类植物) 免疫植物瘟疫。`, "info");
+              continue;
+            }
+            plaguedNames.push(`${p.name}(${p.species})`);
+            const dealt = await this.damage(p, 1.0, null, { isPlague: true, reason: `遭遇${this.currentPlague}瘟疫` });
+            if (dealt > 0) plagueDamages.push({ pid: p.pid, delta: dealt });
           }
-          plaguedNames.push(`${p.name}(${p.species})`);
-          const dealt = await this.damage(p, 1.0, null, { isPlague: true, reason: `遭遇${this.currentPlague}瘟疫` });
-          if (dealt > 0) plagueDamages.push({ pid: p.pid, delta: dealt });
         }
+      } finally {
+        this._flushDeferredCompetitiveRelease();
       }
+      if (this.destroyed || this.checkVictory()) return;
       await this.showEnvBanner(
         "plague", "☣️",
         `第 ${r} 回合 · 瘟疫爆发：${this.currentPlague}`,
@@ -1346,6 +1419,7 @@ class OnlineBioEvolutionGame {
     this.currentEvent = choice(EVENTS);
     this.addLog(`🌋 地质事件：【${this.currentEvent}】— ${EVENT_DESC[this.currentEvent]}`, "env");
     await this.resolveGeologicalEvent(this.currentEvent);
+    if (this.destroyed || this.checkVictory()) return;
     await this.showEnvBanner(
       "event", "🌋",
       `第 ${r} 回合 · 地质事件：${this.currentEvent}`,
@@ -1366,6 +1440,7 @@ class OnlineBioEvolutionGame {
           this.heal(actor, 2.0, `对 ${target.name} 的【育幼寄生】生效`);
           this.recordInteraction(actor.pid, target.pid, `${actor.name} 的【育幼寄生】生效（+2/-1）`);
           if (target.alive) await this.damage(target, 1.0, actor, { reason: `受到 ${actor.name} 的【育幼寄生】结算` });
+          if (this.destroyed || this.checkVictory()) return;
         } else if (actor.alive && para.interrupted) {
           this.addLog(`💨 ${actor.name} 的【育幼寄生】因中途受伤而失效。`, "info");
         }
@@ -1412,7 +1487,10 @@ class OnlineBioEvolutionGame {
     const livingPlants = this.players.filter(p => p.alive && isPlant(p));
     if (livingPlants.length > 1) {
       for (const p of livingPlants) {
-        if (p.species === "苔藓") await this.damage(p, 0.5, null, { reason: "苔藓竞争劣势" });
+        if (p.species === "苔藓") {
+          await this.damage(p, 0.5, null, { reason: "苔藓竞争劣势" });
+          if (this.destroyed || this.checkVictory()) return;
+        }
       }
     }
 
@@ -1450,6 +1528,7 @@ class OnlineBioEvolutionGame {
         if (p.stealthAmbush && p.stealthAmbush.activeRound <= r) {
           p.stealthAmbush = null;
         }
+        this._decayUnusedToxinBlocksFor(p);
         if (this.checkVictory()) return;
       }
     }
@@ -1461,8 +1540,10 @@ class OnlineBioEvolutionGame {
         p.roundsSinceFed += 1;
         if (isPara(p) && p.roundsSinceFed >= 1) {
           await this.damage(p, 1.0, null, { reason: "本回合未成功捕食(饥饿)" });
+          if (this.destroyed || this.checkVictory()) return;
         } else if ((isCarn(p) || isHerb(p)) && p.roundsSinceFed >= 2) {
           await this.damage(p, 1.0, null, { reason: "连续2回合未成功捕食(饥饿)" });
+          if (this.destroyed || this.checkVictory()) return;
         }
       }
       if (!p.alive) continue;
@@ -1473,11 +1554,11 @@ class OnlineBioEvolutionGame {
       }
 
       if (isPlant(p)) {
-        if (p.hp >= 3.0 && !p.dippedBelow3ThisRound) {
+        if (p.hp >= 3.0) {
           p.hpGe3Streak += 1;
           if (p.hpGe3Streak >= 2 && !p.rootExpansionUnlocked) {
             p.rootExpansionUnlocked = true;
-            this.addLog(`🌱 ${p.name}(${p.species}) 连续2回合血量始终≥3，解锁【根系扩张】！`, "skill");
+            this.addLog(`🌱 ${p.name}(${p.species}) 连续2回合结束时血量≥3，解锁【根系扩张】！`, "skill");
           }
         } else {
           p.hpGe3Streak = 0;
@@ -1493,45 +1574,55 @@ class OnlineBioEvolutionGame {
 
   async resolveGeologicalEvent(ev) {
     if (ev === "盘古大陆分裂") {
-      this.players.forEach(p => { p.facultativePartnerId = null; p.obligatePartnerId = null; });
+      this.players.forEach(p => {
+        p.facultativePartnerId = null;
+        p.obligatePartnerId = null;
+        if (isPlant(p)) p.gaveUpPhotosynthesis = false;
+      });
       return;
     }
-    for (const p of this.players) {
-      if (!p.alive) continue;
-      if (ev === "寒武纪生命大爆发") { this.heal(p, 2.0, "寒武纪大爆发"); continue; }
-      if (ev === "埃迪卡拉纪") { if (p.taxonomicGroup === "无脊椎动物") this.heal(p, 1.0, "埃迪卡拉纪"); continue; }
-      if (ev === "志留纪生物多样性事件") { if (isPlant(p)) this.heal(p, 1.0, "志留纪多样性事件"); continue; }
+    this._deferCompetitiveRelease = true;
+    this._deferredReleaseDeaths = [];
+    try {
+      for (const p of this.players) {
+        if (!p.alive) continue;
+        if (ev === "寒武纪生命大爆发") { this.heal(p, 2.0, "寒武纪大爆发"); continue; }
+        if (ev === "埃迪卡拉纪") { if (p.taxonomicGroup === "无脊椎动物") this.heal(p, 1.0, "埃迪卡拉纪"); continue; }
+        if (ev === "志留纪生物多样性事件") { if (isPlant(p)) this.heal(p, 1.0, "志留纪多样性事件"); continue; }
 
-      if (p.species === "节肢动物") continue;
-      if (p.species === "苔藓" && ev !== "西伯利亚火山大爆发") continue;
+        if (p.species === "节肢动物") continue;
+        if (p.species === "苔藓" && ev !== "西伯利亚火山大爆发") continue;
 
-      let dmg = 0;
-      if (ev === "紫色地球事件" && isPlant(p)) dmg = 1.0;
-      else if (ev === "休伦冰河期") {
-        if (p.species === "裸子植物" || p.attributes.has("耐寒")) dmg = 0;
-        else dmg = p.attributes.has("耐热") ? 1.5 : 1.0;
-      } else if (ev === "古新世始新世极热事件") {
-        if (p.attributes.has("耐热")) dmg = 0;
-        else dmg = p.attributes.has("耐寒") ? 1.5 : 1.0;
-      } else if (ev === "卡尼期洪积事件") {
-        if (p.species === "裸子植物" || p.attributes.has("喜湿")) dmg = 0;
-        else dmg = p.attributes.has("喜干") ? 1.5 : 1.0;
-      } else if (ev === "大氧化事件") {
-        if (p.attributes.has("适应高氧")) dmg = 0;
-        else dmg = p.attributes.has("适应低氧") ? 1.5 : 1.0;
-      } else if (ev === "泥盆纪海洋富营养化事件") {
-        if (p.attributes.has("适应低氧")) dmg = 0;
-        else dmg = p.attributes.has("适应高氧") ? 1.5 : 1.0;
-      } else if (ev === "西伯利亚火山大爆发") {
-        if (p.species === "苔藓") {
-          const newHp = Math.ceil(p.hp * 0.25);
-          dmg = Math.max(0, roundHp(p.hp - newHp));
-        } else if (isCarn(p)) dmg = 1.0;
-      } else if (ev === "小行星坠落" && (isPlant(p) || isHerb(p))) dmg = 1.0;
-      else if (ev === "白垩纪末大灭绝" && p.species !== "哺乳类") dmg = 1.0;
-      else if (ev === "二叠纪末大灭绝") dmg = 1.0;
+        let dmg = 0;
+        if (ev === "紫色地球事件" && isPlant(p)) dmg = 1.0;
+        else if (ev === "休伦冰河期") {
+          if (p.species === "裸子植物" || p.attributes.has("耐寒")) dmg = 0;
+          else dmg = p.attributes.has("耐热") ? 1.5 : 1.0;
+        } else if (ev === "古新世始新世极热事件") {
+          if (p.attributes.has("耐热")) dmg = 0;
+          else dmg = p.attributes.has("耐寒") ? 1.5 : 1.0;
+        } else if (ev === "卡尼期洪积事件") {
+          if (p.species === "裸子植物" || p.attributes.has("喜湿")) dmg = 0;
+          else dmg = p.attributes.has("喜干") ? 1.5 : 1.0;
+        } else if (ev === "大氧化事件") {
+          if (p.attributes.has("适应高氧")) dmg = 0;
+          else dmg = p.attributes.has("适应低氧") ? 1.5 : 1.0;
+        } else if (ev === "泥盆纪海洋富营养化事件") {
+          if (p.attributes.has("适应低氧")) dmg = 0;
+          else dmg = p.attributes.has("适应高氧") ? 1.5 : 1.0;
+        } else if (ev === "西伯利亚火山大爆发") {
+          if (p.species === "苔藓") {
+            const newHp = Math.ceil(p.hp * 0.25);
+            dmg = Math.max(0, roundHp(p.hp - newHp));
+          } else if (isCarn(p)) dmg = 1.0;
+        } else if (ev === "小行星坠落" && (isPlant(p) || isHerb(p))) dmg = 1.0;
+        else if (ev === "白垩纪末大灭绝" && p.species !== "哺乳类") dmg = 1.0;
+        else if (ev === "二叠纪末大灭绝") dmg = 1.0;
 
-      if (dmg > 0) await this.damage(p, dmg, null, { reason: `受【${ev}】影响` });
+        if (dmg > 0) await this.damage(p, dmg, null, { reason: `受【${ev}】影响` });
+      }
+    } finally {
+      this._flushDeferredCompetitiveRelease();
     }
   }
 
@@ -1606,6 +1697,8 @@ class OnlineBioEvolutionGame {
 
     this.currentTurnState = null;
 
+    if (this.destroyed || this.checkVictory()) return;
+
     if (!this.isHumanControlled(p) && p.alive && !this.checkVictory() && !this.destroyed) {
       await this.runAiTurn(p, st);
       return;
@@ -1627,7 +1720,16 @@ class OnlineBioEvolutionGame {
       const cands = this.players.filter(t => t.alive && t.pid !== p.obligatePartnerId && (
         isCarn(p) ? (isHerb(t) && (t.predatorBlockedUntil[p.pid] || -1) < r) : isPlant(t)
       ));
-      cands.forEach(t => { if ((t.toxinBlockPredator[p.pid] || 0) > 0) t.toxinBlockPredator[p.pid] -= 1; });
+      cands.forEach(t => {
+        if ((t.toxinBlockPredator[p.pid] || 0) > 0) {
+          t.toxinBlockPredator[p.pid] -= 1;
+          if (t.toxinBlockPredator[p.pid] <= 0) {
+            delete t.toxinBlockPredator[p.pid];
+            delete t.toxinBlockSetRound[p.pid];
+          }
+        }
+      });
+      p.didAnimalPreyThisRound = true;
       st.didPrey = true; st.actionsLeft--;
       const ok = await this.executePredation(p, target);
       if (ok) { p.fedThisRound = true; p.roundsSinceFed = 0; }
@@ -1690,6 +1792,7 @@ class OnlineBioEvolutionGame {
       this.recordInteraction(p.pid, target.pid, `${p.name} 对 ${target.name} 发动【根系扩张】`);
       this.emitAction(p.pid, target.pid, "attack", "sword", `${p.name} 【根系扩张】穿刺 ${target.name}`, "root_expansion");
       await this.damage(target, 1.0, p, { reason: `遭 ${p.name} 【根系扩张】吸取` });
+      if (this.checkVictory()) return;
       this.heal(p, 1.0, "【根系扩张】");
       p.lastRootExpansionRound = r;
       st.didRoot = true; st.actionsLeft--;
@@ -1712,8 +1815,8 @@ class OnlineBioEvolutionGame {
           pid: target.pid, kind: "modal", icon: "🤝",
           title: `${p.name} 邀请 ${target.name} 建立【${isOb ? "专性" : "兼性"}互利共生】`,
           desc: isOb
-            ? "专性互利共生：每回合双方各+0.5血，不可互攻，同生共死，一方获胜另一方连带获胜（若场上存在≥2对专性共生同时满足获胜条件，须待仅剩唯一一对专性共生关系时方可结算胜利）。植物加入将放弃光合作用与寄生特化。"
-            : "兼性互利共生：每回合双方各+0.5血，一方死亡另一方-2血，互攻即破裂。植物加入将放弃光合作用与寄生特化。",
+            ? "专性互利共生：每回合各+0.5血，不可互攻，同生共死，一方获胜另一方连带获胜（≥2对同时达标须待仅剩唯一一对时结算）。植物共生期间失去光合作用与寄生特化，解除后恢复。"
+            : "兼性互利共生：每回合各+0.5血，一方死亡另一方-2血，互攻即破裂。植物共生期间失去光合作用与寄生特化，解除后恢复。",
           options: [{ label: "拒绝", value: false }, { label: "同意结盟", value: true, primary: true }],
           defaultVal: false
         });

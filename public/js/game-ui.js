@@ -479,13 +479,13 @@ function specimenStatuses(p, g, parasites) {
     const partnerName = named(p.facultativePartnerId);
     add("兼性", "bond", "teal", `兼性共生：${partnerName}`, true,
       `兼性互利共生 · 伙伴：${partnerName}`,
-      "每回合开始时双方各 +0.5 血；若一方死亡，另一方血量 -2；任意一方以任意手段攻击对方（无论是否造成伤害），共生关系立刻消失。植物加入须放弃光合作用与寄生特化。");
+      "每回合开始时双方各 +0.5 血；一方死亡另一方 -2 血；互攻即立刻破裂。植物共生期间失去光合作用与寄生特化，解除后恢复。");
   }
   if (p.obligatePartnerId != null) {
     const partnerName = named(p.obligatePartnerId);
     add("专性", "bond", "gold", `专性共生：${partnerName}`, true,
       `专性互利共生 · 伙伴：${partnerName}`,
-      "每回合开始时双方各 +0.5 血，不可互攻且不可取消；同生共死（一方死亡另一方连带出局）；场上仅剩双方或其中一方满足任意胜利条件时，双方共同获胜。若场上存在 ≥2 个专性共生关系且各自同时达到获胜条件，则此时不能进行专性互利共生的胜利结算，必须等到场上只剩下唯一一对专性互利共生关系才能进行胜利结算。植物加入须放弃光合作用与寄生特化。");
+      "每回合开始时双方各 +0.5 血，不可互攻且不可取消；同生共死；场上仅剩双方或一方达胜时共赢（≥2对同时达标须待仅剩唯一一对时结算）。植物共生期间失去光合作用与寄生特化，解除后恢复。");
   }
   if (p.rootExpansionUnlocked) {
     add("根系", "sprout", "green", "根系扩张（已解锁）", false,

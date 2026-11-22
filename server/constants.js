@@ -24,10 +24,10 @@ const SPECIES_TALENT = {
   "软体动物": "奥陶纪+1；本回合未受伤则造贝壳抵御下回合一次伤害（无法抵御潜行伏击，贝壳保留）",
   "环节动物": "志留纪+1；被无脊椎动物捕食50%免伤（被潜行伏击时不触发）",
   "节肢动物": "寒武纪+1；免疫所有地质事件伤害",
-  "两栖类": "泥盆纪+1；捕食无脊椎动物伤害翻倍",
+  "两栖类": "泥盆纪+1；捕食无脊椎动物伤害+1",
   "爬行类": "二叠纪+1；濒死(≤2)可孵化羊膜卵+3血(限1次)",
   "鸟类": "侏罗纪+1；被捕食50%飞行免伤（被潜行伏击时不触发）",
-  "哺乳类": "白垩纪+1；捕食脊椎动物伤害翻倍",
+  "哺乳类": "白垩纪+1；捕食脊椎动物伤害+1",
   "寄生虫": "每3回合可宿主转换；终宿主+0.5/-0.5，中间宿主+0.5/-1；全部宿主死则淘汰"
 };
 
@@ -91,11 +91,14 @@ function sleep(ms) { return new Promise(res => setTimeout(res, ms)); }
 function fmtHp(v) { return Number.isInteger(v) ? String(v) : v.toFixed(1); }
 function roundHp(v) { return Math.round(v * 100) / 100; }
 
+function getPredationBonusDamage(pred, prey) {
+  if (pred.species === "两栖类" && prey.taxonomicGroup === "无脊椎动物") return 1.0;
+  if (pred.species === "哺乳类" && prey.taxonomicGroup === "脊椎动物") return 1.0;
+  return 0.0;
+}
+
 function getPredationBaseDamage(pred, prey) {
-  let base = 1.0;
-  if (pred.species === "两栖类" && prey.taxonomicGroup === "无脊椎动物") base *= 2.0;
-  else if (pred.species === "哺乳类" && prey.taxonomicGroup === "脊椎动物") base *= 2.0;
-  return base;
+  return 1.0 + getPredationBonusDamage(pred, prey);
 }
 
 function pickBest(list, scoreFn) {
@@ -137,6 +140,7 @@ module.exports = {
   sleep,
   fmtHp,
   roundHp,
+  getPredationBonusDamage,
   getPredationBaseDamage,
   pickBest,
   isPlant,
