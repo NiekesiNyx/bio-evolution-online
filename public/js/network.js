@@ -285,6 +285,11 @@ function showView(name) {
     currentView = name;
   }
   document.body.classList.toggle("is-game-view", name === "game");
+  if (name !== "game" && document.body.classList.contains("force-landscape")) {
+    document.body.classList.remove("force-landscape");
+    const lbtn = document.getElementById("btn-landscape");
+    if (lbtn && !document.fullscreenElement) lbtn.textContent = "全屏模式";
+  }
   ["lobby", "waiting", "game", "gameover"].forEach(v => {
     document.getElementById(`view-${v}`).classList.toggle("hidden", v !== name);
   });

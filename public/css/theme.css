@@ -33,9 +33,20 @@
       background: #0b181af5;
       border-color: #aa85503d;
     }
-    header.site-header > div { min-height: 54px; }
-    header.site-header h1 { letter-spacing: .16em; }
-    header.site-header button { border-radius: 5px; }
+    html:fullscreen, html:-webkit-full-screen { overflow-y: auto; -webkit-overflow-scrolling: touch; height: 100%; }
+    header.site-header > div { min-height: 50px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    header.site-header > div::-webkit-scrollbar { display: none; }
+    header.site-header .header-actions { flex-wrap: nowrap; }
+    header.site-header h1 { letter-spacing: .12em; white-space: nowrap; }
+    header.site-header button, header.site-header span[id^="header-"] { border-radius: 5px; white-space: nowrap; flex-shrink: 0; }
+    @media (max-width: 1024px) {
+      header.site-header > div { min-height: 40px; padding: 4px 8px; gap: 6px; }
+      header.site-header h1 { font-size: 14px; letter-spacing: .06em; }
+      header.site-header .header-actions { gap: 4px; }
+      header.site-header button { font-size: 11px; padding: 3px 7px; }
+      header.site-header span[id^="header-"] { font-size: 10.5px; padding: 2px 6px; }
+      #header-conn-badge { display: none !important; }
+    }
     body main.site-main { padding-bottom: 24px; }
 
     .ornamented {
@@ -671,6 +682,10 @@
       #cinematic-icon svg { width: 21px; height: 21px; }
     }
     @media (max-height: 560px) and (orientation: landscape) {
+      #view-lobby { margin-block: 6px; }
+      .lobby-cover { min-height: 112px; padding: 14px 22px; }
+      .lobby-cover h2 { margin: 4px 0 6px; font-size: 32px; }
+      .lobby-form { padding: 14px 18px; }
       #wait-member-grid { gap: 5px; }
       .wait-seat { min-height: 60px; padding: 5px; }
     }
@@ -723,16 +738,17 @@
     }
     body.short-landscape.is-game-view header.site-header > div {
       min-height: 0;
-      height: 30px;
-      padding: 2px 8px;
+      height: 32px;
+      padding: 2px 6px;
       flex-wrap: nowrap;
-      gap: 6px;
+      gap: 4px;
     }
-    body.short-landscape.is-game-view header.site-header h1 { font-size: 13px; letter-spacing: .08em; white-space: nowrap; }
-    body.short-landscape.is-game-view header.site-header .w-8 { width: 20px; height: 20px; border-radius: 5px; }
-    body.short-landscape.is-game-view header.site-header .w-8 svg { width: 13px; height: 13px; }
-    body.short-landscape.is-game-view header.site-header span[id^="header-"] { font-size: 10px; padding: 1px 6px; white-space: nowrap; }
-    body.short-landscape.is-game-view header.site-header button { font-size: 10px; padding: 2px 7px; white-space: nowrap; }
+    body.short-landscape.is-game-view header.site-header h1 { font-size: 12px; letter-spacing: .05em; white-space: nowrap; }
+    body.short-landscape.is-game-view header.site-header .w-8 { width: 18px; height: 18px; border-radius: 4px; }
+    body.short-landscape.is-game-view header.site-header .w-8 svg { width: 12px; height: 12px; }
+    body.short-landscape.is-game-view header.site-header #header-room-badge { display: none; }
+    body.short-landscape.is-game-view header.site-header span[id^="header-"] { font-size: 9.5px; padding: 1px 5px; white-space: nowrap; }
+    body.short-landscape.is-game-view header.site-header button { font-size: 9.5px; padding: 2px 5.5px; white-space: nowrap; }
     body.short-landscape.is-game-view main.site-main {
       flex: 1 1 0%;
       min-height: 0;
@@ -905,7 +921,7 @@
       padding: 2px;
       margin-top: 0;
     }
-    body.short-landscape.is-game-view .card-info { gap: 1px; line-height: 1.12; }
+    body.short-landscape.is-game-view .card-info { gap: 2px; line-height: 1.22; }
     body.short-landscape.is-game-view .card-heading,
     body.short-landscape.is-game-view .card-health { flex-wrap: nowrap; gap: 3px; }
     body.short-landscape.is-game-view .card-seat { font-size: 9px; }

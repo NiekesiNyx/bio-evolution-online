@@ -252,12 +252,17 @@ window.addEventListener("DOMContentLoaded", () => {
       }
     } catch (e) {}
 
-    // 若浏览器不支持原生锁定（如 iOS Safari / 微信内置浏览器）且当前仍为竖屏，则启用 CSS 强制横屏
+    // 若浏览器不支持原生横屏锁定且仍为竖屏：
+    // 仅在游戏对局界面启用 CSS 强制横屏；大厅/等待区保持原生滚动方向，避免触控上下滑动失效！
     if (!lockedNative && window.innerHeight > window.innerWidth) {
-      document.body.classList.add("force-landscape");
-      showToast("已开启横屏视图，横握手机体验更佳");
+      if (currentView === "game") {
+        document.body.classList.add("force-landscape");
+        showToast("已开启横屏视图，横握手机体验更佳");
+      } else {
+        showToast("已进入全屏；请开启手机自动旋转并横握手机以获得横屏视野");
+      }
     } else {
-      showToast("已切换横屏全屏模式");
+      showToast("已切换全屏模式");
     }
     btn.textContent = "退出全屏";
     updatePortraitHint();
