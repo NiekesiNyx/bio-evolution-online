@@ -7,11 +7,14 @@ const { createStaticHandler } = require("./server/static");
 const {
   rooms,
   ALLOWED_AI_SPEEDS,
+  MAX_ROOMS,
+  CHAT_COOLDOWN_MS,
   genRoomCode,
   genToken,
   sanitizeName,
   touchMember,
   isTokenOnline,
+  resumeHumanControl,
   getRoomSnapshot,
   broadcastRoom,
   attachSseClient
@@ -23,20 +26,45 @@ const handleStatic = createStaticHandler(PUBLIC_DIR, __dirname);
 
 function readJsonBody(req) {
   return new Promise((resolve, reject) => {
-    let raw = "";
+    const chunks = [];
+    let totalBytes = 0;
+    let settled = false;
+    const fail = (msg, statusCode) => {
+      if (settled) return;
+      settled = true;
+      const err = new Error(msg);
+      err.statusCode = statusCode;
+      reject(err);
+    };
     req.on("data", chunk => {
-      raw += chunk;
-      if (raw.length > 64 * 1024) {
-        reject(new Error("Payload too large"));
+      if (settled) return;
+      const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+      totalBytes += buf.length;
+      if (totalBytes > 64 * 1024) {
+        fail("请求体过大", 413);
         req.destroy();
+        return;
       }
+      chunks.push(buf);
     });
     req.on("end", () => {
-      if (!raw) return resolve({});
-      try { resolve(JSON.parse(raw)); }
-      catch (e) { reject(new Error("Invalid JSON")); }
+      if (settled) return;
+      const raw = Buffer.concat(chunks).toString("utf-8").trim();
+      if (!raw) { settled = true; return resolve({}); }
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+          return fail("请求体必须为 JSON 对象", 400);
+        }
+        settled = true;
+        resolve(parsed);
+      } catch (e) {
+        fail("无效的 JSON 格式", 400);
+      }
     });
-    req.on("error", reject);
+    req.on("error", err => {
+      if (!settled) { settled = true; reject(err); }
+    });
   });
 }
 
@@ -50,16 +78,20 @@ function sendJson(res, status, obj) {
   res.end(data);
 }
 
-const server = http.createServer(async (req, res) => {
-  const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
-  const pathname = url.pathname;
+const ALLOW_TEST_FAST_MODE = process.env.ALLOW_TEST_FAST_MODE === "1" || process.env.NODE_ENV === "test";
 
+const server = http.createServer(async (req, res) => {
   try {
+    const url = new URL(req.url || "/", "http://localhost");
+    const pathname = url.pathname;
     if (req.method === "GET" && pathname === "/api/health") {
       return sendJson(res, 200, { ok: true, rooms: rooms.size, uptime: Math.round(process.uptime()) });
     }
 
     if (req.method === "POST" && pathname === "/api/rooms") {
+      if (rooms.size >= MAX_ROOMS) {
+        return sendJson(res, 503, { ok: false, error: "当前服务器房间数已达上限，请稍后再试" });
+      }
       const body = await readJsonBody(req);
       const code = genRoomCode();
       const token = genToken();
@@ -98,10 +130,7 @@ const server = http.createServer(async (req, res) => {
           const existing = room.members.find(m => m.token === body.token);
           if (existing) {
             touchMember(room, existing.token);
-            if (room.game) {
-              const p = room.game.players.find(x => x.token === existing.token);
-              if (p && p.aiTakeover) room.game.setPlayerTakeover(p.pid, false);
-            }
+            resumeHumanControl(room, existing.token);
             broadcastRoom(room);
             return sendJson(res, 200, { ok: true, code, token: existing.token, reconnected: true, snapshot: getRoomSnapshot(room, existing.token) });
           }
@@ -126,6 +155,14 @@ const server = http.createServer(async (req, res) => {
         const sender = room.members.find(m => m.token === body.token);
         if (!sender) return sendJson(res, 403, { ok: false, error: "仅房间内真人玩家可发言" });
         touchMember(room, sender.token);
+
+        if (!room.lastChatAt) room.lastChatAt = new Map();
+        const now = Date.now();
+        const prevChat = room.lastChatAt.get(sender.token) || 0;
+        if (now - prevChat < CHAT_COOLDOWN_MS) {
+          return sendJson(res, 429, { ok: false, error: "发言过于频繁，请稍后再试" });
+        }
+        room.lastChatAt.set(sender.token, now);
 
         const text = String(body.text || "").trim().slice(0, 200);
         if (!text) return sendJson(res, 400, { ok: false, error: "消息内容不能为空" });
@@ -175,7 +212,7 @@ const server = http.createServer(async (req, res) => {
         room.game = new OnlineBioEvolutionGame({
           humans: room.members.map(m => ({ token: m.token, name: m.name })),
           aiSpeed: room.aiSpeed,
-          testFastMode: Boolean(body._testFastMode),
+          testFastMode: ALLOW_TEST_FAST_MODE && Boolean(body._testFastMode),
           isTokenOnline: (t) => isTokenOnline(room, t),
           onUpdate: () => {
             if (room.game && room.game.winType) room.status = "ended";
@@ -217,10 +254,7 @@ const server = http.createServer(async (req, res) => {
           return sendJson(res, 404, { ok: false, error: "房间或身份无效" });
         }
         touchMember(room, token);
-        if (room.game) {
-          const p = room.game.players.find(x => x.token === token);
-          if (p && p.aiTakeover) room.game.setPlayerTakeover(p.pid, false);
-        }
+        resumeHumanControl(room, token);
         const clientRev = parseInt(url.searchParams.get("rev") || "0", 10);
         if (clientRev > 0 && clientRev === (room.rev || 1)) {
           return sendJson(res, 200, { ok: true, unchanged: true, rev: room.rev || 1 });
@@ -243,9 +277,10 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
     res.end("Not Found");
   } catch (err) {
-    console.error("Request error:", err);
+    const status = (err && Number.isInteger(err.statusCode)) ? err.statusCode : 500;
+    if (status >= 500) console.error("Request error:", err);
     if (!res.headersSent) {
-      sendJson(res, 500, { ok: false, error: err.message || "服务器内部错误" });
+      sendJson(res, status, { ok: false, error: status >= 500 ? "服务器内部错误" : err.message });
     }
   }
 });
