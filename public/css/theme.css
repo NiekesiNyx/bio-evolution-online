@@ -104,6 +104,7 @@
       border-radius: 6px;
     }
     button#btn-create-room:hover, button#btn-start-online-game:hover, button#btn-play-again:hover { filter: brightness(1.12); }
+    button#btn-create-room, button#btn-join-room { padding-block: 13px; min-height: 48px; }
     .faction-totems > div {
       padding: 10px 6px;
       border-radius: 5px;
@@ -298,17 +299,26 @@
     .species-card {
       --corner-size: 13px;
       --corner-gap: 4px;
+      --card-tint-a: #1a282b;
+      --card-tint-b: #101b1d;
       position: relative;
       isolation: isolate;
       border-radius: 7px;
       border: 1px solid #906e44;
-      border-color: color-mix(in srgb,var(--faction) 46%,#635443);
-      background: var(--grain),linear-gradient(120deg,#233639,#0e1a1d);
-      background: var(--grain),linear-gradient(120deg, color-mix(in srgb,var(--faction) 13%, #152527),#102124 57%,#0e1a1d);
+      border-color: color-mix(in srgb,var(--faction) 48%,#635443);
+      background: var(--grain), linear-gradient(135deg, var(--card-tint-a), var(--card-tint-b) 72%);
       box-shadow: inset 0 0 0 2px #121b1b90,0 3px #141715,0 4px 0 1px #655237,0 8px 14px #050c0cca;
       transition: translate .2s,box-shadow .2s,opacity .2s,filter .2s;
       min-width: 0;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
     }
+    /* 四阵营低饱和度、低亮度柔和底色：寄生虫(紫)、食肉(红)、食草(黄)、植物(绿) */
+    .species-card[data-faction="parasite"]  { --card-tint-a: #261c30; --card-tint-b: #181220; }
+    .species-card[data-faction="carnivore"] { --card-tint-a: #2d1b1d; --card-tint-b: #1d1214; }
+    .species-card[data-faction="herbivore"] { --card-tint-a: #2c2516; --card-tint-b: #1d180e; }
+    .species-card[data-faction="plant"]     { --card-tint-a: #192b20; --card-tint-b: #101d15; }
     .species-card:not(.card-fossil):is(:hover,:focus-visible,.card-active) {
       translate: 0 -2px;
       box-shadow: inset 0 0 0 2px #272419a9,0 4px #181815,0 5px 0 1px #9c7b4c,0 12px 21px #030a0bc4;
@@ -473,12 +483,39 @@
     @keyframes islandQuake { 14%,54% { transform: translate(-4px,2px) scale(1.025); } 34%,72% { transform: translate(4px,-2px) scale(1.025); } }
     #hover-popover {
       width: min(355px,calc(100vw - 20px)); max-width: none; max-height: calc(100dvh - 20px);
-      overflow-y: auto; border-radius: 7px; background: var(--grain), #111e20f7; border-color: #d2ad70a6;
-      box-shadow: 0 16px 55px #000c;
+      overflow-y: auto; border-radius: 10px;
+      background-color: rgba(12, 22, 24, 0.97) !important;
+      background-image: linear-gradient(155deg, rgba(24, 40, 43, 0.98), rgba(10, 18, 20, 0.98));
+      border: 1px solid rgba(214, 176, 117, 0.78);
+      box-shadow: 0 16px 46px rgba(0, 0, 0, 0.9), inset 0 1px rgba(245, 227, 190, 0.12);
+      backdrop-filter: blur(8px);
+      color: #f5ebd6;
     }
     #hover-popover[data-interactive] { pointer-events: auto; }
-    .status-tag { cursor: help; }
-    #status-tip-popover { z-index: 60; box-shadow: 0 18px 42px #000b, 0 0 0 1px #e6c27a55; }
+    .status-tag {
+      cursor: help;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    #status-tip-popover {
+      z-index: 60;
+      background-color: rgba(11, 21, 22, 0.97) !important;
+      background-image: linear-gradient(155deg, rgba(22, 38, 40, 0.98), rgba(10, 18, 19, 0.98));
+      border: 1px solid rgba(230, 194, 122, 0.78);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.92), 0 0 0 1px rgba(230, 194, 122, 0.35);
+      backdrop-filter: blur(8px);
+      color: #f5ebd6;
+    }
+    .speedup-card {
+      background: linear-gradient(145deg, rgba(32, 22, 10, 0.96), rgba(14, 21, 20, 0.97));
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.85), 0 0 32px rgba(240, 201, 117, 0.35);
+      animation: cinematic-appear .28s ease-out both;
+    }
+    .intro-tip-card {
+      background: linear-gradient(150deg, #172729, #0e191b 75%);
+      box-shadow: 0 20px 52px rgba(0, 0, 0, 0.88);
+    }
     .popover-portrait { display: block; width: 100%; height: min(220px,36dvh); object-fit: contain; background: #0b1517; border: 1px solid #c9a66b88; border-radius: 4px; margin: 6px 0 9px; }
     .popover-status { padding-top: 5px; margin-top: 6px; border-top: 1px solid #b497613d; color: #f1dbb3; }
 
@@ -557,6 +594,10 @@
       gap: 5px;
       border-radius: 5px;
       text-align: left;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
       transition: transform .14s ease, filter .14s ease, opacity .14s ease, background-color .14s ease;
     }
     .action-group button:not(:disabled):hover { transform: translateY(-1px); filter: brightness(1.08); }
@@ -715,14 +756,20 @@
       flex-direction: column;
       gap: 0;
     }
+    body.is-game-view.action-panel-collapsed #action-panel {
+      display: none !important;
+    }
     body.short-landscape.is-game-view .game-play-area {
       flex: 1 1 0%;
       min-height: 0;
       height: 100%;
       display: grid;
-      grid-template-columns: minmax(146px, 21.5%) minmax(0, 1fr);
+      grid-template-columns: minmax(156px, 23%) minmax(0, 1fr);
       align-items: stretch;
       gap: 6px;
+    }
+    body.short-landscape.is-game-view.action-panel-collapsed .game-play-area {
+      grid-template-columns: minmax(0, 1fr);
     }
     body.short-landscape.is-game-view .game-play-area > * { margin-top: 0; }
 
@@ -763,14 +810,16 @@
     body.short-landscape.is-game-view .island-north-band {
       margin: 0;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 2px;
       min-height: 0;
+      width: 100%;
     }
-    body.short-landscape.is-game-view .island-north-band .island-shore-head { margin: 0; flex: 0 1 auto; }
-    body.short-landscape.is-game-view #seat-top { gap: 5px; flex: 0 1 255px; justify-content: center; }
-    body.short-landscape.is-game-view #seat-top .species-card { width: 100%; max-width: 255px; }
+    body.short-landscape.is-game-view .island-north-band .island-shore-head { margin: 0; width: 100%; text-align: center; }
+    body.short-landscape.is-game-view #seat-top { gap: 5px; width: 100%; max-width: 265px; justify-content: center; }
+    body.short-landscape.is-game-view #seat-top .species-card { width: 100%; max-width: 265px; }
 
     body.short-landscape.is-game-view .island-mid-row {
       margin: 0;

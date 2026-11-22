@@ -33,9 +33,12 @@ const { aiMethods } = require("./ai");
 
 class OnlineBioEvolutionGame {
   constructor({ humans, aiSpeed = 1400, testFastMode = false, onUpdate, isTokenOnline }) {
-    // 正式对局保证 AI 每步操作至少停留 1200ms；仅自动化单元测试可传入 testFastMode
+    // 正式对局保证 AI 每步操作至少停留 1200ms；真人全灭后统一加速至 1000ms；仅自动化单元测试可传入 testFastMode
+    this.testFastMode = Boolean(testFastMode);
     this.aiSpeed = testFastMode ? Math.max(40, Number(aiSpeed) || 40) : Math.max(1200, Number(aiSpeed) || 1400);
     this.envPause = testFastMode ? 40 : Math.max(1500, this.aiSpeed);
+    this.allHumansEliminated = false;
+    this.speedupAnnouncedAt = null;
     this.onUpdate = onUpdate || (() => {});
     this.isTokenOnline = isTokenOnline || (() => true);
     this.destroyed = false;
@@ -592,7 +595,10 @@ class OnlineBioEvolutionGame {
       lastAction: this.lastAction,
       envBanner: this.envBanner,
       myPrompt,
-      waitingForName
+      waitingForName,
+      allHumansEliminated: this.allHumansEliminated,
+      speedupAnnouncedAt: this.speedupAnnouncedAt,
+      aiSpeed: this.aiSpeed
     };
   }
 
@@ -744,7 +750,22 @@ class OnlineBioEvolutionGame {
     }
 
     this.updateCollapseTimers();
+    this._checkAllHumansEliminated();
     this.emit();
+  }
+
+  _checkAllHumansEliminated() {
+    if (this.allHumansEliminated) return;
+    const humans = this.players.filter(x => x.isHuman);
+    if (humans.length > 0 && humans.every(x => !x.alive)) {
+      this.allHumansEliminated = true;
+      this.speedupAnnouncedAt = Date.now();
+      if (!this.testFastMode) {
+        this.aiSpeed = 1000;
+        this.envPause = 1000;
+      }
+      this.addLog("⚡ 场上真人玩家已全部灭绝，游戏进入加速模式（AI 操作间隔统一为 1 秒）！", "warn");
+    }
   }
 
   updateCollapseTimers() {
@@ -1031,21 +1052,7 @@ class OnlineBioEvolutionGame {
           });
         }
       } else {
-        if (isAmbush) {
-          // 面对 3 点潜行伏击伤害，若自身血量 > 2 则绝地反击(-2)明显更划算且阻止对方+2血
-          reaction = prey.hp > 2.0 ? "counter" : "none";
-        } else {
-          // AI 长远规划：血量<=2.0 不自杀反击；未解锁针对该食肉动物的心理战且血>=3.0积极反击解锁；面对2倍克制且血>=3.0优先反击
-          if (prey.hp <= 2.0) {
-            reaction = "defend";
-          } else if (!(pred.pid in prey.psychWarUnlockByPredator) && prey.hp >= 3.0 && Math.random() < 0.68) {
-            reaction = "counter";
-          } else if (baseDmg >= 2.0 && prey.hp >= 3.0 && pred.hp > 2.0) {
-            reaction = "counter";
-          } else {
-            reaction = "defend";
-          }
-        }
+        reaction = this._aiDecideHerbReaction(prey, pred, baseDmg, isAmbush);
       }
 
       if (reaction === "counter") {
@@ -1092,8 +1099,7 @@ class OnlineBioEvolutionGame {
           defaultVal: false
         });
       } else {
-        const tryingProsperity = !this.plantProsperityDisabled && r >= 2 && prey.hp < 5.5;
-        if (prey.hp >= 3.5 && !tryingProsperity && Math.random() < 0.55) learnToxin = true;
+        learnToxin = this._aiDecidePlantToxin(prey, pred);
       }
       if (learnToxin) {
         prey.learnedToxins.add(pred.species);
@@ -1149,17 +1155,7 @@ class OnlineBioEvolutionGame {
           });
           if (pid !== null) chosenPeer = this.players[pid];
         } else {
-          // 绝不主动攻击共生伙伴；植物尽量避免内斗（生态繁荣未失效时绝不打队友，失效后也大幅降低倾向）
-          const nonPartnerPeers = eligiblePeers.filter(t => t.pid !== prey.facultativePartnerId && t.pid !== prey.obligatePartnerId);
-          if (nonPartnerPeers.length > 0) {
-            if (isPlant(prey)) {
-              if (this.plantProsperityDisabled && Math.random() < 0.2) {
-                chosenPeer = nonPartnerPeers.sort((a, b) => b.hp - a.hp)[0];
-              }
-            } else {
-              chosenPeer = nonPartnerPeers.sort((a, b) => b.hp - a.hp)[0];
-            }
-          }
+          chosenPeer = this._aiDecideApparentCompetition(prey, pred, eligiblePeers);
         }
         if (chosenPeer) {
           this.breakFacultative(prey, chosenPeer);

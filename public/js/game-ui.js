@@ -46,7 +46,7 @@ function renderCinematicBanner(banner) {
   }
   if (banner.id <= lastEnvBannerId) return false;
   lastEnvBannerId = banner.id;
-  const duration = Math.max(1500, state.aiSpeed || 0);
+  const duration = state.game?.allHumansEliminated ? 1000 : Math.max(1500, state.game?.aiSpeed || state.aiSpeed || 0);
   const remaining = Math.min(duration, duration - (Date.now() - banner.ts));
   clearTimeout(cinematicTimer);
   if (remaining < 80) {
@@ -142,6 +142,12 @@ function renderGame() {
   [...sprouts.children].forEach((sprout, i) => sprout.classList.toggle("is-lit", !g.plantProsperityDisabled && i < g.prosperityMinStreak));
   const newBanner = renderCinematicBanner(g.envBanner);
 
+  // 真人玩家全灭时弹出屏幕中央加速提示
+  if (g.allHumansEliminated && g.speedupAnnouncedAt && g.speedupAnnouncedAt !== lastSpeedupAnnouncedAt) {
+    lastSpeedupAnnouncedAt = g.speedupAnnouncedAt;
+    showSpeedupBanner();
+  }
+
   const me = g.players.find(p => p.isSelf);
   const secretBar = document.getElementById("human-secret-bar");
   if (me) {
@@ -219,6 +225,26 @@ function renderControlsAndModal(g) {
   const box = document.getElementById("action-buttons");
   const modalOverlay = document.getElementById("modal-overlay");
   const timerBadge = document.getElementById("turn-timer-badge");
+  // 同步顶部导航栏“XXX行动中”状态文字
+  const headerTurnBadge = document.getElementById("header-turn-badge");
+  const curActive = g.activePid !== null ? g.players[g.activePid] : null;
+  if (headerTurnBadge) {
+    if (prompt) {
+      headerTurnBadge.textContent = "轮到你行动";
+    } else if (g.waitingForName) {
+      headerTurnBadge.textContent = `${g.waitingForName} 行动中`;
+    } else if (curActive) {
+      headerTurnBadge.textContent = `${curActive.name} 行动中`;
+    } else {
+      headerTurnBadge.textContent = "环境演化中";
+    }
+  }
+
+  // 轮到真人玩家决策时自动展开左侧操作栏，避免被折叠挡住
+  if (prompt && actionPanelCollapsed) {
+    setActionPanelCollapsed(false, false);
+  }
+
   const nextStamp = prompt ? JSON.stringify(prompt) : null;
   if (nextStamp && nextStamp === controlsStamp) return;
   controlsStamp = nextStamp;
@@ -372,7 +398,42 @@ function renderControlsAndModal(g) {
     titleEl.textContent = "正在演化本回合岛屿环境...";
     leftEl.textContent = "地质演化中";
   }
-  box.innerHTML = `<span class="text-xs text-[#95a8a1]">悬停任意技能按钮可查看完整规则，悬停任意物种卡牌可查看天赋与互动履历。</span>`;
+  box.innerHTML = `<span class="text-xs text-[#95a8a1]">${g.allHumansEliminated ? "玩家已全灭，AI 正在 1 秒/步加速演化中..." : "当前非你的行动回合，请观战岛屿演化..."}</span>`;
+}
+
+function showSpeedupBanner() {
+  const el = document.getElementById("speedup-overlay");
+  if (!el) return;
+  el.classList.remove("hidden");
+  clearTimeout(speedupTimer);
+  speedupTimer = setTimeout(() => el.classList.add("hidden"), 3200);
+}
+
+function hideGameIntroTip() {
+  clearTimeout(introTipTimer);
+  clearInterval(introTipInterval);
+  introTipTimer = null;
+  introTipInterval = null;
+  document.getElementById("game-intro-tip")?.classList.add("hidden");
+}
+
+function showGameIntroTip() {
+  const el = document.getElementById("game-intro-tip");
+  const cdEl = document.getElementById("intro-tip-countdown");
+  if (!el) return;
+  hideGameIntroTip();
+  let sec = 5;
+  if (cdEl) cdEl.textContent = `${sec} 秒后自动关闭`;
+  el.classList.remove("hidden");
+  introTipInterval = setInterval(() => {
+    sec -= 1;
+    if (sec <= 0) {
+      hideGameIntroTip();
+    } else if (cdEl) {
+      cdEl.textContent = `${sec} 秒后自动关闭`;
+    }
+  }, 1000);
+  introTipTimer = setTimeout(hideGameIntroTip, 5000);
 }
 
 const specimenCards = new Map();

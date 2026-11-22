@@ -99,14 +99,67 @@ const Popover = {
   }
 };
 function bindPopover(el, title, bodyHtml) {
-  el.addEventListener("mouseenter", event => Popover.show(event, title, bodyHtml));
-  el.addEventListener("mousemove", event => Popover.move(event));
+  el.addEventListener("contextmenu", event => event.preventDefault());
+  el.addEventListener("mouseenter", event => {
+    if (window.matchMedia("(hover: hover)").matches) Popover.show(event, title, bodyHtml);
+  });
+  el.addEventListener("mousemove", event => {
+    if (window.matchMedia("(hover: hover)").matches) Popover.move(event);
+  });
   el.addEventListener("mouseleave", () => Popover.hide());
   el.addEventListener("focus", () => {
+    if (!window.matchMedia("(hover: hover)").matches) return;
     const rect = el.getBoundingClientRect();
     Popover.show({ clientX: rect.right, clientY: rect.top }, title, bodyHtml);
   });
   el.addEventListener("blur", () => Popover.hide());
+
+  // 移动端长按显示技能描述文本框，阻止系统选中/复制文字与误触执行技能
+  let pressTimer = 0;
+  let longPressTriggered = false;
+  let startX = 0, startY = 0;
+
+  el.addEventListener("touchstart", event => {
+    if (event.touches.length !== 1) return;
+    longPressTriggered = false;
+    const t = event.touches[0];
+    startX = t.clientX;
+    startY = t.clientY;
+    clearTimeout(pressTimer);
+    pressTimer = setTimeout(() => {
+      longPressTriggered = true;
+      Popover.show({ clientX: startX, clientY: startY }, title, bodyHtml, el);
+    }, 320);
+  }, { passive: true });
+
+  el.addEventListener("touchmove", event => {
+    if (!pressTimer || event.touches.length !== 1) return;
+    const t = event.touches[0];
+    if (Math.hypot(t.clientX - startX, t.clientY - startY) > 10) {
+      clearTimeout(pressTimer);
+      pressTimer = 0;
+    }
+  }, { passive: true });
+
+  const endPress = (event) => {
+    clearTimeout(pressTimer);
+    pressTimer = 0;
+    if (longPressTriggered) {
+      event.preventDefault();
+      el.dataset.suppressClickUntil = String(Date.now() + 450);
+    }
+  };
+  el.addEventListener("touchend", endPress, { passive: false });
+  el.addEventListener("touchcancel", () => {
+    clearTimeout(pressTimer);
+    pressTimer = 0;
+  }, { passive: true });
+  el.addEventListener("click", event => {
+    if (Number(el.dataset.suppressClickUntil || 0) > Date.now()) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  }, true);
 }
 
 function saveSession(code, token, name) { try { localStorage.setItem("bio_evo_session", JSON.stringify({ code, token, name })); } catch (e) {} }

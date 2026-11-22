@@ -5,8 +5,10 @@
 let roomCode = null, myToken = null, state = null, eventSource = null;
 let pendingTargetPick = null;
 let lastRenderedLogId = 0, lastRenderedChatId = 0, lastActionAnimId = 0, lastEnvBannerId = 0, lastAlertPromptId = 0;
+let lastSpeedupAnnouncedAt = 0, introTipShownForGame = false;
 let prevHpByPid = {}, playedWinSound = false;
-let countdownTimer = null, cinematicTimer = null;
+let countdownTimer = null, cinematicTimer = null, introTipTimer = null, introTipInterval = null, speedupTimer = null;
+let actionPanelCollapsed = false, actionPanelUserToggled = false;
 let currentView = "lobby";
 let controlsStamp = null;
 let activeSideTab = "log", unreadChatCount = 0;
@@ -160,16 +162,33 @@ function resumeConnectionIfNeeded() {
 document.addEventListener("visibilitychange", resumeConnectionIfNeeded);
 window.addEventListener("online", resumeConnectionIfNeeded);
 
+function setActionPanelCollapsed(collapsed, byUser = false) {
+  actionPanelCollapsed = Boolean(collapsed);
+  if (byUser) actionPanelUserToggled = true;
+  document.body.classList.toggle("action-panel-collapsed", actionPanelCollapsed);
+  const btn = document.getElementById("btn-toggle-action-panel");
+  if (btn) {
+    btn.setAttribute("aria-expanded", String(!actionPanelCollapsed));
+    btn.textContent = actionPanelCollapsed ? "展开操作栏" : "收起操作栏";
+  }
+  if (currentView === "game") {
+    requestAnimationFrame(() => {
+      RelationshipWeb.schedule();
+      IslandAtmosphere.schedule();
+    });
+  }
+}
+
 function updatePortraitHint() {
-  const bar = document.getElementById("portrait-hint-bar");
-  if (!bar) return;
   const forced = document.body.classList.contains("force-landscape");
   const width = forced ? window.innerHeight : window.innerWidth;
   const height = forced ? window.innerWidth : window.innerHeight;
   const isShortLandscape = width > height && height <= 540;
   document.body.classList.toggle("short-landscape", isShortLandscape);
-  const isPortraitPhone = !forced && width < 768 && height > width;
-  bar.classList.toggle("hidden", !isPortraitPhone);
+  // 手机端窄横屏默认折叠左侧操作栏（未手动展开且非自己操作时），给生态岛留出全屏空间
+  if (currentView === "game" && isShortLandscape && !actionPanelUserToggled && !state?.game?.myPrompt) {
+    setActionPanelCollapsed(true, false);
+  }
   if (currentView === "game") {
     RelationshipWeb.schedule();
     IslandAtmosphere.schedule();
@@ -201,9 +220,13 @@ function onStateSnapshot(snap) {
     playedWinSound = true;
   } else if (snap.status === "waiting") {
     playedWinSound = false;
-    lastRenderedLogId = 0; lastActionAnimId = 0; lastEnvBannerId = 0; prevHpByPid = {};
+    lastRenderedLogId = 0; lastActionAnimId = 0; lastEnvBannerId = 0; lastSpeedupAnnouncedAt = 0; introTipShownForGame = false;
+    actionPanelUserToggled = false;
+    prevHpByPid = {};
     document.getElementById("panel-log").innerHTML = "";
     document.getElementById("header-round-badge").classList.add("hidden");
+    document.getElementById("header-turn-badge").classList.add("hidden");
+    document.getElementById("btn-toggle-action-panel").classList.add("hidden");
     showView("waiting");
     renderWaitingRoom();
     Sound.syncBgmForGameState(snap, "waiting");
@@ -211,8 +234,14 @@ function onStateSnapshot(snap) {
     playedWinSound = false;
     document.getElementById("header-round-badge").classList.remove("hidden");
     document.getElementById("header-round-badge").textContent = `第 ${Math.max(1, snap.game.roundNum)} 回合`;
+    document.getElementById("header-turn-badge").classList.remove("hidden");
+    document.getElementById("btn-toggle-action-panel").classList.remove("hidden");
     showView("game");
     document.getElementById("btn-toggle-drawer").classList.remove("hidden");
+    if (!introTipShownForGame) {
+      introTipShownForGame = true;
+      if (typeof showGameIntroTip === "function") showGameIntroTip();
+    }
     updatePortraitHint();
     renderGame();
     Sound.syncBgmForGameState(snap, "game");
@@ -244,9 +273,14 @@ function showView(name) {
       controlsStamp = null;
       clearTimeout(cinematicTimer);
       document.getElementById("cinematic-overlay").classList.add("hidden");
-      document.getElementById("action-spotlight").textContent = "悬停技能看说明 · 悬停物种看互动履历";
+      document.getElementById("action-spotlight").textContent = "等待首步行动...";
       document.getElementById("action-spotlight").className = "rounded-xl border border-[#c9a66b]/30 bg-black/35 px-2.5 py-2 text-center text-xs font-semibold text-[#f5ebd6]";
       document.getElementById("btn-toggle-drawer").classList.add("hidden");
+      document.getElementById("header-turn-badge").classList.add("hidden");
+      document.getElementById("btn-toggle-action-panel").classList.add("hidden");
+      document.getElementById("game-intro-tip").classList.add("hidden");
+      document.getElementById("speedup-overlay").classList.add("hidden");
+      setActionPanelCollapsed(false, false);
     }
     currentView = name;
   }

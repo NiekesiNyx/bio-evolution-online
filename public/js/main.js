@@ -157,12 +157,17 @@ window.addEventListener("DOMContentLoaded", () => {
     disconnectStream(); Popover.hide();
     roomCode = null; myToken = null; state = null; lastStateRev = 0;
     pendingTargetPick = null; lastRenderedLogId = 0; lastRenderedChatId = 0; lastActionAnimId = 0; lastEnvBannerId = 0; prevHpByPid = {};
+    lastSpeedupAnnouncedAt = 0; introTipShownForGame = false; actionPanelUserToggled = false;
     document.getElementById("header-room-badge").classList.add("hidden");
     document.getElementById("header-round-badge").classList.add("hidden");
+    document.getElementById("header-turn-badge").classList.add("hidden");
     document.getElementById("header-conn-badge").classList.add("hidden");
     document.getElementById("btn-leave-room").classList.add("hidden");
     document.getElementById("btn-toggle-drawer").classList.add("hidden");
+    document.getElementById("btn-toggle-action-panel").classList.add("hidden");
     document.getElementById("modal-overlay").classList.add("hidden");
+    hideGameIntroTip();
+    document.getElementById("speedup-overlay").classList.add("hidden");
     showView("lobby");
     Sound.syncBgmForGameState(null, "lobby");
   };
@@ -259,7 +264,42 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   document.getElementById("btn-landscape").addEventListener("click", toggleLandscapeMode);
-  document.getElementById("btn-portrait-go-landscape").addEventListener("click", toggleLandscapeMode);
+
+  // 左侧操作栏折叠/展开按钮
+  document.getElementById("btn-toggle-action-panel")?.addEventListener("click", () => {
+    Sound.play("click");
+    setActionPanelCollapsed(!actionPanelCollapsed, true);
+  });
+  document.getElementById("btn-collapse-action-panel")?.addEventListener("click", () => {
+    Sound.play("click");
+    setActionPanelCollapsed(true, true);
+  });
+
+  // 开局 5 秒操作指引弹窗关闭按钮
+  document.getElementById("btn-close-intro-tip")?.addEventListener("click", hideGameIntroTip);
+  document.getElementById("btn-confirm-intro-tip")?.addEventListener("click", hideGameIntroTip);
+  document.getElementById("game-intro-tip")?.addEventListener("click", (e) => {
+    if (e.target.id === "game-intro-tip") hideGameIntroTip();
+  });
+
+  // 手机端进入游戏大厅时的横屏+全屏提示弹窗（可关闭）
+  const mobileLobbyTip = document.getElementById("mobile-lobby-tip-overlay");
+  const closeMobileLobbyTip = () => mobileLobbyTip?.classList.add("hidden");
+  document.getElementById("btn-close-mobile-lobby-tip")?.addEventListener("click", closeMobileLobbyTip);
+  document.getElementById("btn-dismiss-mobile-lobby-tip")?.addEventListener("click", closeMobileLobbyTip);
+  document.getElementById("btn-mobile-lobby-fullscreen")?.addEventListener("click", async () => {
+    closeMobileLobbyTip();
+    await toggleLandscapeMode();
+  });
+  mobileLobbyTip?.addEventListener("click", (e) => {
+    if (e.target === mobileLobbyTip) closeMobileLobbyTip();
+  });
+
+  const isMobileClient = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "") ||
+    (window.matchMedia("(pointer: coarse)").matches && Math.min(window.innerWidth, window.innerHeight) <= 768);
+  if (isMobileClient && currentView === "lobby" && !document.fullscreenElement && !document.body.classList.contains("force-landscape")) {
+    mobileLobbyTip?.classList.remove("hidden");
+  }
 
   const drawerToggle = document.getElementById("btn-toggle-drawer");
   drawerToggle.addEventListener("click", () => {
