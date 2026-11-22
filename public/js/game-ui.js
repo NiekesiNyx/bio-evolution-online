@@ -1,5 +1,5 @@
 // ============================================================================
-// 6. 等待室、全岛地质灾害模拟、2.5D 卡牌桌面与 23 动作专属特效
+// 6. 等待室、全岛地质灾害模拟、2.5D 卡牌桌面与 24 动作专属特效
 // ============================================================================
 
 function renderWaitingRoom() {
@@ -314,11 +314,11 @@ function renderControlsAndModal(g) {
       default: "bg-white/10 hover:bg-white/15 text-[#f5ebd6] border border-[#c9a66b]/35"
     };
 
-    const offensive = new Set(["parasite_feed", "animal_prey", "compete", "carnivore_plant", "root_expansion"]);
+    const offensive = new Set(["parasite_feed", "animal_prey", "stealth_ambush", "compete", "carnivore_plant", "root_expansion"]);
     const groupIndex = action => action.type === "end_turn" ? 2 : (offensive.has(action.type) || action.color === "danger") ? 0 : 1;
     const groups = new Map([...new Set(prompt.options.map(groupIndex))].sort().map(index => [index, createActionGroup(box)]));
     const glyphs = {
-      parasite_feed: "parasite", compete: "dice", symbiosis_facultative: "bond", symbiosis_obligate: "bond",
+      parasite_feed: "parasite", stealth_ambush: "ambush", compete: "dice", symbiosis_facultative: "bond", symbiosis_obligate: "bond",
       end_turn: "end", self_clean: "clean", root_expansion: "sprout", psych_war: "wave",
       parasitoid: "parasite", parasitic_spec: "parasite", host_switch: "parasite",
       host_succession: "parasite"
@@ -341,7 +341,9 @@ function renderControlsAndModal(g) {
 
       if (act.enabled) {
         b.addEventListener("click", async () => {
-          Sound.play("click"); Popover.hide();
+          if (act.type === "stealth_ambush") Sound.playSkill("stealth_ambush");
+          else Sound.play("click");
+          Popover.hide();
           if (act.needsTarget) {
             pendingTargetPick = { promptId: prompt.id, actionType: act.type, validIds: new Set(act.validTargets) };
             document.getElementById("target-prompt-text").textContent = `请点击岛屿上高亮的物种卡牌执行【${cleanLabel}】：`;
@@ -384,7 +386,7 @@ function specimenStatuses(p, g, parasites) {
   if (p.hasShell) {
     add("贝壳", "shield", "ice", "贝壳（抵御下一次伤害）", true,
       "软体动物天赋 · 贝壳",
-      "若本回合未受到任何伤害性操作则制造贝壳；下一回合可抵御任意一次伤害（单次生效后失效，后续可再次制造）。");
+      "若本回合未受到任何伤害性操作则制造贝壳；下一回合可抵御任意一次伤害（被潜行伏击时无法抵御，已制造好的贝壳将会保留，用于防御下一次伤害；单次生效后失效，后续可再次制造）。");
   }
   if (p.species === "爬行类" && !p.amnioticEggUsed) {
     add("羊膜卵", "egg", "gold", "羊膜卵（濒死可孵化+3血）", false,
@@ -401,7 +403,7 @@ function specimenStatuses(p, g, parasites) {
     const partnerName = named(p.obligatePartnerId);
     add("专性", "bond", "gold", `专性共生：${partnerName}`, true,
       `专性互利共生 · 伙伴：${partnerName}`,
-      "每回合开始时双方各 +0.5 血，不可互攻且不可取消；同生共死（一方死亡另一方连带出局）；场上仅剩双方或其中一方满足任意胜利条件时，双方共同获胜。植物加入须放弃光合作用与寄生特化。");
+      "每回合开始时双方各 +0.5 血，不可互攻且不可取消；同生共死（一方死亡另一方连带出局）；场上仅剩双方或其中一方满足任意胜利条件时，双方共同获胜。若场上存在 ≥2 个专性共生关系且各自同时达到获胜条件，则此时不能进行专性互利共生的胜利结算，必须等到场上只剩下唯一一对专性互利共生关系才能进行胜利结算。植物加入须放弃光合作用与寄生特化。");
   }
   if (p.rootExpansionUnlocked) {
     add("根系", "sprout", "green", "根系扩张（已解锁）", false,
@@ -434,10 +436,18 @@ function specimenStatuses(p, g, parasites) {
       "迁徙状态 · 跨海避寄生",
       `至第 ${p.migrateImmuneUntilRound} 回合前不能被指定为寄生虫的新目标；若发动迁徙时已被寄生，则下回合寄生虫无法捕食自己且自身血量 +3（冷却 2 回合）。`);
   }
-  if (p.psychWarUnlockRound !== null) {
-    add("心理战", "wave", "violet", "心理战（已解锁）", false,
-      "食草动物特有 · 心理战",
-      "成功发动一次绝地反击后解锁。主动指定一名血量 > 2 的食肉动物，使其在下 2 个回合内不能捕食自己（食肉动物血量 ≤ 2 时不可发动，冷却 1 回合）。");
+  const psychTargets = Object.keys(p.psychWarUnlockByPredator || {}).map(Number);
+  if (psychTargets.length > 0) {
+    const targetNames = psychTargets.map(id => named(id)).filter(Boolean).join("、");
+    add("心理战", "wave", "violet", `心理战（${targetNames || "已解锁"}）`, false,
+      `食草动物特有 · 心理战（针对：${targetNames || "特定食肉动物"}）`,
+      "成功发动一次绝地反击后获得针对该食肉动物的心理战（对其他食肉动物无效）。从下一回合开始，可在自己回合指定该血量 > 2 的食肉动物，使其在下回合不能捕食自己（食肉动物血量 ≤ 2 时不可发动，冷却 1 回合）。");
+  }
+  if (p.stealthAmbushTargetId != null) {
+    const targetName = named(p.stealthAmbushTargetId);
+    add("潜行", "ambush", "violet", `潜行伏击：${targetName}（仅自己可见）`, true,
+      `食肉动物特有 · 潜行伏击（目标：${targetName}）`,
+      `仅自己可见。第 ${p.stealthAmbushRound} 回合对 ${targetName} 捕食时，造成 3 点伤害、自身血量 +2，且对方无法防御，鸟类不触发飞行，软体动物无法利用贝壳抵御（贝壳保留）。若对方发动心理战导致下回合无法捕食，则潜行伏击失效。`);
   }
   for (const para of parasites) {
     if (para.finalHostId === p.pid) {

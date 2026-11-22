@@ -51,6 +51,7 @@ class OnlineBioEvolutionGame {
     this.herbivoreCollapseRound = null;
     this.pendingParasitoids = [];
     this.targetedThisRoundByRole = {}; // 本回合各阵营对各目标的攻击计数（防集火围攻）
+    this._lastMultiObligateLogRound = -1;
 
     this.currentEra = "";
     this.currentPlague = null;
@@ -139,9 +140,11 @@ class OnlineBioEvolutionGame {
         learnedRepellentFrom: new Set(),
 
         desperateCounterCount: 0,
-        psychWarUnlockRound: null,
+        psychWarUnlockByPredator: {},
         lastPsychWarRound: -99,
         predatorBlockedUntil: {},
+        lastStealthAmbushRound: -99,
+        stealthAmbush: null,
 
         facultativePartnerId: null,
         obligatePartnerId: null,
@@ -203,8 +206,8 @@ class OnlineBioEvolutionGame {
     return true;
   }
 
-  addLog(text, tone = "normal") {
-    this.logs.push({ id: this.nextLogId++, round: this.roundNum, text, tone });
+  addLog(text, tone = "normal", onlyPid = null) {
+    this.logs.push({ id: this.nextLogId++, round: this.roundNum, text, tone, onlyPid });
     if (this.logs.length > 400) this.logs.shift();
   }
 
@@ -361,6 +364,15 @@ class OnlineBioEvolutionGame {
         tip: "食肉捕食食草，食草捕食植物。捕食成功猎物-1、自身+1（两栖对无脊椎/哺乳对脊椎伤害翻倍）。连续2回合不捕食或失败自身-1血。",
         color: "danger", needsTarget: true, validTargets: validIds, enabled: !st.didPrey && validIds.length > 0
       });
+      if (isCarn(p)) {
+        const canAmbushCd = (r - p.lastStealthAmbushRound >= 2);
+        const ambushTargets = this.players.filter(t => t.alive && isHerb(t) && t.pid !== p.obligatePartnerId).map(t => t.pid);
+        actions.push({
+          type: "stealth_ambush", label: "🥷 潜行伏击",
+          tip: "食肉动物特有：放弃本回合捕食操作，指定一名食草动物潜行伏击（其他角色无法得知）。下回合对其捕食时造成3点伤害、自身血量+2，且对方无法防御，鸟类不触发飞行，软体动物无法用贝壳抵御（已制造好的贝壳将会保留，用于防御下一次伤害）。若对方发动心理战导致下回合无法捕食，则潜行伏击失效。冷却1回合。",
+          color: "purple", needsTarget: true, validTargets: ambushTargets, enabled: !st.didPrey && canAmbushCd && ambushTargets.length > 0
+        });
+      }
     } else if (isPlant(p) && Object.keys(p.carnivorePlantUnlock).length > 0) {
       const canUse = !st.didPrey && (r - p.lastCarnivorePlantRound >= 2);
       const validIds = Object.entries(p.carnivorePlantUnlock)
@@ -419,14 +431,22 @@ class OnlineBioEvolutionGame {
       });
     }
 
-    if (isHerb(p) && p.psychWarUnlockRound !== null && r >= p.psychWarUnlockRound) {
-      const canPsychCd = (r - p.lastPsychWarRound >= 2);
-      const carns = this.players.filter(t => t.alive && isCarn(t) && t.hp > 2.0).map(t => t.pid);
-      actions.push({
-        type: "psych_war", label: "🧠 心理战",
-        tip: "发动过绝地反击后解锁：指定一名血量>2的食肉动物，使其在下2个回合内不能捕食自己（冷却1回合，食肉血量≤2时不可发动）。",
-        color: "default", needsTarget: true, validTargets: carns, enabled: !st.didPsychWar && canPsychCd && carns.length > 0
-      });
+    if (isHerb(p)) {
+      const unlockedPredIds = Object.entries(p.psychWarUnlockByPredator)
+        .filter(([, ur]) => r >= ur)
+        .map(([cid]) => +cid);
+      if (unlockedPredIds.length > 0) {
+        const canPsychCd = (r - p.lastPsychWarRound >= 2);
+        const carns = unlockedPredIds.filter(cid => {
+          const t = this.players[cid];
+          return t && t.alive && isCarn(t) && t.hp > 2.0;
+        });
+        actions.push({
+          type: "psych_war", label: "🧠 心理战",
+          tip: "成功发动绝地反击后获得针对该食肉动物的心理战（对其他食肉动物无效）：从下一回合开始，可在自己回合指定该血量>2的食肉动物，使其在下回合不能捕食自己（食肉血量≤2时不可发动，冷却1回合）。",
+          color: "default", needsTarget: true, validTargets: carns, enabled: !st.didPsychWar && canPsychCd && carns.length > 0
+        });
+      }
     }
 
     if (isPlant(p) && p.rootExpansionUnlocked) {
@@ -460,7 +480,7 @@ class OnlineBioEvolutionGame {
       });
       actions.push({
         type: "symbiosis_obligate", label: "🔗 专性共生",
-        tip: "需对方同意：每回合双方各+0.5血；不可互攻；一方死亡另一方连带出局；一方满足胜利条件或仅剩双方时共同获胜。植物加入须放弃光合作用与寄生特化。",
+        tip: "需对方同意：每回合双方各+0.5血；不可互攻；一方死亡另一方连带出局；一方满足胜利条件或仅剩双方时共同获胜（若场上存在≥2个专性共生关系且各自同时达到获胜条件，需等到场上仅剩唯一一对专性共生关系才能结算胜利）。植物加入须放弃光合作用与寄生特化。",
         color: "default", needsTarget: true, validTargets: symCands, enabled: symCands.length > 0
       });
     }
@@ -518,7 +538,9 @@ class OnlineBioEvolutionGame {
         learnedImmuneCount: p.learnedImmuneDefense.size,
         selfCleanImmuneRound: p.selfCleanImmuneRound,
         migrateImmuneUntilRound: p.migrateImmuneUntilRound,
-        psychWarUnlockRound: p.psychWarUnlockRound,
+        psychWarUnlockByPredator: { ...p.psychWarUnlockByPredator },
+        stealthAmbushTargetId: (p.stealthAmbush && (gameOver || (viewerPid !== null && p.pid === viewerPid))) ? p.stealthAmbush.targetId : null,
+        stealthAmbushRound: (p.stealthAmbush && (gameOver || (viewerPid !== null && p.pid === viewerPid))) ? p.stealthAmbush.activeRound : null,
         finalHostId: isPara(p) ? p.finalHostId : null,
         intermediateHostIds: isPara(p) ? [...p.intermediateHostIds] : [],
         myInteractions
@@ -566,7 +588,7 @@ class OnlineBioEvolutionGame {
       winType: this.winType,
       winnerIds: this.winnerIds,
       players: sanitizedPlayers,
-      logs: this.logs,
+      logs: this.logs.filter(l => l.onlyPid === null || l.onlyPid === undefined || l.onlyPid === viewerPid),
       lastAction: this.lastAction,
       envBanner: this.envBanner,
       myPrompt,
@@ -586,9 +608,9 @@ class OnlineBioEvolutionGame {
 
   async damage(p, amount, source = null, opts = {}) {
     if (!p.alive || amount <= 0 || this.destroyed) return 0;
-    const { isPlague = false, reason = "" } = opts;
+    const { isPlague = false, reason = "", ignoreShell = false } = opts;
 
-    if (p.hasShell) {
+    if (p.hasShell && !ignoreShell) {
       p.hasShell = false;
       this.addLog(`🐚 ${p.name}(软体动物) 触发贝壳抵御了本次伤害！`, "info");
       this.emitAction(p.pid, p.pid, "buff", "shield", `🛡️ ${p.name} 贝壳抵御伤害！`, null, null, "shell_block");
@@ -663,6 +685,7 @@ class OnlineBioEvolutionGame {
     p.alive = false;
     p.hp = 0;
     p.deathRound = this.roundNum;
+    p.stealthAmbush = null;
     this.addLog(`💀 ${p.name}(${p.species} · ${p.role}) 灭绝出局！${killer ? `（致死来源：${killer.name}）` : ""}`, "death");
     if (killer) this.recordInteraction(killer.pid, p.pid, `${killer.name} 击杀了 ${p.name}`);
 
@@ -765,6 +788,29 @@ class OnlineBioEvolutionGame {
       return [...res].sort((a, b) => a - b);
     };
 
+    // 检查是否存在 >= 2 对专性互利共生关系同时达到了本次获胜条件
+    const countWinningObligatePairs = (baseWinnerIds) => {
+      const baseSet = new Set(baseWinnerIds);
+      const pairs = new Set();
+      for (const p of living) {
+        if (p.obligatePartnerId !== null) {
+          const partner = this.players[p.obligatePartnerId];
+          if (partner && partner.alive && (baseSet.has(p.pid) || baseSet.has(partner.pid))) {
+            const key = p.pid < partner.pid ? `${p.pid}-${partner.pid}` : `${partner.pid}-${p.pid}`;
+            pairs.add(key);
+          }
+        }
+      }
+      return pairs.size;
+    };
+
+    const noteMultiObligateBlocked = () => {
+      if (this._lastMultiObligateLogRound !== this.roundNum) {
+        this._lastMultiObligateLogRound = this.roundNum;
+        this.addLog("🔗 场上存在 ≥2 对专性互利共生关系同时达到获胜条件，暂不进行专性共生胜利结算，须待场上仅剩唯一一对专性共生关系后方可结算。", "warn");
+      }
+    };
+
     if (living.length === 2 && living[0].obligatePartnerId === living[1].pid) {
       this.winType = "专性互利共生胜利";
       this.winnerIds = [living[0].pid, living[1].pid];
@@ -775,9 +821,14 @@ class OnlineBioEvolutionGame {
     const nonCarnNonPlant = living.filter(p => !isCarn(p) && !isPlant(p));
     if (carns.length === 1 && nonCarnNonPlant.length === 0) {
       const plants = living.filter(isPlant);
-      this.winType = "食肉动物专属胜利";
-      this.winnerIds = expandObligate([carns[0].pid, ...plants.map(x => x.pid)]);
-      return true;
+      const baseWinners = [carns[0].pid, ...plants.map(x => x.pid)];
+      if (countWinningObligatePairs(baseWinners) >= 2) {
+        noteMultiObligateBlocked();
+      } else {
+        this.winType = "食肉动物专属胜利";
+        this.winnerIds = expandObligate(baseWinners);
+        return true;
+      }
     }
 
     const paras = living.filter(isPara);
@@ -795,9 +846,14 @@ class OnlineBioEvolutionGame {
     if (!this.plantProsperityDisabled) {
       const allPlants = this.players.filter(isPlant);
       if (allPlants.length === 3 && allPlants.every(p => p.alive && p.hpGe4StreakFromR3 >= 3)) {
-        this.winType = "植物专属胜利（生态繁荣）";
-        this.winnerIds = expandObligate(allPlants.map(p => p.pid));
-        return true;
+        const baseWinners = allPlants.map(p => p.pid);
+        if (countWinningObligatePairs(baseWinners) >= 2) {
+          noteMultiObligateBlocked();
+        } else {
+          this.winType = "植物专属胜利（生态繁荣）";
+          this.winnerIds = expandObligate(baseWinners);
+          return true;
+        }
       }
     }
 
@@ -877,7 +933,18 @@ class OnlineBioEvolutionGame {
   async executePredation(pred, prey) {
     const r = this.roundNum;
     this.breakFacultative(pred, prey);
-    this.emitAction(pred.pid, prey.pid, "attack", "sword", `⚔️ ${pred.name}(${pred.species}) 捕食 ${prey.name}(${prey.species})`, null, null, isPlant(pred) ? "carnivore_plant" : "predation");
+    const isAmbush = Boolean(
+      isCarn(pred) && pred.stealthAmbush &&
+      pred.stealthAmbush.activeRound === r &&
+      pred.stealthAmbush.targetId === prey.pid
+    );
+    if (isAmbush) {
+      pred.stealthAmbush = null;
+      this.addLog(`🥷 ${pred.name}(${pred.species}) 对 ${prey.name}(${prey.species}) 触发【潜行伏击】！（伤害 3，回血 +2，无视防御、飞行与贝壳）`, "skill");
+      this.emitAction(pred.pid, prey.pid, "attack", "sword", `🥷 ${pred.name}(${pred.species}) 潜行伏击 ${prey.name}(${prey.species})`, "stealth_ambush", null, "stealth_ambush");
+    } else {
+      this.emitAction(pred.pid, prey.pid, "attack", "sword", `⚔️ ${pred.name}(${pred.species}) 捕食 ${prey.name}(${prey.species})`, null, null, isPlant(pred) ? "carnivore_plant" : "predation");
+    }
 
     if (prey.species === "被子植物" && Math.random() < 0.25) {
       this.heal(pred, 1.0, `捕食 ${prey.name}(被子植物触发25%免伤)`);
@@ -909,7 +976,7 @@ class OnlineBioEvolutionGame {
       return actual > 0;
     }
 
-    if (prey.species === "鸟类" && Math.random() < 0.5) {
+    if (!isAmbush && prey.species === "鸟类" && Math.random() < 0.5) {
       this.addLog(`🦅 ${prey.name}(鸟类) 触发【飞行】躲避了 ${pred.name} 的捕食！`, "skill");
       this.recordInteraction(pred.pid, prey.pid, `${pred.name} 捕食 ${prey.name}（鸟类飞行闪避）`);
       this.emitAction(prey.pid, pred.pid, "buff", "shield", `${prey.name} 展翅【飞行】闪避！`, "bird_fly");
@@ -923,9 +990,11 @@ class OnlineBioEvolutionGame {
       return false;
     }
 
-    let baseDmg = 1.0;
-    if (pred.species === "两栖类" && prey.taxonomicGroup === "无脊椎动物") baseDmg *= 2.0;
-    else if (pred.species === "哺乳类" && prey.taxonomicGroup === "脊椎动物") baseDmg *= 2.0;
+    let baseDmg = isAmbush ? 3.0 : 1.0;
+    if (!isAmbush) {
+      if (pred.species === "两栖类" && prey.taxonomicGroup === "无脊椎动物") baseDmg *= 2.0;
+      else if (pred.species === "哺乳类" && prey.taxonomicGroup === "脊椎动物") baseDmg *= 2.0;
+    }
 
     let dmg = baseDmg;
 
@@ -933,51 +1002,65 @@ class OnlineBioEvolutionGame {
     if (!this.targetedThisRoundByRole[pred.role]) this.targetedThisRoundByRole[pred.role] = {};
     this.targetedThisRoundByRole[pred.role][prey.pid] = (this.targetedThisRoundByRole[pred.role][prey.pid] || 0) + 1;
 
-    // 食草动物被动防御/绝地反击（新规则：自身-1.5、食肉-0.5、下1回合禁捕）
+    // 食草动物被动防御/绝地反击（新规则：自身-2、食肉血量不变，解锁针对该食肉动物的心理战；潜行伏击时无法防御）
     if (isHerb(prey) && isCarn(pred)) {
-      let reaction = "defend";
+      let reaction = isAmbush ? "none" : "defend";
       if (this.isHumanControlled(prey)) {
-        reaction = await this.waitPrompt({
-          pid: prey.pid, kind: "modal", icon: "⚔️",
-          title: `${prey.name} 遭到 ${pred.name}(${pred.species}) 捕食！`,
-          desc: `当前血量：${fmtHp(prey.hp)}（基础伤害 ${fmtHp(baseDmg)}）\n请选择你的被动响应（防御与绝地反击不可同时发动）：`,
-          options: [
-            { label: "🛡️ 防御 (25%免伤/50%-1/25%-2)", value: "defend", primary: true },
-            { label: "💥 绝地反击 (自身-1.5,对方-0.5,禁捕1回合)", value: "counter", danger: true },
-            { label: "不操作 (承受基础伤害)", value: "none" }
-          ],
-          defaultVal: "defend"
-        });
-      } else {
-        // AI 长远规划：血量<=1.5 不自杀反击；若能反杀<=0.5血食肉果断反击；未解锁心理战且血>=2.5积极反击解锁；面对2倍克制且血>2.0优先反击
-        if (prey.hp <= 1.5) {
-          reaction = "defend";
-        } else if (pred.hp <= 0.5 && prey.hp > 1.5) {
-          reaction = "counter";
-        } else if (prey.psychWarUnlockRound === null && prey.hp >= 2.5 && Math.random() < 0.72) {
-          reaction = "counter";
-        } else if (baseDmg >= 2.0 && prey.hp >= 2.5) {
-          reaction = "counter";
+        if (isAmbush) {
+          reaction = await this.waitPrompt({
+            pid: prey.pid, kind: "modal", icon: "🥷",
+            title: `${prey.name} 遭到 ${pred.name}(${pred.species}) 【潜行伏击】捕食！`,
+            desc: `当前血量：${fmtHp(prey.hp)}（潜行伏击伤害 3，无法发动防御、飞行与贝壳抵御）\n请选择你的被动响应：`,
+            options: [
+              { label: "💥 绝地反击 (自身-2,对方血量不变)", value: "counter", danger: true },
+              { label: "不操作 (承受 3 点伤害)", value: "none" }
+            ],
+            defaultVal: "none"
+          });
         } else {
-          reaction = "defend";
+          reaction = await this.waitPrompt({
+            pid: prey.pid, kind: "modal", icon: "⚔️",
+            title: `${prey.name} 遭到 ${pred.name}(${pred.species}) 捕食！`,
+            desc: `当前血量：${fmtHp(prey.hp)}（基础伤害 ${fmtHp(baseDmg)}）\n请选择你的被动响应（需先放弃防御才能发动绝地反击）：`,
+            options: [
+              { label: "🛡️ 防御 (25%免伤/50%-1/25%-2)", value: "defend", primary: true },
+              { label: "💥 绝地反击 (自身-2,对方血量不变)", value: "counter", danger: true },
+              { label: "不操作 (承受基础伤害)", value: "none" }
+            ],
+            defaultVal: "defend"
+          });
+        }
+      } else {
+        if (isAmbush) {
+          // 面对 3 点潜行伏击伤害，若自身血量 > 2 则绝地反击(-2)明显更划算且阻止对方+2血
+          reaction = prey.hp > 2.0 ? "counter" : "none";
+        } else {
+          // AI 长远规划：血量<=2.0 不自杀反击；未解锁针对该食肉动物的心理战且血>=3.0积极反击解锁；面对2倍克制且血>=3.0优先反击
+          if (prey.hp <= 2.0) {
+            reaction = "defend";
+          } else if (!(pred.pid in prey.psychWarUnlockByPredator) && prey.hp >= 3.0 && Math.random() < 0.68) {
+            reaction = "counter";
+          } else if (baseDmg >= 2.0 && prey.hp >= 3.0 && pred.hp > 2.0) {
+            reaction = "counter";
+          } else {
+            reaction = "defend";
+          }
         }
       }
 
       if (reaction === "counter") {
         this.addLog(`💥 ${prey.name} 发动【绝地反击】对抗 ${pred.name}！`, "skill");
-        this.recordInteraction(prey.pid, pred.pid, `${prey.name} 绝地反击 ${pred.name}（自身-1.5/对方-0.5，禁捕1回合）`);
+        this.recordInteraction(prey.pid, pred.pid, `${prey.name} 绝地反击 ${pred.name}（自身-2/对方血量不变）`);
         this.emitAction(prey.pid, pred.pid, "attack", "sword", `${prey.name} 【绝地反击】反制 ${pred.name}！`, "desperate_counter");
-        await this.damage(prey, 1.5, pred, { reason: "绝地反击自损" });
-        await this.damage(pred, 0.5, prey, { reason: `遭 ${prey.name} 绝地反击` });
-        prey.predatorBlockedUntil[pred.pid] = r + 1;
+        await this.damage(prey, 2.0, pred, { reason: "绝地反击自损" });
         prey.desperateCounterCount += 1;
-        if (prey.psychWarUnlockRound === null) {
-          prey.psychWarUnlockRound = r + 1;
-          this.addLog(`🧠 ${prey.name} 下回合起解锁【心理战】技能！`, "skill");
+        if (prey.alive && !(pred.pid in prey.psychWarUnlockByPredator)) {
+          prey.psychWarUnlockByPredator[pred.pid] = r + 1;
+          this.addLog(`🧠 ${prey.name} 下回合起解锁针对 ${pred.name} 的【心理战】技能！`, "skill");
         }
         this.emit();
         return false;
-      } else if (reaction === "defend") {
+      } else if (!isAmbush && reaction === "defend") {
         const roll = Math.random();
         if (roll < 0.25) {
           this.addLog(`🛡️ ${prey.name} 【防御】大成功！免受伤害且 ${pred.name} 捕食失败。`, "skill");
@@ -1028,11 +1111,23 @@ class OnlineBioEvolutionGame {
       }
     }
 
-    const actual = await this.damage(prey, dmg, pred, { reason: `被 ${pred.name}(${pred.species}) 捕食` });
+    const hadShellBefore = prey.hasShell;
+    const actual = await this.damage(prey, dmg, pred, {
+      reason: isAmbush ? `遭 ${pred.name}(${pred.species}) 【潜行伏击】捕食` : `被 ${pred.name}(${pred.species}) 捕食`,
+      ignoreShell: isAmbush
+    });
     if (actual <= 0) return false;
+    if (isAmbush && hadShellBefore && prey.alive) {
+      this.addLog(`🐚 ${prey.name} 的【贝壳】无法抵御潜行伏击，已保留用于防御下一次伤害。`, "info");
+    }
 
-    this.recordInteraction(pred.pid, prey.pid, `${pred.name} 捕食 ${prey.name}（造成 ${fmtHp(actual)} 伤害）`);
-    this.heal(pred, 1.0, `成功捕食 ${prey.name}`);
+    this.recordInteraction(
+      pred.pid, prey.pid,
+      isAmbush
+        ? `${pred.name} 潜行伏击 ${prey.name}（造成 ${fmtHp(actual)} 伤害，自身+2血）`
+        : `${pred.name} 捕食 ${prey.name}（造成 ${fmtHp(actual)} 伤害）`
+    );
+    this.heal(pred, isAmbush ? 2.0 : 1.0, isAmbush ? `【潜行伏击】成功捕食 ${prey.name}` : `成功捕食 ${prey.name}`);
 
     if (prey.alive && ((isPlant(prey) && isHerb(pred)) || (isHerb(prey) && isCarn(pred)))) {
       const eligiblePeers = this.players.filter(t =>
@@ -1157,6 +1252,9 @@ class OnlineBioEvolutionGame {
       p.tookDamageThisRound = false;
       p.usedCarnivorePlantThisRound = false;
       p.dippedBelow3ThisRound = (p.hp < 3.0);
+      if (p.stealthAmbush && p.stealthAmbush.activeRound < r) {
+        p.stealthAmbush = null;
+      }
     }
 
     if (this.carnivoreCollapseRound === r) {
@@ -1305,6 +1403,13 @@ class OnlineBioEvolutionGame {
       for (const p of group) {
         if (this.destroyed) return;
         if (!p.alive) continue;
+        if (p.stealthAmbush && p.stealthAmbush.activeRound === r) {
+          const ambushTarget = this.players[p.stealthAmbush.targetId];
+          if (!ambushTarget || !ambushTarget.alive || (ambushTarget.predatorBlockedUntil[p.pid] || -1) >= r) {
+            p.stealthAmbush = null;
+            this.addLog(`💨 你准备的【潜行伏击】因目标无法被捕食而失效（仅自己可见）。`, "warn", p.pid);
+          }
+        }
         this.activePid = p.pid;
         if (this.isHumanControlled(p)) {
           await this.runHumanTurn(p);
@@ -1314,6 +1419,9 @@ class OnlineBioEvolutionGame {
           await sleep(Math.round(this.aiSpeed * 0.45));
           if (this.destroyed) return;
           await this.runAiTurn(p);
+        }
+        if (p.stealthAmbush && p.stealthAmbush.activeRound <= r) {
+          p.stealthAmbush = null;
         }
         if (this.checkVictory()) return;
       }
@@ -1493,6 +1601,11 @@ class OnlineBioEvolutionGame {
       st.didPrey = true; st.actionsLeft--;
       const ok = await this.executePredation(p, target);
       if (ok) { p.fedThisRound = true; p.roundsSinceFed = 0; }
+    } else if (type === "stealth_ambush") {
+      p.stealthAmbush = { targetId: target.pid, castRound: r, activeRound: r + 1 };
+      p.lastStealthAmbushRound = r;
+      st.didPrey = true; st.actionsLeft--;
+      this.addLog(`🥷 你已暗中对 ${target.name} 发动【潜行伏击】（仅自己可见），下回合对其捕食将造成 3 点伤害、自身 +2 血并无视防御/飞行/贝壳。`, "skill", p.pid);
     } else if (type === "carnivore_plant") {
       st.didPrey = true; st.actionsLeft--;
       p.usedCarnivorePlantThisRound = true;
@@ -1532,10 +1645,14 @@ class OnlineBioEvolutionGame {
       this.addLog(`🧼 ${p.name} 发动【自我清洁】，下回合免疫寄生虫捕食。`, "skill");
       this.emitAction(p.pid, p.pid, "buff", "shield", `${p.name} 发动【自我清洁】`, "self_clean");
     } else if (type === "psych_war") {
-      p.predatorBlockedUntil[target.pid] = r + 2;
+      p.predatorBlockedUntil[target.pid] = Math.max(p.predatorBlockedUntil[target.pid] || -1, r + 1);
       p.lastPsychWarRound = r;
       st.didPsychWar = true; st.actionsLeft--;
-      this.addLog(`🧠 ${p.name} 对 ${target.name} 发动【心理战】，未来2回合无法捕食自己！`, "skill");
+      if (target.stealthAmbush && target.stealthAmbush.targetId === p.pid && target.stealthAmbush.activeRound === r + 1) {
+        target.stealthAmbush = null;
+        this.addLog(`💨 你对 ${p.name} 准备的【潜行伏击】因对方发动心理战而失效（仅自己可见）。`, "warn", target.pid);
+      }
+      this.addLog(`🧠 ${p.name} 对 ${target.name} 发动【心理战】，下回合无法捕食自己！`, "skill");
       this.recordInteraction(p.pid, target.pid, `${p.name} 对 ${target.name} 发动【心理战】`);
       this.emitAction(p.pid, target.pid, "buff", "shield", `${p.name} 【心理战】震慑 ${target.name}`, "psych_war");
     } else if (type === "root_expansion") {
@@ -1563,7 +1680,7 @@ class OnlineBioEvolutionGame {
           pid: target.pid, kind: "modal", icon: "🤝",
           title: `${p.name} 邀请 ${target.name} 建立【${isOb ? "专性" : "兼性"}互利共生】`,
           desc: isOb
-            ? "专性互利共生：每回合双方各+0.5血，不可互攻，同生共死，一方获胜另一方连带获胜。植物加入将放弃光合作用与寄生特化。"
+            ? "专性互利共生：每回合双方各+0.5血，不可互攻，同生共死，一方获胜另一方连带获胜（若场上存在≥2对专性共生同时满足获胜条件，须待仅剩唯一一对专性共生关系时方可结算胜利）。植物加入将放弃光合作用与寄生特化。"
             : "兼性互利共生：每回合双方各+0.5血，一方死亡另一方-2血，互攻即破裂。植物加入将放弃光合作用与寄生特化。",
           options: [{ label: "拒绝", value: false }, { label: "同意结盟", value: true, primary: true }],
           defaultVal: false

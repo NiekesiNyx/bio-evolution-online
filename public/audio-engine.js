@@ -2,7 +2,7 @@
 
 // ============================================================================
 // 《生物进化》升级版 Web Audio 声音引擎 (v2.1)
-// - 23 项核心技能 + 衍生天赋专属精细合成音效（捕食竞争残酷感 / 回血光明感）
+// - 24 项核心技能 + 衍生天赋专属精细合成音效（捕食竞争残酷感 / 回血光明感）
 // - 14 项地质事件 + 地质年代 + 瘟疫高冲击力宏大电影级音效
 // - 四首原创管弦乐 MP3 场景动态配乐 + 平滑交叉淡化（Crossfade）+ 自动闪避（Ducking）
 //   1. The River of Life : 主界面 / 等待区（循环）
@@ -63,7 +63,7 @@
   const BGM_ORDER = ["river", "natural", "predatory", "echoes"];
   const DEFAULT_CROSSFADE_SEC = 1.6;
 
-  // 23 项技能完整目录（供程序路由与前端试听室使用）
+  // 24 项技能完整目录（供程序路由与前端试听室使用）
   const SKILL_CATALOG = [
     { key: "photosynthesis", num: 1, name: "光合作用", category: "heal", desc: "温暖阳光竖琴琶音 + 晶体泛音（光明感）" },
     { key: "predation", num: 2, name: "捕食", category: "brutal", desc: "猛兽咆哮低吼 + 骨骼撕咬爆裂重击（残酷感）" },
@@ -87,7 +87,8 @@
     { key: "natural_repellent", num: 20, name: "天然驱虫剂", category: "defense", desc: "辛辣草本雾气喷涌 + 清冽驱散高音铃 + 灼烧退散嘶响" },
     { key: "self_clean", num: 21, name: "自我清洁", category: "heal", desc: "清泉水花飞溅 + 晶莹气泡涟漪 + 纯净五度风铃（光明感）" },
     { key: "immune_clear", num: 22, name: "免疫防御", category: "heal", desc: "圣光高通净化脉冲 + 金色三和弦璀璨肃清（光明感）" },
-    { key: "host_switch", num: 23, name: "宿主转换", category: "parasite", desc: "阴湿触须剥离滑行 + 诡异相位转移 + 骤然吸附锁定" }
+    { key: "host_switch", num: 23, name: "宿主转换", category: "parasite", desc: "阴湿触须剥离滑行 + 诡异相位转移 + 骤然吸附锁定" },
+    { key: "stealth_ambush", num: 24, name: "潜行伏击", category: "brutal", desc: "暗影潜伏低频心跳 + 利爪寒光锐鸣 + 致命突袭切风" }
   ];
 
   // 14 项地质事件完整目录
@@ -982,7 +983,7 @@
     },
 
     // ========================================================================
-    // 底层合成原语（供 23 技能与 14 地质事件音效共享）
+    // 底层合成原语（供 24 技能与 14 地质事件音效共享）
     // ========================================================================
     _tone({
       type = "sine", freq = 440, freqEnd = null, start = 0, dur = 0.25,
@@ -1209,7 +1210,7 @@
     },
 
     // ========================================================================
-    // 2. 23 项核心技能 + 衍生机制专属音效合成库
+    // 2. 24 项核心技能 + 衍生机制专属音效合成库
     // ========================================================================
     playSkill(skillKey) {
       if (!prefs.sfxEnabled) return;
@@ -1234,6 +1235,7 @@
         return;
       }
       const lbl = String(act.label || "");
+      if (lbl.includes("潜行伏击")) return this.playSkill("stealth_ambush");
       if (lbl.includes("贝壳")) return this.playSkill("shell_block");
       if (lbl.includes("天然驱虫剂")) return this.playSkill("natural_repellent");
       if (lbl.includes("毒素")) return this.playSkill("release_toxin");
@@ -1554,6 +1556,27 @@
       annelid_evade(now) {
         this._noise({ color: "brown", start: now, dur: 0.24, gain: 0.22, attack: 0.01, filterType: "bandpass", filterFreq: 420, filterFreqEnd: 150, filterQ: 1.8 });
         this._tone({ type: "triangle", freq: 290, freqEnd: 110, start: now, dur: 0.18, gain: 0.12, attack: 0.005 });
+      },
+
+      stealth_ambush(now) {
+        this.duckBgm(0.28, 0.85);
+        this._noise({
+          color: "pink", start: now, dur: 0.34, gain: 0.17, attack: 0.03,
+          filterType: "bandpass", filterFreq: 1850, filterFreqEnd: 420, filterQ: 3.2, pan: -0.35
+        });
+        this._subImpact(now + 0.06, 92, 38, 0.36, 0.34);
+        this._tone({
+          type: "triangle", freq: hz("F#3"), freqEnd: hz("F3"), start: now + 0.12, dur: 0.52,
+          gain: 0.14, attack: 0.04, filterType: "lowpass", filterFreq: 640
+        });
+        this._fmBell({
+          freq: 1180, modRatio: 2.71, modIndex: 135, start: now + 0.16, dur: 0.28,
+          gain: 0.11, attack: 0.004, pan: 0.35
+        });
+        this._noise({
+          color: "white", start: now + 0.24, dur: 0.075, gain: 0.22,
+          attack: 0.002, filterType: "highpass", filterFreq: 2400, distort: "soft"
+        });
       }
     },
 

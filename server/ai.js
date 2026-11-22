@@ -147,12 +147,17 @@ const aiMethods = {
         }
       }
 
-      // D. 食草动物【心理战】（新规则：目标血量 > 2 且冷却 1 回合，且不针对共生伙伴）
-      if (!didPsych && isHerb(p) && p.psychWarUnlockRound !== null && r >= p.psychWarUnlockRound && (r - p.lastPsychWarRound >= 2)) {
-        const carns = this.players.filter(t =>
-          t.alive && isCarn(t) && t.hp > 2.0 && !isPartner(t.pid) &&
-          (p.predatorBlockedUntil[t.pid] || -1) < r + 2
-        );
+      // D. 食草动物【心理战】（新规则：仅针对曾绝地反击过的食肉动物，目标血量 > 2，下回合禁捕，冷却 1 回合，且不针对共生伙伴）
+      if (!didPsych && isHerb(p) && (r - p.lastPsychWarRound >= 2)) {
+        const unlockedPredIds = Object.entries(p.psychWarUnlockByPredator || {})
+          .filter(([, ur]) => r >= ur)
+          .map(([cid]) => +cid);
+        const carns = unlockedPredIds
+          .map(cid => this.players[cid])
+          .filter(t =>
+            t && t.alive && isCarn(t) && t.hp > 2.0 && !isPartner(t.pid) &&
+            (p.predatorBlockedUntil[t.pid] || -1) < r + 1
+          );
         if (carns.length > 0) {
           const threatScore = (c) => {
             let s = c.hp;
@@ -161,10 +166,14 @@ const aiMethods = {
             return s;
           };
           const tc = carns.sort((a, b) => threatScore(b) - threatScore(a))[0];
-          p.predatorBlockedUntil[tc.pid] = r + 2;
+          p.predatorBlockedUntil[tc.pid] = Math.max(p.predatorBlockedUntil[tc.pid] || -1, r + 1);
           p.lastPsychWarRound = r;
           didPsych = true; actionsLeft--; acted = true;
-          this.addLog(`🧠 ${p.name} 对 ${tc.name} 发动【心理战】！`, "skill");
+          if (tc.stealthAmbush && tc.stealthAmbush.targetId === p.pid && tc.stealthAmbush.activeRound === r + 1) {
+            tc.stealthAmbush = null;
+            this.addLog(`💨 你对 ${p.name} 准备的【潜行伏击】因对方发动心理战而失效（仅自己可见）。`, "warn", tc.pid);
+          }
+          this.addLog(`🧠 ${p.name} 对 ${tc.name} 发动【心理战】，下回合无法捕食自己！`, "skill");
           this.recordInteraction(p.pid, tc.pid, `${p.name} 对 ${tc.name} 发动【心理战】`);
           this.emitAction(p.pid, tc.pid, "buff", "shield", `${p.name} 【心理战】震慑 ${tc.name}`, "psych_war");
           await this.pauseAfterAiStep();
@@ -213,6 +222,37 @@ const aiMethods = {
           ));
           const valid = cands.filter(t => (t.toxinBlockPredator[p.pid] || 0) <= 0);
           cands.forEach(t => { if ((t.toxinBlockPredator[p.pid] || 0) > 0) t.toxinBlockPredator[p.pid] -= 1; });
+
+          // 食肉动物【潜行伏击】：若本回合已有伏击就绪则优先兑现；否则在不饿且冷却就绪时择机暗中潜行伏击（特别针对鸟类/带壳软体动物）
+          if (isCarn(p)) {
+            const ambushReadyTarget = (p.stealthAmbush && p.stealthAmbush.activeRound === r)
+              ? valid.find(t => t.pid === p.stealthAmbush.targetId)
+              : null;
+            if (ambushReadyTarget) {
+              didPrey = true; actionsLeft--; acted = true;
+              const ok = await this.executePredation(p, ambushReadyTarget);
+              if (ok) { p.fedThisRound = true; p.roundsSinceFed = 0; }
+              await this.pauseAfterAiStep();
+              continue;
+            }
+            const canAmbush = !p.stealthAmbush && (r - p.lastStealthAmbushRound >= 2) && p.roundsSinceFed === 0;
+            if (canAmbush) {
+              const ambushPool = this.players.filter(t => t.alive && isHerb(t) && !isPartner(t.pid));
+              if (ambushPool.length > 0) {
+                const priorityAmbush = ambushPool.find(t => t.hasShell || t.species === "鸟类");
+                const shouldAmbush = priorityAmbush ? (Math.random() < 0.55) : (Math.random() < 0.25);
+                if (shouldAmbush) {
+                  const chosenAmbush = priorityAmbush || ambushPool.sort((a, b) => b.hp - a.hp)[0];
+                  p.stealthAmbush = { targetId: chosenAmbush.pid, castRound: r, activeRound: r + 1 };
+                  p.lastStealthAmbushRound = r;
+                  didPrey = true; actionsLeft--; acted = true;
+                  // 潜行伏击对其他角色完全不可见，不写入公共日志与公共动画
+                  await this.pauseAfterAiStep();
+                  continue;
+                }
+              }
+            }
+          }
 
           if (valid.length > 0) {
             // 反围攻：如果场上存在本回合尚未被同阵营攻击的目标，大幅惩罚已被攻击过的目标
@@ -320,7 +360,7 @@ const aiMethods = {
             accepted = await this.waitPrompt({
               pid: partner.pid, kind: "modal", icon: "🤝",
               title: `${p.name}(AI) 邀请 ${partner.name} 建立【${isOb ? "专性" : "兼性"}互利共生】`,
-              desc: isOb ? "每回合+0.5血，同生共死，连带获胜。" : "每回合+0.5血，一方死亡另一方-2血。",
+              desc: isOb ? "每回合+0.5血，同生共死，连带获胜（若场上≥2对专性共生同时达成获胜条件，须待仅剩唯一一对专性共生后方可结算）。" : "每回合+0.5血，一方死亡另一方-2血。",
               options: [{ label: "拒绝", value: false }, { label: "同意结盟", value: true, primary: true }],
               defaultVal: false
             });

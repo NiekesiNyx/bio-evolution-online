@@ -354,7 +354,7 @@ window.addEventListener("DOMContentLoaded", () => {
     if (Sound.enabled) Sound.play("click");
   });
 
-  // 音频控制台与 23 技能 / 14 地质事件试听室
+  // 音频控制台与 24 技能 / 14 地质事件试听室
   const audioStudioOverlay = document.getElementById("audio-studio-overlay");
   const skillsGrid = document.getElementById("studio-skills-grid");
   const eventsGrid = document.getElementById("studio-events-grid");

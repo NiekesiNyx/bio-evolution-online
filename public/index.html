@@ -213,7 +213,7 @@
       </div>
     </section>
 
-    <!-- ==================== 3. 游戏主界面（海面封闭生态岛 + 23动作特效 + 侧栏） ==================== -->
+    <!-- ==================== 3. 游戏主界面（海面封闭生态岛 + 24动作特效 + 侧栏） ==================== -->
     <section id="view-game" class="hidden space-y-3">
       <div id="portrait-hint-bar" class="hidden md:hidden bg-amber-950/80 border border-amber-400/40 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs text-amber-100">
         <span>横置手机或点击右侧按钮，即可看清完整的四边生态岛屿</span>
@@ -269,7 +269,7 @@
             <canvas id="table-ambient" aria-hidden="true"></canvas>
             <svg id="table-web-svg" aria-hidden="true"></svg>
 
-            <!-- HTML5 Canvas 23动作实时粒子与自然物理特效层 -->
+            <!-- HTML5 Canvas 24动作实时粒子与自然物理特效层 -->
             <canvas id="table-fx-canvas" aria-hidden="true" class="pointer-events-none absolute inset-0 w-full h-full z-20"></canvas>
             <!-- SVG 精密矢量轨迹/爪痕/锁链/藤蔓特效层 -->
             <svg id="table-fx-svg" aria-hidden="true" class="pointer-events-none absolute inset-0 w-full h-full z-20"></svg>
@@ -480,14 +480,14 @@
         <button type="button" data-rtab="core" class="rule-tab-btn px-4 py-2.5 border-b-2 border-[#e6c27a] text-[#f5e3be] shrink-0">胜负与基础</button>
         <button type="button" data-rtab="env" class="rule-tab-btn px-4 py-2.5 border-b-2 border-transparent text-[#9fb0aa] hover:text-white shrink-0">属性与环境</button>
         <button type="button" data-rtab="species" class="rule-tab-btn px-4 py-2.5 border-b-2 border-transparent text-[#9fb0aa] hover:text-white shrink-0">12物种天赋</button>
-        <button type="button" data-rtab="actions" class="rule-tab-btn px-4 py-2.5 border-b-2 border-transparent text-[#9fb0aa] hover:text-white shrink-0">23项操作详解</button>
+        <button type="button" data-rtab="actions" class="rule-tab-btn px-4 py-2.5 border-b-2 border-transparent text-[#9fb0aa] hover:text-white shrink-0">24项操作详解</button>
       </div>
       <div class="p-5 overflow-y-auto text-xs sm:text-sm leading-relaxed space-y-4 log-scroll">
         <div id="rtab-core" class="rule-tab-panel space-y-3">
           <div>
             <h4 class="font-bold text-[#f0c975] mb-1">1. 胜利条件（严格按以下优先级判定）</h4>
             <ol class="list-decimal pl-5 space-y-1">
-              <li><strong>专性互利共生胜利</strong>：一方出局另一方也出局；当场上只剩该共生双方时共同胜利；当其中一方达成任意胜利条件时，另一方连带获胜。</li>
+              <li><strong>专性互利共生胜利</strong>：一方出局另一方也出局；当场上只剩该共生双方时共同胜利；当其中一方达成任意胜利条件时，另一方连带获胜。若场上存在 ≥2 个专性共生关系，并且各自都同时达到了获胜条件，那么此时不能进行专性互利共生的胜利结算，必须等到场上只剩下唯一一对专性互利共生关系才能进行胜利结算。</li>
               <li><strong>食肉动物专属胜利</strong>：当场上仅剩 1 个食肉动物（或 1 个食肉动物 + 任意植物）时，该食肉动物与所有存活植物同时获胜。</li>
               <li><strong>寄生虫专属胜利</strong>：当场上仅剩 1 个寄生虫及其终宿主，且所有中间宿主全部死亡时，寄生虫直接获胜（同时存在两个寄生虫时不触发）。</li>
               <li><strong>植物专属胜利（生态繁荣）</strong>：连续 3 个回合，场上所有 3 个植物血量 ≥ 3，植物集体获胜（取消第3回合起始限制）；任一植物死亡或发生寄生特化则永久失效。</li>
@@ -504,7 +504,7 @@
           </div>
           <div>
             <h4 class="font-bold text-[#f0c975] mb-1">3. 生命值、可见性与行动顺序</h4>
-            <p>所有角色初始血量 <strong>4</strong>，上限 <strong>6</strong>，血量 ≤ 0 立即死亡，死亡后未生效持续效果失效，优先结算死亡连锁效果。血量、物种、食肉/食草与所有操作公开可见；开局基础环境属性仅自己可见。每回合顺位：<strong>① 寄生虫 → ② 食肉动物 → ③ 食草动物 → ④ 植物</strong>，最多 3 次主动操作。</p>
+            <p>所有角色初始血量 <strong>4</strong>，上限 <strong>6</strong>，血量 ≤ 0 立即死亡，死亡后未生效持续效果失效，优先结算死亡连锁效果。血量、物种、食肉/食草与常规操作公开可见；开局基础环境属性及食肉动物的“潜行伏击”操作仅自己可见。每回合顺位：<strong>① 寄生虫 → ② 食肉动物 → ③ 食草动物 → ④ 植物</strong>，最多 3 次主动操作。</p>
           </div>
         </div>
         <div id="rtab-env" class="rule-tab-panel hidden space-y-3">
@@ -542,38 +542,39 @@
           <div class="p-2.5 rounded-xl bg-emerald-950/40 border border-emerald-500/30"><strong>蕨类植物</strong>：志留/泥盆/石炭纪 +1；免疫植物瘟疫。</div>
           <div class="p-2.5 rounded-xl bg-emerald-950/40 border border-emerald-500/30"><strong>裸子植物</strong>：二叠/三叠纪 +1；完全免疫休伦冰河期与卡尼期洪积。</div>
           <div class="p-2.5 rounded-xl bg-emerald-950/40 border border-emerald-500/30"><strong>被子植物</strong>：种间竞争伤害翻倍；被捕食25%免伤；瘟疫伤害翻倍。</div>
-          <div class="p-2.5 rounded-xl bg-sky-950/40 border border-sky-500/30"><strong>软体动物</strong>：奥陶纪 +1；本回合未受伤则造贝壳，下回合抵御任意一次伤害。</div>
+          <div class="p-2.5 rounded-xl bg-sky-950/40 border border-sky-500/30"><strong>软体动物</strong>：奥陶纪 +1；本回合未受伤则造贝壳，下回合抵御任意一次伤害（被潜行伏击时无法抵御，已造贝壳保留至下次伤害）。</div>
           <div class="p-2.5 rounded-xl bg-sky-950/40 border border-sky-500/30"><strong>环节动物</strong>：志留纪 +1；被无脊椎动物捕食50%免伤。</div>
           <div class="p-2.5 rounded-xl bg-sky-950/40 border border-sky-500/30"><strong>节肢动物</strong>：寒武纪 +1；不受任何地质事件伤害。</div>
           <div class="p-2.5 rounded-xl bg-amber-950/40 border border-amber-500/30"><strong>两栖类</strong>：泥盆纪 +1；捕食无脊椎动物伤害翻倍。</div>
           <div class="p-2.5 rounded-xl bg-amber-950/40 border border-amber-500/30"><strong>爬行类</strong>：二叠纪 +1；濒死(≤2)可孵化羊膜卵+3血（限1次）。</div>
-          <div class="p-2.5 rounded-xl bg-amber-950/40 border border-amber-500/30"><strong>鸟类</strong>：侏罗纪 +1；被捕食50%飞行免伤。</div>
+          <div class="p-2.5 rounded-xl bg-amber-950/40 border border-amber-500/30"><strong>鸟类</strong>：侏罗纪 +1；被捕食50%飞行免伤（被潜行伏击时不触发）。</div>
           <div class="p-2.5 rounded-xl bg-amber-950/40 border border-amber-500/30"><strong>哺乳类</strong>：白垩纪 +1；捕食脊椎动物伤害翻倍。</div>
         </div>
         <div id="rtab-actions" class="rule-tab-panel hidden space-y-1.5 text-xs">
           <p><strong>1. 光合作用（被动·植物）</strong>：回合末自动 +1 血。</p>
           <p><strong>2. 捕食</strong>：食肉→食草、食草→植物成功 +1/-1（连续2回合不捕食-1）；寄生虫→终宿主 +0.5/-0.5、中间宿主 +0.5/-1（每1回合不捕食-1）。</p>
-          <p><strong>3. 防御（被动·食草）</strong>：25%免伤 / 50%-1 / 25%-2。</p>
+          <p><strong>3. 防御（被动·食草）</strong>：25%免伤 / 50%-1 / 25%-2（被潜行伏击时无法发动）。</p>
           <p><strong>4. 种间竞争</strong>：同阵营掷骰，平局各-1，非平局大者-0.5、小者-1.5。</p>
           <p><strong>5. 拟寄生</strong>：动物间，下回合不受伤则2回合后+2/-1。</p>
           <p><strong>6. 竞争释放（被动）</strong>：同阵营有角色灭绝，存活同阵营+1，曾种间竞争者+2。</p>
           <p><strong>7. 孵化（被动·爬行类）</strong>：濒死(≤2)孵化羊膜卵 +3 血，限1次。</p>
           <p><strong>8. 兼性互利共生</strong>：每回合各+0.5，一方死另一方-2，互攻即破。</p>
-          <p><strong>9. 专性互利共生</strong>：每回合各+0.5，不可互攻，同生共死，连带获胜。</p>
+          <p><strong>9. 专性互利共生</strong>：每回合各+0.5，不可互攻，同生共死，连带获胜；若场上存在≥2个专性共生关系且各自同时达到获胜条件，须待场上仅剩唯一一对专性互利共生关系时方可进行胜利结算。</p>
           <p><strong>10. 似然竞争</strong>：植物/食草被成功捕食后，指定血量≥自己的同阵营-1。</p>
-          <p><strong>11. 飞行（被动·鸟类）</strong>：被捕食50%免伤。</p>
+          <p><strong>11. 飞行（被动·鸟类）</strong>：被捕食50%免伤（被潜行伏击时不触发）。</p>
           <p><strong>12. 繁殖</strong>：开局放弃其他操作，下回合+2（冷却2回合）。</p>
           <p><strong>13. 迁徙</strong>：开局放弃其他操作，3回合防新寄生，已被寄生则下回合免寄生捕食且+3血。</p>
           <p><strong>14. 根系扩张（植物）</strong>：连续2回合始终≥3解锁，目标-1/自身+1，冷却1回合。</p>
           <p><strong>15. 释放毒素（植物）</strong>：被捕食可选受2伤习得毒素，后续被该物种捕食反制且禁捕1次；当某一食草动物累计被同一毒素攻击2次后，该毒素失效，但植物可以随时再次产生针对它的毒素。</p>
           <p><strong>16. 寄生特化（植物）</strong>：第3回合起主动操作前转为寄生虫，全场限1次，生态繁荣失效。</p>
           <p><strong>17. 食肉者（植物）</strong>：被某动物累计≥3伤解锁，可捕食该动物(+1/-1)，当回合无光合，冷却1回合。</p>
-          <p><strong>18. 绝地反击（被动·食草）</strong>：放弃防御，自身-1.5、食肉-0.5、下1回合禁捕自己。</p>
-          <p><strong>19. 心理战（食草）</strong>：绝地反击后解锁，指定血量>2的食肉动物下2回合禁捕自己（食肉血量≤2时不可发动，冷却1回合）。</p>
+          <p><strong>18. 绝地反击（被动·食草）</strong>：当受到食肉动物捕食时，需先放弃“防御”操作才能发动，效果为：自身血量-2，该食肉动物血量不变。</p>
+          <p><strong>19. 心理战（食草）</strong>：成功发动一次绝地反击后获得针对该食肉动物的心理战（对其他食肉动物无效），从下一回合开始，可在自己回合指定该食肉动物，使其下回合不能捕食自己（食肉血量≤2时不可发动，冷却1回合）。</p>
           <p><strong>20. 天然驱虫剂（被动·植物）</strong>：被寄生虫捕食50%习得，后续被捕食自己-0.5、寄生虫-0.5。</p>
           <p><strong>21. 自我清洁（动物）</strong>：下回合免疫寄生虫捕食。</p>
           <p><strong>22. 免疫防御（被动·动物）</strong>：被寄生虫累计≥2伤习得，每次被捕食50%彻底清除寄生虫。</p>
           <p><strong>23. 宿主转换（寄生虫）</strong>：每3回合更换终宿主，原宿主变中间宿主。</p>
+          <p><strong>24. 潜行伏击（食肉）</strong>：放弃本回合捕食操作，指定1名食草动物潜行伏击（其他角色无法得知）。下一回合对其捕食时造成3点伤害、自身血量+2，且对方无法进行“防御”操作，鸟类不触发“飞行”技能，软体动物无法利用“贝壳”抵御（已制造好的贝壳将会保留，用于防御下一次伤害）。若食草动物发动心理战导致下一回合无法捕食，则潜行伏击失效，效果消失。冷却1回合。</p>
         </div>
       </div>
     </div>
@@ -585,7 +586,7 @@
       <div class="px-5 py-3.5 border-b border-white/10 flex items-center justify-between bg-black/25">
         <div>
           <h3 class="font-bold text-[#f7eedb] font-serif-title">声音系统控制台 · 音效试听室</h3>
-          <p class="text-[11px] text-[#9fb0aa] mt-0.5">四首原创场景管弦乐交叉淡化切歌 · 23项技能与14项地质事件独立声景</p>
+          <p class="text-[11px] text-[#9fb0aa] mt-0.5">四首原创场景管弦乐交叉淡化切歌 · 24项技能与14项地质事件独立声景</p>
         </div>
         <button id="btn-close-audio-studio" type="button" class="text-[#a9b8b2] hover:text-white text-lg font-bold px-2">✕</button>
       </div>
@@ -619,7 +620,7 @@
           <div id="studio-bgm-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
         </div>
         <div>
-          <h4 class="font-bold text-[#f0c975] mb-2">23 项核心技能独立音效（点击试听）</h4>
+          <h4 class="font-bold text-[#f0c975] mb-2">24 项核心技能独立音效（点击试听）</h4>
           <div id="studio-skills-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2"></div>
         </div>
         <div>

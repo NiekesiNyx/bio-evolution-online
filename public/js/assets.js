@@ -31,6 +31,7 @@ function getFxSvgGlyph(symbol, size = 24) {
   if (symbol === "egg") return `<svg ${s}><path d="M19 14c0 4-3 7-7 7s-7-3-7-7S8 3 12 3s7 7 7 11Z"/><path d="m7 13 4 2 2-3 4 2"/></svg>`;
   if (symbol === "clean") return `<svg ${s}><path d="M12 3c1.4 3.1 4 6 4 8.6a4 4 0 0 1-8 0C8 9 10.6 6.1 12 3Z"/><path d="M4.4 13.8C2.9 14.5 2 15.4 2 16.3 2 18.4 6.5 20 12 20s10-1.6 10-3.7c0-.9-.9-1.8-2.4-2.5"/></svg>`;
   if (symbol === "wave") return `<svg ${s}><path d="M3 12h1m3 0h1a4 4 0 1 1 8 0h1m3 0h1M4 17c4 3 12 3 16 0M4 7c4-3 12-3 16 0"/></svg>`;
+  if (symbol === "ambush") return `<svg ${s}><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v2M12 20v2"/></svg>`;
   if (symbol === "feather") return `<svg ${s}><path d="M3 21 17 7M6 17c-1-6 3-13 15-14-1 9-5 16-13 15m4-5V8m2 3h4"/></svg>`;
   if (symbol === "sun") return `<svg ${s}><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></svg>`;
   if (symbol === "archive") return `<svg ${s}><path d="M5 3h12a2 2 0 0 1 2 2v16H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3 5h7m-7 4h7m-7 5h5"/></svg>`;

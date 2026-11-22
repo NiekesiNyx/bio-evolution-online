@@ -1,5 +1,5 @@
 // ============================================================================
-// 2. HTML5 Canvas 23动作粒子特效引擎 + 14种地质灾害真实大气模拟
+// 2. HTML5 Canvas 24动作粒子特效引擎 + 14种地质灾害真实大气模拟
 // ============================================================================
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -488,12 +488,12 @@ function trigger23ActionFx(g, act) {
   const self = fromEl === toEl;
   const obligate = act.symbol === "bond" && actor?.obligatePartnerId === act.targetPid;
   const colors = { sword: "#fa666f", parasite: "#bc86f6", dice: "#efa956", bond: "#76e4cb", shield: "#a7dff7", cross: "#83e3ac", toxin: "#abef57" };
-  const special = { root_expansion: "#64dc87", hatch_egg: "#ffda89", photosynthesis: "#ffe2a1", psych_war: "#c499fb", desperate_counter: "#f5c478", migrate: "#e9c28e", self_clean: "#b0f3f4", bird_fly: "#c6e6ff" };
+  const special = { root_expansion: "#64dc87", hatch_egg: "#ffda89", photosynthesis: "#ffe2a1", psych_war: "#c499fb", desperate_counter: "#f5c478", migrate: "#e9c28e", self_clean: "#b0f3f4", bird_fly: "#c6e6ff", stealth_ambush: "#b968ff" };
   const roleStrike = type === "sword" && ({ "食草动物": "#e8bc80", "植物": "#82e2a7" })[actor?.role];
   const color = special[type] || roleStrike || (obligate ? "#f7ce82" : colors[act.symbol]) || "#f0c975";
   const strandLight = { parasite: "#ecd2ff", bond: obligate ? "#fff0b5" : "#bbfff1", root_expansion: "#a5f7af" };
   const eraGlow = getComputedStyle(table).getPropertyValue("--era-light").trim();
-  const claw = actor?.role === "食肉动物" && type === "sword";
+  const claw = (actor?.role === "食肉动物" && type === "sword") || type === "stealth_ambush";
   const helix = ["parasite", "bond", "root_expansion"].includes(type);
 
   svg.setAttribute("viewBox", `0 0 ${table.clientWidth} ${table.clientHeight}`);
