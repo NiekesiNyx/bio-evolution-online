@@ -304,8 +304,9 @@
       const copy = arrayBuffer.slice(0);
       return new Promise((resolve, reject) => {
         let settled = false;
-        const ok = (buf) => { if (!settled) { settled = true; resolve(buf); } };
-        const fail = (err) => { if (!settled) { settled = true; reject(err); } };
+        const timer = setTimeout(() => fail(new Error("decode_timeout")), 15000);
+        const ok = (buf) => { if (!settled) { settled = true; clearTimeout(timer); resolve(buf); } };
+        const fail = (err) => { if (!settled) { settled = true; clearTimeout(timer); reject(err); } };
         try {
           const ret = ctx.decodeAudioData(copy, ok, fail);
           if (ret && typeof ret.then === "function") {
@@ -347,8 +348,9 @@
           this.bgmDuckGain = this.ctx.createGain();
           this.bgmDuckGain.gain.value = 1.0;
 
+          // BGM 独立直连输出总线，不与 SFX 共用 masterComp，防止技能高动态冲击把 BGM 压缩断音
           this.bgmBus.connect(this.bgmDuckGain);
-          this.bgmDuckGain.connect(this.masterComp);
+          this.bgmDuckGain.connect(this.ctx.destination);
 
           // 混响与噪声缓冲区延迟到空闲或首次播放音效时再生成，避免阻塞首曲 BGM 立即起播
           this.ready = true;
@@ -379,19 +381,21 @@
       if (this._sfxNodesReady || !this.ctx || !this.sfxBus || !this.masterComp) return;
       this._sfxNodesReady = true;
       try {
-        this.convolver = this.ctx.createConvolver();
-        // 移动端使用轻量化混响脉冲，降低技能音效并发时的音频线程 CPU 峰值，防止 BGM 卡顿断音
-        const reverbDur = this._isMobileLike() ? 1.0 : 2.3;
-        this.convolver.buffer = createHallReverbBuffer(this.ctx, reverbDur, 2.7);
-        const reverbReturn = this.ctx.createGain();
-        reverbReturn.gain.value = 0.42;
-        this.convolver.connect(reverbReturn);
-        reverbReturn.connect(this.masterComp);
+        // 桌面端启用大厅卷积混响；移动端禁用高 CPU 开销的 ConvolverNode FFT 卷积，
+        // 彻底避免操作触发音效时移动端音频线程过载导致的 BGM 暂时中断/卡顿
+        if (!this._isMobileLike()) {
+          this.convolver = this.ctx.createConvolver();
+          this.convolver.buffer = createHallReverbBuffer(this.ctx, 2.3, 2.7);
+          const reverbReturn = this.ctx.createGain();
+          reverbReturn.gain.value = 0.42;
+          this.convolver.connect(reverbReturn);
+          reverbReturn.connect(this.masterComp);
 
-        this.sfxReverbSend = this.ctx.createGain();
-        this.sfxReverbSend.gain.value = 0.28;
-        this.sfxBus.connect(this.sfxReverbSend);
-        this.sfxReverbSend.connect(this.convolver);
+          this.sfxReverbSend = this.ctx.createGain();
+          this.sfxReverbSend.gain.value = 0.28;
+          this.sfxBus.connect(this.sfxReverbSend);
+          this.sfxReverbSend.connect(this.convolver);
+        }
 
         this.noise = createNoiseBuffers(this.ctx);
         this.curves = {
@@ -615,17 +619,26 @@
       if (!meta || typeof global.fetch !== "function") {
         return Promise.reject(new Error("fetch unavailable"));
       }
-      const p = global.fetch(meta.url, { cache: "force-cache" })
+      const controller = typeof global.AbortController === "function" ? new global.AbortController() : null;
+      const fetchTimer = setTimeout(() => {
+        try { if (controller) controller.abort(); } catch (e) {}
+      }, 15000);
+      const p = global.fetch(meta.url, {
+        cache: "default",
+        signal: controller ? controller.signal : undefined
+      })
         .then(res => {
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           return res.arrayBuffer();
         })
         .then(ab => {
+          clearTimeout(fetchTimer);
           this._rawArrayBuffers[trackKey] = ab;
           delete this._rawFetchPromises[trackKey];
           return ab;
         })
         .catch(err => {
+          clearTimeout(fetchTimer);
           delete this._rawFetchPromises[trackKey];
           throw err;
         });
@@ -790,13 +803,7 @@
         this._bgmLoading = true;
         this._notify();
 
-        // 6秒安全超时保护：若个别手机内核 decodeAudioData 卡死，自动降级至流式 <audio> 播放
-        const bufferWithTimeout = Promise.race([
-          this._getBgmBuffer(trackKey),
-          new Promise((_, reject) => setTimeout(() => reject(new Error("decode_timeout")), 6000))
-        ]);
-
-        bufferWithTimeout.then(buffer => {
+        this._getBgmBuffer(trackKey).then(buffer => {
           if (this._transitionSeq !== seq || !prefs.bgmEnabled) return;
           if (!this.ctx || this.ctx.state !== "running") {
             this._bgmPendingStart = true;
@@ -845,15 +852,16 @@
           this._notify();
           this._scheduleBgmWarmup();
         }).catch(() => {
+          delete this._decodePromises[trackKey];
+          delete this._rawFetchPromises[trackKey];
+          if (this._loadingTrackKey === trackKey) this._loadingTrackKey = null;
           if (this._transitionSeq === seq && prefs.bgmEnabled) {
-            this._loadingTrackKey = null;
-            // 若极少数旧机型解码失败或超时，自动降级至流式 <audio> 兜底
+            this._bgmLoading = false;
+            // 若极少数旧机型解码失败或超时，尝试降级至流式 <audio> 兜底
             if (!this._isIosLike() && global.Audio) {
-              this._bgmLoading = false;
               this._setBgmTrackStreaming(trackKey, opts);
               return;
             }
-            this._bgmLoading = false;
             this._bgmRunning = false;
             this._bgmPendingStart = true;
             this._notify();
@@ -1049,9 +1057,9 @@
       this._notify();
     },
 
-    // 大型事件/技能发生时平滑压低背景音乐，突出冲击力（温和闪避，绝不造成断音感）
+    // 大型事件/技能发生时平滑压低背景音乐，突出冲击力（移动端保持 BGM 恒定稳定不闪避，避免听感中断）
     duckBgm(amount = 0.45, holdSec = 1.1) {
-      if (!this._bgmRunning) return;
+      if (!this._bgmRunning || this._isMobileLike()) return;
       const duckTarget = Math.max(0.45, 1 - amount * 0.65);
 
       if (this.bgmDuckGain && this.ctx) {
@@ -1105,7 +1113,7 @@
       if (distort && this.curves[distort]) {
         const shaper = ctx.createWaveShaper();
         shaper.curve = this.curves[distort];
-        shaper.oversample = "2x";
+        shaper.oversample = this._isMobileLike() ? "none" : "2x";
         node.connect(shaper);
         node = shaper;
       }
