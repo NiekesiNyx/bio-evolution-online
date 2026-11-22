@@ -260,11 +260,9 @@
     _sfxNodesReady: false,
     _desiredTrackKey: "river",
     _activeTrackKey: null,
-    _loadingTrackKey: null,
     _bgmRunning: false,
     _bgmLoading: false,
     _bgmPendingStart: false,
-    _bgmWarmupStarted: false,
     _transitionSeq: 0,
     _duckReleaseTimer: null,
     _onStateChange: [],
@@ -573,7 +571,6 @@
               this._bgmPendingStart = false;
               this._rampStreamDeck(target, 1.0, inFade);
               this._notify();
-              this._scheduleBgmWarmup();
             }
           }).catch(() => {
             if (this._transitionSeq === seq) {
@@ -676,41 +673,6 @@
       }
     },
 
-    // 首曲开播后，在后台空闲时按顺序静默预下载并预解码其余全部配乐，实现首次切歌也能秒切
-    _scheduleBgmWarmup() {
-      if (this._bgmWarmupStarted || !prefs.bgmEnabled) return;
-      this._bgmWarmupStarted = true;
-      const order = ["natural", "predatory", "echoes", "river"];
-      const waitIdle = (ms) => new Promise(resolve => {
-        setTimeout(() => {
-          if (typeof global.requestIdleCallback === "function") {
-            global.requestIdleCallback(() => resolve(), { timeout: 1200 });
-          } else {
-            resolve();
-          }
-        }, ms);
-      });
-
-      (async () => {
-        await waitIdle(1000);
-        for (const key of order) {
-          if (!prefs.bgmEnabled) break;
-          if (key === this._activeTrackKey) continue;
-          if (this._useWebAudioBgm()) {
-            if (!this._buffers[key] && this.ctx) {
-              try { await this._getBgmBuffer(key); } catch (e) {}
-              await waitIdle(450);
-            }
-          } else {
-            if (!this._streamDecks[key] && !this._preloadedStreamAudio[key]) {
-              this.preloadBgm(key);
-              await waitIdle(550);
-            }
-          }
-        }
-      })();
-    },
-
     _stopVoiceImmediate(voice) {
       if (!voice) return;
       if (voice.fadeTimer) {
@@ -756,15 +718,9 @@
 
       if (!this.init()) return;
 
-      // 已在播放同一曲目，或正在加载/解码同一曲目且非强制重播 -> 绝不重复取消，避免 touchend+click/SSE 造成无限“缓冲中...”
-      if (!forceRestart) {
-        if (this._activeTrackKey === trackKey) {
-          if (!meta.loop) return;
-          if (this._bgmRunning && this._currentVoice && !this._currentVoice.stopped) return;
-        }
-        if (this._loadingTrackKey === trackKey && this._bgmLoading && this.ctx && this.ctx.state === "running") {
-          return;
-        }
+      if (this._activeTrackKey === trackKey && !forceRestart) {
+        if (!meta.loop) return;
+        if (this._bgmRunning && this._currentVoice && !this._currentVoice.stopped) return;
       }
 
       const seq = ++this._transitionSeq;
@@ -775,8 +731,6 @@
         if (!this.ctx || this.ctx.state !== "running") {
           this._bgmPendingStart = true;
           this._bgmRunning = false;
-          this._bgmLoading = false;
-          this._loadingTrackKey = null;
           this._notify();
           return;
         }
@@ -786,23 +740,14 @@
           this.bgmBus.gain.setValueAtTime(prefs.bgmVolume, this.ctx.currentTime);
         }
 
-        this._loadingTrackKey = trackKey;
         this._bgmLoading = true;
         this._notify();
 
-        // 6秒安全超时保护：若个别手机内核 decodeAudioData 卡死，自动降级至流式 <audio> 播放
-        const bufferWithTimeout = Promise.race([
-          this._getBgmBuffer(trackKey),
-          new Promise((_, reject) => setTimeout(() => reject(new Error("decode_timeout")), 6000))
-        ]);
-
-        bufferWithTimeout.then(buffer => {
+        this._getBgmBuffer(trackKey).then(buffer => {
           if (this._transitionSeq !== seq || !prefs.bgmEnabled) return;
           if (!this.ctx || this.ctx.state !== "running") {
             this._bgmPendingStart = true;
             this._bgmRunning = false;
-            this._bgmLoading = false;
-            this._loadingTrackKey = null;
             this._notify();
             return;
           }
@@ -838,18 +783,18 @@
           this._voices.push(voice);
           this._currentVoice = voice;
           this._activeTrackKey = trackKey;
-          this._loadingTrackKey = null;
           this._bgmPendingStart = false;
           this._bgmLoading = false;
           this._bgmRunning = true;
           this._notify();
-          this._scheduleBgmWarmup();
+          // 首曲开播后静默预拉取对局常规配乐，确保开局无缝切歌
+          if (trackKey === "river" && !this._buffers.natural) {
+            this._fetchRawBgm("natural").catch(() => {});
+          }
         }).catch(() => {
           if (this._transitionSeq === seq && prefs.bgmEnabled) {
-            this._loadingTrackKey = null;
-            // 若极少数旧机型解码失败或超时，自动降级至流式 <audio> 兜底
+            // 若极少数旧机型解码失败，自动降级至流式 <audio> 兜底
             if (!this._isIosLike() && global.Audio) {
-              this._bgmLoading = false;
               this._setBgmTrackStreaming(trackKey, opts);
               return;
             }
@@ -884,10 +829,6 @@
       this.init();
       this._unlockIosAudioContext();
       if (!prefs.bgmEnabled) return;
-      // 若目标曲目已在正常解码加载中且 AudioContext 已唤醒，切勿重复打断
-      if (this._bgmLoading && this._loadingTrackKey === this._desiredTrackKey && this.ctx && this.ctx.state === "running") {
-        return;
-      }
       if (!this._activeTrackKey || this._bgmPendingStart || !this._bgmRunning) {
         this.setBgmTrack(this._desiredTrackKey, { fadeSec: 0.35, fromGesture: true });
       }
@@ -975,7 +916,6 @@
     stopBgm() {
       this._bgmPendingStart = false;
       this._bgmLoading = false;
-      this._loadingTrackKey = null;
       this._bgmRunning = false;
       this._activeTrackKey = null;
       this._currentVoice = null;
@@ -1060,7 +1000,7 @@
         this.bgmDuckGain.gain.setTargetAtTime(duckTarget, now, 0.08);
       }
 
-      if (!this._useWebAudioBgm() && !this._isMobileLike()) {
+      if (!this._useWebAudioBgm()) {
         this._duckMultiplier = duckTarget;
         for (const k of Object.keys(this._streamDecks)) {
           this._applyStreamDeckVolume(this._streamDecks[k]);
