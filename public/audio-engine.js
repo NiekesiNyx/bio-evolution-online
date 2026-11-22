@@ -217,8 +217,9 @@
     noise: null,
     curves: null,
 
-    // 平台检测：iOS / iPadOS 原生 <audio>.volume 只读，使用 Web Audio AudioBufferSourceNode；
-    // 鸿蒙 / Android / 桌面端使用原生 <audio> 流式播放（不接 createMediaElementSource），秒开且兼容所有内核
+    // 平台检测：所有移动端（iOS / Android / 鸿蒙）统一使用 Web Audio AudioBufferSourceNode 混音，
+    // 避免 Android/鸿蒙 上 HTML <audio> 与 Web Audio SFX 并发触发系统 AudioFocus 抢占导致 BGM 暂时中断；
+    // 桌面端继续使用原生 <audio> 流式播放。
     _isIosLike() {
       try {
         const nav = global.navigator || {};
@@ -227,6 +228,23 @@
       } catch (e) {
         return false;
       }
+    },
+
+    _isMobileLike() {
+      try {
+        if (this._isIosLike()) return true;
+        const nav = global.navigator || {};
+        const ua = String(nav.userAgent || "");
+        return /Android|HarmonyOS|OpenHarmony|Mobile|MiuiBrowser|MQQBrowser|MicroMessenger/i.test(ua);
+      } catch (e) {
+        return false;
+      }
+    },
+
+    _useWebAudioBgm() {
+      return this._isMobileLike()
+        && Boolean(global.AudioContext || global.webkitAudioContext)
+        && typeof global.fetch === "function";
     },
 
     _rawArrayBuffers: {},
@@ -245,6 +263,7 @@
     _bgmRunning: false,
     _bgmLoading: false,
     _bgmPendingStart: false,
+    _bgmWarmupStarted: false,
     _transitionSeq: 0,
     _duckReleaseTimer: null,
     _onStateChange: [],
@@ -301,7 +320,13 @@
       if (!this.ctx && (global.AudioContext || global.webkitAudioContext)) {
         try {
           const AudioCtx = global.AudioContext || global.webkitAudioContext;
-          this.ctx = new AudioCtx();
+          // 移动端使用 playback 缓冲策略，避免操作时 DOM/Canvas 重绘与音效并发引起音频线程欠载断音
+          if (this._isMobileLike()) {
+            try { this.ctx = new AudioCtx({ latencyHint: "playback" }); }
+            catch (e) { this.ctx = new AudioCtx(); }
+          } else {
+            this.ctx = new AudioCtx();
+          }
 
           this.masterComp = this.ctx.createDynamicsCompressor();
           this.masterComp.threshold.setValueAtTime(-12, this.ctx.currentTime);
@@ -340,7 +365,7 @@
         this._unlockIosAudioContext();
         try {
           this.ctx.resume().then(() => {
-            if (this._isIosLike() && prefs.bgmEnabled && (this._bgmPendingStart || (!this._bgmRunning && !this._activeTrackKey))) {
+            if (this._useWebAudioBgm() && prefs.bgmEnabled && (this._bgmPendingStart || (!this._bgmRunning && !this._activeTrackKey))) {
               this.setBgmTrack(this._desiredTrackKey, { fadeSec: 0.35 });
             }
           }).catch(() => {});
@@ -354,7 +379,9 @@
       this._sfxNodesReady = true;
       try {
         this.convolver = this.ctx.createConvolver();
-        this.convolver.buffer = createHallReverbBuffer(this.ctx, 2.3, 2.7);
+        // 移动端使用轻量化混响脉冲，降低技能音效并发时的音频线程 CPU 峰值，防止 BGM 卡顿断音
+        const reverbDur = this._isMobileLike() ? 1.0 : 2.3;
+        this.convolver.buffer = createHallReverbBuffer(this.ctx, reverbDur, 2.7);
         const reverbReturn = this.ctx.createGain();
         reverbReturn.gain.value = 0.42;
         this.convolver.connect(reverbReturn);
@@ -545,6 +572,7 @@
               this._bgmPendingStart = false;
               this._rampStreamDeck(target, 1.0, inFade);
               this._notify();
+              this._scheduleBgmWarmup();
             }
           }).catch(() => {
             if (this._transitionSeq === seq) {
@@ -634,7 +662,7 @@
       if (!prefs.bgmEnabled) return;
       const meta = BGM_TRACKS[trackKey];
       if (!meta) return;
-      if (this._isIosLike()) {
+      if (this._useWebAudioBgm()) {
         if (!this._buffers[trackKey]) {
           this._fetchRawBgm(trackKey).catch(() => {});
         }
@@ -645,6 +673,41 @@
           this._preloadedStreamAudio[trackKey] = audio;
         } catch (e) {}
       }
+    },
+
+    // 首曲开播后，在后台空闲时按顺序静默预下载并预解码其余全部配乐，实现首次切歌也能秒切
+    _scheduleBgmWarmup() {
+      if (this._bgmWarmupStarted || !prefs.bgmEnabled) return;
+      this._bgmWarmupStarted = true;
+      const order = ["natural", "predatory", "echoes", "river"];
+      const waitIdle = (ms) => new Promise(resolve => {
+        setTimeout(() => {
+          if (typeof global.requestIdleCallback === "function") {
+            global.requestIdleCallback(() => resolve(), { timeout: 1200 });
+          } else {
+            resolve();
+          }
+        }, ms);
+      });
+
+      (async () => {
+        await waitIdle(1000);
+        for (const key of order) {
+          if (!prefs.bgmEnabled) break;
+          if (key === this._activeTrackKey) continue;
+          if (this._useWebAudioBgm()) {
+            if (!this._buffers[key] && this.ctx) {
+              try { await this._getBgmBuffer(key); } catch (e) {}
+              await waitIdle(450);
+            }
+          } else {
+            if (!this._streamDecks[key] && !this._preloadedStreamAudio[key]) {
+              this.preloadBgm(key);
+              await waitIdle(550);
+            }
+          }
+        }
+      })();
     },
 
     _stopVoiceImmediate(voice) {
@@ -761,8 +824,14 @@
           this._bgmLoading = false;
           this._bgmRunning = true;
           this._notify();
+          this._scheduleBgmWarmup();
         }).catch(() => {
           if (this._transitionSeq === seq && prefs.bgmEnabled) {
+            // 若极少数旧机型解码失败，自动降级至流式 <audio> 兜底
+            if (!this._isIosLike() && global.Audio) {
+              this._setBgmTrackStreaming(trackKey, opts);
+              return;
+            }
             this._bgmLoading = false;
             this._bgmRunning = false;
             this._bgmPendingStart = true;
@@ -817,7 +886,7 @@
         return;
       }
 
-      if (this._isIosLike()) {
+      if (this._useWebAudioBgm()) {
         this._setBgmTrackIosWebAudio(trackKey, opts);
       } else {
         this._setBgmTrackStreaming(trackKey, opts);
@@ -954,30 +1023,34 @@
       this._notify();
     },
 
-    // 大型事件/技能发生时平滑压低背景音乐，突出冲击力
+    // 大型事件/技能发生时平滑压低背景音乐，突出冲击力（温和闪避，绝不造成断音感）
     duckBgm(amount = 0.45, holdSec = 1.1) {
       if (!this._bgmRunning) return;
-      const duckTarget = Math.max(0.18, 1 - amount);
+      const duckTarget = Math.max(0.45, 1 - amount * 0.65);
 
       if (this.bgmDuckGain && this.ctx) {
         const now = this.ctx.currentTime;
         this.bgmDuckGain.gain.cancelScheduledValues(now);
-        this.bgmDuckGain.gain.setTargetAtTime(duckTarget, now, 0.04);
+        this.bgmDuckGain.gain.setTargetAtTime(duckTarget, now, 0.08);
       }
 
-      this._duckMultiplier = duckTarget;
-      for (const k of Object.keys(this._streamDecks)) {
-        this._applyStreamDeckVolume(this._streamDecks[k]);
+      if (!this._useWebAudioBgm()) {
+        this._duckMultiplier = duckTarget;
+        for (const k of Object.keys(this._streamDecks)) {
+          this._applyStreamDeckVolume(this._streamDecks[k]);
+        }
       }
 
       clearTimeout(this._duckReleaseTimer);
       this._duckReleaseTimer = setTimeout(() => {
         if (this.bgmDuckGain && this.ctx) {
-          this.bgmDuckGain.gain.setTargetAtTime(1.0, this.ctx.currentTime, 0.35);
+          this.bgmDuckGain.gain.setTargetAtTime(1.0, this.ctx.currentTime, 0.45);
         }
-        this._duckMultiplier = 1.0;
-        for (const k of Object.keys(this._streamDecks)) {
-          this._applyStreamDeckVolume(this._streamDecks[k]);
+        if (!this._useWebAudioBgm()) {
+          this._duckMultiplier = 1.0;
+          for (const k of Object.keys(this._streamDecks)) {
+            this._applyStreamDeckVolume(this._streamDecks[k]);
+          }
         }
       }, Math.max(200, holdSec * 1000));
     },
