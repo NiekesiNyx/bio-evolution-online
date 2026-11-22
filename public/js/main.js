@@ -361,7 +361,7 @@ window.addEventListener("DOMContentLoaded", () => {
   const isAudioReadyToDetach = () => {
     if (!Sound.bgmEnabled) return true;
     if (!Sound._bgmRunning) return false;
-    if ((Sound._useWebAudioBgm && Sound._useWebAudioBgm()) || (Sound._isIosLike && Sound._isIosLike())) {
+    if (Sound._isIosLike && Sound._isIosLike()) {
       return Boolean(Sound.ctx && Sound.ctx.state === "running");
     }
     return true;
