@@ -372,7 +372,7 @@ class OnlineBioEvolutionGame {
         const ambushTargets = this.players.filter(t => t.alive && isHerb(t) && t.pid !== p.obligatePartnerId).map(t => t.pid);
         actions.push({
           type: "stealth_ambush", label: "🥷 潜行伏击",
-          tip: "食肉动物特有：放弃本回合捕食操作，指定一名食草动物潜行伏击（其他角色无法得知）。下回合对其捕食时造成3点伤害、自身血量+2，且对方无法防御，鸟类不触发飞行，软体动物无法用贝壳抵御（已制造好的贝壳将会保留，用于防御下一次伤害）。若对方发动心理战导致下回合无法捕食，则潜行伏击失效。冷却1回合。",
+          tip: "食肉动物特有：放弃本回合捕食操作，指定一名食草动物潜行伏击（其他角色无法得知）。下回合对其捕食时造成3点伤害、自身血量+2，且对方无法防御与绝地反击（只能承伤），鸟类不触发飞行，软体动物无法用贝壳抵御（已制造好的贝壳将会保留，用于防御下一次伤害）。若对方发动心理战导致下回合无法捕食，则潜行伏击失效。冷却1回合。",
           color: "purple", needsTarget: true, validTargets: ambushTargets, enabled: !st.didPrey && canAmbushCd && ambushTargets.length > 0
         });
       }
@@ -961,7 +961,7 @@ class OnlineBioEvolutionGame {
     );
     if (isAmbush) {
       pred.stealthAmbush = null;
-      this.addLog(`🥷 ${pred.name}(${pred.species}) 对 ${prey.name}(${prey.species}) 触发【潜行伏击】！（伤害 3，回血 +2，无视防御、飞行与贝壳）`, "skill");
+      this.addLog(`🥷 ${pred.name}(${pred.species}) 对 ${prey.name}(${prey.species}) 触发【潜行伏击】！（伤害 3，回血 +2，无法防御与绝地反击，无视飞行与贝壳）`, "skill");
       this.emitAction(pred.pid, prey.pid, "attack", "sword", `🥷 ${pred.name}(${pred.species}) 潜行伏击 ${prey.name}(${prey.species})`, "stealth_ambush", null, "stealth_ambush");
     } else {
       this.emitAction(pred.pid, prey.pid, "attack", "sword", `⚔️ ${pred.name}(${pred.species}) 捕食 ${prey.name}(${prey.species})`, null, null, isPlant(pred) ? "carnivore_plant" : "predation");
@@ -1023,8 +1023,8 @@ class OnlineBioEvolutionGame {
     if (!this.targetedThisRoundByRole[pred.role]) this.targetedThisRoundByRole[pred.role] = {};
     this.targetedThisRoundByRole[pred.role][prey.pid] = (this.targetedThisRoundByRole[pred.role][prey.pid] || 0) + 1;
 
-    // 食草动物被动防御/绝地反击（新规则：自身-2、食肉血量不变，解锁针对该食肉动物的心理战；潜行伏击时无法防御）
-    if (isHerb(prey) && isCarn(pred)) {
+    // 食草动物被动防御/绝地反击（潜行伏击时无法防御也无法绝地反击，猎物只能直接承伤）
+    if (isHerb(prey) && isCarn(pred) && !isAmbush) {
       let reaction = isAmbush ? "none" : "defend";
       if (this.isHumanControlled(prey)) {
         if (isAmbush) {
@@ -1601,7 +1601,7 @@ class OnlineBioEvolutionGame {
       p.stealthAmbush = { targetId: target.pid, castRound: r, activeRound: r + 1 };
       p.lastStealthAmbushRound = r;
       st.didPrey = true; st.actionsLeft--;
-      this.addLog(`🥷 你已暗中对 ${target.name} 发动【潜行伏击】（仅自己可见），下回合对其捕食将造成 3 点伤害、自身 +2 血并无视防御/飞行/贝壳。`, "skill", p.pid);
+      this.addLog(`🥷 你已暗中对 ${target.name} 发动【潜行伏击】（仅自己可见），下回合对其捕食将造成 3 点伤害、自身 +2 血，对方无法防御与绝地反击，且无视飞行/贝壳。`, "skill", p.pid);
     } else if (type === "carnivore_plant") {
       st.didPrey = true; st.actionsLeft--;
       p.usedCarnivorePlantThisRound = true;

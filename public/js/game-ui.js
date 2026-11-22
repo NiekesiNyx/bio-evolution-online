@@ -508,7 +508,7 @@ function specimenStatuses(p, g, parasites) {
     const targetName = named(p.stealthAmbushTargetId);
     add("潜行", "ambush", "violet", `潜行伏击：${targetName}（仅自己可见）`, true,
       `食肉动物特有 · 潜行伏击（目标：${targetName}）`,
-      `仅自己可见。第 ${p.stealthAmbushRound} 回合对 ${targetName} 捕食时，造成 3 点伤害、自身血量 +2，且对方无法防御，鸟类不触发飞行，软体动物无法利用贝壳抵御（贝壳保留）。若对方发动心理战导致下回合无法捕食，则潜行伏击失效。`);
+      `仅自己可见。第 ${p.stealthAmbushRound} 回合对 ${targetName} 捕食时，造成 3 点伤害、自身血量 +2，且对方无法防御与绝地反击，鸟类不触发飞行，软体动物无法利用贝壳抵御（贝壳保留）。若对方发动心理战导致下回合无法捕食，则潜行伏击失效。`);
   }
   for (const para of parasites) {
     if (para.finalHostId === p.pid) {
