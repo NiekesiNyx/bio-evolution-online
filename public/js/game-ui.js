@@ -359,7 +359,7 @@ function renderControlsAndModal(g) {
     const glyphs = {
       parasite_feed: "parasite", stealth_ambush: "ambush", compete: "dice", symbiosis_facultative: "bond", symbiosis_obligate: "bond",
       end_turn: "end", self_clean: "clean", root_expansion: "sprout", psych_war: "wave",
-      parasitoid: "parasite", parasitic_spec: "parasite", host_switch: "parasite",
+      brood_parasitism: "parasite", parasitic_spec: "parasite", host_switch: "parasite",
       host_succession: "parasite"
     };
 

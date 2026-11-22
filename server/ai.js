@@ -4,7 +4,7 @@
 // 《竞生岛 / 生物进化》四阵营 AI 系统性决策模块（挂载至 OnlineBioEvolutionGame.prototype）
 // 涵盖：全局终局推演、共生锁胜评估、捕食者/食草生态保护与残局斩杀、
 // 灾害生存核算、生态繁荣博弈、寄生特化评估、似然竞争利弊判定、
-// 食草积极竞争破局、寄生虫宿主继任与转换长远规划、潜行伏击与拟寄生战术。
+// 食草积极竞争破局、寄生虫宿主继任与转换长远规划、潜行伏击与育幼寄生战术。
 // ============================================================================
 
 const {
@@ -786,7 +786,7 @@ const aiMethods = {
     // 2. 常规主动操作循环（最多 3 次主动操作）
     // ========================================================================
     let actionsLeft = 3;
-    let didPrey = false, didCompete = false, didParasitoid = false, didRoot = false, didPsych = false, didClean = false, didSucc = false;
+    let didPrey = false, didCompete = false, didBroodParasitism = false, didRoot = false, didPsych = false, didClean = false, didSucc = false;
 
     while (actionsLeft > 0 && p.alive && !this.checkVictory() && !this.destroyed) {
       let acted = false;
@@ -1045,9 +1045,9 @@ const aiMethods = {
       }
 
       // ----------------------------------------------------------------------
-      // J. 动物【拟寄生】：结合下回合免伤概率（节肢免疫地质/软体有贝壳/无瘟疫回合）与目标威胁度
+      // J. 动物【育幼寄生】：结合下回合免伤概率（节肢免疫地质/软体有贝壳/无瘟疫回合）与目标威胁度
       // ----------------------------------------------------------------------
-      if (!didParasitoid && isAnimal(p)) {
+      if (!didBroodParasitism && isAnimal(p)) {
         const cands = curLiving.filter(t => t.pid !== p.pid && isAnimal(t) && !isPartner(t.pid));
         if (cands.length > 0) {
           // 评估下一回合不受伤害的把握
@@ -1064,11 +1064,11 @@ const aiMethods = {
               return s;
             };
             const target = cands.sort((a, b) => scoreParaTarget(b) - scoreParaTarget(a))[0];
-            this.pendingParasitoids.push({ actorId: p.pid, targetId: target.pid, castRound: r, triggerRound: r + 2, interrupted: false });
-            didParasitoid = true; actionsLeft--; acted = true;
-            this.addLog(`🪲 ${p.name} 对 ${target.name} 发动【拟寄生】。`, "info");
-            this.recordInteraction(p.pid, target.pid, `${p.name} 对 ${target.name} 发动【拟寄生】`);
-            this.emitAction(p.pid, target.pid, "special", "parasite", `🪲 ${p.name} 拟寄生 ➔ ${target.name}`, null, null, "parasitoid");
+            this.pendingBroodParasitisms.push({ actorId: p.pid, targetId: target.pid, castRound: r, triggerRound: r + 2, interrupted: false });
+            didBroodParasitism = true; actionsLeft--; acted = true;
+            this.addLog(`🪲 ${p.name} 对 ${target.name} 发动【育幼寄生】。`, "info");
+            this.recordInteraction(p.pid, target.pid, `${p.name} 对 ${target.name} 发动【育幼寄生】`);
+            this.emitAction(p.pid, target.pid, "special", "parasite", `🪲 ${p.name} 育幼寄生 ➔ ${target.name}`, null, null, "brood_parasitism");
             await this.pauseAfterAiStep();
             continue;
           }

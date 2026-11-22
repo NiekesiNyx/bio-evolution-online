@@ -86,7 +86,7 @@
     { key: "predation", num: 2, name: "捕食", category: "brutal", desc: "猛兽咆哮低吼 + 骨骼撕咬爆裂重击（残酷感）" },
     { key: "defend", num: 3, name: "防御", category: "defense", desc: "重甲角质格挡铿锵 + 沉稳震地反震" },
     { key: "competition", num: 4, name: "种间竞争", category: "brutal", desc: "骨骰急促翻滚 + 犄角金属残酷撞击 + 紧张铜管" },
-    { key: "parasitoid", num: 5, name: "拟寄生", category: "parasite", desc: "虫翼高频颤振 + 尖刺穿刺 + 阴森潜伏低震" },
+    { key: "brood_parasitism", num: 5, name: "育幼寄生", category: "parasite", desc: "虫翼高频颤振 + 尖刺穿刺 + 阴森潜伏低震" },
     { key: "competitive_release", num: 6, name: "竞争释放", category: "heal", desc: "生态位解放号角五度舒展 + 晨光和弦绽放（光明感）" },
     { key: "hatch_egg", num: 7, name: "孵化羊膜卵", category: "heal", desc: "三声清脆破壳裂响 + 金色新生大七和弦钟琴（光明感）" },
     { key: "symbiosis_facultative", num: 8, name: "兼性互利共生", category: "heal", desc: "双声部马林巴与长笛三五度交织呼应（和谐光明）" },
@@ -1405,7 +1405,7 @@
       if (lbl.includes("宿主继任")) return this.playSkill("host_succession");
       if (lbl.includes("宿主转换")) return this.playSkill("host_switch");
       if (lbl.includes("锁定终宿主")) return this.playSkill("host_lock");
-      if (lbl.includes("拟寄生")) return this.playSkill("parasitoid");
+      if (lbl.includes("育幼寄生")) return this.playSkill("brood_parasitism");
       if (lbl.includes("寄生特化")) return this.playSkill("parasitic_spec");
       if (lbl.includes("捕食宿主")) return this.playSkill("parasite_feed");
       if (lbl.includes("专性")) return this.playSkill("symbiosis_obligate");
@@ -1484,7 +1484,7 @@
         this._tone({ type: "sawtooth", freq: hz("Eb3"), start: hit + 0.01, dur: 0.42, gain: 0.14, attack: 0.015, filterType: "lowpass", filterFreq: 1600, filterFreqEnd: 420, pan: 0.3 });
       },
 
-      parasitoid(now) {
+      brood_parasitism(now) {
         for (let i = 0; i < 6; i++) {
           this._tone({ type: "sawtooth", freq: 720 + (i % 2) * 110, start: now + i * 0.032, dur: 0.04, gain: 0.075, attack: 0.003, filterType: "bandpass", filterFreq: 1900, filterQ: 3.5 });
         }

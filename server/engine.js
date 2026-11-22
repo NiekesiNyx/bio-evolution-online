@@ -52,7 +52,7 @@ class OnlineBioEvolutionGame {
     this.parasiticSpecUsed = false;
     this.carnivoreCollapseRound = null;
     this.herbivoreCollapseRound = null;
-    this.pendingParasitoids = [];
+    this.pendingBroodParasitisms = [];
     this.targetedThisRoundByRole = {}; // 本回合各阵营对各目标的攻击计数（防集火围攻）
     this._lastMultiObligateLogRound = -1;
 
@@ -423,9 +423,9 @@ class OnlineBioEvolutionGame {
     if (isAnimal(p)) {
       const paraCands = this.players.filter(t => t.alive && t.pid !== p.pid && isAnimal(t) && t.pid !== p.obligatePartnerId).map(t => t.pid);
       actions.push({
-        type: "parasitoid", label: "🪲 拟寄生",
+        type: "brood_parasitism", label: "🪲 育幼寄生",
         tip: "动物专属：指定另一动物，若你在下一回合未受任何伤害，2回合后生效（你+2血，目标-1血）。死亡则失效。",
-        color: "default", needsTarget: true, validTargets: paraCands, enabled: !st.didParasitoid && paraCands.length > 0
+        color: "default", needsTarget: true, validTargets: paraCands, enabled: !st.didBroodParasitism && paraCands.length > 0
       });
       actions.push({
         type: "self_clean", label: "🧼 自我清洁",
@@ -633,7 +633,7 @@ class OnlineBioEvolutionGame {
       this.addLog(`${p.name}(${p.species}) ${reason}，血量 -${fmtHp(amount)} → ${fmtHp(Math.max(0, p.hp))}`, "damage");
     }
 
-    this.pendingParasitoids.forEach(para => {
+    this.pendingBroodParasitisms.forEach(para => {
       if (para.actorId === p.pid && this.roundNum === para.castRound + 1) {
         para.interrupted = true;
       }
@@ -697,7 +697,7 @@ class OnlineBioEvolutionGame {
 
     if (isPlant(p) || p.isConvertedParasite) this.plantProsperityDisabled = true;
 
-    this.pendingParasitoids = this.pendingParasitoids.filter(x => x.actorId !== p.pid);
+    this.pendingBroodParasitisms = this.pendingBroodParasitisms.filter(x => x.actorId !== p.pid);
 
     if (["植物", "无脊椎动物", "脊椎动物"].includes(p.taxonomicGroup)) {
       for (const o of this.players) {
@@ -1327,22 +1327,22 @@ class OnlineBioEvolutionGame {
     this.envBanner = null;
 
     const remPara = [];
-    for (const para of this.pendingParasitoids) {
+    for (const para of this.pendingBroodParasitisms) {
       if (para.triggerRound === r) {
         const actor = this.players[para.actorId];
         const target = this.players[para.targetId];
         if (actor.alive && !para.interrupted) {
-          this.heal(actor, 2.0, `对 ${target.name} 的【拟寄生】生效`);
-          this.recordInteraction(actor.pid, target.pid, `${actor.name} 的【拟寄生】生效（+2/-1）`);
-          if (target.alive) await this.damage(target, 1.0, actor, { reason: `受到 ${actor.name} 的【拟寄生】结算` });
+          this.heal(actor, 2.0, `对 ${target.name} 的【育幼寄生】生效`);
+          this.recordInteraction(actor.pid, target.pid, `${actor.name} 的【育幼寄生】生效（+2/-1）`);
+          if (target.alive) await this.damage(target, 1.0, actor, { reason: `受到 ${actor.name} 的【育幼寄生】结算` });
         } else if (actor.alive && para.interrupted) {
-          this.addLog(`💨 ${actor.name} 的【拟寄生】因中途受伤而失效。`, "info");
+          this.addLog(`💨 ${actor.name} 的【育幼寄生】因中途受伤而失效。`, "info");
         }
       } else {
         remPara.push(para);
       }
     }
-    this.pendingParasitoids = remPara;
+    this.pendingBroodParasitisms = remPara;
 
     for (const p of [...this.players]) {
       if (!p.alive) continue;
@@ -1551,7 +1551,7 @@ class OnlineBioEvolutionGame {
 
     this.phase = "action";
     const st = {
-      actionsLeft: 3, didPrey: false, didCompete: false, didParasitoid: false,
+      actionsLeft: 3, didPrey: false, didCompete: false, didBroodParasitism: false,
       didRoot: false, didPsychWar: false, didSelfClean: false, didHostSuccession: false
     };
     this.currentTurnState = st;
@@ -1628,13 +1628,13 @@ class OnlineBioEvolutionGame {
     } else if (type === "compete") {
       st.didCompete = true; st.actionsLeft--;
       await this.executeCompetition(p, target);
-    } else if (type === "parasitoid") {
+    } else if (type === "brood_parasitism") {
       this.breakFacultative(p, target);
-      this.pendingParasitoids.push({ actorId: p.pid, targetId: target.pid, castRound: r, triggerRound: r + 2, interrupted: false });
-      st.didParasitoid = true; st.actionsLeft--;
-      this.addLog(`🪲 ${p.name} 对 ${target.name} 发动【拟寄生】（第 ${r + 2} 回合结算）。`, "info");
-      this.recordInteraction(p.pid, target.pid, `${p.name} 对 ${target.name} 发动【拟寄生】`);
-      this.emitAction(p.pid, target.pid, "special", "parasite", `🪲 ${p.name} 拟寄生 ➔ ${target.name}`, null, null, "parasitoid");
+      this.pendingBroodParasitisms.push({ actorId: p.pid, targetId: target.pid, castRound: r, triggerRound: r + 2, interrupted: false });
+      st.didBroodParasitism = true; st.actionsLeft--;
+      this.addLog(`🪲 ${p.name} 对 ${target.name} 发动【育幼寄生】（第 ${r + 2} 回合结算）。`, "info");
+      this.recordInteraction(p.pid, target.pid, `${p.name} 对 ${target.name} 发动【育幼寄生】`);
+      this.emitAction(p.pid, target.pid, "special", "parasite", `🪲 ${p.name} 育幼寄生 ➔ ${target.name}`, null, null, "brood_parasitism");
     } else if (type === "self_clean") {
       p.selfCleanImmuneRound = r + 1;
       st.didSelfClean = true; st.actionsLeft--;
