@@ -260,6 +260,7 @@
     _sfxNodesReady: false,
     _desiredTrackKey: "river",
     _activeTrackKey: null,
+    _loadingTrackKey: null,
     _bgmRunning: false,
     _bgmLoading: false,
     _bgmPendingStart: false,
@@ -755,9 +756,15 @@
 
       if (!this.init()) return;
 
-      if (this._activeTrackKey === trackKey && !forceRestart) {
-        if (!meta.loop) return;
-        if (this._bgmRunning && this._currentVoice && !this._currentVoice.stopped) return;
+      // 已在播放同一曲目，或正在加载/解码同一曲目且非强制重播 -> 绝不重复取消，避免 touchend+click/SSE 造成无限“缓冲中...”
+      if (!forceRestart) {
+        if (this._activeTrackKey === trackKey) {
+          if (!meta.loop) return;
+          if (this._bgmRunning && this._currentVoice && !this._currentVoice.stopped) return;
+        }
+        if (this._loadingTrackKey === trackKey && this._bgmLoading && this.ctx && this.ctx.state === "running") {
+          return;
+        }
       }
 
       const seq = ++this._transitionSeq;
@@ -768,6 +775,8 @@
         if (!this.ctx || this.ctx.state !== "running") {
           this._bgmPendingStart = true;
           this._bgmRunning = false;
+          this._bgmLoading = false;
+          this._loadingTrackKey = null;
           this._notify();
           return;
         }
@@ -777,14 +786,23 @@
           this.bgmBus.gain.setValueAtTime(prefs.bgmVolume, this.ctx.currentTime);
         }
 
+        this._loadingTrackKey = trackKey;
         this._bgmLoading = true;
         this._notify();
 
-        this._getBgmBuffer(trackKey).then(buffer => {
+        // 6秒安全超时保护：若个别手机内核 decodeAudioData 卡死，自动降级至流式 <audio> 播放
+        const bufferWithTimeout = Promise.race([
+          this._getBgmBuffer(trackKey),
+          new Promise((_, reject) => setTimeout(() => reject(new Error("decode_timeout")), 6000))
+        ]);
+
+        bufferWithTimeout.then(buffer => {
           if (this._transitionSeq !== seq || !prefs.bgmEnabled) return;
           if (!this.ctx || this.ctx.state !== "running") {
             this._bgmPendingStart = true;
             this._bgmRunning = false;
+            this._bgmLoading = false;
+            this._loadingTrackKey = null;
             this._notify();
             return;
           }
@@ -820,6 +838,7 @@
           this._voices.push(voice);
           this._currentVoice = voice;
           this._activeTrackKey = trackKey;
+          this._loadingTrackKey = null;
           this._bgmPendingStart = false;
           this._bgmLoading = false;
           this._bgmRunning = true;
@@ -827,8 +846,10 @@
           this._scheduleBgmWarmup();
         }).catch(() => {
           if (this._transitionSeq === seq && prefs.bgmEnabled) {
-            // 若极少数旧机型解码失败，自动降级至流式 <audio> 兜底
+            this._loadingTrackKey = null;
+            // 若极少数旧机型解码失败或超时，自动降级至流式 <audio> 兜底
             if (!this._isIosLike() && global.Audio) {
+              this._bgmLoading = false;
               this._setBgmTrackStreaming(trackKey, opts);
               return;
             }
@@ -863,6 +884,10 @@
       this.init();
       this._unlockIosAudioContext();
       if (!prefs.bgmEnabled) return;
+      // 若目标曲目已在正常解码加载中且 AudioContext 已唤醒，切勿重复打断
+      if (this._bgmLoading && this._loadingTrackKey === this._desiredTrackKey && this.ctx && this.ctx.state === "running") {
+        return;
+      }
       if (!this._activeTrackKey || this._bgmPendingStart || !this._bgmRunning) {
         this.setBgmTrack(this._desiredTrackKey, { fadeSec: 0.35, fromGesture: true });
       }
@@ -950,6 +975,7 @@
     stopBgm() {
       this._bgmPendingStart = false;
       this._bgmLoading = false;
+      this._loadingTrackKey = null;
       this._bgmRunning = false;
       this._activeTrackKey = null;
       this._currentVoice = null;
@@ -1034,7 +1060,7 @@
         this.bgmDuckGain.gain.setTargetAtTime(duckTarget, now, 0.08);
       }
 
-      if (!this._useWebAudioBgm()) {
+      if (!this._useWebAudioBgm() && !this._isMobileLike()) {
         this._duckMultiplier = duckTarget;
         for (const k of Object.keys(this._streamDecks)) {
           this._applyStreamDeckVolume(this._streamDecks[k]);
