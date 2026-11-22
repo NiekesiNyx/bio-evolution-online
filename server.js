@@ -184,7 +184,8 @@ const server = http.createServer(async (req, res) => {
         });
 
         room.game.start().catch(err => console.error("Game loop error:", err));
-        return sendJson(res, 200, { ok: true });
+        await Promise.resolve();
+        return sendJson(res, 200, { ok: true, snapshot: getRoomSnapshot(room, body.token) });
       }
 
       if (req.method === "POST" && action === "respond") {
@@ -192,7 +193,13 @@ const server = http.createServer(async (req, res) => {
         const body = await readJsonBody(req);
         if (body.token) touchMember(room, body.token);
         const result = room.game.submitResponse(body.token, body);
-        return sendJson(res, result.ok ? 200 : 400, result);
+        if (result.ok) {
+          // 让当前玩家响应后的同步推进微任务完成，在 POST 响应中直接带回最新快照，消除移动端 SSE 缓冲延迟
+          await Promise.resolve();
+          await Promise.resolve();
+          return sendJson(res, 200, { ...result, snapshot: getRoomSnapshot(room, body.token) });
+        }
+        return sendJson(res, 400, result);
       }
 
       if (req.method === "POST" && action === "takeover") {
