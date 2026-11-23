@@ -6,7 +6,7 @@
   <title>竞生岛</title>
   <!-- BUNDLE_CSS_START -->
   <link rel="preload" as="image" href="/assets/island_bg.webp" type="image/webp" />
-  <link rel="stylesheet" href="/css/app.bundle.css?v=c184e90e" />
+  <link rel="stylesheet" href="/css/app.bundle.css?v=7b319169" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <!-- BUNDLE_CSS_END -->
 </head>
@@ -238,26 +238,6 @@
 
     <!-- ==================== 3. 游戏主界面（海面封闭生态岛 + 24动作特效 + 侧栏） ==================== -->
     <section id="view-game" class="hidden space-y-3">
-      <!-- 新手导引顶部进度条（仅教学模式显示） -->
-      <div id="tutorial-bar" class="hidden rounded-2xl border border-[#e6c27a]/45 bg-[#12201d]/95 px-3.5 py-2.5 shadow-lg flex items-center justify-between gap-2 flex-wrap">
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-800/80 text-emerald-100 border border-emerald-400/40 shrink-0">新手导引</span>
-          <span id="tutorial-bar-title" class="text-xs sm:text-sm font-bold text-[#f6e6c2] font-serif-title truncate">板块一：阵营组成与四种胜利结算</span>
-        </div>
-        <div class="flex items-center gap-1.5 flex-wrap">
-          <button type="button" data-tut-jump="0">一 · 阵营</button>
-          <button type="button" data-tut-jump="1">二 · 技能</button>
-          <button type="button" data-tut-jump="2">三 · 天赋</button>
-          <button type="button" data-tut-jump="3">四 · 环境</button>
-          <button id="btn-tutorial-exit" type="button" class="ml-1 px-2.5 py-1 rounded-lg bg-rose-900/70 hover:bg-rose-800 text-rose-100 border border-rose-500/40 text-[11px] font-semibold transition">退出教学</button>
-        </div>
-      </div>
-
-      <!-- 新手导引实时步骤提示条 -->
-      <div id="tutorial-step-hint" class="hidden rounded-xl border border-[#f0c975]/75 bg-amber-950/85 px-4 py-2.5 text-xs sm:text-sm text-[#fff3d6] font-semibold shadow-lg flex items-center gap-2.5">
-        <span class="w-2.5 h-2.5 rounded-full bg-[#f0c975] animate-pulse shrink-0"></span>
-        <span id="tutorial-step-hint-text" class="leading-relaxed"></span>
-      </div>
       <div class="grid grid-cols-1 xl:grid-cols-12 gap-3.5 items-start">
 
         <!-- 左侧 9 列：行动台 + 2.5D 海面油画生态岛 -->
@@ -265,6 +245,26 @@
 
           <!-- 行动控制台 -->
           <div id="action-panel" class="bg-[#131d1b]/95 rounded-2xl brass-border p-3.5 shadow-lg">
+            <!-- 新手导引进度条（内嵌于操作栏，手机横屏时完全不挤压生态岛高度） -->
+            <div id="tutorial-bar" class="hidden mb-2.5 rounded-xl border border-[#e6c27a]/40 bg-[#0d1917]/95 px-3 py-2 flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="tut-badge text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-800/80 text-emerald-100 border border-emerald-400/40 shrink-0">新手导引</span>
+                <span id="tutorial-bar-title" class="text-xs font-bold text-[#f6e6c2] font-serif-title truncate">板块一：阵营组成与四种胜利结算</span>
+              </div>
+              <div class="tut-jumps flex items-center gap-1 flex-wrap">
+                <button type="button" data-tut-jump="0">一·阵营</button>
+                <button type="button" data-tut-jump="1">二·技能</button>
+                <button type="button" data-tut-jump="2">三·天赋</button>
+                <button type="button" data-tut-jump="3">四·环境</button>
+                <button id="btn-tutorial-exit" type="button" class="px-2 py-0.5 rounded-md bg-rose-900/70 hover:bg-rose-800 text-rose-100 border border-rose-500/40 text-[10px] font-semibold transition">退出</button>
+              </div>
+            </div>
+
+            <!-- 新手导引实时步骤提示条 -->
+            <div id="tutorial-step-hint" class="hidden mb-2.5 rounded-xl border border-[#f0c975]/75 bg-amber-950/85 px-3 py-2 text-xs text-[#fff3d6] font-semibold shadow flex items-start gap-2">
+              <span class="w-2 h-2 mt-1 rounded-full bg-[#f0c975] animate-pulse shrink-0"></span>
+              <span id="tutorial-step-hint-text" class="leading-snug"></span>
+            </div>
             <div class="action-panel-head flex items-center justify-between flex-wrap gap-2 mb-2.5 pb-2 border-b border-white/10">
               <div class="flex items-center gap-2">
                 <span id="turn-indicator-dot" class="w-2.5 h-2.5 rounded-full bg-[#e6c27a] shadow-[0_0_8px_#e6c27a]"></span>
@@ -750,7 +750,7 @@
 
   </div>
   <!-- BUNDLE_JS_START -->
-  <script defer src="/js/app.bundle.js?v=9a20b3b5"></script>
+  <script defer src="/js/app.bundle.js?v=00512265"></script>
   <!-- BUNDLE_JS_END -->
 </body>
 </html>

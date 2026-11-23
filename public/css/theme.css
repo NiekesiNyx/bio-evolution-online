@@ -1017,3 +1017,80 @@
 #tutorial-modal-overlay {
   z-index: 60;
 }
+
+/* 教学模式下隐藏顶部冗余的“新手导引”按钮，减少手机端顶栏拥挤 */
+body.is-tutorial-mode #btn-header-tutorial {
+  display: none !important;
+}
+
+/* 手机横屏（short-landscape / force-landscape）新手导引紧凑排版 */
+body.short-landscape.is-game-view #tutorial-bar {
+  margin-bottom: 0;
+  padding: 4px 5px;
+  gap: 3px;
+  border-radius: 7px;
+  flex-direction: column;
+  align-items: stretch;
+}
+body.short-landscape.is-game-view #tutorial-bar .tut-badge {
+  display: none;
+}
+body.short-landscape.is-game-view #tutorial-bar-title {
+  font-size: 10px;
+  line-height: 1.25;
+  white-space: normal;
+}
+body.short-landscape.is-game-view #tutorial-bar .tut-jumps {
+  gap: 3px;
+}
+body.short-landscape.is-game-view #tutorial-bar .tut-jump-btn,
+body.short-landscape.is-game-view #btn-tutorial-exit {
+  font-size: 9.5px;
+  padding: 1.5px 4.5px;
+  line-height: 1.2;
+}
+body.short-landscape.is-game-view #tutorial-step-hint {
+  margin-bottom: 0;
+  padding: 5px 6px;
+  font-size: 10px;
+  line-height: 1.3;
+  border-radius: 7px;
+  gap: 5px;
+}
+body.short-landscape.is-game-view #tutorial-step-hint .w-2 {
+  width: 6px;
+  height: 6px;
+  margin-top: 3px;
+}
+
+/* 手机横屏下新手导引讲解弹窗防遮挡与紧凑间距 */
+body.short-landscape #tutorial-modal-overlay {
+  padding: 8px;
+}
+body.short-landscape #tutorial-modal-overlay > div {
+  max-width: min(620px, 94%);
+  max-height: 92dvh;
+}
+body.force-landscape.short-landscape #tutorial-modal-overlay > div {
+  max-height: calc(100vw - 16px);
+}
+body.short-landscape #tutorial-modal-overlay .px-5 {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+body.short-landscape #tutorial-modal-overlay .py-3\.5 {
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+body.short-landscape #tutorial-modal-overlay .p-5 {
+  padding: 10px 12px;
+}
+body.short-landscape #tutorial-modal-title {
+  font-size: 14px;
+}
+body.short-landscape #tutorial-modal-body,
+body.short-landscape #tutorial-modal-bullets,
+body.short-landscape #tutorial-modal-bio-text {
+  font-size: 11.5px;
+  line-height: 1.45;
+}

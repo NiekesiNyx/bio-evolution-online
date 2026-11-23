@@ -4489,8 +4489,8 @@ function renderGameOver() {
         const idx = Number(btn.dataset.tutJump);
         const isCur = idx === this.moduleIdx;
         btn.className = isCur
-          ? "px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#c9a66b] text-[#0f1614] transition"
-          : "px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/8 hover:bg-white/15 text-[#dcd2be] border border-[#c9a66b]/25 transition";
+          ? "tut-jump-btn px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#c9a66b] text-[#0f1614] transition"
+          : "tut-jump-btn px-2 py-0.5 rounded-md text-[10px] font-medium bg-white/8 hover:bg-white/15 text-[#dcd2be] border border-[#c9a66b]/25 transition";
       });
     },
 
@@ -4504,6 +4504,9 @@ function renderGameOver() {
       }
       txt.textContent = text;
       box.classList.remove("hidden");
+      if (typeof setActionPanelCollapsed === "function" && typeof actionPanelCollapsed !== "undefined" && actionPanelCollapsed) {
+        setActionPanelCollapsed(false, false);
+      }
     },
 
     _showModal({ kicker, title, body, bio, bullets, attrTable, btnText = "继续", secondaryText = null, onConfirm, onSecondary }) {
@@ -4614,6 +4617,7 @@ function renderGameOver() {
       disconnectStream();
       this._clearTimers();
       this.active = true;
+      document.body?.classList?.add("is-tutorial-mode");
       this.waitingForRulesClick = false;
       this.expected = null;
       this.moduleIdx = startModule;
@@ -4628,6 +4632,7 @@ function renderGameOver() {
       this._clearTimers();
       this._clearSpotlights();
       this.active = false;
+      document.body?.classList?.remove("is-tutorial-mode");
       this.expected = null;
       this.waitingForRulesClick = false;
       this.game = null;
