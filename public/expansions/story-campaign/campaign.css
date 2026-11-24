@@ -1,0 +1,517 @@
+/* ============================================================================
+ * 《竞生岛》独立剧情战役扩展包 · 样式与电影级动画系统
+ * 路径：public/expansions/story-campaign/campaign.css
+ * 零入侵原始样式表，所有类名以 sc- 前缀隔离
+ * ============================================================================ */
+
+/* ---------- 1. 大厅与顶栏入口样式 ---------- */
+.sc-lobby-banner {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 1.25rem;
+  padding: 1rem 1.15rem;
+  border-radius: 0.9rem;
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  background: linear-gradient(135deg, rgba(6, 30, 44, 0.88) 0%, rgba(10, 46, 56, 0.82) 55%, rgba(19, 32, 34, 0.9) 100%);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(125, 211, 252, 0.18);
+}
+
+.sc-lobby-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 88% 20%, rgba(56, 189, 248, 0.22), transparent 55%),
+              radial-gradient(circle at 12% 85%, rgba(245, 198, 107, 0.14), transparent 50%);
+  pointer-events: none;
+}
+
+.sc-lobby-btn-primary {
+  background: linear-gradient(135deg, #0ea5e9 0%, #0d9488 100%);
+  color: #f8fafc;
+  border: 1px solid rgba(186, 230, 253, 0.45);
+  box-shadow: 0 4px 16px rgba(14, 165, 233, 0.35);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.sc-lobby-btn-primary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+  box-shadow: 0 6px 20px rgba(14, 165, 233, 0.5);
+}
+
+/* ---------- 2. 战役顶部状态条 & 进化特征 HUD ---------- */
+#sc-campaign-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.6rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: 0.8rem;
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  background: linear-gradient(90deg, rgba(7, 25, 34, 0.96), rgba(14, 34, 42, 0.94));
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.32);
+}
+
+#sc-campaign-bar.hidden {
+  display: none !important;
+}
+
+.sc-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.sc-era-pill {
+  padding: 0.16rem 0.52rem;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #e0f2fe;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.32), rgba(20, 184, 166, 0.32));
+  border: 1px solid rgba(125, 211, 252, 0.5);
+}
+
+.sc-goal-text {
+  font-size: 12px;
+  font-weight: 700;
+  color: #f6e6c2;
+}
+
+.sc-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+/* 进化特征专属徽章（顶栏 & 角色卡片内并列显示） */
+.sc-trait-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #fef3c7;
+  background: linear-gradient(135deg, rgba(180, 122, 34, 0.4), rgba(120, 74, 18, 0.55));
+  border: 1px solid rgba(251, 191, 36, 0.65);
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.18);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.sc-trait-chip:hover {
+  transform: scale(1.04);
+  box-shadow: 0 0 16px rgba(251, 191, 36, 0.42);
+}
+
+.sc-trait-chip.sc-trait-cooldown {
+  opacity: 0.62;
+  filter: grayscale(0.4);
+  cursor: default;
+}
+
+.sc-trait-chip.sc-trait-urgent {
+  position: relative;
+  z-index: 70;
+  color: #1c1204;
+  background: linear-gradient(135deg, #fde68a 0%, #f59e0b 65%, #fbbf24 100%);
+  border: 2px solid #fffbeb;
+  box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.9), 0 0 28px rgba(251, 191, 36, 0.95);
+  animation: scTraitPulse 0.95s ease-in-out infinite;
+  cursor: pointer;
+}
+
+@keyframes scTraitPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.85), 0 0 22px rgba(251, 191, 36, 0.9);
+  }
+  50% {
+    transform: scale(1.1);
+    box-shadow: 0 0 0 12px rgba(251, 191, 36, 0), 0 0 36px rgba(253, 224, 71, 1);
+  }
+}
+
+/* 角色卡片内与天赋、属性并列显示的「进化特征」行 */
+.sc-card-trait-row {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.22rem;
+  flex-wrap: wrap;
+}
+
+.sc-card-trait-label {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #fcd34d;
+  text-transform: uppercase;
+  padding: 0.06rem 0.3rem;
+  border-radius: 4px;
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(251, 191, 36, 0.4);
+}
+
+.sc-card-trait-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: 10px;
+  font-weight: 800;
+  color: #fffbeb;
+  padding: 0.06rem 0.42rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(217, 119, 6, 0.55), rgba(146, 64, 14, 0.65));
+  border: 1px solid rgba(252, 211, 77, 0.72);
+}
+
+.sc-card-trait-pill.sc-trait-urgent {
+  color: #1c1204;
+  background: linear-gradient(135deg, #fef08a, #f59e0b);
+  border-color: #ffffff;
+  animation: scTraitPulse 0.9s ease-in-out infinite;
+  cursor: pointer;
+}
+
+/* ---------- 3. 菌藻 ∞ 血条特效 ---------- */
+.sc-inf-hp-num {
+  color: #34d399 !important;
+  font-size: 1.05em !important;
+  font-weight: 900 !important;
+  text-shadow: 0 0 10px rgba(52, 211, 153, 0.6);
+  cursor: help;
+}
+
+.sc-inf-track {
+  position: relative;
+  height: 7px;
+  width: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  background: linear-gradient(90deg, #059669, #34d399, #10b981, #6ee7b7, #059669);
+  background-size: 200% 100%;
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.45);
+  animation: scInfShimmer 2.8s linear infinite;
+  cursor: help;
+}
+
+@keyframes scInfShimmer {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+/* ---------- 4. 电影级全屏演出层（开场 / 浊流 / 脊索闪避 / 脊椎升级） ---------- */
+.sc-cinema-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: radial-gradient(ellipse at 50% 35%, rgba(8, 36, 52, 0.95) 0%, rgba(3, 12, 18, 0.98) 100%);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.sc-cinema-overlay.sc-visible {
+  opacity: 1;
+}
+
+.sc-cinema-overlay.hidden {
+  display: none !important;
+}
+
+.sc-cinema-stage {
+  position: relative;
+  width: min(680px, 95vw);
+  max-height: 92vh;
+  overflow-y: auto;
+  border-radius: 1.2rem;
+  border: 1px solid rgba(125, 211, 252, 0.32);
+  background: linear-gradient(180deg, rgba(7, 25, 36, 0.96) 0%, rgba(5, 16, 22, 0.98) 100%);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(186, 230, 253, 0.16);
+  padding: 1.35rem 1.5rem 1.25rem;
+  color: #e6f1ee;
+}
+
+.sc-cinema-canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 195px;
+  border-radius: 0.9rem;
+  overflow: hidden;
+  margin-bottom: 1rem;
+  border: 1px solid rgba(125, 211, 252, 0.24);
+  background: radial-gradient(ellipse at 50% 10%, #0c4a6e 0%, #082f49 48%, #041521 100%);
+}
+
+/* 海洋微光粒子与生物剪影动画 */
+.sc-ocean-ray {
+  position: absolute;
+  top: -20%;
+  width: 34%;
+  height: 150%;
+  background: linear-gradient(180deg, rgba(125, 211, 252, 0.18), transparent 80%);
+  transform: skewX(-18deg);
+  animation: scRaySway 6s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.sc-ocean-ray:nth-child(1) { left: 8%; animation-delay: 0s; }
+.sc-ocean-ray:nth-child(2) { left: 46%; animation-delay: -2.2s; opacity: 0.7; }
+.sc-ocean-ray:nth-child(3) { left: 74%; animation-delay: -4.1s; opacity: 0.5; }
+
+@keyframes scRaySway {
+  from { transform: skewX(-20deg) translateX(-12px); opacity: 0.45; }
+  to { transform: skewX(-12deg) translateX(16px); opacity: 0.85; }
+}
+
+.sc-bubble {
+  position: absolute;
+  bottom: -14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, rgba(224, 242, 254, 0.75), rgba(56, 189, 248, 0.15));
+  animation: scBubbleRise linear infinite;
+  pointer-events: none;
+}
+
+@keyframes scBubbleRise {
+  0% { transform: translateY(0) translateX(0) scale(0.7); opacity: 0; }
+  15% { opacity: 0.8; }
+  85% { opacity: 0.55; }
+  100% { transform: translateY(-220px) translateX(14px) scale(1.1); opacity: 0; }
+}
+
+.sc-fish-swim {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  transform: translate(-50%, -50%);
+  width: 170px;
+  filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.55));
+  animation: scFishFloat 2.6s ease-in-out infinite;
+}
+
+@keyframes scFishFloat {
+  0%, 100% { transform: translate(-50%, -50%) rotate(-1.5deg); }
+  50% { transform: translate(-46%, -56%) rotate(2deg); }
+}
+
+.sc-predator-shadow {
+  position: absolute;
+  top: 12%;
+  right: -10%;
+  width: 220px;
+  opacity: 0.24;
+  filter: blur(1px);
+  animation: scPredatorGlide 7s ease-in-out infinite;
+}
+
+@keyframes scPredatorGlide {
+  0% { transform: translateX(40px) scale(0.95); opacity: 0.15; }
+  50% { transform: translateX(-60px) scale(1.04); opacity: 0.35; }
+  100% { transform: translateX(40px) scale(0.95); opacity: 0.15; }
+}
+
+/* 进化特征「脊索」点亮与「脊索→原始脊椎」蜕变动画 */
+.sc-notochord-glow {
+  stroke-dasharray: 120;
+  stroke-dashoffset: 120;
+  animation: scDrawCord 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards, scCordPulse 1.8s ease-in-out 1.2s infinite;
+}
+
+@keyframes scDrawCord {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes scCordPulse {
+  0%, 100% { filter: drop-shadow(0 0 5px #fbbf24); stroke-width: 4; }
+  50% { filter: drop-shadow(0 0 14px #fef08a); stroke-width: 5.5; }
+}
+
+.sc-trait-unlock-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 1.05rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(217, 119, 6, 0.32), rgba(251, 191, 36, 0.2));
+  border: 1.5px solid rgba(252, 211, 77, 0.85);
+  box-shadow: 0 0 28px rgba(251, 191, 36, 0.38);
+  animation: scPopIn 0.55s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+}
+
+@keyframes scPopIn {
+  0% { opacity: 0; transform: scale(0.72) translateY(10px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* ---------- 5. 第 4 回合海底浊流全屏特效 & 脊索高速摆尾冲刺 ---------- */
+.sc-turbidity-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 82;
+  pointer-events: none;
+  overflow: hidden;
+  background: linear-gradient(160deg, rgba(66, 42, 18, 0.15), rgba(92, 61, 28, 0.55), rgba(38, 24, 10, 0.78));
+  animation: scMudFadeIn 0.65s ease-out forwards;
+}
+
+.sc-turbidity-backdrop.hidden {
+  display: none !important;
+}
+
+.sc-mud-wave {
+  position: absolute;
+  left: -25%;
+  width: 150%;
+  height: 52%;
+  bottom: -12%;
+  background: radial-gradient(ellipse at 50% 100%, rgba(120, 79, 36, 0.92), rgba(78, 50, 21, 0.72) 55%, transparent 80%);
+  filter: blur(10px);
+  animation: scMudSurge 2.2s ease-in-out infinite alternate;
+}
+
+.sc-mud-wave:nth-child(2) {
+  height: 68%;
+  opacity: 0.65;
+  animation-duration: 3.1s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes scMudFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes scMudSurge {
+  from { transform: translateX(-4%) translateY(6%) scaleY(0.95); }
+  to { transform: translateX(4%) translateY(-4%) scaleY(1.08); }
+}
+
+.sc-board-shake {
+  animation: scShake 0.55s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes scShake {
+  10%, 90% { transform: translate3d(-3px, 1px, 0); }
+  20%, 80% { transform: translate3d(5px, -2px, 0); }
+  30%, 50%, 70% { transform: translate3d(-6px, 2px, 0); }
+  40%, 60% { transform: translate3d(6px, -1px, 0); }
+}
+
+/* 脊索高速摆尾冲刺动画层 */
+.sc-dodge-fx-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 96;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 50%, rgba(251, 191, 36, 0.22), rgba(5, 18, 28, 0.72));
+}
+
+.sc-dodge-fish-dash {
+  width: 240px;
+  filter: drop-shadow(0 0 24px #fbbf24);
+  animation: scDashAcross 1.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes scDashAcross {
+  0% { transform: translateX(-110%) scale(0.75) rotate(-8deg); opacity: 0; }
+  25% { transform: translateX(-12%) scale(1.08) rotate(5deg); opacity: 1; }
+  55% { transform: translateX(12%) scale(1.12) rotate(-4deg); opacity: 1; }
+  100% { transform: translateX(125%) scale(0.92) rotate(3deg); opacity: 0; }
+}
+
+/* ---------- 6. 四选一抉择弹窗 & 脊索点击高亮引导 ---------- */
+.sc-choice-btn {
+  width: 100%;
+  text-align: left;
+  padding: 0.72rem 0.95rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f3ece0;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+  cursor: pointer;
+}
+
+.sc-choice-btn:hover {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(125, 211, 252, 0.55);
+  transform: translateX(3px);
+}
+
+.sc-choice-key {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 12px;
+  color: #0f172a;
+  background: linear-gradient(135deg, #fde68a, #d97706);
+}
+
+/* 脊索主动点亮覆盖提示条 */
+.sc-notochord-cta-banner {
+  position: fixed;
+  left: 50%;
+  bottom: 18%;
+  transform: translateX(-50%);
+  z-index: 92;
+  width: min(500px, 92vw);
+  padding: 0.95rem 1.15rem;
+  border-radius: 1rem;
+  border: 2px solid #fde047;
+  background: linear-gradient(135deg, rgba(30, 20, 6, 0.96), rgba(15, 28, 36, 0.96));
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.72), 0 0 32px rgba(251, 191, 36, 0.45);
+  text-align: center;
+  animation: scPopIn 0.35s ease-out forwards;
+}
+
+.sc-notochord-cta-banner.hidden {
+  display: none !important;
+}
+
+/* ---------- 7. 脊椎升级 SVG 蜕变动画 ---------- */
+.sc-vertebra-seg {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: scVertebraGrow 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes scVertebraGrow {
+  0% { opacity: 0; transform: scale(0.3); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* ---------- 8. 移动端紧凑适配 ---------- */
+@media (max-width: 640px) {
+  .sc-cinema-stage { padding: 1rem 1.05rem; }
+  .sc-cinema-canvas-wrap { height: 150px; }
+  .sc-fish-swim { width: 132px; }
+  .sc-choice-btn { padding: 0.62rem 0.78rem; font-size: 12px; }
+}
