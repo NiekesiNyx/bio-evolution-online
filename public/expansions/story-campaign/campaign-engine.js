@@ -112,54 +112,24 @@
     } catch (e) {}
   }
 
-  function buildFishSvg(withVertebrae = false) {
-    const vertebrae = withVertebrae
-      ? Array.from({ length: 8 }, (_, i) => {
-          const x = 66 + i * 15;
-          const y = 66 + Math.sin(i * 0.4) * 2.5;
-          const delay = (0.25 + i * 0.1).toFixed(2);
-          return `<rect class="sc-vertebra-seg" style="animation-delay:${delay}s" x="${x}" y="${y - 6}" width="9" height="12" rx="3" fill="#fef08a" stroke="#f59e0b" stroke-width="1.6"/>`;
-        }).join("")
+  const FISH_ART = "/expansions/story-campaign/fish-sprite.webp";
+
+  function buildFishArt(withVertebrae = false) {
+    const spine = withVertebrae
+      ? '<span class="sc-vertebrae"></span>'
+      : '<span class="sc-notochord-glow"></span>';
+    return `<img src="${FISH_ART}" alt="" width="1000" height="189">${spine}`;
+  }
+
+  function buildSceneHtml(scene) {
+    const fish = scene === "notochord_unlock" || scene === "victory"
+      ? `<div class="sc-fish-swim">${buildFishArt(scene === "victory")}</div>`
       : "";
     return `
-      <svg viewBox="0 0 240 130" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
-        <defs>
-          <linearGradient id="scFishBody" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#e0f2fe"/>
-            <stop offset="55%" stop-color="#38bdf8"/>
-            <stop offset="100%" stop-color="#0284c7"/>
-          </linearGradient>
-        </defs>
-        <path d="M28 68 C56 32, 134 30, 184 58 C198 66, 208 66, 224 48 C216 66, 216 74, 226 90 C208 76, 196 76, 182 84 C132 108, 56 102, 28 68 Z"
-              fill="url(#scFishBody)" stroke="#bae6fd" stroke-width="2.2" opacity="0.95"/>
-        <path d="M54 66 Q126 58 196 69" fill="none" stroke="#fde047" stroke-width="4.5" stroke-linecap="round" class="sc-notochord-glow"/>
-        ${vertebrae}
-        <circle cx="52" cy="60" r="5" fill="#082f49" stroke="#fef08a" stroke-width="1.8"/>
-        <circle cx="50.5" cy="58.5" r="1.8" fill="#ffffff"/>
-        <path d="M68 54 L76 68 L68 80 M88 52 L96 67 L88 80 M108 52 L116 67 L108 80 M128 54 L136 67 L128 79 M148 56 L155 67 L148 77"
-              fill="none" stroke="#e0f2fe" stroke-width="1.5" opacity="0.5"/>
-      </svg>`;
-  }
-
-  function buildPredatorShadowSvg() {
-    return `
-      <svg viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
-        <path d="M22 72 C10 88, 12 104, 28 106 C38 96, 46 84, 54 74" fill="none" stroke="#fb7185" stroke-width="7" stroke-linecap="round"/>
-        <path d="M40 58 C78 24, 146 24, 186 58 L212 42 L198 64 L214 84 L182 72 C146 98, 78 96, 40 68 Z" fill="#881337" stroke="#fda4af" stroke-width="2"/>
-        <circle cx="54" cy="44" r="7" fill="#fef08a"/>
-        <circle cx="70" cy="41" r="6" fill="#fef08a"/>
-      </svg>`;
-  }
-
-  function buildOceanBubblesHtml() {
-    const specs = [
-      { l: 10, s: 6, d: 4.5, dl: 0 }, { l: 24, s: 9, d: 5.8, dl: -2 },
-      { l: 42, s: 5, d: 4.1, dl: -1.1 }, { l: 61, s: 8, d: 6.2, dl: -3.2 },
-      { l: 78, s: 6, d: 4.9, dl: -0.7 }, { l: 89, s: 10, d: 6.8, dl: -4.0 }
-    ];
-    return specs.map(b =>
-      `<span class="sc-bubble" style="left:${b.l}%;width:${b.s}px;height:${b.s}px;animation-duration:${b.d}s;animation-delay:${b.dl}s"></span>`
-    ).join("");
+      <div class="sc-cinema-canvas-wrap sc-scene-${scene}" aria-hidden="true">
+        <div class="sc-scene-art"></div>
+        ${fish}
+      </div>`;
   }
 
   const StoryCampaign = {
@@ -202,6 +172,7 @@
 
     _clearTimers() {
       while (this.timers.length) clearTimeout(this.timers.pop());
+      document.querySelector(".sc-dodge-fx-layer")?.remove();
     },
 
     _sleep(ms) {
@@ -441,7 +412,7 @@
           bar.innerHTML = `
             <div class="sc-bar-left">
               <span class="sc-era-pill" id="sc-bar-era">寒武纪 · 518 Ma</span>
-              <span class="sc-goal-text" id="sc-bar-goal">目标：存活满 8 回合（第 1/8 回合）</span>
+              <span class="sc-goal-text" id="sc-bar-goal"></span>
             </div>
             <div class="sc-bar-right">
               <button type="button" id="sc-bar-trait-btn" class="sc-trait-chip" title="查看进化特征">
@@ -475,6 +446,9 @@
         const el = document.createElement("div");
         el.id = "sc-cinema-overlay";
         el.className = "sc-cinema-overlay hidden";
+        el.setAttribute("role", "dialog");
+        el.setAttribute("aria-modal", "true");
+        el.setAttribute("aria-label", "寒武纪剧情");
         document.body.appendChild(el);
       }
 
@@ -483,7 +457,7 @@
         const mud = document.createElement("div");
         mud.id = "sc-turbidity-backdrop";
         mud.className = "sc-turbidity-backdrop hidden";
-        mud.innerHTML = `<div class="sc-mud-wave"></div><div class="sc-mud-wave"></div>`;
+        mud.setAttribute("aria-hidden", "true");
         document.body.appendChild(mud);
       }
 
@@ -544,6 +518,9 @@
       if (!overlay) return;
       overlay.innerHTML = html;
       overlay.classList.remove("hidden");
+      const stage = overlay.querySelector(".sc-cinema-stage");
+      stage?.setAttribute("tabindex", "-1");
+      stage?.focus({ preventScroll: true });
       requestAnimationFrame(() => overlay.classList.add("sc-visible"));
     },
 
@@ -559,7 +536,8 @@
       return new Promise(resolve => {
         const fx = document.createElement("div");
         fx.className = "sc-dodge-fx-layer";
-        fx.innerHTML = `<div class="sc-dodge-fish-dash">${buildFishSvg(false)}</div>`;
+        fx.setAttribute("aria-hidden", "true");
+        fx.innerHTML = `<div class="sc-dodge-fish-dash">${buildFishArt()}</div>`;
         document.body.appendChild(fx);
         safeSound("migrate");
         const id = setTimeout(() => {
@@ -577,12 +555,15 @@
       if (global.Tutorial && global.Tutorial.isActive()) {
         global.Tutorial.exit(false);
       }
+      if (typeof disconnectStream === "function") disconnectStream();
       this._clearTimers();
       this._ensureDomScaffold();
       this._registerPortraits();
 
       this.level = global.CAMBRIAN_LEVEL_1;
       this.active = true;
+      document.body.classList.add("sc-campaign-active");
+      global.Sound?.setBgmTrack("cambrian", { fromGesture: true });
       this.awaitingNotochordClick = false;
       this.pendingResolver = null;
       this.r4CheckpointGame = null;
@@ -628,6 +609,7 @@
     exit() {
       this._clearTimers();
       this.active = false;
+      document.body.classList.remove("sc-campaign-active");
       this.awaitingNotochordClick = false;
       this.pendingResolver = null;
       this._hideCinema();
@@ -641,6 +623,7 @@
       if (typeof myToken !== "undefined") myToken = null;
       if (typeof state !== "undefined") state = null;
       if (typeof showView === "function") showView("lobby");
+      document.getElementById("btn-leave-room")?.classList.add("hidden");
       document.getElementById("header-room-badge")?.classList.add("hidden");
       document.getElementById("header-round-badge")?.classList.add("hidden");
       document.getElementById("header-turn-badge")?.classList.add("hidden");
@@ -658,16 +641,12 @@
     _playIntroSlide(idx) {
       const slides = this.level.introSlides;
       if (idx >= slides.length) {
-        this._hideCinema();
         this._beginMatch();
         return;
       }
       const s = slides[idx];
       safeSound(idx === 2 ? "heal" : "click");
 
-      const visualExtra = s.scene === "predators"
-        ? `<div class="sc-predator-shadow">${buildPredatorShadowSvg()}</div>`
-        : "";
       const unlockHtml = s.traitUnlock
         ? `<div class="mt-3 flex justify-center">
              <div class="sc-trait-unlock-card">
@@ -686,12 +665,7 @@
             <span class="text-[11px] font-bold tracking-[0.14em] uppercase text-sky-300">${escapeHtml(s.kicker)}</span>
             <button type="button" id="sc-intro-skip" class="text-[11px] px-2.5 py-1 rounded-lg bg-white/8 hover:bg-white/15 text-slate-300 transition">跳过开场</button>
           </div>
-          <div class="sc-cinema-canvas-wrap">
-            <div class="sc-ocean-ray"></div><div class="sc-ocean-ray"></div><div class="sc-ocean-ray"></div>
-            ${buildOceanBubblesHtml()}
-            ${visualExtra}
-            <div class="sc-fish-swim">${buildFishSvg(false)}</div>
-          </div>
+          ${buildSceneHtml(s.scene)}
           <h2 class="text-lg sm:text-xl font-bold text-[#fbf4e4] font-serif-title">${escapeHtml(s.title)}</h2>
           <p class="mt-2 text-xs sm:text-sm text-[#dbe8e5] leading-relaxed whitespace-pre-line">${escapeHtml(s.body)}</p>
           ${unlockHtml}
@@ -704,7 +678,6 @@
 
       document.getElementById("sc-intro-skip").onclick = () => {
         safeSound("click");
-        this._hideCinema();
         this._beginMatch();
       };
       document.getElementById("sc-intro-next").onclick = () => {
@@ -714,6 +687,7 @@
     },
 
     _beginMatch() {
+      this._hideCinema();
       this._addLog("=== 寒武纪 · 5.18 亿年前 · 澄江浅海 ===", "round");
       this._addLog("你作为早期脊索动物【昆明鱼】诞生，初始携带进化特征【脊索】。", "info");
       this._addLog("绿藻、红藻与蓝细菌血量为无穷大（∞），永远无法被灭绝。", "info");
@@ -723,7 +697,7 @@
     },
 
     // ========================================================================
-    // 回合主状态机（第 1–8 回合）
+    // 回合主状态机
     // ========================================================================
     async _runRound(roundNum) {
       if (!this.active) return;
@@ -1238,7 +1212,7 @@
 
       this.awaitingNotochordClick = false;
       this.runState.notochordAwakened = true;
-            document.getElementById("sc-notochord-cta")?.classList.add("hidden");
+      document.getElementById("sc-notochord-cta")?.classList.add("hidden");
 
       // 播放脊索高速摆尾闪避动画
       await this._playNotochordDashFx();
@@ -1266,7 +1240,8 @@
         `).join("");
 
         this._showCinemaHtml(`
-          <div class="sc-cinema-stage" style="border-color: rgba(245, 158, 11, 0.55);">
+          <div class="sc-cinema-stage sc-cinema-choices">
+            ${buildSceneHtml("turbidity")}
             <div class="text-[11px] font-bold tracking-[0.14em] uppercase text-amber-300">${escapeHtml(intro.kicker)}</div>
             <h2 class="text-lg sm:text-xl font-bold text-[#fff3d6] font-serif-title mt-1">${escapeHtml(intro.title)}</h2>
             <p class="mt-2 text-xs sm:text-sm text-[#e6dec9] leading-relaxed whitespace-pre-line">${escapeHtml(intro.body)}</p>
@@ -1576,10 +1551,11 @@
       return Promise.resolve({ ok: true });
     },
 
-    _showNarrativeModal({ kicker, title, body, btnText = "继续" }) {
+    _showNarrativeModal({ kicker, title, body, scene, btnText = "继续" }) {
       return new Promise(resolve => {
         this._showCinemaHtml(`
-          <div class="sc-cinema-stage" style="max-width: 540px;">
+          <div class="sc-cinema-stage">
+            ${scene ? buildSceneHtml(scene) : ""}
             <div class="text-[11px] font-bold tracking-[0.14em] uppercase text-amber-300">${escapeHtml(kicker || "寒武纪剧情")}</div>
             <h2 class="text-lg font-bold text-[#fff5dd] font-serif-title mt-1">${escapeHtml(title)}</h2>
             <p class="mt-2.5 text-xs sm:text-sm text-[#e6dec9] leading-relaxed whitespace-pre-line">${escapeHtml(body)}</p>
@@ -1609,7 +1585,8 @@
         : "";
 
       this._showCinemaHtml(`
-        <div class="sc-cinema-stage" style="max-width: 560px; border-color: rgba(244, 63, 94, 0.5);">
+        <div class="sc-cinema-stage">
+          ${buildSceneHtml("fossil")}
           <div class="text-[11px] font-bold tracking-[0.14em] uppercase text-rose-400">${escapeHtml(reason.kicker)}</div>
           <h2 class="text-lg sm:text-xl font-bold text-rose-100 font-serif-title mt-1">${escapeHtml(reason.title)}</h2>
           <p class="mt-2.5 text-xs sm:text-sm text-[#ecdde0] leading-relaxed whitespace-pre-line">${escapeHtml(reason.body)}</p>
@@ -1672,15 +1649,12 @@
         : (this.ledger.cambrian_fell_for_competition_trap ? "尽管开局曾中过种间竞争的陷阱，" : "");
 
       this._showCinemaHtml(`
-        <div class="sc-cinema-stage" style="border-color: rgba(251, 191, 36, 0.6);">
+        <div class="sc-cinema-stage">
+          ${buildSceneHtml("victory")}
           <div class="text-[11px] font-bold tracking-[0.14em] uppercase text-amber-300">${escapeHtml(v.kicker)}</div>
           <h2 class="text-lg sm:text-xl font-bold text-[#fffbeb] font-serif-title mt-1">${escapeHtml(v.title)}</h2>
-          <div class="sc-cinema-canvas-wrap mt-3" style="height: 165px;">
-            <div class="sc-ocean-ray"></div><div class="sc-ocean-ray"></div>
-            ${buildOceanBubblesHtml()}
-            <div class="sc-fish-swim" style="width: 210px;">${buildFishSvg(true)}</div>
-          </div>
-          <div class="flex justify-center mb-3">
+
+          <div class="flex justify-center my-3">
             <div class="sc-trait-unlock-card">
               <span class="text-base">⚡ ${escapeHtml(v.upgradeFrom)}</span>
               <span class="text-amber-300 font-black">➔</span>

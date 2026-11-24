@@ -30,7 +30,7 @@ window.__SPECIES_PACK_VER__ = "a0164a0d";
     return NOTE_FREQ[`${name}${m[2]}`] || 440;
   }
 
-  // 四首原创场景背景音乐目录（优先使用 faststart AAC .m4a 秒开流式音频，旧内核自动回退 .mp3）
+  // 原创场景背景音乐目录（优先使用 faststart AAC .m4a 秒开流式音频，旧内核自动回退 .mp3）
   const BGM_TRACKS = {
     river: {
       key: "river",
@@ -56,6 +56,14 @@ window.__SPECIES_PACK_VER__ = "a0164a0d";
       url: "/assets/audio/" + encodeURIComponent("Predatory Pulse.mp3"),
       loop: true
     },
+    cambrian: {
+      key: "cambrian",
+      title: "Cambian Depths",
+      scene: "寒武纪剧情战役（循环播放）",
+      fastUrl: "/assets/audio/" + encodeURIComponent("Cambian Depths.m4a"),
+      url: "/assets/audio/" + encodeURIComponent("Cambian Depths.mp3"),
+      loop: true
+    },
     echoes: {
       key: "echoes",
       title: "Echoes of Life",
@@ -78,7 +86,7 @@ window.__SPECIES_PACK_VER__ = "a0164a0d";
     }
     return (_canPlayM4aCached && meta.fastUrl) ? meta.fastUrl : meta.url;
   }
-  const BGM_ORDER = ["river", "natural", "predatory", "echoes"];
+  const BGM_ORDER = ["river", "natural", "predatory", "echoes", "cambrian"];
   const DEFAULT_CROSSFADE_SEC = 1.6;
 
   // 24 项技能完整目录（供程序路由与前端试听室使用）
@@ -1005,11 +1013,13 @@ window.__SPECIES_PACK_VER__ = "a0164a0d";
 
     /**
      * 权威场景音乐判定器（严格优先级）：
+     * 剧情战役 → Cambian Depths（循环，包含剧情结局）
      * 1) 结算条件 / 结算界面 → Echoes of Life（单次）
      * 2) 主界面 / 等待区 → The River of Life（循环）
      * 3) 对局进行中：存活 ≤ 4 或食物链崩溃 → Predatory Pulse（循环），否则 → Natural Selection（循环）
      */
     resolveTrackForState(snap, viewName = "lobby") {
+      if (snap?.code === "CAMPAIGN") return "cambrian";
       if (viewName === "gameover" || snap?.status === "ended" || snap?.game?.winType) {
         return "echoes";
       }
@@ -1031,6 +1041,10 @@ window.__SPECIES_PACK_VER__ = "a0164a0d";
 
     syncBgmForGameState(snap, viewName = "lobby") {
       const nextTrack = this.resolveTrackForState(snap, viewName);
+      // 接收新回合快照时，保留正在加载的同一首曲目。
+      if (this._desiredTrackKey === nextTrack && (this._bgmLoading || this._decodePromises[nextTrack])) {
+        return nextTrack;
+      }
       const enteringGameOver = (nextTrack === "echoes" && this._activeTrackKey !== "echoes");
       this.setBgmTrack(nextTrack, { forceRestart: enteringGameOver });
       return nextTrack;
@@ -3217,7 +3231,9 @@ function onStateSnapshot(snap) {
     document.getElementById("btn-toggle-drawer").classList.remove("hidden");
     if (!introTipShownForGame) {
       introTipShownForGame = true;
-      if (typeof showGameIntroTip === "function" && !(window.Tutorial && window.Tutorial.isActive())) showGameIntroTip();
+      if (snap.code !== "CAMPAIGN" && typeof showGameIntroTip === "function" && !window.Tutorial?.isActive()) {
+        showGameIntroTip();
+      }
     }
     updatePortraitHint();
     renderGame();
@@ -4993,6 +5009,7 @@ function renderGameOver() {
     },
 
     start(startModule = 0) {
+      if (window.StoryCampaign?.isActive()) window.StoryCampaign.exit();
       Sound.init();
       Sound.play("click");
       disconnectStream();
@@ -7366,8 +7383,12 @@ window.addEventListener("DOMContentLoaded", () => {
     syncAudioButtons();
     audioStudioOverlay.classList.remove("hidden");
   });
-  document.getElementById("btn-close-audio-studio").addEventListener("click", () => audioStudioOverlay.classList.add("hidden"));
-  audioStudioOverlay.addEventListener("click", (e) => { if (e.target === audioStudioOverlay) audioStudioOverlay.classList.add("hidden"); });
+  const closeAudioStudio = () => {
+    audioStudioOverlay.classList.add("hidden");
+    if (window.StoryCampaign?.isActive()) Sound.setBgmTrack("cambrian", { fromGesture: true });
+  };
+  document.getElementById("btn-close-audio-studio").addEventListener("click", closeAudioStudio);
+  audioStudioOverlay.addEventListener("click", (e) => { if (e.target === audioStudioOverlay) closeAudioStudio(); });
   document.getElementById("studio-toggle-bgm").addEventListener("click", () => Sound.setBgmEnabled(!Sound.bgmEnabled));
   document.getElementById("studio-toggle-sfx").addEventListener("click", () => { Sound.setSfxEnabled(!Sound.enabled); if (Sound.enabled) Sound.play("click"); });
   document.getElementById("studio-bgm-vol").addEventListener("input", (e) => Sound.setBgmVolume(Number(e.target.value) / 100));

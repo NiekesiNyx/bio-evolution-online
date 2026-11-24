@@ -530,8 +530,12 @@ window.addEventListener("DOMContentLoaded", () => {
     syncAudioButtons();
     audioStudioOverlay.classList.remove("hidden");
   });
-  document.getElementById("btn-close-audio-studio").addEventListener("click", () => audioStudioOverlay.classList.add("hidden"));
-  audioStudioOverlay.addEventListener("click", (e) => { if (e.target === audioStudioOverlay) audioStudioOverlay.classList.add("hidden"); });
+  const closeAudioStudio = () => {
+    audioStudioOverlay.classList.add("hidden");
+    if (window.StoryCampaign?.isActive()) Sound.setBgmTrack("cambrian", { fromGesture: true });
+  };
+  document.getElementById("btn-close-audio-studio").addEventListener("click", closeAudioStudio);
+  audioStudioOverlay.addEventListener("click", (e) => { if (e.target === audioStudioOverlay) closeAudioStudio(); });
   document.getElementById("studio-toggle-bgm").addEventListener("click", () => Sound.setBgmEnabled(!Sound.bgmEnabled));
   document.getElementById("studio-toggle-sfx").addEventListener("click", () => { Sound.setSfxEnabled(!Sound.enabled); if (Sound.enabled) Sound.play("click"); });
   document.getElementById("studio-bgm-vol").addEventListener("input", (e) => Sound.setBgmVolume(Number(e.target.value) / 100));

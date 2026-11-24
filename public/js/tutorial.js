@@ -390,6 +390,7 @@
     },
 
     start(startModule = 0) {
+      if (window.StoryCampaign?.isActive()) window.StoryCampaign.exit();
       Sound.init();
       Sound.play("click");
       disconnectStream();

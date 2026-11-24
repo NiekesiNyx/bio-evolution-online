@@ -256,7 +256,9 @@ function onStateSnapshot(snap) {
     document.getElementById("btn-toggle-drawer").classList.remove("hidden");
     if (!introTipShownForGame) {
       introTipShownForGame = true;
-      if (typeof showGameIntroTip === "function" && !(window.Tutorial && window.Tutorial.isActive())) showGameIntroTip();
+      if (snap.code !== "CAMPAIGN" && typeof showGameIntroTip === "function" && !window.Tutorial?.isActive()) {
+        showGameIntroTip();
+      }
     }
     updatePortraitHint();
     renderGame();
