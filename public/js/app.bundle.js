@@ -60,8 +60,8 @@ window.__SPECIES_PACK_VER__ = "a0164a0d";
       key: "cambrian",
       title: "Cambian Depths",
       scene: "寒武纪剧情战役（循环播放）",
-      fastUrl: "/assets/audio/" + encodeURIComponent("Cambian Depths.m4a"),
-      url: "/assets/audio/" + encodeURIComponent("Cambian Depths.mp3"),
+      fastUrl: "/assets/audio/" + encodeURIComponent("Cambian Depths.m4a") + "?v=2",
+      url: "/assets/audio/" + encodeURIComponent("Cambian Depths.mp3") + "?v=2",
       loop: true
     },
     echoes: {
@@ -491,16 +491,56 @@ window.__SPECIES_PACK_VER__ = "a0164a0d";
         meta,
         audio,
         fadeInterval: null,
-        fadeLevel: 0
+        fadeRaf: 0,
+        fadeLevel: 0,
+        lastVolume: -1,
+        stallTimer: null,
+        stallRetries: 0
+      };
+
+      const clearStallWatch = () => {
+        if (deck.stallTimer) {
+          clearTimeout(deck.stallTimer);
+          deck.stallTimer = null;
+        }
+      };
+
+      const armStallRecovery = () => {
+        clearStallWatch();
+        if (this._activeTrackKey !== trackKey || audio.paused || !prefs.bgmEnabled) return;
+        if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+        if (deck.stallRetries >= 3) return;
+        deck.stallTimer = setTimeout(() => {
+          deck.stallTimer = null;
+          if (this._activeTrackKey !== trackKey || audio.paused || !prefs.bgmEnabled) return;
+          if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+          if (audio.readyState >= 3) return;
+          deck.stallRetries += 1;
+          try {
+            if (audio.readyState < 2 && Number.isFinite(audio.currentTime) && audio.currentTime > 0) {
+              audio.currentTime = audio.currentTime;
+            }
+            const p = audio.play();
+            if (p && typeof p.catch === "function") p.catch(() => {});
+          } catch (e) {}
+        }, 2200);
       };
 
       audio.addEventListener("waiting", () => {
         if (this._activeTrackKey === trackKey && !audio.paused) {
           this._bgmLoading = true;
           this._notify();
+          armStallRecovery();
+        }
+      });
+      audio.addEventListener("stalled", () => {
+        if (this._activeTrackKey === trackKey && !audio.paused) {
+          armStallRecovery();
         }
       });
       audio.addEventListener("playing", () => {
+        clearStallWatch();
+        deck.stallRetries = 0;
         if (this._activeTrackKey === trackKey) {
           this._bgmLoading = false;
           this._bgmRunning = true;
@@ -508,7 +548,9 @@ window.__SPECIES_PACK_VER__ = "a0164a0d";
           this._notify();
         }
       });
+      audio.addEventListener("pause", clearStallWatch);
       audio.addEventListener("error", () => {
+        clearStallWatch();
         if (this._activeTrackKey === trackKey) {
           this._bgmLoading = false;
           this._bgmRunning = false;
@@ -517,6 +559,7 @@ window.__SPECIES_PACK_VER__ = "a0164a0d";
         }
       });
       audio.addEventListener("ended", () => {
+        clearStallWatch();
         if (!meta.loop && this._activeTrackKey === trackKey) {
           this._bgmLoading = false;
           this._bgmRunning = false;
@@ -528,40 +571,80 @@ window.__SPECIES_PACK_VER__ = "a0164a0d";
       return deck;
     },
 
-    _applyStreamDeckVolume(deck) {
+    _applyStreamDeckVolume(deck, force = false) {
       if (!deck || !deck.audio) return;
       const target = prefs.bgmEnabled
         ? Math.max(0, Math.min(1, prefs.bgmVolume * this._duckMultiplier * deck.fadeLevel))
         : 0;
+      if (!force && typeof deck.lastVolume === "number" && Math.abs(deck.lastVolume - target) < 0.004 && target !== 0 && target !== 1) {
+        return;
+      }
+      deck.lastVolume = target;
       try { deck.audio.volume = target; } catch (e) {}
     },
 
-    _rampStreamDeck(deck, toLevel, durationSec, onDone) {
+    _cancelStreamRamp(deck) {
       if (!deck) return;
       if (deck.fadeInterval) {
         clearInterval(deck.fadeInterval);
         deck.fadeInterval = null;
       }
+      if (deck.fadeRaf && typeof cancelAnimationFrame === "function") {
+        cancelAnimationFrame(deck.fadeRaf);
+        deck.fadeRaf = 0;
+      }
+    },
+
+    _rampStreamDeck(deck, toLevel, durationSec, onDone) {
+      if (!deck) return;
+      this._cancelStreamRamp(deck);
       const fromLevel = deck.fadeLevel;
       const durationMs = Math.max(0, durationSec * 1000);
-      if (durationMs <= 30 || Math.abs(toLevel - fromLevel) < 0.001) {
+      if (durationMs <= 35 || Math.abs(toLevel - fromLevel) < 0.002) {
         deck.fadeLevel = toLevel;
-        this._applyStreamDeckVolume(deck);
+        this._applyStreamDeckVolume(deck, true);
         if (typeof onDone === "function") onDone();
         return;
       }
-      const startTime = (typeof performance !== "undefined" ? performance.now() : Date.now());
-      deck.fadeInterval = setInterval(() => {
-        const now = (typeof performance !== "undefined" ? performance.now() : Date.now());
-        const ratio = Math.min(1, (now - startTime) / durationMs);
-        deck.fadeLevel = fromLevel + (toLevel - fromLevel) * ratio;
-        this._applyStreamDeckVolume(deck);
-        if (ratio >= 1) {
-          clearInterval(deck.fadeInterval);
-          deck.fadeInterval = null;
-          if (typeof onDone === "function") onDone();
-        }
-      }, 30);
+      const nowFn = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
+      const startTime = nowFn();
+      let lastStepAt = startTime;
+
+      const finish = () => {
+        this._cancelStreamRamp(deck);
+        deck.fadeLevel = toLevel;
+        this._applyStreamDeckVolume(deck, true);
+        if (typeof onDone === "function") onDone();
+      };
+
+      const useRaf = typeof requestAnimationFrame === "function" && (typeof document === "undefined" || document.visibilityState !== "hidden");
+      if (useRaf) {
+        const tick = () => {
+          const now = nowFn();
+          const ratio = Math.min(1, (now - startTime) / durationMs);
+          if (ratio >= 1) {
+            finish();
+            return;
+          }
+          if (now - lastStepAt >= 40) {
+            lastStepAt = now;
+            deck.fadeLevel = fromLevel + (toLevel - fromLevel) * ratio;
+            this._applyStreamDeckVolume(deck);
+          }
+          deck.fadeRaf = requestAnimationFrame(tick);
+        };
+        deck.fadeRaf = requestAnimationFrame(tick);
+      } else {
+        deck.fadeInterval = setInterval(() => {
+          const ratio = Math.min(1, (nowFn() - startTime) / durationMs);
+          if (ratio >= 1) {
+            finish();
+            return;
+          }
+          deck.fadeLevel = fromLevel + (toLevel - fromLevel) * ratio;
+          this._applyStreamDeckVolume(deck);
+        }, 45);
+      }
     },
 
     _setBgmTrackStreaming(trackKey, opts = {}) {
@@ -699,7 +782,7 @@ window.__SPECIES_PACK_VER__ = "a0164a0d";
       if (!this._bufferLru) this._bufferLru = [];
       this._bufferLru = this._bufferLru.filter(k => k !== trackKey);
       this._bufferLru.push(trackKey);
-      const MAX_CACHED_BUFFERS = 2;
+      const MAX_CACHED_BUFFERS = 3;
       while (this._bufferLru.length > MAX_CACHED_BUFFERS) {
         const evictIdx = this._bufferLru.findIndex(k => k !== this._activeTrackKey && k !== trackKey);
         if (evictIdx === -1) break;
@@ -771,7 +854,10 @@ window.__SPECIES_PACK_VER__ = "a0164a0d";
       if (!prefs.bgmEnabled) return;
       clearTimeout(this._stagedWarmupTimer);
       if (activeKey === "river") {
-        this._stagedWarmupTimer = setTimeout(() => this.preloadBgm("natural"), 1800);
+        this._stagedWarmupTimer = setTimeout(() => {
+          this.preloadBgm("natural");
+          setTimeout(() => this.preloadBgm("cambrian"), 2400);
+        }, 1800);
       } else if (activeKey === "natural") {
         // 等首回合首玩家完成操作后再静默预热中后期曲目，绝不与首回合抢带宽
         this._stagedWarmupTimer = setTimeout(() => {
@@ -920,8 +1006,8 @@ window.__SPECIES_PACK_VER__ = "a0164a0d";
           source.loop = Boolean(meta.loop);
 
           const gain = this.ctx.createGain();
-          const inFade = fallbackStarted ? 0.12 : (prevActive ? fadeSec : Math.min(fadeSec, 0.35));
-          gain.gain.setValueAtTime(fallbackStarted ? 0.5 : 0.0001, now);
+          const inFade = fallbackStarted ? 0.24 : (prevActive ? fadeSec : Math.min(fadeSec, 0.35));
+          gain.gain.setValueAtTime(fallbackStarted ? 0.2 : 0.0001, now);
           gain.gain.linearRampToValueAtTime(1.0, now + inFade);
 
           source.connect(gain);
@@ -1061,8 +1147,10 @@ window.__SPECIES_PACK_VER__ = "a0164a0d";
       for (const k of Object.keys(this._streamDecks)) {
         const d = this._streamDecks[k];
         if (!d) continue;
-        if (d.fadeInterval) { clearInterval(d.fadeInterval); d.fadeInterval = null; }
+        this._cancelStreamRamp(d);
+        if (d.stallTimer) { clearTimeout(d.stallTimer); d.stallTimer = null; }
         d.fadeLevel = 0;
+        d.lastVolume = -1;
         try { d.audio.pause(); } catch (e) {}
       }
     },
@@ -1149,10 +1237,71 @@ window.__SPECIES_PACK_VER__ = "a0164a0d";
       this._notify();
     },
 
+    _rampStreamDuck(targetMult, durationMs = 140) {
+      if (this._duckRaf && typeof cancelAnimationFrame === "function") {
+        cancelAnimationFrame(this._duckRaf);
+        this._duckRaf = 0;
+      }
+      const fromMult = this._duckMultiplier;
+      const applyAll = (force = false) => {
+        for (const k of Object.keys(this._streamDecks)) {
+          const d = this._streamDecks[k];
+          if (d && !d.audio.paused) this._applyStreamDeckVolume(d, force);
+        }
+      };
+      if (Math.abs(targetMult - fromMult) < 0.005 || durationMs <= 30 || typeof requestAnimationFrame !== "function") {
+        this._duckMultiplier = targetMult;
+        applyAll(true);
+        return;
+      }
+      const nowFn = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
+      const startTime = nowFn();
+      let lastStep = startTime;
+      const step = () => {
+        const now = nowFn();
+        const ratio = Math.min(1, (now - startTime) / durationMs);
+        if (ratio >= 1) {
+          this._duckRaf = 0;
+          this._duckMultiplier = targetMult;
+          applyAll(true);
+          return;
+        }
+        if (now - lastStep >= 40) {
+          lastStep = now;
+          this._duckMultiplier = fromMult + (targetMult - fromMult) * ratio;
+          applyAll(false);
+        }
+        this._duckRaf = requestAnimationFrame(step);
+      };
+      this._duckRaf = requestAnimationFrame(step);
+    },
+
+    // 从后台切回前台时自动恢复被移动端系统暂停/卡住的音频上下文与流式 BGM
+    resumeIfInterrupted() {
+      if (this.ctx && this.ctx.state !== "running") {
+        try { this.ctx.resume().catch(() => {}); } catch (e) {}
+      }
+      if (!prefs.bgmEnabled || !this._activeTrackKey) return;
+      if (!this._isIosLike()) {
+        const deck = this._streamDecks[this._activeTrackKey];
+        if (deck && deck.audio && deck.audio.paused && !deck.audio.ended) {
+          try {
+            const p = deck.audio.play();
+            if (p && typeof p.catch === "function") {
+              p.catch(() => {
+                this._bgmPendingStart = true;
+                this._notify();
+              });
+            }
+          } catch (e) {}
+        }
+      }
+    },
+
     // 大型事件/技能发生时平滑压低背景音乐，突出冲击力
     duckBgm(amount = 0.45, holdSec = 1.1) {
       if (!this._bgmRunning) return;
-      const duckTarget = Math.max(0.18, 1 - amount);
+      const duckTarget = Math.max(0.22, 1 - amount);
 
       if (this.bgmDuckGain && this.ctx) {
         const now = this.ctx.currentTime;
@@ -1160,20 +1309,14 @@ window.__SPECIES_PACK_VER__ = "a0164a0d";
         this.bgmDuckGain.gain.setTargetAtTime(duckTarget, now, 0.04);
       }
 
-      this._duckMultiplier = duckTarget;
-      for (const k of Object.keys(this._streamDecks)) {
-        this._applyStreamDeckVolume(this._streamDecks[k]);
-      }
+      this._rampStreamDuck(duckTarget, 110);
 
       clearTimeout(this._duckReleaseTimer);
       this._duckReleaseTimer = setTimeout(() => {
         if (this.bgmDuckGain && this.ctx) {
           this.bgmDuckGain.gain.setTargetAtTime(1.0, this.ctx.currentTime, 0.35);
         }
-        this._duckMultiplier = 1.0;
-        for (const k of Object.keys(this._streamDecks)) {
-          this._applyStreamDeckVolume(this._streamDecks[k]);
-        }
+        this._rampStreamDuck(1.0, 420);
       }, Math.max(200, holdSec * 1000));
     },
 
@@ -7305,16 +7448,26 @@ window.addEventListener("DOMContentLoaded", () => {
     syncAudioButtons();
   }, false);
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible" && Sound.ctx && Sound.ctx.state !== "running") {
-      try {
-        Sound.ctx.resume().then(() => {
-          if (Sound.ctx && Sound.ctx.state !== "running") attachUnlockListeners();
-        }).catch(() => {
-          attachUnlockListeners();
-        });
-      } catch (e) {
-        attachUnlockListeners();
+    if (document.visibilityState === "visible") {
+      if (typeof Sound.resumeIfInterrupted === "function") {
+        Sound.resumeIfInterrupted();
       }
+      if (Sound.ctx && Sound.ctx.state !== "running") {
+        try {
+          Sound.ctx.resume().then(() => {
+            if (Sound.ctx && Sound.ctx.state !== "running") attachUnlockListeners();
+          }).catch(() => {
+            attachUnlockListeners();
+          });
+        } catch (e) {
+          attachUnlockListeners();
+        }
+      }
+    }
+  });
+  window.addEventListener("pageshow", () => {
+    if (typeof Sound.resumeIfInterrupted === "function") {
+      Sound.resumeIfInterrupted();
     }
   });
   Sound.onChange(() => {

@@ -509,7 +509,9 @@
         }
       }
 
-      // 2. 全屏电影演出层
+      const overlayHost = document.getElementById("landscape-shell") || document.body;
+
+      // 2. 全屏电影演出层（挂载至 #landscape-shell，强制横屏时同步旋转）
       if (!document.getElementById("sc-cinema-overlay")) {
         const el = document.createElement("div");
         el.id = "sc-cinema-overlay";
@@ -517,7 +519,7 @@
         el.setAttribute("role", "dialog");
         el.setAttribute("aria-modal", "true");
         el.setAttribute("aria-label", "寒武纪剧情");
-        document.body.appendChild(el);
+        overlayHost.appendChild(el);
       }
 
       // 3. 海底浊流背景特效层
@@ -526,7 +528,7 @@
         mud.id = "sc-turbidity-backdrop";
         mud.className = "sc-turbidity-backdrop hidden";
         mud.setAttribute("aria-hidden", "true");
-        document.body.appendChild(mud);
+        overlayHost.appendChild(mud);
       }
 
       // 4. 脊索点击高亮引导条
@@ -534,7 +536,7 @@
         const cta = document.createElement("div");
         cta.id = "sc-notochord-cta";
         cta.className = "sc-notochord-cta-banner hidden";
-        document.body.appendChild(cta);
+        overlayHost.appendChild(cta);
       }
     },
 
@@ -622,7 +624,7 @@
         fx.className = "sc-dodge-fx-layer";
         fx.setAttribute("aria-hidden", "true");
         fx.innerHTML = `<div class="sc-dodge-fish-dash">${buildFishArt()}</div>`;
-        document.body.appendChild(fx);
+        (document.getElementById("landscape-shell") || document.body).appendChild(fx);
         safeSound("migrate");
         const id = setTimeout(() => {
           fx.remove();
@@ -647,6 +649,7 @@
       this.level = global.CAMBRIAN_LEVEL_1;
       this.active = true;
       document.body.classList.add("sc-campaign-active");
+      if (typeof updatePortraitHint === "function") updatePortraitHint();
       global.Sound?.setBgmTrack("cambrian", { fromGesture: true });
       this.awaitingNotochordClick = false;
       this.pendingResolver = null;
@@ -746,15 +749,17 @@
 
       this._showCinemaHtml(`
         <div class="sc-cinema-stage">
-          <div class="flex items-center justify-between gap-2 mb-2.5">
+          <div class="sc-cinema-header flex items-center justify-between gap-2">
             <span class="text-[11px] font-bold tracking-[0.14em] uppercase text-sky-300">${escapeHtml(s.kicker)}</span>
             <button type="button" id="sc-intro-skip" class="text-[11px] px-2.5 py-1 rounded-lg bg-white/8 hover:bg-white/15 text-slate-300 transition">跳过开场</button>
           </div>
           ${buildSceneHtml(s.scene)}
-          <h2 class="text-lg sm:text-xl font-bold text-[#fbf4e4] font-serif-title">${escapeHtml(s.title)}</h2>
-          <p class="mt-2 text-xs sm:text-sm text-[#dbe8e5] leading-relaxed whitespace-pre-line">${escapeHtml(s.body)}</p>
-          ${unlockHtml}
-          <div class="mt-4 flex items-center justify-between gap-2">
+          <div class="sc-cinema-body">
+            <h2 class="text-lg sm:text-xl font-bold text-[#fbf4e4] font-serif-title">${escapeHtml(s.title)}</h2>
+            <p class="mt-2 text-xs sm:text-sm text-[#dbe8e5] leading-relaxed whitespace-pre-line">${escapeHtml(s.body)}</p>
+            ${unlockHtml}
+          </div>
+          <div class="sc-cinema-footer flex items-center justify-between gap-2">
             <span class="text-[11px] text-slate-400">序幕 ${idx + 1} / ${slides.length}</span>
             <button type="button" id="sc-intro-next" class="sc-lobby-btn-primary px-5 py-2 rounded-xl text-sm font-bold">${escapeHtml(s.btnText)}</button>
           </div>
@@ -1369,12 +1374,14 @@
         this._showCinemaHtml(`
           <div class="sc-cinema-stage sc-cinema-choices">
             ${buildSceneHtml("turbidity")}
-            <div class="text-[11px] font-bold tracking-[0.14em] uppercase text-amber-300">${escapeHtml(intro.kicker)}</div>
-            <h2 class="text-lg sm:text-xl font-bold text-[#fff3d6] font-serif-title mt-1">${escapeHtml(intro.title)}</h2>
-            <p class="mt-2 text-xs sm:text-sm text-[#e6dec9] leading-relaxed whitespace-pre-line">${escapeHtml(intro.body)}</p>
-            <ul class="sc-turbidity-encounters" aria-label="浊流中的物种遭遇">${encounters}</ul>
-            <p class="mt-3 text-sm text-[#fff3d6] leading-relaxed whitespace-pre-line">${escapeHtml(intro.choiceLead)}</p>
-            <div class="mt-4 flex flex-col gap-2.5">${btnsHtml}</div>
+            <div class="sc-cinema-body">
+              <div class="text-[11px] font-bold tracking-[0.14em] uppercase text-amber-300">${escapeHtml(intro.kicker)}</div>
+              <h2 class="text-lg sm:text-xl font-bold text-[#fff3d6] font-serif-title mt-1">${escapeHtml(intro.title)}</h2>
+              <p class="mt-1.5 text-xs sm:text-sm text-[#e6dec9] leading-relaxed whitespace-pre-line">${escapeHtml(intro.body)}</p>
+              <ul class="sc-turbidity-encounters" aria-label="浊流中的物种遭遇">${encounters}</ul>
+              <p class="mt-2.5 text-xs sm:text-sm text-[#fff3d6] leading-relaxed whitespace-pre-line">${escapeHtml(intro.choiceLead)}</p>
+              <div class="mt-2.5 flex flex-col gap-2">${btnsHtml}</div>
+            </div>
           </div>
         `);
 
@@ -1719,10 +1726,12 @@
         this._showCinemaHtml(`
           <div class="sc-cinema-stage">
             ${scene ? buildSceneHtml(scene) : ""}
-            <div class="text-[11px] font-bold tracking-[0.14em] uppercase text-amber-300">${escapeHtml(kicker || "寒武纪剧情")}</div>
-            <h2 class="text-lg font-bold text-[#fff5dd] font-serif-title mt-1">${escapeHtml(title)}</h2>
-            <p class="mt-2.5 text-xs sm:text-sm text-[#e6dec9] leading-relaxed whitespace-pre-line">${escapeHtml(body)}</p>
-            <div class="mt-5 flex justify-end">
+            <div class="sc-cinema-body">
+              <div class="text-[11px] font-bold tracking-[0.14em] uppercase text-amber-300">${escapeHtml(kicker || "寒武纪剧情")}</div>
+              <h2 class="text-lg font-bold text-[#fff5dd] font-serif-title mt-1">${escapeHtml(title)}</h2>
+              <p class="mt-2 text-xs sm:text-sm text-[#e6dec9] leading-relaxed whitespace-pre-line">${escapeHtml(body)}</p>
+            </div>
+            <div class="sc-cinema-footer flex justify-end">
               <button type="button" id="sc-narr-ok" class="sc-lobby-btn-primary px-5 py-2 rounded-xl text-sm font-bold">${escapeHtml(btnText)}</button>
             </div>
           </div>
@@ -1750,14 +1759,16 @@
       this._showCinemaHtml(`
         <div class="sc-cinema-stage">
           ${buildSceneHtml("fossil")}
-          <div class="text-[11px] font-bold tracking-[0.14em] uppercase text-rose-400">${escapeHtml(reason.kicker)}</div>
-          <h2 class="text-lg sm:text-xl font-bold text-rose-100 font-serif-title mt-1">${escapeHtml(reason.title)}</h2>
-          <p class="mt-2.5 text-xs sm:text-sm text-[#ecdde0] leading-relaxed whitespace-pre-line">${escapeHtml(reason.body)}</p>
-          <div class="mt-3 p-2.5 rounded-lg bg-black/30 border border-white/10 text-[11px] text-slate-300">
-            📜 演化日志已记录：第 ${this.ledger.cambrian_attempts} 次寒武纪试错
-            ${this.ledger.cambrian_turbidity_deaths.length ? ` · 已解锁浊流奇葩死法 [${this.ledger.cambrian_turbidity_deaths.join("/")}]` : ""}
+          <div class="sc-cinema-body">
+            <div class="text-[11px] font-bold tracking-[0.14em] uppercase text-rose-400">${escapeHtml(reason.kicker)}</div>
+            <h2 class="text-lg sm:text-xl font-bold text-rose-100 font-serif-title mt-1">${escapeHtml(reason.title)}</h2>
+            <p class="mt-2 text-xs sm:text-sm text-[#ecdde0] leading-relaxed whitespace-pre-line">${escapeHtml(reason.body)}</p>
+            <div class="mt-2.5 p-2 rounded-lg bg-black/30 border border-white/10 text-[11px] text-slate-300">
+              📜 演化日志已记录：第 ${this.ledger.cambrian_attempts} 次寒武纪试错
+              ${this.ledger.cambrian_turbidity_deaths.length ? ` · 已解锁浊流奇葩死法 [${this.ledger.cambrian_turbidity_deaths.join("/")}]` : ""}
+            </div>
           </div>
-          <div class="mt-5 flex items-center justify-end gap-2 flex-wrap">
+          <div class="sc-cinema-footer flex items-center justify-end gap-2 flex-wrap">
             <button type="button" id="sc-fail-exit" class="px-3.5 py-2 rounded-xl bg-white/8 hover:bg-white/15 text-slate-200 text-xs font-semibold transition">返回大厅</button>
             <button type="button" id="sc-fail-restart" class="${allowR4Retry ? "px-3.5 py-2 rounded-xl bg-white/12 hover:bg-white/20 text-amber-100 text-xs font-bold" : "sc-lobby-btn-primary px-5 py-2 rounded-xl text-xs sm:text-sm font-bold"}">快速重开（跳过开场）</button>
             ${r4Btn}
@@ -1814,25 +1825,28 @@
       this._showCinemaHtml(`
         <div class="sc-cinema-stage">
           ${buildSceneHtml("victory")}
-          <div class="text-[11px] font-bold tracking-[0.14em] uppercase text-amber-300">${escapeHtml(v.kicker)}</div>
-          <h2 class="text-lg sm:text-xl font-bold text-[#fffbeb] font-serif-title mt-1">${escapeHtml(v.title)}</h2>
+          <div class="sc-cinema-body">
+            <div class="text-[11px] font-bold tracking-[0.14em] uppercase text-amber-300">${escapeHtml(v.kicker)}</div>
+            <h2 class="text-lg sm:text-xl font-bold text-[#fffbeb] font-serif-title mt-1">${escapeHtml(v.title)}</h2>
 
-          <div class="flex justify-center my-3">
-            <div class="sc-trait-unlock-card">
-              <span class="sc-trait-upgrade-from">${NOTOCHORD_ICON}${escapeHtml(v.upgradeFrom)}</span>
-              <span class="text-amber-300 font-black">➔</span>
-              <span class="sc-trait-upgrade-from text-base font-black text-amber-200">${SPINE_ICON}${escapeHtml(v.upgradeTo)}</span>
+            <div class="flex justify-center my-2.5">
+              <div class="sc-trait-unlock-card">
+                <span class="sc-trait-upgrade-from">${NOTOCHORD_ICON}${escapeHtml(v.upgradeFrom)}</span>
+                <span class="text-amber-300 font-black">➔</span>
+                <span class="sc-trait-upgrade-from text-base font-black text-amber-200">${SPINE_ICON}${escapeHtml(v.upgradeTo)}</span>
+              </div>
+            </div>
+            <p class="text-xs sm:text-sm text-[#e6f1ee] leading-relaxed">${escapeHtml(v.upgradeNote)}</p>
+            ${v.survivalLesson ? `<p class="mt-2 text-xs sm:text-sm text-[#f7e7c4] leading-relaxed">${escapeHtml(v.survivalLesson)}</p>` : ""}
+            <div class="mt-2.5 p-2.5 rounded-xl bg-emerald-950/50 border border-emerald-400/35">
+              <div class="text-xs font-bold text-emerald-300">${escapeHtml(v.scienceTitle)}</div>
+              <p class="text-xs text-[#d6ebe2] mt-1 leading-relaxed">${escapeHtml(v.scienceBody)}</p>
+            </div>
+            <div class="mt-2.5 p-2 rounded-lg bg-black/30 border border-amber-400/25 text-[11px] text-amber-100/90">
+              📜 <strong>你的寒武纪演化日志（已存档至结局科普彩蛋）：</strong>历经 ${this.ledger.cambrian_attempts} 次自然选择试错，${deathNote}这条 3 厘米的小鱼终于带着【原始脊椎】游向了奥陶纪的晨光。
             </div>
           </div>
-          <p class="text-xs sm:text-sm text-[#e6f1ee] leading-relaxed">${escapeHtml(v.upgradeNote)}</p>
-          <div class="mt-3 p-3 rounded-xl bg-emerald-950/50 border border-emerald-400/35">
-            <div class="text-xs font-bold text-emerald-300">${escapeHtml(v.scienceTitle)}</div>
-            <p class="text-xs text-[#d6ebe2] mt-1 leading-relaxed">${escapeHtml(v.scienceBody)}</p>
-          </div>
-          <div class="mt-3 p-2.5 rounded-lg bg-black/30 border border-amber-400/25 text-[11px] text-amber-100/90">
-            📜 <strong>你的寒武纪演化日志（已存档至结局科普彩蛋）：</strong>历经 ${this.ledger.cambrian_attempts} 次自然选择试错，${deathNote}这条 3 厘米的小鱼终于带着【原始脊椎】游向了奥陶纪的晨光。
-          </div>
-          <div class="mt-4 flex items-center justify-end gap-2 flex-wrap">
+          <div class="sc-cinema-footer flex items-center justify-end gap-2 flex-wrap">
             <button type="button" id="sc-win-replay" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-100 text-xs font-semibold transition">重温寒武纪</button>
             <button type="button" id="sc-win-exit" class="sc-lobby-btn-primary px-5 py-2 rounded-xl text-sm font-bold">保存特征并返回大厅</button>
           </div>

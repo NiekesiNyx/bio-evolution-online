@@ -433,16 +433,26 @@ window.addEventListener("DOMContentLoaded", () => {
     syncAudioButtons();
   }, false);
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible" && Sound.ctx && Sound.ctx.state !== "running") {
-      try {
-        Sound.ctx.resume().then(() => {
-          if (Sound.ctx && Sound.ctx.state !== "running") attachUnlockListeners();
-        }).catch(() => {
-          attachUnlockListeners();
-        });
-      } catch (e) {
-        attachUnlockListeners();
+    if (document.visibilityState === "visible") {
+      if (typeof Sound.resumeIfInterrupted === "function") {
+        Sound.resumeIfInterrupted();
       }
+      if (Sound.ctx && Sound.ctx.state !== "running") {
+        try {
+          Sound.ctx.resume().then(() => {
+            if (Sound.ctx && Sound.ctx.state !== "running") attachUnlockListeners();
+          }).catch(() => {
+            attachUnlockListeners();
+          });
+        } catch (e) {
+          attachUnlockListeners();
+        }
+      }
+    }
+  });
+  window.addEventListener("pageshow", () => {
+    if (typeof Sound.resumeIfInterrupted === "function") {
+      Sound.resumeIfInterrupted();
     }
   });
   Sound.onChange(() => {

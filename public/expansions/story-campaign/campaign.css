@@ -57,7 +57,7 @@
 
 .sc-lobby-chapter-heading {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 0.65rem;
 }
@@ -69,15 +69,32 @@
 }
 
 .sc-lobby-ledger {
-  border-radius: 0.3rem;
-  padding: 0.25rem 0.4rem;
-  color: #cfddd5;
-  font-size: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  border-radius: 999px;
+  padding: 0.36rem 0.82rem;
+  border: 1px solid #ecc984cc;
+  background: linear-gradient(135deg, rgba(218, 174, 96, 0.3), rgba(140, 94, 34, 0.46));
+  color: #fff3d1;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  box-shadow: 0 2px 12px rgba(214, 169, 92, 0.28), inset 0 1px rgba(255, 243, 210, 0.32);
+  transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.sc-lobby-ledger-icon {
+  font-size: 0.9rem;
+  line-height: 1;
 }
 
 .sc-lobby-ledger:hover {
-  background: #fff1d51a;
-  color: #fff0d3;
+  border-color: #ffe3a8;
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(236, 201, 132, 0.42), inset 0 1px rgba(255, 248, 225, 0.45);
+  color: #fff9e6;
 }
 
 .sc-lobby-chapters {
@@ -360,18 +377,40 @@
 .sc-cinema-stage {
   box-sizing: border-box;
   position: relative;
+  display: flex;
+  flex-direction: column;
   width: min(100%, 46rem);
   max-height: 92vh;
-  max-height: calc(100dvh - 1.8rem);
-  overflow: auto;
+  max-height: calc(100dvh - 1.4rem);
+  overflow: hidden;
   overscroll-behavior: contain;
   border-radius: 0.8rem;
   border: 1px solid #c9a66b88;
   background: var(--grain, none), linear-gradient(150deg, #192b2a, #0c1c1f 64%, #101d1d);
   box-shadow: 0 24px 64px #000a, inset 0 0 0 3px #c9a66b18;
-  padding: clamp(0.85rem, 3vw, 1.4rem);
+  padding: clamp(0.75rem, 2.6vw, 1.35rem);
   color: #e8e0cd;
   scrollbar-color: #806746 #101e20;
+}
+
+.sc-cinema-header {
+  flex: none;
+  margin-bottom: 0.55rem;
+}
+
+.sc-cinema-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: #806746 #101e20;
+}
+
+.sc-cinema-footer {
+  flex: none;
+  margin-top: 0.75rem;
 }
 
 .sc-cinema-stage:focus {
@@ -393,14 +432,19 @@
 
 .sc-cinema-canvas-wrap {
   position: relative;
+  flex: none;
   isolation: isolate;
   width: 100%;
-  aspect-ratio: 2.95;
+  aspect-ratio: 3 / 1;
   overflow: hidden;
-  margin-bottom: 0.9rem;
+  margin-bottom: 0.75rem;
   border: 1px solid #c9a66b7b;
   border-radius: 0.5rem;
   background: radial-gradient(ellipse at 72% 0%, #254642, #102b2c 60%, #0a2023);
+}
+
+.sc-cinema-canvas-wrap:is(.sc-scene-notochord_unlock, .sc-scene-victory, .sc-scene-recovery) {
+  aspect-ratio: 2.35 / 1;
 }
 
 .sc-cinema-canvas-wrap::after {
@@ -654,11 +698,278 @@
   display: none !important;
 }
 
-@media (max-width: 640px), (max-height: 650px) {
-  .sc-cinema-stage { padding: 0.9rem; }
-  .sc-cinema-canvas-wrap { max-height: 26vh; }
-  .sc-cinema-choices .sc-cinema-canvas-wrap { max-height: 20vh; }
+/* ============================================================================
+   7. 单机寒武纪剧情 & 战斗移动端全面视觉优化（对齐联机9人房一屏适配）
+   ============================================================================ */
+
+/* 竖屏手机：剧情油画完整比例展示、顶部固定不滚走，仅长文案区可滚 */
+@media (max-width: 640px) and (orientation: portrait) {
+  .sc-cinema-overlay { padding: 0.55rem; }
+  .sc-cinema-stage {
+    padding: 0.72rem;
+    max-height: calc(100dvh - 1.1rem);
+  }
+  .sc-cinema-header { margin-bottom: 0.45rem; }
+  .sc-cinema-canvas-wrap {
+    width: 100%;
+    height: auto;
+    max-height: none;
+    aspect-ratio: 3 / 1;
+    margin-bottom: 0.6rem;
+  }
+  .sc-cinema-canvas-wrap:is(.sc-scene-notochord_unlock, .sc-scene-victory, .sc-scene-recovery) {
+    aspect-ratio: 16 / 9;
+  }
+  .sc-cinema-footer { margin-top: 0.6rem; }
   .sc-choice-btn { padding: 0.55rem 0.7rem; font-size: 12px; }
+
+  /* 竖屏单机对战：顶栏与卡片进化特征行防拥挤 */
+  #sc-campaign-bar {
+    padding: 0.45rem 0.6rem;
+    gap: 0.4rem;
+    margin-bottom: 0.45rem;
+  }
+  .sc-goal-text { font-size: 11px; }
+  .sc-card-trait-row { gap: 0.22rem; margin-top: 0.16rem; }
+  .sc-card-trait-label { font-size: 8.5px; padding: 0.04rem 0.24rem; }
+  .sc-card-trait-pill { font-size: 9.5px; padding: 0.05rem 0.36rem; }
+}
+
+/* 手机横屏 / 矮屏（原生横屏 + CSS强制横屏）：剧情油画按原生3:1完整居中展示，零裁剪零溢出 */
+@media (max-height: 560px) and (orientation: landscape) {
+  .sc-cinema-overlay { padding: 6px; }
+  .sc-cinema-stage {
+    width: min(100%, 44rem);
+    max-height: calc(100dvh - 12px);
+    padding: 0.5rem 0.75rem;
+  }
+  .sc-cinema-header { margin-bottom: 0.32rem; }
+  .sc-cinema-canvas-wrap {
+    height: clamp(92px, 32dvh, 138px);
+    width: auto;
+    max-width: 100%;
+    aspect-ratio: 3 / 1;
+    margin: 0 auto 0.42rem;
+  }
+  .sc-cinema-canvas-wrap:is(.sc-scene-notochord_unlock, .sc-scene-victory, .sc-scene-recovery) {
+    aspect-ratio: 2.2 / 1;
+  }
+  .sc-cinema-choices .sc-cinema-canvas-wrap {
+    height: clamp(74px, 24dvh, 106px);
+    margin-bottom: 0.32rem;
+  }
+  .sc-fish-swim {
+    height: 54%;
+    width: auto;
+  }
+  .sc-fish-swim img {
+    height: 100%;
+    width: auto;
+  }
+  .sc-cinema-stage h2 {
+    margin-top: 0.1rem;
+    font-size: clamp(0.95rem, 2.4vw, 1.18rem);
+    line-height: 1.26;
+  }
+  .sc-cinema-body p {
+    margin-top: 0.35rem;
+    font-size: 12px;
+    line-height: 1.48;
+  }
+  .sc-trait-unlock-card {
+    padding: 0.36rem 0.75rem;
+    gap: 0.45rem;
+  }
+  .sc-cinema-footer { margin-top: 0.45rem; }
+  .sc-cinema-footer button {
+    padding-top: 0.38rem;
+    padding-bottom: 0.38rem;
+    font-size: 12px;
+  }
+  .sc-choice-btn { padding: 0.45rem 0.65rem; font-size: 11.5px; gap: 0.5rem; }
+  .sc-choice-key { width: 20px; height: 20px; font-size: 11px; }
+  .sc-turbidity-encounters { gap: 0.38rem; margin-top: 0.4rem; }
+  .sc-turbidity-encounter { padding: 0.42rem 0.55rem; font-size: 11px; line-height: 1.38; }
+}
+
+/* 同步覆盖 body.short-landscape（含 CSS 强制横屏，旋转后壳内高度为 100vw） */
+body.short-landscape .sc-cinema-overlay { padding: 6px; }
+body.short-landscape .sc-cinema-stage {
+  width: min(100%, 44rem);
+  max-height: calc(100dvh - 12px);
+  padding: 0.5rem 0.75rem;
+}
+body.force-landscape .sc-cinema-stage {
+  width: min(calc(100dvh - 12px), 44rem);
+  max-height: calc(100vw - 12px);
+}
+body.short-landscape .sc-cinema-header { margin-bottom: 0.32rem; }
+body.short-landscape .sc-cinema-canvas-wrap {
+  height: clamp(92px, 32dvh, 138px);
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: 3 / 1;
+  margin: 0 auto 0.42rem;
+}
+body.force-landscape .sc-cinema-canvas-wrap {
+  height: clamp(92px, 32vw, 138px);
+}
+body.short-landscape .sc-cinema-canvas-wrap:is(.sc-scene-notochord_unlock, .sc-scene-victory, .sc-scene-recovery) {
+  aspect-ratio: 2.2 / 1;
+}
+body.short-landscape .sc-cinema-choices .sc-cinema-canvas-wrap {
+  height: clamp(74px, 24dvh, 106px);
+  margin-bottom: 0.32rem;
+}
+body.force-landscape .sc-cinema-choices .sc-cinema-canvas-wrap {
+  height: clamp(74px, 24vw, 106px);
+}
+body.short-landscape .sc-fish-swim {
+  height: 54%;
+  width: auto;
+}
+body.short-landscape .sc-fish-swim img {
+  height: 100%;
+  width: auto;
+}
+body.short-landscape .sc-cinema-stage h2 {
+  margin-top: 0.1rem;
+  font-size: clamp(0.95rem, 2.4vw, 1.18rem);
+  line-height: 1.26;
+}
+body.short-landscape .sc-cinema-body p {
+  margin-top: 0.35rem;
+  font-size: 12px;
+  line-height: 1.48;
+}
+body.short-landscape .sc-trait-unlock-card {
+  padding: 0.36rem 0.75rem;
+  gap: 0.45rem;
+}
+body.short-landscape .sc-cinema-footer { margin-top: 0.45rem; }
+body.short-landscape .sc-cinema-footer button {
+  padding-top: 0.38rem;
+  padding-bottom: 0.38rem;
+  font-size: 12px;
+}
+body.short-landscape .sc-choice-btn { padding: 0.45rem 0.65rem; font-size: 11.5px; gap: 0.5rem; }
+body.short-landscape .sc-choice-key { width: 20px; height: 20px; font-size: 11px; }
+body.short-landscape .sc-turbidity-encounters { gap: 0.38rem; margin-top: 0.4rem; }
+body.short-landscape .sc-turbidity-encounter { padding: 0.42rem 0.55rem; font-size: 11px; line-height: 1.38; }
+
+/* 手机横屏单机对战：战役顶栏紧凑内嵌操作区（对齐 #tutorial-bar） */
+body.short-landscape.is-game-view #sc-campaign-bar {
+  margin-bottom: 0;
+  padding: 4px 6px;
+  gap: 3px;
+  border-radius: 7px;
+  flex-direction: column;
+  align-items: stretch;
+  box-shadow: none;
+}
+body.short-landscape.is-game-view #sc-campaign-bar .sc-era-pill {
+  display: none;
+}
+body.short-landscape.is-game-view #sc-campaign-bar .sc-bar-left {
+  gap: 4px;
+}
+body.short-landscape.is-game-view #sc-campaign-bar .sc-goal-text {
+  font-size: 10px;
+  line-height: 1.25;
+}
+body.short-landscape.is-game-view #sc-campaign-bar .sc-bar-right {
+  gap: 3px;
+}
+body.short-landscape.is-game-view #sc-campaign-bar .sc-trait-chip {
+  font-size: 9.5px;
+  padding: 1.5px 6px;
+  gap: 3px;
+}
+body.short-landscape.is-game-view #sc-campaign-bar .sc-trait-chip :is(.sc-notochord-icon, .sc-spine-icon) {
+  width: 11px;
+  height: 11px;
+}
+body.short-landscape.is-game-view #sc-campaign-bar button:not(.sc-trait-chip) {
+  font-size: 9.5px;
+  padding: 2px 5px;
+  line-height: 1.2;
+}
+
+/* 手机横屏单机对战：角色卡片零裁切一屏适配（解决昆明鱼进化特征行撑高导致左侧3卡溢出） */
+body.short-landscape.is-game-view.sc-campaign-active .card-body {
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 4px;
+  padding: 2px 5px;
+}
+body.short-landscape.is-game-view.sc-campaign-active .portrait-box {
+  width: 32px;
+  height: 32px;
+}
+body.short-landscape.is-game-view.sc-campaign-active .card-info {
+  gap: 1.5px;
+  line-height: 1.15;
+}
+body.short-landscape.is-game-view.sc-campaign-active #seat-left,
+body.short-landscape.is-game-view.sc-campaign-active #seat-right {
+  gap: 2px;
+}
+body.short-landscape.is-game-view.sc-campaign-active .sc-inf-track {
+  height: 4px;
+}
+body.short-landscape.is-game-view.sc-campaign-active .sc-card-trait-row {
+  margin-top: 1px;
+  gap: 3px;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+body.short-landscape.is-game-view.sc-campaign-active .sc-card-trait-label {
+  display: none;
+}
+body.short-landscape.is-game-view.sc-campaign-active .sc-card-trait-pill {
+  font-size: 8.5px;
+  line-height: 1.15;
+  padding: 0.5px 5px;
+  gap: 2px;
+}
+body.short-landscape.is-game-view.sc-campaign-active .sc-card-trait-pill :is(.sc-notochord-icon, .sc-spine-icon) {
+  width: 10px;
+  height: 10px;
+}
+
+/* 极矮横屏（≤385px，如 667×375 / 360px 窄屏）进一步微调单机卡牌行高，确保北中南9卡全部完整可见 */
+@media (max-height: 385px) {
+  body.short-landscape.is-game-view.sc-campaign-active .card-body {
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 3px;
+    padding: 1.5px 4px;
+  }
+  body.short-landscape.is-game-view.sc-campaign-active .portrait-box {
+    width: 28px;
+    height: 28px;
+  }
+  body.short-landscape.is-game-view.sc-campaign-active .card-info {
+    gap: 1px;
+  }
+  body.short-landscape.is-game-view.sc-campaign-active .species-name,
+  body.short-landscape.is-game-view.sc-campaign-active .card-nickname {
+    font-size: 9.5px;
+  }
+  body.short-landscape.is-game-view.sc-campaign-active .sc-card-trait-pill {
+    font-size: 8px;
+    padding: 0 4px;
+  }
+}
+
+/* 脊索紧急引导条在手机横屏下保持紧凑不遮挡棋盘 */
+body.short-landscape .sc-notochord-cta-banner {
+  bottom: 5%;
+  width: min(420px, 86%);
+  padding: 0.55rem 0.85rem;
+  border-radius: 0.75rem;
+}
+body.short-landscape .sc-notochord-cta-banner p {
+  font-size: 11px;
+  line-height: 1.35;
 }
 
 @media (prefers-reduced-motion: reduce) {
