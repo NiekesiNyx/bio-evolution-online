@@ -1351,3 +1351,75 @@ body.short-landscape.is-game-view .hp-number {
 #rules-overlay .rule-list > li:last-child {
   margin-bottom: 0;
 }
+
+/* ============================================================================
+   v2.1 修复《规则速查》滚动锁穿透 + 进阶局面研判非遮挡停靠浮窗
+   ============================================================================ */
+html.rules-modal-open,
+body.rules-modal-open {
+  overflow: hidden !important;
+}
+body.rules-modal-open #landscape-shell {
+  overflow: hidden !important;
+}
+#rules-overlay {
+  position: fixed;
+  inset: 0;
+  overscroll-behavior: contain;
+  overflow: hidden;
+}
+#rules-overlay .rules-dialog {
+  max-width: 56rem;
+  width: 100%;
+  height: 88vh;
+  height: 88dvh;
+  max-height: 88vh;
+  max-height: 88dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+body.force-landscape #rules-overlay .rules-dialog {
+  height: calc(100vw - 24px);
+  max-height: calc(100vw - 24px);
+}
+#rules-overlay .rules-body {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow-y: auto !important;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+#tutorial-modal-overlay.tut-docked.tut-peek > div > div:nth-child(2) {
+  display: none;
+}
+
+/* 进阶局面研判：非遮挡停靠讲解窗，阅读时完整保留 9 人生态岛视野 */
+#tutorial-modal-overlay.tut-docked {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  pointer-events: none;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 12px 16px;
+}
+#tutorial-modal-overlay.tut-docked > div {
+  pointer-events: auto;
+  max-width: min(470px, 94vw);
+  max-height: 46vh;
+  max-height: 46dvh;
+  background: rgba(13, 23, 21, 0.94);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.82), 0 0 0 1px rgba(230, 194, 122, 0.55);
+}
+body.short-landscape #tutorial-modal-overlay.tut-docked {
+  padding: 6px 8px;
+}
+body.short-landscape #tutorial-modal-overlay.tut-docked > div {
+  max-width: min(430px, 68vw);
+  max-height: 54dvh;
+}
+body.force-landscape.short-landscape #tutorial-modal-overlay.tut-docked > div {
+  max-height: calc(54vw - 12px);
+}

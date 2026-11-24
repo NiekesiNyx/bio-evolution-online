@@ -6,7 +6,7 @@
   <title>竞生岛</title>
   <!-- BUNDLE_CSS_START -->
   <link rel="preload" as="image" href="/assets/island_bg.webp" type="image/webp" />
-  <link rel="stylesheet" href="/css/app.bundle.css?v=801da305" />
+  <link rel="stylesheet" href="/css/app.bundle.css?v=8f9ae0c3" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <!-- BUNDLE_CSS_END -->
 </head>
@@ -147,8 +147,8 @@
             <div class="flex items-center justify-between gap-3 flex-wrap">
               <div>
                 <div class="text-[10px] font-bold tracking-[0.2em] uppercase text-emerald-300/90">INTERACTIVE FIELD GUIDE · 新手与进阶教学</div>
-                <h3 class="font-bold text-[#f6ebd4] text-sm sm:text-base font-serif-title mt-0.5">新手导引：基础 4 关 + 进阶 4 关</h3>
-                <p class="text-xs text-[#b9cdc5] mt-0.5">基础篇快速上手操控、胜利、天赋与属性；进阶篇深度演练习得反制、潜行伏击、局面研判与 r/K 策略科普</p>
+                <h3 class="font-bold text-[#f6ebd4] text-sm sm:text-base font-serif-title mt-0.5">新手导引：基础 4 关 + 进阶 3 关</h3>
+                <p class="text-xs text-[#b9cdc5] mt-0.5">基础篇快速上手操控、胜利、核心技能、天赋与 r/K 属性；进阶篇零重叠演练习得防线、互利共生与 9 人多回合协同残局</p>
               </div>
               <div class="flex items-center gap-2 shrink-0">
                 <button id="btn-start-tutorial" type="button" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white font-bold text-xs sm:text-sm shadow-md transition">
@@ -169,10 +169,9 @@
               </div>
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="text-amber-300 font-semibold mr-1">进阶篇：</span>
-                <button type="button" data-tut-start="4" class="px-2.5 py-1 rounded-lg bg-white/8 hover:bg-white/15 text-[#f3e4c3] border border-amber-400/30 transition">一 · 习得反制链</button>
-                <button type="button" data-tut-start="5" class="px-2.5 py-1 rounded-lg bg-white/8 hover:bg-white/15 text-[#f3e4c3] border border-amber-400/30 transition">二 · 伏击与宿主</button>
-                <button type="button" data-tut-start="6" class="px-2.5 py-1 rounded-lg bg-white/8 hover:bg-white/15 text-[#f3e4c3] border border-amber-400/30 transition">三 · 局面研判</button>
-                <button type="button" data-tut-start="7" class="px-2.5 py-1 rounded-lg bg-white/8 hover:bg-white/15 text-[#f3e4c3] border border-amber-400/30 transition">四 · r/K与雨林崩溃</button>
+                <button type="button" data-tut-start="4" class="px-2.5 py-1 rounded-lg bg-white/8 hover:bg-white/15 text-[#f3e4c3] border border-amber-400/30 transition">一 · 习得与蜕变</button>
+                <button type="button" data-tut-start="5" class="px-2.5 py-1 rounded-lg bg-white/8 hover:bg-white/15 text-[#f3e4c3] border border-amber-400/30 transition">二 · 共生与似然</button>
+                <button type="button" data-tut-start="6" class="px-2.5 py-1 rounded-lg bg-white/8 hover:bg-white/15 text-[#f3e4c3] border border-amber-400/30 transition">三 · 9人多回合残局</button>
               </div>
             </div>
           </div>
@@ -273,7 +272,6 @@
                 <button type="button" data-tut-jump="4">进一</button>
                 <button type="button" data-tut-jump="5">进二</button>
                 <button type="button" data-tut-jump="6">进三</button>
-                <button type="button" data-tut-jump="7">进四</button>
                 <button id="btn-tutorial-exit" type="button" class="px-2 py-0.5 rounded-md bg-rose-900/70 hover:bg-rose-800 text-rose-100 border border-rose-500/40 text-[10px] font-semibold transition">退出</button>
               </div>
             </div>
@@ -538,7 +536,7 @@
 
   <!-- 全面《规则速查》弹窗（v2.0 舒展清晰排版） -->
   <div id="rules-overlay" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-5">
-    <div class="bg-[#111b19] rounded-2xl border border-[#c9a66b]/55 shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden text-[#eae2d0]">
+    <div class="rules-dialog bg-[#111b19] rounded-2xl border border-[#c9a66b]/55 shadow-2xl text-[#eae2d0]">
       <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between bg-black/30">
         <div>
           <h3 class="text-base sm:text-lg font-bold text-[#f7eedb] font-serif-title">《竞生岛》完整规则速查</h3>
@@ -883,7 +881,7 @@
 
   </div>
   <!-- BUNDLE_JS_START -->
-  <script defer src="/js/app.bundle.js?v=fcb2570a"></script>
+  <script defer src="/js/app.bundle.js?v=cfe6f2d1"></script>
   <!-- BUNDLE_JS_END -->
 </body>
 </html>

@@ -538,9 +538,21 @@ window.addEventListener("DOMContentLoaded", () => {
   document.getElementById("studio-sfx-vol").addEventListener("input", (e) => Sound.setSfxVolume(Number(e.target.value) / 100));
 
   const rulesOverlay = document.getElementById("rules-overlay");
+  const openRulesModal = () => {
+    rulesOverlay.classList.remove("hidden");
+    document.documentElement.classList.add("rules-modal-open");
+    document.body.classList.add("rules-modal-open");
+    const rb = rulesOverlay.querySelector(".rules-body");
+    if (rb) rb.scrollTop = 0;
+  };
+  const closeRulesModal = () => {
+    rulesOverlay.classList.add("hidden");
+    document.documentElement.classList.remove("rules-modal-open");
+    document.body.classList.remove("rules-modal-open");
+  };
   document.getElementById("btn-rules").addEventListener("click", () => {
     Sound.play("click");
-    rulesOverlay.classList.remove("hidden");
+    openRulesModal();
     if (window.Tutorial && window.Tutorial.isActive()) window.Tutorial.onRulesOpened();
   });
   document.getElementById("btn-start-tutorial")?.addEventListener("click", () => window.Tutorial?.start(0));
@@ -555,8 +567,8 @@ window.addEventListener("DOMContentLoaded", () => {
       window.Tutorial?.runModule(Number(btn.dataset.tutJump) || 0);
     });
   });
-  document.getElementById("btn-close-rules").addEventListener("click", () => rulesOverlay.classList.add("hidden"));
-  rulesOverlay.addEventListener("click", (e) => { if (e.target === rulesOverlay) rulesOverlay.classList.add("hidden"); });
+  document.getElementById("btn-close-rules").addEventListener("click", closeRulesModal);
+  rulesOverlay.addEventListener("click", (e) => { if (e.target === rulesOverlay) closeRulesModal(); });
 
   document.querySelectorAll(".rule-tab-btn").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -571,6 +583,8 @@ window.addEventListener("DOMContentLoaded", () => {
       document.querySelectorAll(".rule-tab-panel").forEach(p => {
         p.classList.toggle("hidden", p.id !== `rtab-${tab}`);
       });
+      const rb = rulesOverlay.querySelector(".rules-body");
+      if (rb) rb.scrollTop = 0;
     });
   });
 });
