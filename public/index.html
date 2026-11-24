@@ -147,8 +147,7 @@
             <div class="flex items-center justify-between gap-3 flex-wrap">
               <div>
                 <div class="text-[10px] font-bold tracking-[0.2em] uppercase text-emerald-300/90">INTERACTIVE FIELD GUIDE · 新手与进阶教学</div>
-                <h3 class="font-bold text-[#f6ebd4] text-sm sm:text-base font-serif-title mt-0.5">新手导引：基础 4 关 + 进阶 3 关</h3>
-                <p class="text-xs text-[#b9cdc5] mt-0.5">基础篇快速上手操控、胜利、核心技能、天赋与 r/K 属性；进阶篇零重叠演练习得防线、互利共生与 9 人多回合协同残局</p>
+                <p class="text-xs text-[#b9cdc5] mt-0.5">基础篇快速上手操控、胜利、核心技能、天赋与属性；进阶篇演练习得防线、共生与残局研判</p>
               </div>
               <div class="flex items-center gap-2 shrink-0">
                 <button id="btn-start-tutorial" type="button" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white font-bold text-xs sm:text-sm shadow-md transition">
@@ -171,7 +170,7 @@
                 <span class="text-amber-300 font-semibold mr-1">进阶篇：</span>
                 <button type="button" data-tut-start="4" class="px-2.5 py-1 rounded-lg bg-white/8 hover:bg-white/15 text-[#f3e4c3] border border-amber-400/30 transition">一 · 习得与蜕变</button>
                 <button type="button" data-tut-start="5" class="px-2.5 py-1 rounded-lg bg-white/8 hover:bg-white/15 text-[#f3e4c3] border border-amber-400/30 transition">二 · 共生与似然</button>
-                <button type="button" data-tut-start="6" class="px-2.5 py-1 rounded-lg bg-white/8 hover:bg-white/15 text-[#f3e4c3] border border-amber-400/30 transition">三 · 9人多回合残局</button>
+                <button type="button" data-tut-start="6" class="px-2.5 py-1 rounded-lg bg-white/8 hover:bg-white/15 text-[#f3e4c3] border border-amber-400/30 transition">三 · 残局研判</button>
               </div>
             </div>
           </div>
@@ -596,7 +595,7 @@
         <div id="rtab-env" class="rule-tab-panel hidden space-y-4">
           <div class="rule-section">
             <h4 class="rule-section-title">1. 开局随机属性（4 组互斥属性对 · 全员随机获得 2 项）</h4>
-            <p class="text-[#d6e0dc] mb-3">开局时，<strong>所有角色（包括食肉与食草动物）</strong>都会从以下 4 组互斥属性对中随机抽选 2 组、每组各获得 1 项属性。「食肉/食草」属于阵营身份，不再占用属性位。基础属性开局仅自己可见，灭绝或游戏结束时公开。</p>
+            <p class="text-[#d6e0dc] mb-3">开局时，<strong>所有角色</strong>都会从以下 4 组互斥属性对中随机抽选 2 组、每组各获得 1 项属性。基础属性开局仅自己可见，灭绝或游戏结束时公开。</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="rule-card">
                 <div class="rule-card-title">耐热 vs 耐寒 <span class="rule-tag">温度适应</span></div>
@@ -636,9 +635,9 @@
             <h4 class="rule-section-title">3. 十七项地质事件与每 3 回合随机瘟疫</h4>
             <p class="text-[#c9d8d2] mb-3">每回合随机触发 1 项地质事件（节肢动物免疫全部地质伤害；苔藓免疫除西伯利亚火山外的全部地质伤害）。此外，每逢第 3、6、9… 回合还会爆发一次随机瘟疫（随机命中植物 / 无脊椎 / 脊椎 / 寄生虫之一，目标群体 -1 血，被子植物双倍，蕨类植物免疫）。</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="rule-card"><div class="rule-card-title">早三叠世生物复苏事件 <span class="rule-tag">增益 · 新增</span></div><p>大灭绝后快速复苏：拥有「r策略」+1.5 血；拥有「K策略」血量不变；不具备该组属性的角色 +0.5 血。</p></div>
-              <div class="rule-card"><div class="rule-card-title">大奥陶纪生物辐射事件 <span class="rule-tag">增益 · 新增</span></div><p>生态位精细分化：拥有「K策略」+1.5 血；拥有「r策略」血量不变；不具备该组属性的角色 +0.5 血。</p></div>
-              <div class="rule-card"><div class="rule-card-title">石炭纪雨林崩溃事件 <span class="rule-tag">灾害 · 新增</span></div><p>气候干旱化、沼泽萎缩：拥有「喜干」不扣血；不具备喜干/喜湿 -1 血；拥有「喜湿」-1.5 血。</p></div>
+              <div class="rule-card"><div class="rule-card-title">早三叠世生物复苏事件 <span class="rule-tag">增益</span></div><p>大灭绝后快速复苏：拥有「r策略」+1.5 血；拥有「K策略」血量不变；不具备该组属性的角色 +0.5 血。</p></div>
+              <div class="rule-card"><div class="rule-card-title">大奥陶纪生物辐射事件 <span class="rule-tag">增益</span></div><p>生态位精细分化：拥有「K策略」+1.5 血；拥有「r策略」血量不变；不具备该组属性的角色 +0.5 血。</p></div>
+              <div class="rule-card"><div class="rule-card-title">石炭纪雨林崩溃事件 <span class="rule-tag">灾害</span></div><p>气候干旱化、沼泽萎缩：拥有「喜干」不扣血；不具备喜干/喜湿 -1 血；拥有「喜湿」-1.5 血。</p></div>
               <div class="rule-card"><div class="rule-card-title">卡尼期洪积事件 <span class="rule-tag">灾害</span></div><p>持续百万年的暴雨：拥有「喜湿」或裸子植物不扣血；无相关属性 -1 血；拥有「喜干」-1.5 血。</p></div>
               <div class="rule-card"><div class="rule-card-title">休伦冰河期 <span class="rule-tag">灾害</span></div><p>全球冰封降温：拥有「耐寒」或裸子植物不扣血；无相关属性 -1 血；拥有「耐热」-1.5 血。</p></div>
               <div class="rule-card"><div class="rule-card-title">古新世始新世极热事件 <span class="rule-tag">灾害</span></div><p>全球剧烈升温：拥有「耐热」不扣血；无相关属性 -1 血；拥有「耐寒」-1.5 血。</p></div>
@@ -881,7 +880,7 @@
 
   </div>
   <!-- BUNDLE_JS_START -->
-  <script defer src="/js/app.bundle.js?v=cfe6f2d1"></script>
+  <script defer src="/js/app.bundle.js?v=f2a18a33"></script>
   <!-- BUNDLE_JS_END -->
 </body>
 </html>
