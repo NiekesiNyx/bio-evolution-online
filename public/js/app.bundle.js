@@ -2048,19 +2048,20 @@ function detectWebpSupport() {
   return _webpSupportPromise;
 }
 
-function decodeImageUrl(url) {
+function decodeImageUrl(url, fetchPriority = "auto") {
   if (!url || _decodedPortraitCache.has(url)) return Promise.resolve();
   return new Promise(resolve => {
     const img = new Image();
     img.decoding = "async";
-    img.src = url;
+    img.fetchPriority = fetchPriority;
     _decodedPortraitCache.set(url, img);
-    if (typeof img.decode === "function") {
-      img.decode().then(resolve, resolve);
-    } else {
+    const canDecode = typeof img.decode === "function";
+    if (!canDecode) {
       img.onload = resolve;
       img.onerror = resolve;
     }
+    img.src = url;
+    if (canDecode) img.decode().then(resolve, resolve);
   });
 }
 
@@ -2758,6 +2759,7 @@ function trigger23ActionFx(g, act) {
   }
   const dx = to.x - from.x;
   const dy = to.y - from.y;
+  const arcColor = act.meta?.arcTone === "violet" ? colors.parasite : color;
   const distance = Math.max(1, Math.hypot(dx, dy));
   const height = Math.min(135, Math.max(27, distance * .32), (from.y + to.y) * .46 + 4);
   const control = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 - height };
@@ -2771,7 +2773,7 @@ function trigger23ActionFx(g, act) {
       return `${i ? "L" : "M"}${point.x - dy / distance * offset} ${point.y + dx / distance * offset}`;
     }).join(" ");
     return `<path class="fx-trail" d="${wave}" stroke="${side === 1 ? color : strandLight[type]}" stroke-width="1.9"/>`;
-  }).join("") : `<path class="fx-trail" d="${path}" stroke="${color}" stroke-width="2.8"/>`;
+  }).join("") : `<path class="fx-trail" d="${path}" stroke="${arcColor}" stroke-width="2.8"/>`;
 
   addStageGraphic(svg, `
     <path class="fx-trail" d="M${from.x} ${from.y + 14} L${to.x} ${to.y + 14}" stroke="#030b0eaa" stroke-width="7" filter="url(#fx-glow)"/>
@@ -2780,7 +2782,7 @@ function trigger23ActionFx(g, act) {
       ${strands}
     </g>`, 740);
   const travel = Math.min(310, 138 + distance * .28);
-  TableFX.bolt(from, control, to, color, travel);
+  TableFX.bolt(from, control, to, arcColor, travel);
   TableFX.later(strike, travel);
 }
 
@@ -3280,6 +3282,7 @@ function showView(name) {
     currentView = name;
   }
   document.body.classList.toggle("is-game-view", name === "game");
+  document.getElementById("btn-header-campaign")?.classList.toggle("hidden", name !== "lobby");
   if (name !== "game" && document.body.classList.contains("force-landscape")) {
     document.body.classList.remove("force-landscape");
     const lbtn = document.getElementById("btn-landscape");
@@ -3786,8 +3789,8 @@ function renderGame() {
   }
 
   const ecoAlerts = [];
-  if (g.carnivoreCollapseRound !== null) ecoAlerts.push(`食肉崩溃R${g.carnivoreCollapseRound}`);
-  if (g.herbivoreCollapseRound !== null) ecoAlerts.push(`食草崩溃R${g.herbivoreCollapseRound}`);
+  if (g.carnivoreCollapseRound != null) ecoAlerts.push(`食肉崩溃R${g.carnivoreCollapseRound}`);
+  if (g.herbivoreCollapseRound != null) ecoAlerts.push(`食草崩溃R${g.herbivoreCollapseRound}`);
   document.getElementById("env-eco").textContent = ecoAlerts.length ? ecoAlerts.join(" · ") : "食物链完整";
   document.getElementById("env-eco-desc").textContent = g.plantProsperityDisabled ? "生态繁荣：失效" : `生态繁荣：${g.prosperityMinStreak}/3`;
 
@@ -3883,8 +3886,11 @@ function renderControlsAndModal(g) {
   // 同步顶部导航栏“XXX行动中”状态文字
   const headerTurnBadge = document.getElementById("header-turn-badge");
   const curActive = g.activePid !== null ? g.players[g.activePid] : null;
+  const voting = g.phase === "endgame_vote";
   if (headerTurnBadge) {
-    if (prompt) {
+    if (voting) {
+      headerTurnBadge.textContent = "残局投票";
+    } else if (prompt) {
       headerTurnBadge.textContent = "轮到你行动";
     } else if (g.waitingForName) {
       headerTurnBadge.textContent = `${g.waitingForName} 行动中`;
@@ -3949,11 +3955,13 @@ function renderControlsAndModal(g) {
           : "px-4 py-2 rounded-xl border border-white/20 bg-white/5 hover:bg-white/15 text-[#e8dec9] text-sm font-medium transition");
       b.addEventListener("click", async () => {
         Sound.play("click");
+        const code = roomCode;
         const siblings = [...mActions.querySelectorAll("button")];
         siblings.forEach(btn => { btn.disabled = true; });
         try {
-          const data = await apiPost(`/api/rooms/${roomCode}/respond`, { token: myToken, promptId: prompt.id, value: opt.value });
-          modalOverlay.classList.add("hidden");
+          const data = await apiPost(`/api/rooms/${code}/respond`, { token: myToken, promptId: prompt.id, value: opt.value });
+          if (roomCode !== code) return;
+          if (state?.game?.myPrompt?.id === prompt.id) modalOverlay.classList.add("hidden");
           if (data && data.snapshot) onStateSnapshot(data.snapshot);
         } catch (e) {
           showToast(e.message);
@@ -3963,6 +3971,7 @@ function renderControlsAndModal(g) {
       mActions.appendChild(b);
     });
     modalOverlay.classList.remove("hidden");
+    if (voting) mActions.querySelector("button")?.focus({ preventScroll: true });
     return;
   }
 
@@ -4080,6 +4089,12 @@ function renderControlsAndModal(g) {
   }
 
   const activeP = g.activePid !== null ? g.players[g.activePid] : null;
+  if (voting) {
+    titleEl.textContent = "等待其他在线玩家投票";
+    leftEl.textContent = "残局投票";
+    box.textContent = "";
+    return;
+  }
   if (g.waitingForName) {
     titleEl.textContent = `正在等待【${g.waitingForName}】做出决策...`;
     leftEl.textContent = "等待真人玩家";
@@ -4428,7 +4443,8 @@ function renderIslandBoard(g, hpDeltas = {}, deferPlague = false) {
     card.toggleAttribute("data-benefit", p.alive && g.currentEraBuffs.includes(p.species));
     card.toggleAttribute("data-critical", p.alive && p.hp <= 1.5);
     card.toggleAttribute("data-infected", hasPlague);
-    const content = JSON.stringify([title, identity, p.isSelf, p.hp, p.alive, p.deathRound, details, statuses, takeover]);
+    const cardSubtitle = state.code === "CAMPAIGN" ? p.taxonomicGroup : p.name;
+    const content = JSON.stringify([title, cardSubtitle, identity, p.isSelf, p.hp, p.alive, p.deathRound, details, statuses, takeover]);
     const delta = hpDeltas[p.pid] || 0;
     card.dataset.species = p.species;
     if (card.contentStamp !== content) {
@@ -4489,7 +4505,7 @@ function renderIslandBoard(g, hpDeltas = {}, deferPlague = false) {
       parts.auraSlot.innerHTML = auraHtml;
       parts.fossilSlot.innerHTML = p.alive ? "" : `<span class="fossil-stamp" aria-hidden="true">R${p.deathRound} 灭绝</span>`;
       parts.seat.textContent = `#${p.pid + 1}`;
-      parts.nickname.textContent = p.name;
+      parts.nickname.textContent = cardSubtitle;
       parts.identity.textContent = identity;
       parts.identity.toggleAttribute("data-self", Boolean(p.isSelf));
       parts.identity.toggleAttribute("data-takeover", Boolean(p.aiTakeover));
@@ -4591,7 +4607,7 @@ function renderGameOver() {
     </figure>`).join("");
   document.getElementById("gameover-title").textContent = winners.length
     ? `获胜者：${winners.map(w => `${w.name}(${w.species})`).join("、")}`
-    : "所有物种均已灭绝";
+    : g.winType === "超时平局" ? "本局以平局结束" : "所有物种均已灭绝";
   document.getElementById("gameover-subtitle").textContent = `共历经 ${g.roundNum} 个地质回合`;
 
   const tbody = document.getElementById("gameover-table-body");

@@ -112,13 +112,32 @@
     } catch (e) {}
   }
 
-  const FISH_ART = "/expansions/story-campaign/fish-sprite.webp";
+  const { art } = global.CAMBRIAN_LEVEL_1;
+  const sceneArt = {
+    birth: art.birth,
+    predators: art.predators,
+    ambush: art.predators,
+    turbidity: art.turbidity,
+    fossil: art.fossil
+  };
+  const NOTOCHORD_ICON = `
+    <svg class="sc-notochord-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M2 13c4-1 7-8 13-8 3 0 5 2 7 5-2 4-5 8-10 8-4 0-7-2-10-5Z" fill="#173932" stroke="#243f37" stroke-width="1.5"/>
+      <path d="m9 9 3 3-2 3m3-7 3 3-2 4m3-7 2 2-1 3" fill="none" stroke="#9bbba0" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M5 13c4-1 8-1 14-3" fill="none" stroke="#ffe09a" stroke-width="2" stroke-linecap="round"/>
+    </svg>`;
+  const SPINE_ICON = '<span aria-hidden="true">🦴</span>';
+
+  function warmArt(url) {
+    if (global.navigator?.connection?.saveData || typeof decodeImageUrl !== "function") return;
+    return decodeImageUrl(url, "low");
+  }
 
   function buildFishArt(withVertebrae = false) {
     const spine = withVertebrae
       ? '<span class="sc-vertebrae"></span>'
       : '<span class="sc-notochord-glow"></span>';
-    return `<img src="${FISH_ART}" alt="" width="1000" height="189">${spine}`;
+    return `<img src="${art.fish}" alt="" width="680" height="129" decoding="async">${spine}`;
   }
 
   function buildSceneHtml(scene) {
@@ -127,7 +146,7 @@
       : "";
     return `
       <div class="sc-cinema-canvas-wrap sc-scene-${scene}" aria-hidden="true">
-        <div class="sc-scene-art"></div>
+        <img class="sc-scene-art" src="${sceneArt[scene] || art.habitat}" alt="" decoding="async">
         ${fish}
       </div>`;
   }
@@ -191,20 +210,28 @@
       if (this.game.logs.length > 100) this.game.logs.shift();
     },
 
-    _emitAction(actorPid, targetPid, kind, symbol, label, animType = null, sfx = null) {
+    _emitAction(actorPid, targetPid, kind, symbol, label, animType = null, meta = null, sfx = null) {
       if (!this.game) return;
-      this.game.actionAnims.push({
+      this.game.lastAction = {
         id: this.actionSeq++,
         actorPid,
         targetPid,
         kind,
         symbol,
         label,
-        animType,
-        sfx,
+        animType: animType || symbol,
+        sfx: sfx || animType || null,
+        meta,
         ts: Date.now()
-      });
-      if (this.game.actionAnims.length > 24) this.game.actionAnims.shift();
+      };
+    },
+
+    _emitPredation(actorPid, targetPid, label, kind = "attack") {
+      this._emitAction(actorPid, targetPid, kind, "sword", label, null, { arcTone: "violet" }, "predation");
+    },
+
+    _emitCompetition(actorPid, targetPid, label, r1, r2) {
+      this._emitAction(actorPid, targetPid, "compete", "dice", label, "competition", { r1, r2 });
     },
 
     _emitBanner(kind, title, subtitle, affectedText) {
@@ -223,6 +250,14 @@
     _registerPortraits() {
       if (typeof SPECIES_ART_URL !== "undefined" && global.CAMBRIAN_PORTRAITS) {
         Object.assign(SPECIES_ART_URL, global.CAMBRIAN_PORTRAITS);
+      }
+    },
+
+    async _warmPortraits() {
+      const game = this.game;
+      const urls = Object.values(global.CAMBRIAN_PORTRAITS);
+      for (let i = 0; i < urls.length && this.active && this.game === game; i += 3) {
+        await Promise.all(urls.slice(i, i + 3).map(warmArt));
       }
     },
 
@@ -278,15 +313,15 @@
         currentEventDesc: "海洋生命爆发式演化；菌藻血量无穷大，不可灭绝",
         envBanner: null,
         prosperityMinStreak: 0,
-        prosperityDisabled: true,
-        herbCollapseRound: null,
-        carnCollapseRound: null,
+        plantProsperityDisabled: true,
+        herbivoreCollapseRound: null,
+        carnivoreCollapseRound: null,
         winType: null,
         winnerIds: [],
         waitingForName: null,
         players,
         logs: [],
-        actionAnims: [],
+        lastAction: null,
         myPrompt: null
       };
     },
@@ -294,6 +329,8 @@
     _pushState(resetBoardTrackers = false) {
       if (!this.active || !this.game) return;
       if (resetBoardTrackers) {
+        this.game.lastAction = null;
+        if (typeof TableFX !== "undefined") TableFX.reset();
         if (typeof lastStateRev !== "undefined") lastStateRev = 0;
         if (typeof lastRenderedLogId !== "undefined") lastRenderedLogId = 0;
         if (typeof lastActionAnimId !== "undefined") lastActionAnimId = 0;
@@ -375,28 +412,29 @@
 
         // 3. 在玩家卡片内与天赋/属性并列渲染「进化特征」
         if (p.isSelf && card._parts.attrs) {
+          const upgraded = this.runState.notochordUpgraded;
+          const traitName = upgraded ? "原始脊椎" : "脊索";
           let row = card.querySelector(".sc-card-trait-row");
           if (!row) {
             row = document.createElement("div");
             row.className = "sc-card-trait-row";
             card._parts.attrs.insertAdjacentElement("afterend", row);
           }
-          const traitName = this.runState.notochordUpgraded ? "原始脊椎" : "脊索";
-          const urgentCls = this.awaitingNotochordClick ? " sc-trait-urgent" : "";
-          row.innerHTML = `
-            <span class="sc-card-trait-label">进化特征</span>
-            <button type="button" class="sc-card-trait-pill${urgentCls}" data-sc-trait="notochord">
-              <span>${this.runState.notochordUpgraded ? "🦴" : "⚡"}</span>
-              <span>${traitName}</span>
-            </button>
-          `;
-          const pill = row.querySelector("[data-sc-trait]");
-          if (pill) {
-            pill.onclick = (e) => {
+          if (row.dataset.trait !== traitName) {
+            row.dataset.trait = traitName;
+            row.innerHTML = `
+              <span class="sc-card-trait-label">进化特征</span>
+              <button type="button" class="sc-card-trait-pill" data-sc-trait="notochord">
+                ${upgraded ? SPINE_ICON : NOTOCHORD_ICON}
+                <span>${traitName}</span>
+              </button>
+            `;
+            row.querySelector("[data-sc-trait]").onclick = (e) => {
               e.stopPropagation();
               this._onTraitIconClicked();
             };
           }
+          row.querySelector("[data-sc-trait]").classList.toggle("sc-trait-urgent", this.awaitingNotochordClick);
         }
       }
     },
@@ -416,7 +454,7 @@
             </div>
             <div class="sc-bar-right">
               <button type="button" id="sc-bar-trait-btn" class="sc-trait-chip" title="查看进化特征">
-                <span id="sc-bar-trait-icon">⚡</span>
+                <span id="sc-bar-trait-icon" data-upgraded="false">${NOTOCHORD_ICON}</span>
                 <span id="sc-bar-trait-text">进化特征：脊索</span>
               </button>
               <button type="button" id="sc-bar-ledger-btn" class="px-2 py-0.5 rounded-md bg-amber-950/80 hover:bg-amber-900 text-amber-200 border border-amber-400/40 text-[10px] font-semibold transition">📜 演化日志</button>
@@ -488,7 +526,10 @@
       const traitTxt = document.getElementById("sc-bar-trait-text");
       if (traitBtn && traitTxt) {
         const upgraded = this.runState.notochordUpgraded;
-        if (traitIcon) traitIcon.textContent = upgraded ? "🦴" : "⚡";
+        if (traitIcon && traitIcon.dataset.upgraded !== String(upgraded)) {
+          traitIcon.dataset.upgraded = String(upgraded);
+          traitIcon.innerHTML = upgraded ? SPINE_ICON : NOTOCHORD_ICON;
+        }
         if (this.awaitingNotochordClick) {
           traitTxt.textContent = "点击启动：脊索闪避！";
         } else if (upgraded) {
@@ -521,6 +562,19 @@
       const stage = overlay.querySelector(".sc-cinema-stage");
       stage?.setAttribute("tabindex", "-1");
       stage?.focus({ preventScroll: true });
+      const image = stage?.querySelector(".sc-scene-art");
+      if (image) {
+        const reveal = () => {
+          if (image.naturalWidth) image.classList.add("sc-art-ready");
+        };
+        if (typeof image.decode === "function") {
+          image.decode().then(reveal, reveal);
+        } else if (image.complete) {
+          reveal();
+        } else {
+          image.addEventListener("load", reveal, { once: true });
+        }
+      }
       requestAnimationFrame(() => overlay.classList.add("sc-visible"));
     },
 
@@ -614,6 +668,7 @@
       this.pendingResolver = null;
       this._hideCinema();
       this._setHint("");
+      document.querySelectorAll(".sc-card-trait-row").forEach(row => row.remove());
       document.getElementById("sc-campaign-bar")?.classList.add("hidden");
       document.getElementById("sc-turbidity-backdrop")?.classList.add("hidden");
       document.getElementById("sc-notochord-cta")?.classList.add("hidden");
@@ -650,7 +705,7 @@
       const unlockHtml = s.traitUnlock
         ? `<div class="mt-3 flex justify-center">
              <div class="sc-trait-unlock-card">
-               <span class="text-lg">⚡</span>
+               ${NOTOCHORD_ICON}
                <div class="text-left">
                  <div class="text-xs font-extrabold text-amber-200">获得进化特征 · ${escapeHtml(s.traitUnlock.name)}</div>
                  <div class="text-[11px] text-amber-100/80">${escapeHtml(s.traitUnlock.subtitle)}</div>
@@ -676,6 +731,14 @@
         </div>
       `);
 
+      const next = slides[idx + 1];
+      if (next) {
+        warmArt(sceneArt[next.scene] || art.habitat);
+        if (next.traitUnlock) warmArt(art.fish);
+      } else {
+        this._warmPortraits();
+      }
+
       document.getElementById("sc-intro-skip").onclick = () => {
         safeSound("click");
         this._beginMatch();
@@ -693,46 +756,51 @@
       this._addLog("绿藻、红藻与蓝细菌血量为无穷大（∞），永远无法被灭绝。", "info");
       this._emitBanner("era", "寒武纪 · 澄江浅海", "进化特征【脊索】已载入", "目标：存活满 10 个回合");
       this._pushState(true);
+      warmArt(art.predators);
+      warmArt(art.fossil);
       this._runRound(1);
     },
 
     // ========================================================================
     // 回合主状态机
     // ========================================================================
-    async _runRound(roundNum) {
+    async _runRound(roundNum, retryTurbidity = false) {
       if (!this.active) return;
-      this.game.roundNum = roundNum;
-      this.game.myPrompt = null;
-      this._addLog(`=== 第 ${roundNum} 回合开始 ===`, "round");
-
-      // 结算玩家延迟繁殖回血（下回合最开始生效）
       const me = this.game.players[this.level.playerPid];
-      if (this.runState.playerReproPendingRound === roundNum && me.alive) {
-        me.hp = clampHp(me.hp + 2);
-        this.runState.playerReproPendingRound = -1;
-        this._addLog(`你(昆明鱼) 繁殖生效，血量 +2 → ${fmtHp(me.hp)}`, "heal");
-        this._emitAction(me.pid, me.pid, "heal", "egg", "繁殖生效 +2", null, "reproduce");
-      }
+      if (!retryTurbidity) {
+        this.game.roundNum = roundNum;
+        this.game.myPrompt = null;
+        this._addLog(`=== 第 ${roundNum} 回合开始 ===`, "round");
 
-      // 结算食肉动物繁殖回血
-      for (const pid of [1, 2]) {
-        const carn = this.game.players[pid];
-        if (this.runState.carnReproPending[pid] === roundNum && carn.alive) {
-          carn.hp = clampHp(carn.hp + 2);
-          delete this.runState.carnReproPending[pid];
-          this._addLog(`${carn.name} 繁殖生效，血量 +2 → ${fmtHp(carn.hp)}`, "heal");
+        // 结算玩家延迟繁殖回血（下回合最开始生效）
+        if (this.runState.playerReproPendingRound === roundNum && me.alive) {
+          me.hp = clampHp(me.hp + 2);
+          this.runState.playerReproPendingRound = -1;
+          this._addLog(`你(昆明鱼) 繁殖生效，血量 +2 → ${fmtHp(me.hp)}`, "heal");
+          this._emitAction(me.pid, me.pid, "heal", "cross", "繁殖生效 +2", "reproduce");
         }
+
+        // 结算食肉动物繁殖回血
+        for (const pid of [1, 2]) {
+          const carn = this.game.players[pid];
+          if (this.runState.carnReproPending[pid] === roundNum && carn.alive) {
+            carn.hp = clampHp(carn.hp + 2);
+            delete this.runState.carnReproPending[pid];
+            this._addLog(`${carn.name} 繁殖生效，血量 +2 → ${fmtHp(carn.hp)}`, "heal");
+          }
+        }
+
+
+
+        // 三叶虫寒武纪每回合 +1
+        const trilo = this.game.players[4];
+        if (trilo.alive) {
+          trilo.hp = clampHp(trilo.hp + 1);
+        }
+
+        this._healFacultativePair();
+        this._pushState(false);
       }
-
-
-
-      // 三叶虫寒武纪每回合 +1
-      const trilo = this.game.players[4];
-      if (trilo.alive) {
-        trilo.hp = clampHp(trilo.hp + 1);
-      }
-
-      this._pushState(false);
 
       // 第 4 回合：突发海底浊流事件！
       if (roundNum === 4) {
@@ -749,6 +817,10 @@
       // 顺位 2：食肉动物（奇虾 pid:1、全齿虫 pid:2）
       const aliveAfterCarns = await this._runCarnivoresTurn(roundNum);
       if (!aliveAfterCarns || !this.active) return;
+      if (!me.alive) {
+        this._showFailureScreen(this.level.copy.deathReasons.freePlay, false);
+        return;
+      }
 
       // 顺位 3：食草邻居（太阳女神螺 pid:3、三叶虫 pid:4）
       const aliveAfterHerbs = await this._runHerbNeighborsTurn(roundNum);
@@ -766,6 +838,8 @@
 
       // 回合末特殊演出与结算（留足视觉消化时间再弹框）
       if (roundNum === 3) {
+        warmArt(art.turbidity);
+        warmArt(art.fish);
         await this._sleep(1600);
         if (!this.active) return;
         await this._showNarrativeModal(this.level.copy.r3CrisisWarning);
@@ -799,7 +873,7 @@
         this.game.activePid = 0;
         this.game.waitingForName = para.name;
         this._addLog(this.level.copy.parasiteLockOn, "dmg");
-        this._emitAction(0, me.pid, "attack", "parasite", "宿主转换：锁定昆明鱼！", null, "host_switch");
+        this._emitAction(0, me.pid, "special", "parasite", "宿主转换：锁定昆明鱼！", null, null, "host_switch");
         this._pushState(false);
         if (typeof showToast === "function") showToast("原始寄生蠕虫已转换宿主寄生到你身上！");
         await this._sleep(1400);
@@ -823,12 +897,12 @@
       if (host.isSelf && host.hp <= 0.5) {
         para.hp = clampHp(para.hp + 0.5);
         this._addLog(`${para.name} 在你濒危的体内缓慢汲取（血量维持 ${fmtHp(host.hp)}）`, "dmg");
-        this._emitAction(0, host.pid, "attack", "parasite", "持续寄生", null, "parasite_feed");
+        this._emitAction(0, host.pid, "attack", "parasite", "持续寄生", null, null, "parasite_feed");
       } else {
         para.hp = clampHp(para.hp + 0.5);
         host.hp = clampHp(host.hp - 0.5);
         this._addLog(`${para.name} 吸取宿主 ${host.name} 营养（自身 +0.5，${host.name} -0.5 → ${fmtHp(host.hp)}）`, host.isSelf ? "dmg" : "info");
-        this._emitAction(0, host.pid, "attack", "parasite", "寄生汲取 -0.5", null, "parasite_feed");
+        this._emitAction(0, host.pid, "attack", "parasite", "寄生汲取 -0.5", null, null, "parasite_feed");
         this._checkNpcWithdraw(host);
       }
       this._pushState(false);
@@ -864,7 +938,7 @@
         trilo.hp = clampHp(trilo.hp - 1);
         omni.hp = clampHp(omni.hp + 1);
         this._addLog(`全齿虫 捕食 三叶虫（三叶虫 -1 → ${fmtHp(trilo.hp)}，全齿虫 +1 → ${fmtHp(omni.hp)}）`, "dmg");
-        this._emitAction(2, 4, "attack", "claw", "捕食 -1", null, "prey");
+        this._emitPredation(2, 4, "捕食 -1");
         this._pushState(false);
         await this._sleep(1150);
         return true;
@@ -878,12 +952,12 @@
         await this._sleep(1150);
 
         anoma.stealthAmbushTargetId = null;
+        this._breakFacultative(anoma, me);
         me.hp = clampHp(me.hp - 4);
         anoma.hp = clampHp(anoma.hp + 2);
         this.runState.r2NoRepro = true;
         this._addLog(`⚠ 奇虾【潜行伏击】暴起命中 你(昆明鱼)！无硬壳保护，血量 -4 → ${fmtHp(me.hp)}！`, "dmg");
-        this._emitAction(1, me.pid, "attack", "ambush", "潜行伏击 -4！", "ambush", "stealth_ambush");
-        this._shakeBoard();
+        this._emitAction(1, me.pid, "attack", "sword", "潜行伏击 -4！", "stealth_ambush");
         this._pushState(false);
         await this._sleep(1750);
 
@@ -891,6 +965,7 @@
         if (me.hp <= 0) {
           me.alive = false;
           me.deathRound = 2;
+          this._loseFacultativePartner(me);
           this._pushState(false);
           const reason = this.runState.r1DidCompete
             ? this.level.copy.deathReasons.r2Trap
@@ -918,11 +993,11 @@
         if (helc.hasShell) {
           helc.hasShell = false;
           this._addLog(`🛡 ${this.level.copy.r2ShellNote}`, "info");
-          this._emitAction(2, 3, "shield", "shell", "贝壳格挡！", null, "shell");
+          this._emitAction(3, 3, "buff", "shield", "贝壳格挡！", null, null, "shell_block");
         } else {
           helc.hp = clampHp(helc.hp - 1);
           omni.hp = clampHp(omni.hp + 1);
-          this._emitAction(2, 3, "attack", "claw", "捕食 -1", null, "prey");
+          this._emitPredation(2, 3, "捕食 -1");
         }
         this._pushState(false);
         await this._sleep(1300);
@@ -939,7 +1014,7 @@
           trilo.hp = clampHp(trilo.hp - 1);
           anoma.hp = clampHp(anoma.hp + 1);
           this._addLog(`奇虾 转向捕食 三叶虫（三叶虫 -1 → ${fmtHp(trilo.hp)}）`, "dmg");
-          this._emitAction(1, 4, "attack", "claw", "捕食 -1", null, "prey");
+          this._emitPredation(1, 4, "捕食 -1");
           this._checkNpcWithdraw(trilo);
         }
         this._pushState(false);
@@ -953,7 +1028,7 @@
           helc.hp = clampHp(helc.hp - 1);
           omni.hp = clampHp(omni.hp + 1);
           this._addLog(`全齿虫 捕食 太阳女神螺（太阳女神螺 -1 → ${fmtHp(helc.hp)}）`, "dmg");
-          this._emitAction(2, 3, "attack", "claw", "捕食 -1", null, "prey");
+          this._emitPredation(2, 3, "捕食 -1");
           this._checkNpcWithdraw(helc);
         }
         this._pushState(false);
@@ -971,7 +1046,7 @@
           await this._sleep(1100);
           this.runState.carnReproPending[carn.pid] = 5;
           this._addLog(`${carn.name} 遭浊流重创，选择【繁殖】休整（本回合不再捕食，下回合 +2）`, "heal");
-          this._emitAction(carn.pid, carn.pid, "heal", "egg", "繁殖休整", null, "reproduce");
+          this._emitAction(carn.pid, carn.pid, "heal", "cross", "繁殖休整", "reproduce");
           this._pushState(false);
           await this._sleep(1150);
         }
@@ -1009,7 +1084,7 @@
         if (carn.hp <= 2) {
           this.runState.carnReproPending[carn.pid] = roundNum + 1;
           this._addLog(`${carn.name} 血量偏低，选择【繁殖】休整。`, "heal");
-          this._emitAction(carn.pid, carn.pid, "heal", "egg", "繁殖", null, "reproduce");
+          this._emitAction(carn.pid, carn.pid, "heal", "cross", "繁殖", "reproduce");
           this._pushState(false);
           await this._sleep(1100);
           continue;
@@ -1031,12 +1106,12 @@
           if (target.pid === 3 && target.hasShell) {
             target.hasShell = false;
             this._addLog(`${carn.name} 捕食 太阳女神螺，被贝壳格挡！`, "info");
-            this._emitAction(carn.pid, target.pid, "shield", "shell", "贝壳格挡", null, "shell");
+            this._emitAction(target.pid, target.pid, "buff", "shield", "贝壳格挡", null, null, "shell_block");
           } else {
             target.hp = clampHp(target.hp - 1);
             carn.hp = clampHp(carn.hp + 1);
             this._addLog(`${carn.name} 捕食 ${target.name}（${target.name} -1 → ${fmtHp(target.hp)}）`, "dmg");
-            this._emitAction(carn.pid, target.pid, "attack", "claw", "捕食 -1", null, "prey");
+            this._emitPredation(carn.pid, target.pid, "捕食 -1");
             this._checkNpcWithdraw(target);
           }
           this._pushState(false);
@@ -1049,18 +1124,23 @@
     // ---------- 食肉动物捕食玩家结算（无临时技能弹窗，节奏清晰留白） ----------
     async _resolvePredationOnPlayer(carn, dmg, isAmbush) {
       const me = this.game.players[this.level.playerPid];
+      this._breakFacultative(carn, me);
       me.hp = clampHp(me.hp - dmg);
       carn.hp = clampHp(carn.hp + (isAmbush ? 2 : 1));
       const note = isAmbush ? "（脊索摆尾缓冲了部分冲击）" : "";
       this._addLog(`${carn.name} ${isAmbush ? "【潜行伏击】命中" : "捕食"} 你(昆明鱼)，血量 -${fmtHp(dmg)} → ${fmtHp(me.hp)}${note}`, "dmg");
-      this._emitAction(carn.pid, me.pid, "attack", isAmbush ? "ambush" : "claw", `${isAmbush ? "伏击" : "捕食"} -${fmtHp(dmg)}`, isAmbush ? "ambush" : null, isAmbush ? "stealth_ambush" : "prey");
-      if (isAmbush) this._shakeBoard();
+      if (isAmbush) {
+        this._emitAction(carn.pid, me.pid, "attack", "sword", `潜行伏击 -${fmtHp(dmg)}`, "stealth_ambush");
+      } else {
+        this._emitPredation(carn.pid, me.pid, `捕食 -${fmtHp(dmg)}`);
+      }
       this._pushState(false);
       await this._sleep(1500);
 
       if (me.hp <= 0) {
         me.alive = false;
         me.deathRound = this.game.roundNum;
+        this._loseFacultativePartner(me);
         this._pushState(false);
         await this._sleep(1100);
         this._showFailureScreen(this.level.copy.deathReasons.freePlay, false);
@@ -1090,13 +1170,14 @@
           me.hp = clampHp(me.hp - 1.5);
           helc.hp = clampHp(helc.hp - 0.5);
           this._addLog(`🎲 太阳女神螺 为争夺微藻区向 你(昆明鱼) 发动【种间竞争】！对方凭硬壳占优（你 -1.5 → ${fmtHp(me.hp)}，太阳女神螺 -0.5）`, "dmg");
-          this._emitAction(3, me.pid, "attack", "dice", "种间竞争 -1.5", null, "compete");
+          this._emitCompetition(3, me.pid, "种间竞争 -1.5", 5, 2);
           this._pushState(false);
           await this._sleep(1450);
 
           if (me.hp <= 0) {
             me.alive = false;
             me.deathRound = 3;
+            this._loseFacultativePartner(me);
             this._pushState(false);
             this._showFailureScreen(this.level.copy.deathReasons.r3Competition, false);
             return false;
@@ -1106,7 +1187,7 @@
           helc.hp = clampHp(helc.hp + 1);
           if (roundNum === 1 || roundNum >= 4) helc.hasShell = true;
           this._addLog(`太阳女神螺 刮食 绿藻（血量 +1 → ${fmtHp(helc.hp)}${helc.hasShell ? "，并制造了贝壳" : ""}）`, "heal");
-          this._emitAction(3, 6, "heal", "leaf", "摄食菌藻 +1", null, "prey");
+          this._emitPredation(3, 6, "摄食菌藻 +1", "heal");
           this._pushState(false);
           await this._sleep(1050);
 
@@ -1117,7 +1198,8 @@
             me.hp = clampHp(me.hp - dmg);
             helc.hp = clampHp(helc.hp - selfDmg);
             this._addLog(`🎲 太阳女神螺 向 你(昆明鱼) 发起【种间竞争】！你 -${fmtHp(dmg)} → ${fmtHp(me.hp)}，太阳女神螺 -${fmtHp(selfDmg)}`, "dmg");
-            this._emitAction(3, me.pid, "attack", "dice", `种间竞争 -${fmtHp(dmg)}`, null, "compete");
+            const roll = dmg === 1.5 ? [5, 2] : [3, 3];
+            this._emitCompetition(3, me.pid, `种间竞争 -${fmtHp(dmg)}`, ...roll);
             this._pushState(false);
             await this._sleep(1250);
           }
@@ -1132,7 +1214,7 @@
         await this._sleep(1050);
         trilo.hp = clampHp(trilo.hp + 1);
         this._addLog(`三叶虫 摄食 蓝细菌（血量 +1 → ${fmtHp(trilo.hp)}）`, "heal");
-        this._emitAction(4, 8, "heal", "leaf", "摄食菌藻 +1", null, "prey");
+        this._emitPredation(4, 8, "摄食菌藻 +1", "heal");
         this._pushState(false);
         await this._sleep(1050);
 
@@ -1142,7 +1224,7 @@
           me.hp = clampHp(me.hp - dmg);
           trilo.hp = clampHp(trilo.hp - 1.0);
           this._addLog(`🎲 三叶虫 向 你(昆明鱼) 发起【种间竞争】！双方僵持各 -1 血（你 → ${fmtHp(me.hp)}）`, "dmg");
-          this._emitAction(4, me.pid, "attack", "dice", "种间竞争 -1", null, "compete");
+          this._emitCompetition(4, me.pid, "种间竞争 -1", 3, 3);
           this._pushState(false);
           await this._sleep(1250);
         }
@@ -1165,12 +1247,20 @@
       safeSound("event");
 
       this.game.currentEvent = "海底浊流";
-      this.game.currentEventDesc = "泥沙流冲击游泳生物（-2）；硬壳/外骨骼生物幸免；无甲脊索动物面临致命冲击！";
-      this._emitBanner("event", "突发灾变 · 海底浊流", "泥沙滚滚倾泻而下", "奇虾/全齿虫 -2 · 贝壳/外骨骼幸免");
+      this.game.currentEventDesc = "奇虾和全齿虫各失去 3 点生命；贝壳护住太阳女神螺，三叶虫靠底栖习性与外骨骼避险。";
+      this._emitBanner("event", "突发灾变 · 海底浊流", "泥沙滚滚倾泻而下", "奇虾、全齿虫各 −3 血 · 太阳女神螺、三叶虫幸免");
 
-      if (anoma.alive) anoma.hp = clampHp(anoma.hp - 2);
-      if (omni.alive) omni.hp = clampHp(omni.hp - 2);
-      this._addLog("🌊 突发【海底浊流】！太阳女神螺（硬壳）与三叶虫（外骨骼）硬扛幸免；奇虾与全齿虫被泥流重创（-2 血）！", "dmg");
+      for (const predator of [anoma, omni]) {
+        if (!predator.alive) continue;
+        predator.hp = clampHp(predator.hp - 3);
+        this._checkNpcWithdraw(predator);
+      }
+      this._addLog("🌊 海底浊流卷翻加拿大奇虾，并将全齿虫冲撞到岩脊上，各 −3 血。太阳女神螺缩入贝壳，三叶虫伏在海床凹处、靠外骨骼挡住砂砾，均未受伤。", "dmg");
+      if (!me.alive) {
+        this._pushState(false);
+        this._showFailureScreen(this.level.copy.deathReasons.freePlay, false);
+        return false;
+      }
       this._pushState(false);
       await this._sleep(1850);
 
@@ -1184,6 +1274,7 @@
         me.hp = 0;
         me.alive = false;
         me.deathRound = 4;
+        this._loseFacultativePartner(me);
         this._shakeBoard();
         safeSound("extinct");
         this._pushState(false);
@@ -1217,8 +1308,8 @@
       // 播放脊索高速摆尾闪避动画
       await this._playNotochordDashFx();
       document.getElementById("sc-turbidity-backdrop")?.classList.add("hidden");
-      this._addLog("⚡ 你点亮【脊索】驱动肌节高速摆尾，成功冲出海底浊流，毫发无伤！", "heal");
-      this._emitAction(me.pid, me.pid, "heal", "shield", "脊索高速闪避！", null, "migrate");
+      this._addLog("你点亮【脊索】驱动肌节高速摆尾，成功冲出海底浊流，毫发无伤！", "heal");
+      this._emitAction(me.pid, me.pid, "heal", "shield", "脊索高速闪避！", "migrate");
       this._pushState(false);
 
       await this._showNarrativeModal(this.level.copy.r4AfterDodge);
@@ -1229,6 +1320,12 @@
       return new Promise(resolve => {
         const intro = this.level.copy.r4TurbidityIntro;
         const choices = this.level.copy.r4Choices;
+        const encounters = intro.encounters.map(({ species, result, body }) => `
+          <li class="sc-turbidity-encounter">
+            <div><strong>${escapeHtml(species)}</strong><span>${escapeHtml(result)}</span></div>
+            <p>${escapeHtml(body)}</p>
+          </li>
+        `).join("");
         const btnsHtml = choices.map(c => `
           <button type="button" class="sc-choice-btn" data-sc-choice="${c.key}">
             <span class="sc-choice-key">${c.key}</span>
@@ -1245,6 +1342,8 @@
             <div class="text-[11px] font-bold tracking-[0.14em] uppercase text-amber-300">${escapeHtml(intro.kicker)}</div>
             <h2 class="text-lg sm:text-xl font-bold text-[#fff3d6] font-serif-title mt-1">${escapeHtml(intro.title)}</h2>
             <p class="mt-2 text-xs sm:text-sm text-[#e6dec9] leading-relaxed whitespace-pre-line">${escapeHtml(intro.body)}</p>
+            <ul class="sc-turbidity-encounters" aria-label="浊流中的物种遭遇">${encounters}</ul>
+            <p class="mt-3 text-sm text-[#fff3d6] leading-relaxed whitespace-pre-line">${escapeHtml(intro.choiceLead)}</p>
             <div class="mt-4 flex flex-col gap-2.5">${btnsHtml}</div>
           </div>
         `);
@@ -1272,7 +1371,7 @@
             <p class="text-xs text-[#e6dec9] mt-1.5 leading-relaxed whitespace-pre-line">${escapeHtml(info.body)}</p>
             <div class="mt-3 flex justify-center">
               <button type="button" id="sc-cta-notochord-btn" class="sc-trait-chip sc-trait-urgent px-5 py-2 text-xs sm:text-sm">
-                <span>⚡</span><span>${escapeHtml(info.btnLabel)}</span>
+                ${NOTOCHORD_ICON}<span>${escapeHtml(info.btnLabel)}</span>
               </button>
             </div>
           `;
@@ -1326,7 +1425,7 @@
           title: `第 ${roundNum} 回合 · 昆明鱼（开局抉择）`,
           options: [
             { value: "reproduce", label: "繁殖 (+2血/下回合)", color: "emerald", tip: "放弃本回合其他主动操作，下回合最开始时血量 +2（冷却 2 回合）。" },
-            { value: "skip", label: "进入主动操作", color: "default", tip: "不繁殖，进入本回合主动操作（捕食菌藻、种间竞争、互利共生等）。" }
+            { value: "skip", label: "进入主动操作", color: "default", tip: "不繁殖，进入本回合主动操作（捕食菌藻、种间竞争、兼性互利共生等）。" }
           ]
         });
         if (!this.active) return;
@@ -1336,7 +1435,7 @@
           this.runState.playerReproCooldownUntil = roundNum + 2;
           if (roundNum === 1) this.runState.r1DidHealOrRepro = true;
           this._addLog(`你(昆明鱼) 选择了【繁殖】，下回合开始时血量 +2。`, "heal");
-          this._emitAction(me.pid, me.pid, "heal", "egg", "繁殖 (下回合+2)", null, "reproduce");
+          this._emitAction(me.pid, me.pid, "heal", "cross", "繁殖 (下回合+2)", "reproduce");
           this.game.myPrompt = null;
           this._pushState(false);
           await this._sleep(1100);
@@ -1344,13 +1443,14 @@
         }
       }
 
-      // 阶段 B：最多 3 次主动操作（仅保留 捕食 / 种间竞争 / 互利共生 / 结束回合）
+      // 阶段 B：最多 3 次主动操作（仅保留 捕食 / 种间竞争 / 兼性互利共生 / 结束回合）
       while (this.active && me.alive && this.runState.playerActionsLeft > 0) {
         const algaeIds = [6, 7, 8];
         const herbNeighbors = [3, 4].filter(id => this.game.players[id].alive);
-        const symTargets = roundNum >= 5
-          ? [3, 4].filter(id => this.game.players[id].alive && me.facultativePartnerId == null && me.obligatePartnerId == null)
-          : [3, 4];
+        const symTargets = me.facultativePartnerId == null && me.obligatePartnerId == null
+          ? this.game.players.filter(target => target.alive && target !== me && target.role !== "寄生虫"
+            && target.facultativePartnerId == null && target.obligatePartnerId == null).map(target => target.pid)
+          : [];
 
         const options = [
           {
@@ -1373,12 +1473,12 @@
           },
           {
             type: "symbiosis_facultative",
-            label: "互利共生",
-            tip: "尝试与同海域动物建立兼性互利共生（每回合各 +0.5 血；菌藻不可签专性共生）。",
+            label: "兼性互利共生",
+            tip: "需对方同意。每回合开始双方各 +0.5 血；一方退场时另一方 -2 血；互攻即解除。共生期间不能光合作用或寄生特化。",
             color: "purple",
             needsTarget: true,
             validTargets: symTargets,
-            enabled: symTargets.length > 0 && me.facultativePartnerId == null && !this.runState.playerActedTypes.has("symbiosis")
+            enabled: symTargets.length > 0
           },
           {
             type: "end_turn",
@@ -1414,7 +1514,7 @@
           if (roundNum === 1) this.runState.r1DidHealOrRepro = true;
           if (roundNum === 2) this.runState.r2AteAlgae = true;
           this._addLog(`你(昆明鱼) 捕食 ${target.name}（血量 +1 → ${fmtHp(me.hp)}；${target.name} 血量仍为 ∞）`, "heal");
-          this._emitAction(me.pid, target.pid, "heal", "leaf", "摄食菌藻 +1", null, "prey");
+          this._emitPredation(me.pid, target.pid, "摄食菌藻 +1", "heal");
           this._pushState(false);
           await this._sleep(420);
         } else if (actType === "compete") {
@@ -1439,39 +1539,39 @@
               target.hp = clampHp(target.hp - 0.5);
               this._addLog(`🎲 种间竞争落败（${myRoll} vs ${oppRoll}）：你 -1.5 → ${fmtHp(me.hp)}，${target.name} -0.5 → ${fmtHp(target.hp)}`, "dmg");
             }
-            this._emitAction(me.pid, target.pid, "attack", "dice", `种间竞争 ${myRoll}:${oppRoll}`, null, "compete");
+            this._emitCompetition(me.pid, target.pid, `种间竞争 ${myRoll}:${oppRoll}`, myRoll, oppRoll);
             this._checkNpcWithdraw(target);
             this._pushState(false);
             await this._sleep(1100);
             if (me.hp <= 0) {
               me.alive = false;
               me.deathRound = roundNum;
+              this._loseFacultativePartner(me);
               this._pushState(false);
               this._showFailureScreen(this.level.copy.deathReasons.freePlay, false);
               return;
             }
           }
         } else if (actType === "symbiosis_facultative") {
-          this.runState.playerActedTypes.add("symbiosis");
+          if (!symTargets.includes(targetId)) continue;
           this.runState.playerActionsLeft -= 1;
           const target = this.game.players[targetId];
-          const refuseMsg = target
-            ? `【${target.name}】警惕地拒绝了你的互利共生提议：寒武纪浅海的竞争极为残酷，食草动物绝不会轻易结盟。`
-            : this.level.copy.earlySymbiosisRefuse;
-          if (typeof showToast === "function") showToast(refuseMsg);
-          this._addLog(refuseMsg, "info");
+          // 剧情设定：食草动物始终拒绝；无穷血量的菌藻也不符合本体 AI 的受伤门槛。
+          const herbCount = this.game.players.filter(p => p.alive && p.role === "食草动物").length;
+          if (target.role === "食肉动物" && me.hp > 2 && herbCount > 2) {
+            me.facultativePartnerId = target.pid;
+            target.facultativePartnerId = me.pid;
+            const label = `${me.name} 与 ${target.name} 达成【兼性互利共生】`;
+            this._addLog(label, "heal");
+            this._emitAction(me.pid, target.pid, "symbiosis", "bond", label, null, null, "symbiosis_facultative");
+          } else {
+            const refusal = target.role === "食草动物" ? this.level.copy.earlySymbiosisRefuse
+              : `【${target.name}】拒绝了你的兼性互利共生邀请。`;
+            if (typeof showToast === "function") showToast(refusal);
+            this._addLog(refusal, "info");
+          }
           this._pushState(false);
           await this._sleep(900);
-        }
-      }
-
-      // 兼性互利共生回合末回血
-      if (me.alive && me.facultativePartnerId != null) {
-        const partner = this.game.players[me.facultativePartnerId];
-        if (partner && partner.alive) {
-          me.hp = clampHp(me.hp + 0.5);
-          partner.hp = clampHp(partner.hp + 0.5);
-          this._addLog(`🤝 兼性互利共生生效：你与 ${partner.name} 各 +0.5 血`, "heal");
         }
       }
 
@@ -1503,10 +1603,42 @@
       if (t && t.alive && t.hp >= me.hp) {
         t.hp = clampHp(t.hp - 1);
         this._addLog(`你发动【似然竞争】，${t.name} 血量 -1 → ${fmtHp(t.hp)}`, "dmg");
-        this._emitAction(me.pid, t.pid, "attack", "wave", "似然竞争 -1", null, "apparent");
+        this._emitAction(me.pid, t.pid, "attack", "sword", "似然竞争 -1", null, null, "apparent_competition");
         this._checkNpcWithdraw(t);
         this._pushState(false);
         await this._sleep(450);
+      }
+    },
+
+    _healFacultativePair() {
+      const me = this.game.players[this.level.playerPid];
+      const partner = this.game.players[me.facultativePartnerId];
+      if (!me.alive || !partner?.alive) return;
+      me.hp = clampHp(me.hp + 0.5);
+      partner.hp = clampHp(partner.hp + 0.5);
+      this._addLog(`🤝 兼性互利共生生效：${me.name}与${partner.name}各 +0.5 血`, "heal");
+    },
+
+    _breakFacultative(a, b) {
+      if (a.facultativePartnerId !== b.pid) return;
+      a.facultativePartnerId = null;
+      b.facultativePartnerId = null;
+      this._addLog(`💔 ${a.name}攻击${b.name}，兼性互利共生解除。`, "warn");
+    },
+
+    _loseFacultativePartner(p) {
+      const partner = this.game.players[p.facultativePartnerId];
+      p.facultativePartnerId = null;
+      if (!partner?.alive) return;
+      partner.facultativePartnerId = null;
+      partner.hp = clampHp(partner.hp - 2);
+      this._addLog(`${p.name}退场，兼性互利共生伙伴${partner.name} −2 血。`, "dmg");
+      if (partner.hp > 0) return;
+      if (partner.isSelf) {
+        partner.alive = false;
+        partner.deathRound = this.game.roundNum;
+      } else {
+        this._markNpcWithdraw(partner, "失去兼性互利共生伙伴");
       }
     },
 
@@ -1520,6 +1652,7 @@
       p.hp = 0;
       p.alive = false;
       p.deathRound = this.game.roundNum;
+      this._loseFacultativePartner(p);
       this._addLog(`🌊 ${p.name} ${reason}，被迫撤离了本片浅海。`, "info");
     },
 
@@ -1620,7 +1753,7 @@
           saveLedger(this.ledger);
           this.game = JSON.parse(JSON.stringify(this.r4CheckpointGame));
           this._pushState(true);
-          this._runRound(4);
+          this._runRound(4, true);
         };
       }
     },
@@ -1635,7 +1768,7 @@
         this.ledger.unlocked_traits.push("原始脊椎");
       }
       saveLedger(this.ledger);
-      this._refreshLobbyBadge();
+      this._refreshLobbyChapters();
 
       const me = this.game.players[this.level.playerPid];
       me.traits = [{ id: "primitive_spine", name: "原始脊椎", desc: "由脊索进化升级而来，将继承至下一地质年代。" }];
@@ -1656,7 +1789,7 @@
 
           <div class="flex justify-center my-3">
             <div class="sc-trait-unlock-card">
-              <span class="text-base">⚡ ${escapeHtml(v.upgradeFrom)}</span>
+              <span class="sc-trait-upgrade-from">${NOTOCHORD_ICON}${escapeHtml(v.upgradeFrom)}</span>
               <span class="text-amber-300 font-black">➔</span>
               <span class="text-base font-black text-amber-200">🦴 ${escapeHtml(v.upgradeTo)}</span>
             </div>
@@ -1698,20 +1831,42 @@
       const next = decodeGeneCode(codeStr);
       this.ledger = next;
       saveLedger(this.ledger);
-      this._refreshLobbyBadge();
+      this._refreshLobbyChapters();
       return next;
     },
 
-    _refreshLobbyBadge() {
-      const badgeEl = document.getElementById("sc-lobby-status-badge");
-      if (!badgeEl) return;
-      if (this.ledger.cambrian_cleared) {
-        badgeEl.className = "ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-200 border border-amber-400/40";
-        badgeEl.textContent = `已获特征：${this.ledger.unlocked_traits.join(" / ") || "原始脊椎"}`;
-      } else {
-        badgeEl.className = "ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-400/20 text-sky-200 border border-sky-400/40";
-        badgeEl.textContent = "免费试玩 · 第一章";
-      }
+    _refreshLobbyChapters() {
+      const list = document.getElementById("sc-lobby-chapters");
+      if (!list) return;
+
+      // 按地质年代排列。后续章节在这里注册各自的入口与通关状态。
+      const chapters = [
+        {
+          id: "cambrian",
+          title: "寒武纪浅海",
+          detail: "脊索初生",
+          status: this.ledger.cambrian_cleared ? "已通关" : "试玩",
+          start: () => this.startCambrian()
+        }
+      ];
+      list.replaceChildren(...chapters.map(chapter => {
+        const item = document.createElement("li");
+        item.innerHTML = `
+          <button type="button" class="sc-lobby-chapter" id="btn-start-${chapter.id}-story">
+            <span class="sc-lobby-chapter-copy"><strong>${escapeHtml(chapter.title)}</strong><small>${escapeHtml(chapter.detail)}</small></span>
+            <span class="sc-lobby-chapter-status">${escapeHtml(chapter.status)} <span aria-hidden="true">→</span></span>
+          </button>`;
+        const button = item.firstElementChild;
+        button.addEventListener("click", () => {
+          safeSound("click");
+          chapter.start();
+        });
+        return item;
+      }));
+      const opening = document.getElementById("btn-start-cambrian-story");
+      const warmOpening = () => warmArt(art.birth);
+      opening?.addEventListener("pointerenter", warmOpening, { once: true });
+      opening?.addEventListener("focus", warmOpening, { once: true });
     },
 
     openLedgerModal() {
@@ -1719,7 +1874,7 @@
       const l = this.ledger;
       const geneCode = encodeGeneCode(l);
       const traitsHtml = l.unlocked_traits.length
-        ? l.unlocked_traits.map(t => `<span class="sc-card-trait-pill">🦴 ${escapeHtml(t)}</span>`).join(" ")
+        ? l.unlocked_traits.map(t => `<span class="sc-card-trait-pill">${t === "脊索" ? NOTOCHORD_ICON : SPINE_ICON} ${escapeHtml(t)}</span>`).join(" ")
         : `<span class="text-xs text-slate-400">尚未解锁永久继承特征（通关寒武纪可获得【原始脊椎】）</span>`;
 
       const deathMap = {
@@ -1837,7 +1992,7 @@
         }
         this.ledger = defaultLedger();
         saveLedger(this.ledger);
-        this._refreshLobbyBadge();
+        this._refreshLobbyChapters();
         this.openLedgerModal();
         const st = document.getElementById("sc-gene-status");
         if (st) st.textContent = "已清空本地演化档案。";
@@ -1897,56 +2052,26 @@
         }, true);
       }
 
-      // 4. 在大厅注入「单机剧情战役 · 寒武纪」入口横幅
-      const tutBanner = document.querySelector(".lobby-tutorial-banner");
-      if (tutBanner && !document.getElementById("sc-lobby-entry")) {
-        const banner = document.createElement("div");
-        banner.id = "sc-lobby-entry";
-        banner.className = "sc-lobby-banner flex items-center justify-between gap-3 flex-wrap";
-        const clearedBadge = this.ledger.cambrian_cleared
-          ? `<span id="sc-lobby-status-badge" class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-200 border border-amber-400/40">已获特征：${escapeHtml(this.ledger.unlocked_traits.join(" / ") || "原始脊椎")}</span>`
-          : `<span id="sc-lobby-status-badge" class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-400/20 text-sky-200 border border-sky-400/40">免费试玩 · 第一章</span>`;
-        banner.innerHTML = `
-          <div class="relative z-10">
-            <div class="text-[10px] font-bold tracking-[0.2em] uppercase text-sky-300/95">
-              STORY CAMPAIGN · 单机演化剧情扩展包 ${clearedBadge}
-            </div>
-            <h3 class="text-sm sm:text-base font-bold text-[#fbf4e4] font-serif-title mt-0.5">寒武纪 → 第四纪：从昆明鱼到哺乳类的演化史诗</h3>
-            <p class="text-xs text-[#b9d6dc] mt-0.5">第一关【寒武纪浅海】已开放：体验 3cm 昆明鱼、菌藻 ∞ 血、海底浊流抉择与「脊索 → 原始脊椎」蜕变</p>
-          </div>
-          <div class="relative z-10 flex items-center gap-2 shrink-0">
-            <button id="btn-open-evolution-ledger" type="button" class="px-3.5 py-2.5 rounded-xl bg-amber-950/75 hover:bg-amber-900/90 text-amber-200 border border-amber-400/45 font-bold text-xs sm:text-sm transition">
-              📜 演化日志
-            </button>
-            <button id="btn-start-cambrian-story" type="button" class="sc-lobby-btn-primary px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm">
-              开启寒武纪剧情
-            </button>
-          </div>
-        `;
-        tutBanner.insertAdjacentElement("beforebegin", banner);
-        banner.querySelector("#btn-open-evolution-ledger").addEventListener("click", () => {
-          safeSound("click");
-          StoryCampaign.openLedgerModal();
-        });
-        banner.querySelector("#btn-start-cambrian-story").addEventListener("click", () => {
-          safeSound("click");
-          StoryCampaign.startCambrian(false);
-        });
-      }
+      this._refreshLobbyChapters();
+      document.getElementById("btn-open-evolution-ledger")?.addEventListener("click", () => {
+        safeSound("click");
+        this.openLedgerModal();
+      });
 
-      // 5. 在顶栏导航注入快捷按钮
       const headerTut = document.getElementById("btn-header-tutorial");
       if (headerTut && !document.getElementById("btn-header-campaign")) {
         const btn = document.createElement("button");
         btn.id = "btn-header-campaign";
         btn.type = "button";
-        btn.className = "text-xs px-3 py-1.5 rounded-lg border border-sky-400/50 bg-sky-950/75 hover:bg-sky-900/85 text-sky-200 font-semibold transition";
-        btn.textContent = "剧情战役";
+        btn.className = "text-xs px-3 py-1.5 rounded-lg border border-[#c9a66b]/45 bg-[#c9a66b]/15 hover:bg-[#c9a66b]/25 text-[#f5e3be] font-semibold transition";
+        btn.textContent = "单机游玩";
         btn.addEventListener("click", () => {
-          safeSound("click");
-          StoryCampaign.startCambrian(false);
+          const title = document.getElementById("sc-lobby-title");
+          title?.scrollIntoView({ block: "start" });
+          title?.focus({ preventScroll: true });
         });
         headerTut.insertAdjacentElement("beforebegin", btn);
+        btn.classList.toggle("hidden", document.getElementById("view-lobby")?.classList.contains("hidden"));
       }
     }
   };

@@ -6,7 +6,7 @@
   <title>竞生岛</title>
   <!-- BUNDLE_CSS_START -->
   <link rel="preload" as="image" href="/assets/island_bg.webp" type="image/webp" />
-  <link rel="stylesheet" href="/css/app.bundle.css?v=8f9ae0c3" />
+  <link rel="stylesheet" href="/css/app.bundle.css?v=cc520f10" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <!-- BUNDLE_CSS_END -->
 </head>
@@ -100,46 +100,65 @@
           <div class="cover-copy relative z-10 w-full">
             <div class="cover-kicker">NATURAL HISTORY ISLAND ECOSYSTEM</div>
             <h2 class="text-3xl sm:text-4xl font-bold tracking-wider text-[#fbf4e4] font-serif-title drop-shadow">竞生岛</h2>
-            <p class="text-xs sm:text-sm text-[#ddd2bc] mt-1.5">1 – 9 人联机桌游 · 求生、捕食、共存 · AI 自动补位</p>
+            <p class="text-xs sm:text-sm text-[#ddd2bc] mt-1.5">单机演化剧情 · 1–9 人联机桌游</p>
           </div>
         </div>
 
         <div class="lobby-form">
-          <div class="mb-5">
-            <label for="input-nickname" class="block text-sm font-semibold text-[#e6dac3] mb-1.5">探险者昵称</label>
-            <input id="input-nickname" type="text" maxlength="12" placeholder="输入昵称（例如：达尔文）" class="w-full px-3.5 py-2.5 text-sm bg-[#0c1311] text-[#f5ebd6] border border-[#c9a66b]/35 rounded-xl focus:outline-none focus:border-[#e6c27a]" />
-          </div>
+          <div class="lobby-play-modes">
+            <section id="sc-lobby-entry" class="sc-lobby-banner" aria-labelledby="sc-lobby-title">
+              <div class="sc-lobby-cover">
+                <h3 id="sc-lobby-title" tabindex="-1"><span>单机游玩</span>生命演化史</h3>
+                <p>从寒武纪到第四纪 · 从早期脊椎动物到人类始祖</p>
+              </div>
+              <div class="sc-lobby-chapter-panel">
+                <div class="sc-lobby-chapter-heading">
+                  <h4>剧情章节</h4>
+                  <button id="btn-open-evolution-ledger" type="button" class="sc-lobby-ledger">演化日志</button>
+                </div>
+                <ol id="sc-lobby-chapters" class="sc-lobby-chapters" aria-label="按地质年代排列的剧情章节"></ol>
+              </div>
+            </section>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-            <div class="lobby-choice p-4 rounded-xl bg-[#182623] border border-[#c9a66b]/35 flex flex-col justify-between gap-3">
-              <div>
-                <h3 class="font-bold text-[#f6ebd4] text-sm mb-1 font-serif-title">创建新岛屿</h3>
-                <p class="text-xs text-[#b5c2bd]">生成 6 位房间号和邀请链接，1 人也可直接开局对战 8 AI。</p>
-                <div class="mt-3 flex items-center justify-between text-xs text-[#d6ccb8]">
-                  <span>AI 行动节奏</span>
-                  <select id="opt-ai-speed" class="border border-[#c9a66b]/35 rounded-lg px-2 py-1 bg-[#0d1513] text-[#f5ebd6]">
-                    <option value="1200">紧凑 (1.2秒/步)</option>
-                    <option value="1400" selected>标准 (1.4秒/步)</option>
-                    <option value="1800">从容 (1.8秒/步)</option>
-                    <option value="2400">慢速 (2.4秒/步)</option>
-                  </select>
+            <section class="lobby-online" aria-labelledby="lobby-online-title">
+              <h3 id="lobby-online-title" class="font-serif-title">联机游玩</h3>
+              <div class="mb-4">
+                <label for="input-nickname" class="block text-sm font-semibold text-[#e6dac3] mb-1.5">探险者昵称</label>
+                <input id="input-nickname" type="text" maxlength="12" placeholder="输入昵称（例如：达尔文）" class="w-full px-3.5 py-2.5 text-sm bg-[#0c1311] text-[#f5ebd6] border border-[#c9a66b]/35 rounded-xl focus:outline-none focus:border-[#e6c27a]" />
+              </div>
+
+              <div class="grid gap-3">
+                <div class="lobby-choice p-4 rounded-xl bg-[#182623] border border-[#c9a66b]/35 flex flex-col justify-between gap-3">
+                  <div>
+                    <h3 class="font-bold text-[#f6ebd4] text-sm mb-1 font-serif-title">创建新岛屿</h3>
+                    <p class="text-xs text-[#b5c2bd]">生成 6 位房间号和邀请链接，1 人也可直接开局对战 8 AI。</p>
+                    <div class="mt-3 flex items-center justify-between text-xs text-[#d6ccb8]">
+                      <span>AI 行动节奏</span>
+                      <select id="opt-ai-speed" class="border border-[#c9a66b]/35 rounded-lg px-2 py-1 bg-[#0d1513] text-[#f5ebd6]">
+                        <option value="1200">紧凑 (1.2秒/步)</option>
+                        <option value="1400" selected>标准 (1.4秒/步)</option>
+                        <option value="1800">从容 (1.8秒/步)</option>
+                        <option value="2400">慢速 (2.4秒/步)</option>
+                      </select>
+                    </div>
+                  </div>
+                  <button id="btn-create-room" type="button" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#b89252] to-[#967035] hover:from-[#cca460] hover:to-[#a88040] text-[#0f1614] font-bold text-sm shadow-md transition">
+                    创建房间
+                  </button>
+                </div>
+
+                <div class="lobby-choice p-4 rounded-xl bg-[#111917] border border-white/10 flex flex-col justify-between gap-3">
+                  <div>
+                    <h3 class="font-bold text-[#f6ebd4] text-sm mb-1 font-serif-title">输入房间号加入</h3>
+                    <p class="text-xs text-[#9fb0aa]">向房主要取 6 位房间号，或直接打开好友发来的邀请链接。</p>
+                    <input id="input-room-code" type="text" maxlength="8" placeholder="输入房间号（如 A7K3P9）" class="mt-3 w-full px-3 py-2 text-sm font-mono uppercase bg-[#0a100e] text-[#f5ebd6] border border-[#c9a66b]/30 rounded-lg focus:outline-none focus:border-[#e6c27a]" />
+                  </div>
+                  <button id="btn-join-room" type="button" class="w-full py-3.5 rounded-xl bg-white/10 hover:bg-white/15 text-[#f5ebd6] border border-[#c9a66b]/35 font-semibold text-sm transition">
+                    加入房间
+                  </button>
                 </div>
               </div>
-              <button id="btn-create-room" type="button" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#b89252] to-[#967035] hover:from-[#cca460] hover:to-[#a88040] text-[#0f1614] font-bold text-sm shadow-md transition">
-                创建房间
-              </button>
-            </div>
-
-            <div class="lobby-choice p-4 rounded-xl bg-[#111917] border border-white/10 flex flex-col justify-between gap-3">
-              <div>
-                <h3 class="font-bold text-[#f6ebd4] text-sm mb-1 font-serif-title">输入房间号加入</h3>
-                <p class="text-xs text-[#9fb0aa]">向房主要取 6 位房间号，或直接打开好友发来的邀请链接。</p>
-                <input id="input-room-code" type="text" maxlength="8" placeholder="输入房间号（如 A7K3P9）" class="mt-3 w-full px-3 py-2 text-sm font-mono uppercase bg-[#0a100e] text-[#f5ebd6] border border-[#c9a66b]/30 rounded-lg focus:outline-none focus:border-[#e6c27a]" />
-              </div>
-              <button id="btn-join-room" type="button" class="w-full py-3.5 rounded-xl bg-white/10 hover:bg-white/15 text-[#f5ebd6] border border-[#c9a66b]/35 font-semibold text-sm transition">
-                加入房间
-              </button>
-            </div>
+            </section>
           </div>
 
           <!-- 新手导引入口（基础 + 进阶双模块） -->
@@ -522,7 +541,7 @@
   </div>
 
   <!-- 服务器推送模态框 -->
-  <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-desc" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-[#15201e] rounded-2xl border border-[#c9a66b]/55 shadow-2xl max-w-md w-full p-5 sm:p-6">
       <div class="flex items-center justify-between gap-2 mb-2">
         <h3 id="modal-title" class="text-base font-bold text-[#f7eedb] font-serif-title">提示</h3>
@@ -880,7 +899,7 @@
 
   </div>
   <!-- BUNDLE_JS_START -->
-  <script defer src="/js/app.bundle.js?v=5b3efa28"></script>
+  <script defer src="/js/app.bundle.js?v=1c1d7a44"></script>
   <!-- BUNDLE_JS_END -->
   <!-- EXPANSION_STORY_CAMPAIGN_START -->
   <link rel="stylesheet" href="/expansions/story-campaign/campaign.css" />

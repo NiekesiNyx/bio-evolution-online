@@ -601,6 +601,7 @@ function trigger23ActionFx(g, act) {
   }
   const dx = to.x - from.x;
   const dy = to.y - from.y;
+  const arcColor = act.meta?.arcTone === "violet" ? colors.parasite : color;
   const distance = Math.max(1, Math.hypot(dx, dy));
   const height = Math.min(135, Math.max(27, distance * .32), (from.y + to.y) * .46 + 4);
   const control = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 - height };
@@ -614,7 +615,7 @@ function trigger23ActionFx(g, act) {
       return `${i ? "L" : "M"}${point.x - dy / distance * offset} ${point.y + dx / distance * offset}`;
     }).join(" ");
     return `<path class="fx-trail" d="${wave}" stroke="${side === 1 ? color : strandLight[type]}" stroke-width="1.9"/>`;
-  }).join("") : `<path class="fx-trail" d="${path}" stroke="${color}" stroke-width="2.8"/>`;
+  }).join("") : `<path class="fx-trail" d="${path}" stroke="${arcColor}" stroke-width="2.8"/>`;
 
   addStageGraphic(svg, `
     <path class="fx-trail" d="M${from.x} ${from.y + 14} L${to.x} ${to.y + 14}" stroke="#030b0eaa" stroke-width="7" filter="url(#fx-glow)"/>
@@ -623,7 +624,7 @@ function trigger23ActionFx(g, act) {
       ${strands}
     </g>`, 740);
   const travel = Math.min(310, 138 + distance * .28);
-  TableFX.bolt(from, control, to, color, travel);
+  TableFX.bolt(from, control, to, arcColor, travel);
   TableFX.later(strike, travel);
 }
 

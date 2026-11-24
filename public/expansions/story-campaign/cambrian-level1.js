@@ -6,18 +6,20 @@
 (function (global) {
   "use strict";
 
-  const ART_PATH = "/expansions/story-campaign/";
+  function artUrl(filename) {
+    return `/expansions/story-campaign/${filename}?v=2`;
+  }
 
   const CAMBRIAN_PORTRAITS = {
-    "昆明鱼": ART_PATH + "portrait-myllokunmingia.webp",
-    "奇虾": ART_PATH + "portrait-anomalocaris.webp",
-    "全齿虫": ART_PATH + "portrait-omnidens.webp",
-    "太阳女神螺": ART_PATH + "portrait-helcionella.webp",
-    "三叶虫": ART_PATH + "portrait-trilobite.webp",
-    "原始寄生蠕虫": ART_PATH + "portrait-tubeworm.webp",
-    "绿藻": ART_PATH + "portrait-green-algae.webp",
-    "红藻": ART_PATH + "portrait-red-algae.webp",
-    "蓝细菌": ART_PATH + "portrait-cyanobacteria.webp"
+    "昆明鱼": artUrl("portrait-myllokunmingia.webp"),
+    "奇虾": artUrl("portrait-anomalocaris.webp"),
+    "全齿虫": artUrl("portrait-omnidens.webp"),
+    "太阳女神螺": artUrl("portrait-helcionella.webp"),
+    "三叶虫": artUrl("portrait-trilobite.webp"),
+    "原始寄生蠕虫": artUrl("portrait-tubeworm.webp"),
+    "绿藻": artUrl("portrait-green-algae.webp"),
+    "红藻": artUrl("portrait-red-algae.webp"),
+    "蓝细菌": artUrl("portrait-cyanobacteria.webp")
   };
 
   const CAMBRIAN_LEVEL_1 = {
@@ -28,42 +30,50 @@
     maxRounds: 10,
     playerPid: 5,
     infinityHpValue: 999,
+    art: {
+      birth: artUrl("scene-birth.webp"),
+      predators: artUrl("scene-predators.webp"),
+      habitat: artUrl("scene-habitat.webp"),
+      turbidity: artUrl("scene-turbidity.webp"),
+      fossil: artUrl("scene-fossil.webp"),
+      fish: artUrl("fish-sprite.webp")
+    },
 
     // 9 角色初始配置（与本体固定行动顺位一致：寄生虫 → 食肉 → 食草 → 植物）
     roster: [
       {
         pid: 0, name: "原始寄生蠕虫", species: "原始寄生蠕虫", emoji: "🪱",
-        role: "寄生虫", taxonomicGroup: "寄生虫", hp: 4,
+        role: "寄生虫", taxonomicGroup: "蠕虫", hp: 4,
         talent: "寒武纪早期寄生管虫；本关锁定寄生于非玩家宿主（三叶虫）",
         attributes: ["喜湿", "r策略"], finalHostId: 4
       },
       {
         pid: 1, name: "奇虾", species: "奇虾", emoji: "🦐",
-        role: "食肉动物", taxonomicGroup: "无脊椎动物", hp: 4,
+        role: "食肉动物", taxonomicGroup: "节肢动物", hp: 4,
         talent: "寒武纪海洋霸主；擅长【潜行伏击】，对无硬壳目标具压倒性杀伤",
         attributes: ["耐热", "K策略"]
       },
       {
         pid: 2, name: "全齿虫", species: "全齿虫", emoji: "🐛",
-        role: "食肉动物", taxonomicGroup: "无脊椎动物", hp: 4,
+        role: "食肉动物", taxonomicGroup: "泛节肢动物", hp: 4,
         talent: "巨型泛节肢掠食者；高频主动捕食浅海动物",
         attributes: ["喜湿", "K策略"]
       },
       {
         pid: 3, name: "太阳女神螺", species: "太阳女神螺", emoji: "🐚",
-        role: "食草动物", taxonomicGroup: "无脊椎动物", hp: 4,
+        role: "食草动物", taxonomicGroup: "软体动物", hp: 4,
         talent: "早期软体动物；未受伤时造贝壳抵御一次伤害，硬壳免疫海底浊流",
         attributes: ["喜湿", "r策略"]
       },
       {
         pid: 4, name: "三叶虫", species: "三叶虫", emoji: "🪲",
-        role: "食草动物", taxonomicGroup: "无脊椎动物", hp: 4,
-        talent: "寒武纪繁盛节肢动物；寒武纪每回合 +1，外骨骼免疫海底浊流",
+        role: "食草动物", taxonomicGroup: "节肢动物", hp: 4,
+        talent: "寒武纪繁盛节肢动物；寒武纪每回合 +1，紧贴海床，依靠底栖习性与外骨骼抵御海底浊流",
         attributes: ["耐寒", "r策略"]
       },
       {
-        pid: 5, name: "你 · 昆明鱼", species: "昆明鱼", emoji: "🐟",
-        role: "食草动物", taxonomicGroup: "脊椎动物", hp: 4, isSelf: true,
+        pid: 5, name: "昆明鱼", species: "昆明鱼", emoji: "🐟",
+        role: "食草动物", taxonomicGroup: "早期脊椎动物", hp: 4, isSelf: true,
         talent: "早期脊索动物；体长不足 3cm，无硬壳防御，依靠进化特征【脊索】求生",
         attributes: ["适应高氧", "r策略"],
         traits: [
@@ -76,19 +86,19 @@
       },
       {
         pid: 6, name: "绿藻", species: "绿藻", emoji: "🌿",
-        role: "植物", taxonomicGroup: "植物", hp: 999, isInfiniteHp: true,
+        role: "植物", taxonomicGroup: "真核藻类", hp: 999, isInfiniteHp: true,
         talent: "永恒的海洋初级生产者；血量无穷大，永远无法被灭绝",
         attributes: ["喜湿", "r策略"]
       },
       {
         pid: 7, name: "红藻", species: "红藻", emoji: "🪸",
-        role: "植物", taxonomicGroup: "植物", hp: 999, isInfiniteHp: true,
+        role: "植物", taxonomicGroup: "真核藻类", hp: 999, isInfiniteHp: true,
         talent: "深浅海广布藻类；血量无穷大，永远无法被灭绝",
         attributes: ["耐寒", "r策略"]
       },
       {
         pid: 8, name: "蓝细菌", species: "蓝细菌", emoji: "🦠",
-        role: "植物", taxonomicGroup: "植物", hp: 999, isInfiniteHp: true,
+        role: "植物", taxonomicGroup: "原核藻类", hp: 999, isInfiniteHp: true,
         talent: "存在逾 30 亿年的地球生命基石；血量无穷大，永远无法被灭绝",
         attributes: ["适应高氧", "r策略"]
       }
@@ -113,7 +123,7 @@
       {
         kicker: "进化特征觉醒",
         title: "然而，演化史最终选择了你",
-        body: "你要利用好身上最重要的进化特征——【脊索】，在自然之力和凶猛捕食的连环冲击下，存活满 10 个回合。\n\n请记住：菌藻类植物是世界上最简单却最顽强的生命之一，你永远无法使它们真正灭绝，它们的血量是无穷大（∞）。此外，因实力弱小且生命原始，你无法发动防御、绝地反击与心理战，仅能使用捕食、繁殖、种间竞争、互利共生与似然竞争。",
+        body: "你要利用好身上最重要的进化特征——【脊索】，在自然之力和凶猛捕食的连环冲击下，存活满 10 个回合。\n\n请记住：菌藻类是世界上最简单却最顽强的生命之一，你永远无法使它们真正灭绝，它们的血量是无穷大（∞）。此外，因实力弱小且生命原始，你无法发动防御、绝地反击与心理战，仅能使用捕食、繁殖、种间竞争、兼性互利共生与似然竞争。",
         scene: "notochord_unlock",
         traitUnlock: { name: "脊索", subtitle: "已加入【进化特征】栏（与天赋、属性并列显示）" },
         btnText: "潜入寒武纪浅海"
@@ -125,7 +135,7 @@
       infAlgaeTip: "菌藻类是地球上最简单、却最顽强的生命基石。你永远无法使它们真正灭绝，因此它们的生命值是无穷大（∞）。",
       earlySymbiosisRefuse: "寒武纪浅海的资源争夺极为残酷，其他食草动物绝不会与竞争对手结盟——对方警惕地游开了。",
       parasiteLockOn: "⚠ 【寄生锁定】你的种群持续繁盛（连续保持高血量），吸引了原始寄生蠕虫的注意！它执行宿主转换寄生到了你身上，此后每回合都将吸取你的生机（-0.5 血）！",
-      r1Hint: "第 1 回合（自由选择）：点击「繁殖」或跳过进入主动操作（捕食菌藻 / 种间竞争 / 互利共生）。",
+      r1Hint: "第 1 回合（自由选择）：点击「繁殖」或跳过进入主动操作（捕食菌藻 / 种间竞争 / 兼性互利共生）。",
       r2AmbushHit: {
         scene: "ambush",
         kicker: "第 2 回合 · 奇虾潜行伏击命中！",
@@ -138,13 +148,20 @@
         scene: "crisis",
         kicker: "第 3 回合末 · 演化危机警告",
         title: "你的种群已滑落至崩溃边缘！",
-        body: "经过奇虾的重创与太阳女神螺的竞争挤压，你的血量已岌岌可危。请注意保持自己的血量——如果这支微小而珍贵的脊索血脉在此断绝，地球演化史将发生重大偏差，鱼类、两栖类、哺乳类乃至人类，或许都将永不会出现！",
+        body: "经过奇虾的重创与太阳女神螺的竞争挤压，你的血量已岌岌可危。请注意保持自己的血量——如果这支微小而珍贵的脊索血脉在此断绝，地球的演化史也会由此改写。",
         btnText: "进入第 4 回合"
       },
       r4TurbidityIntro: {
         kicker: "第 4 回合 · 突发自然灾变",
         title: "海底浊流倾泻而下！",
-        body: "风暴掀起了遮天蔽日的海底浊流！太阳女神螺与三叶虫分别凭借硬壳与外骨骼硬扛冲击幸免于难；体型庞大、无硬壳保护的奇虾与全齿虫被泥流卷入重创（-2 血）。\n\n此刻，滚烫浑浊的高密度泥流正向你扑面而来——危急关头，你决定："
+        body: "风暴掀起的泥沙沿海床倾泻而下。你在浊流边缘看见了截然不同的命运：",
+        encounters: [
+          { species: "太阳女神螺", result: "幸免", body: "它贴住岩面，把柔软的身体缩进贝壳下，让裹挟砂砾的泥流从壳面滑过。" },
+          { species: "三叶虫", result: "幸免", body: "它伏在海床的凹处，稳住身体；坚硬的外骨骼挡住了砂砾的擦撞。" },
+          { species: "加拿大奇虾", result: "−3 血", body: "它在水中被急流卷翻，外骨骼挡住了一部分砂砾，但游泳叶和伸出的捕食附肢仍在翻滚中受创。" },
+          { species: "全齿虫", result: "−3 血", body: "它试图抓住海床，却被冲离落脚处，裹在泥沙中撞上岩脊。" }
+        ],
+        choiceLead: "泥流已近在眼前。如果你的支系就此断绝，鱼类、两栖类、爬行类、哺乳类、乃至人类，或许都将不复存在；即使它们依然出现，也不再携带着你的血脉！\n\n危急关头，你决定："
       },
       r4Choices: [
         {

@@ -305,6 +305,7 @@ function showView(name) {
     currentView = name;
   }
   document.body.classList.toggle("is-game-view", name === "game");
+  document.getElementById("btn-header-campaign")?.classList.toggle("hidden", name !== "lobby");
   if (name !== "game" && document.body.classList.contains("force-landscape")) {
     document.body.classList.remove("force-landscape");
     const lbtn = document.getElementById("btn-landscape");

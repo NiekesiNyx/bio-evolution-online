@@ -207,6 +207,7 @@ const server = http.createServer(async (req, res) => {
           room.aiSpeed = Number(body.aiSpeed);
         }
 
+        touchMember(room, body.token);
         if (room.game) room.game.destroy();
         room.status = "playing";
         room.game = new OnlineBioEvolutionGame({
@@ -228,7 +229,7 @@ const server = http.createServer(async (req, res) => {
       if (req.method === "POST" && action === "respond") {
         if (!room || !room.game) return sendJson(res, 404, { ok: false, error: "对局不存在" });
         const body = await readJsonBody(req);
-        if (body.token) touchMember(room, body.token);
+        if (room.members.some(member => member.token === body.token)) touchMember(room, body.token);
         const result = room.game.submitResponse(body.token, body);
         if (result.ok) {
           // 让当前玩家响应后的同步推进微任务完成，在 POST 响应中直接带回最新快照，消除移动端 SSE 缓冲延迟

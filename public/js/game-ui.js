@@ -405,8 +405,8 @@ function renderGame() {
   }
 
   const ecoAlerts = [];
-  if (g.carnivoreCollapseRound !== null) ecoAlerts.push(`食肉崩溃R${g.carnivoreCollapseRound}`);
-  if (g.herbivoreCollapseRound !== null) ecoAlerts.push(`食草崩溃R${g.herbivoreCollapseRound}`);
+  if (g.carnivoreCollapseRound != null) ecoAlerts.push(`食肉崩溃R${g.carnivoreCollapseRound}`);
+  if (g.herbivoreCollapseRound != null) ecoAlerts.push(`食草崩溃R${g.herbivoreCollapseRound}`);
   document.getElementById("env-eco").textContent = ecoAlerts.length ? ecoAlerts.join(" · ") : "食物链完整";
   document.getElementById("env-eco-desc").textContent = g.plantProsperityDisabled ? "生态繁荣：失效" : `生态繁荣：${g.prosperityMinStreak}/3`;
 
@@ -502,8 +502,11 @@ function renderControlsAndModal(g) {
   // 同步顶部导航栏“XXX行动中”状态文字
   const headerTurnBadge = document.getElementById("header-turn-badge");
   const curActive = g.activePid !== null ? g.players[g.activePid] : null;
+  const voting = g.phase === "endgame_vote";
   if (headerTurnBadge) {
-    if (prompt) {
+    if (voting) {
+      headerTurnBadge.textContent = "残局投票";
+    } else if (prompt) {
       headerTurnBadge.textContent = "轮到你行动";
     } else if (g.waitingForName) {
       headerTurnBadge.textContent = `${g.waitingForName} 行动中`;
@@ -568,11 +571,13 @@ function renderControlsAndModal(g) {
           : "px-4 py-2 rounded-xl border border-white/20 bg-white/5 hover:bg-white/15 text-[#e8dec9] text-sm font-medium transition");
       b.addEventListener("click", async () => {
         Sound.play("click");
+        const code = roomCode;
         const siblings = [...mActions.querySelectorAll("button")];
         siblings.forEach(btn => { btn.disabled = true; });
         try {
-          const data = await apiPost(`/api/rooms/${roomCode}/respond`, { token: myToken, promptId: prompt.id, value: opt.value });
-          modalOverlay.classList.add("hidden");
+          const data = await apiPost(`/api/rooms/${code}/respond`, { token: myToken, promptId: prompt.id, value: opt.value });
+          if (roomCode !== code) return;
+          if (state?.game?.myPrompt?.id === prompt.id) modalOverlay.classList.add("hidden");
           if (data && data.snapshot) onStateSnapshot(data.snapshot);
         } catch (e) {
           showToast(e.message);
@@ -582,6 +587,7 @@ function renderControlsAndModal(g) {
       mActions.appendChild(b);
     });
     modalOverlay.classList.remove("hidden");
+    if (voting) mActions.querySelector("button")?.focus({ preventScroll: true });
     return;
   }
 
@@ -699,6 +705,12 @@ function renderControlsAndModal(g) {
   }
 
   const activeP = g.activePid !== null ? g.players[g.activePid] : null;
+  if (voting) {
+    titleEl.textContent = "等待其他在线玩家投票";
+    leftEl.textContent = "残局投票";
+    box.textContent = "";
+    return;
+  }
   if (g.waitingForName) {
     titleEl.textContent = `正在等待【${g.waitingForName}】做出决策...`;
     leftEl.textContent = "等待真人玩家";
@@ -1047,7 +1059,8 @@ function renderIslandBoard(g, hpDeltas = {}, deferPlague = false) {
     card.toggleAttribute("data-benefit", p.alive && g.currentEraBuffs.includes(p.species));
     card.toggleAttribute("data-critical", p.alive && p.hp <= 1.5);
     card.toggleAttribute("data-infected", hasPlague);
-    const content = JSON.stringify([title, identity, p.isSelf, p.hp, p.alive, p.deathRound, details, statuses, takeover]);
+    const cardSubtitle = state.code === "CAMPAIGN" ? p.taxonomicGroup : p.name;
+    const content = JSON.stringify([title, cardSubtitle, identity, p.isSelf, p.hp, p.alive, p.deathRound, details, statuses, takeover]);
     const delta = hpDeltas[p.pid] || 0;
     card.dataset.species = p.species;
     if (card.contentStamp !== content) {
@@ -1108,7 +1121,7 @@ function renderIslandBoard(g, hpDeltas = {}, deferPlague = false) {
       parts.auraSlot.innerHTML = auraHtml;
       parts.fossilSlot.innerHTML = p.alive ? "" : `<span class="fossil-stamp" aria-hidden="true">R${p.deathRound} 灭绝</span>`;
       parts.seat.textContent = `#${p.pid + 1}`;
-      parts.nickname.textContent = p.name;
+      parts.nickname.textContent = cardSubtitle;
       parts.identity.textContent = identity;
       parts.identity.toggleAttribute("data-self", Boolean(p.isSelf));
       parts.identity.toggleAttribute("data-takeover", Boolean(p.aiTakeover));
@@ -1210,7 +1223,7 @@ function renderGameOver() {
     </figure>`).join("");
   document.getElementById("gameover-title").textContent = winners.length
     ? `获胜者：${winners.map(w => `${w.name}(${w.species})`).join("、")}`
-    : "所有物种均已灭绝";
+    : g.winType === "超时平局" ? "本局以平局结束" : "所有物种均已灭绝";
   document.getElementById("gameover-subtitle").textContent = `共历经 ${g.roundNum} 个地质回合`;
 
   const tbody = document.getElementById("gameover-table-body");

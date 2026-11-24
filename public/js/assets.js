@@ -36,19 +36,20 @@ function detectWebpSupport() {
   return _webpSupportPromise;
 }
 
-function decodeImageUrl(url) {
+function decodeImageUrl(url, fetchPriority = "auto") {
   if (!url || _decodedPortraitCache.has(url)) return Promise.resolve();
   return new Promise(resolve => {
     const img = new Image();
     img.decoding = "async";
-    img.src = url;
+    img.fetchPriority = fetchPriority;
     _decodedPortraitCache.set(url, img);
-    if (typeof img.decode === "function") {
-      img.decode().then(resolve, resolve);
-    } else {
+    const canDecode = typeof img.decode === "function";
+    if (!canDecode) {
       img.onload = resolve;
       img.onerror = resolve;
     }
+    img.src = url;
+    if (canDecode) img.decode().then(resolve, resolve);
   });
 }
 

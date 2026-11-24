@@ -34,6 +34,9 @@ const {
 } = require("./constants");
 const { aiMethods } = require("./ai");
 
+const ENDGAME_VOTE_ROUND = 20;
+const ENDGAME_VOTE_MS = 15000;
+
 class OnlineBioEvolutionGame {
   constructor({ humans, aiSpeed = 1400, testFastMode = false, onUpdate, isTokenOnline }) {
     // 正式对局保证 AI 每步操作至少停留 1200ms；真人全灭后统一加速至 1000ms；仅自动化单元测试可传入 testFastMode
@@ -82,6 +85,7 @@ class OnlineBioEvolutionGame {
     this.envBannerSeq = 1;
 
     this.pendingPrompt = null;
+    this.endgameVote = null;
     this.promptSeq = 1;
     this.currentTurnState = null;
 
@@ -196,6 +200,7 @@ class OnlineBioEvolutionGame {
 
   destroy() {
     this.destroyed = true;
+    this.finishEndgameVote(false);
     for (const entry of this._activeTimers) {
       clearTimeout(entry.timer);
       entry.resolve();
@@ -328,6 +333,7 @@ class OnlineBioEvolutionGame {
   }
 
   submitResponse(token, payload) {
+    if (this.endgameVote) return this.submitEndgameVote(token, payload);
     if (!this.pendingPrompt) return { ok: false, error: "当前没有等待中的操作" };
     if (this.pendingPrompt.token !== token) return { ok: false, error: "当前未轮到你操作" };
     if (payload.promptId !== undefined && payload.promptId !== this.pendingPrompt.id) {
@@ -362,6 +368,71 @@ class OnlineBioEvolutionGame {
     }
 
     return { ok: false, error: "未知交互类型" };
+  }
+
+  waitForEndgameVote() {
+    return new Promise(resolve => {
+      const vote = {
+        id: this.promptSeq++,
+        expiresAt: Date.now() + ENDGAME_VOTE_MS,
+        approvals: new Set(),
+        resolve,
+        timer: null,
+        presenceTimer: null
+      };
+      this.endgameVote = vote;
+      this.phase = "endgame_vote";
+      this.activePid = null;
+      this.envBanner = null;
+      this.checkEndgameVote();
+      if (!this.endgameVote) return;
+      vote.timer = setTimeout(() => this.finishEndgameVote(true), vote.expiresAt - Date.now());
+      vote.presenceTimer = setInterval(() => this.checkEndgameVote(), 250);
+      this.addLog("第 20 回合结束，发起残局结束投票。15 秒内未投票视为同意。", "info");
+      this.emit();
+    });
+  }
+
+  checkEndgameVote() {
+    const vote = this.endgameVote;
+    if (!vote) return;
+    const hasPendingVoter = this.players.some(p =>
+      p.isHuman && this.isTokenOnline(p.token) && !vote.approvals.has(p.token)
+    );
+    if (!hasPendingVoter || Date.now() >= vote.expiresAt) this.finishEndgameVote(true);
+  }
+
+  finishEndgameVote(approved) {
+    const vote = this.endgameVote;
+    if (!vote) return;
+    clearTimeout(vote.timer);
+    clearInterval(vote.presenceTimer);
+    this.endgameVote = null;
+    vote.resolve(approved);
+  }
+
+  submitEndgameVote(token, { promptId, value }) {
+    const vote = this.endgameVote;
+    if (promptId !== vote.id || Date.now() >= vote.expiresAt) {
+      this.checkEndgameVote();
+      return { ok: false, error: "投票已过期，请等待对局更新" };
+    }
+    if (!token || !this.players.some(p => p.isHuman && p.token === token) || !this.isTokenOnline(token)) {
+      return { ok: false, error: "仅在线房间玩家可以投票" };
+    }
+    if (typeof value !== "boolean") return { ok: false, error: "非法投票选项" };
+    if (vote.approvals.has(token)) {
+      return value ? { ok: true } : { ok: false, error: "你的投票已提交" };
+    }
+
+    if (!value) {
+      this.finishEndgameVote(false);
+    } else {
+      vote.approvals.add(token);
+      this.checkEndgameVote();
+      if (this.endgameVote) this.emit();
+    }
+    return { ok: true };
   }
 
   computeAvailableActions(p, st) {
@@ -594,6 +665,18 @@ class OnlineBioEvolutionGame {
           actionsLeft: this.currentTurnState ? this.currentTurnState.actionsLeft : null
         };
       }
+    }
+
+    const vote = this.endgameVote;
+    if (vote && viewer?.isHuman && this.isTokenOnline(viewerToken) && !vote.approvals.has(viewerToken)) {
+      myPrompt = {
+        id: vote.id,
+        kind: "modal",
+        title: "现在结束残局？",
+        desc: "第 20 回合已结束。所有在线玩家同意后，本局将结算为超时平局。15 秒内未投票视为同意。任何一票反对都会继续对局。",
+        options: [{ label: "同意结束", value: true, primary: true }, { label: "继续对局", value: false }],
+        expiresAt: vote.expiresAt
+      };
     }
 
     const plants = this.players.filter(isPlant);
@@ -1313,6 +1396,19 @@ class OnlineBioEvolutionGame {
 
     while (!this.destroyed && !this.winType && this.roundNum < 60) {
       await this.runRound();
+      if (!this.destroyed && !this.winType && this.roundNum === ENDGAME_VOTE_ROUND) {
+        const approved = await this.waitForEndgameVote();
+        if (this.destroyed) return;
+        if (approved) {
+          this.winType = "超时平局";
+          this.winnerIds = [];
+          this.addLog("残局结束，结算为超时平局。", "info");
+        } else {
+          this.phase = "round_start";
+          this.addLog("有玩家选择继续对局，残局继续。", "info");
+          this.emit();
+        }
+      }
     }
 
     if (this.destroyed) return;

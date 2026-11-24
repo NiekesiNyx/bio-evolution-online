@@ -645,6 +645,22 @@ img,video{max-width:100%;height:auto}
     .lobby-cover h2 { margin: 12px 0 14px; font-size: clamp(44px, 7.6vw, 82px); line-height: 1.1; letter-spacing: .08em; text-shadow: 0 3px 16px #000b; }
     .cover-copy p { color: #e5d8be; text-wrap: balance; line-height: 1.65; }
     .lobby-form { padding: clamp(18px, 3.8vw, 36px); }
+    .lobby-play-modes {
+      display: grid;
+      gap: clamp(14px, 2.4vw, 24px);
+      margin-bottom: 1.4rem;
+    }
+    .lobby-online { min-width: 0; }
+    .lobby-online > h3 {
+      margin: 0 0 0.65rem;
+      color: #f6ebd4;
+      font-size: 1.125rem;
+      font-weight: 700;
+    }
+    @media (min-width: 760px) {
+      .lobby-play-modes { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
+    }
+
     div.lobby-choice {
       border-color: #9f80584d;
       background: linear-gradient(145deg,#243337,#121f21 75%);
