@@ -11,6 +11,7 @@ const GEOLOGICAL_WEATHER = {
   "古新世始新世极热事件": "ember",
   "寒武纪生命大爆发": "life",
   "卡尼期洪积事件": "rain",
+  "石炭纪雨林崩溃事件": "ember",
   "大氧化事件": "bubble",
   "泥盆纪海洋富营养化事件": "bubble",
   "西伯利亚火山大爆发": "ember",
@@ -19,7 +20,9 @@ const GEOLOGICAL_WEATHER = {
   "盘古大陆分裂": "split",
   "二叠纪末大灭绝": "meteor",
   "埃迪卡拉纪": "life",
-  "志留纪生物多样性事件": "life"
+  "志留纪生物多样性事件": "life",
+  "早三叠世生物复苏事件": "life",
+  "大奥陶纪生物辐射事件": "life"
 };
 
 const FACTION_PRESENTATION = {

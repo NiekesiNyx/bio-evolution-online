@@ -2,6 +2,280 @@
 // 6. 等待室、全岛地质灾害模拟、2.5D 卡牌桌面与 24 动作专属特效
 // ============================================================================
 
+
+// ============================================================================
+// 直接效果悬停/长按预览引擎（仅模拟直接数值变化，不触发灭绝/连带灭绝，随机判定以 ? 显示）
+// ============================================================================
+const ActionPreview = {
+  _clearTimer: 0,
+  _affectedCards: [],
+  _hintedCards: [],
+
+  clear() {
+    clearTimeout(this._clearTimer);
+    this._clearTimer = 0;
+    for (const card of this._affectedCards) {
+      card.classList.remove("preview-affected", "preview-uncertain-card");
+      card.querySelectorAll(".preview-badge").forEach(el => el.remove());
+      const hpNum = card._parts?.hpNumber;
+      if (hpNum && hpNum.dataset.origHpText !== undefined) {
+        hpNum.textContent = hpNum.dataset.origHpText;
+        hpNum.classList.remove("hp-num-preview-loss", "hp-num-preview-gain", "hp-num-preview-uncertain");
+        delete hpNum.dataset.origHpText;
+      }
+      const hpSlot = card._parts?.hpSlot;
+      if (hpSlot && hpSlot.dataset.origHpHtml !== undefined) {
+        hpSlot.innerHTML = hpSlot.dataset.origHpHtml;
+        delete hpSlot.dataset.origHpHtml;
+      }
+    }
+    this._affectedCards = [];
+    for (const card of this._hintedCards) {
+      card.classList.remove("preview-valid-hint");
+    }
+    this._hintedCards = [];
+  },
+
+  _renderPreviewHealth(curHp, simHp, uncertain) {
+    const fillAt = (hp, i) => Math.max(0, Math.min(1, hp - i));
+    const barColor = curHp <= 1.5 ? "#c44d5a" : curHp <= 3 ? "#dbaa53" : "#63c69e";
+    const cells = Array.from({ length: 6 }, (_, i) => {
+      const curFill = fillAt(curHp, i);
+      if (uncertain) {
+        return `<span class="hp-segment hp-seg-uncertain" style="--hp-fill:${curFill};--hp-before:${curFill}"></span>`;
+      }
+      const simFill = fillAt(simHp, i);
+      if (simFill < curFill) {
+        return `<span class="hp-segment hp-seg-sim-loss" style="--hp-fill:${simFill};--hp-sim-from:${curFill}"></span>`;
+      }
+      if (simFill > curFill) {
+        return `<span class="hp-segment hp-seg-sim-gain" style="--hp-fill:${curFill};--hp-sim-to:${simFill}"></span>`;
+      }
+      return `<span class="hp-segment" style="--hp-fill:${curFill};--hp-before:${curFill}"></span>`;
+    }).join("");
+    return `<div class="hp-track hp-track-preview" aria-hidden="true" style="--hp-ink:${barColor}">${cells}</div>`;
+  },
+
+  _applyCardPreview(p, opts) {
+    const card = specimenCards.get(p.pid);
+    if (!card || !card._parts) return;
+    card.classList.add("preview-affected");
+    if (opts.uncertain) card.classList.add("preview-uncertain-card");
+    if (!this._affectedCards.includes(card)) this._affectedCards.push(card);
+
+    const portrait = card.querySelector(".portrait-box");
+    if (portrait && opts.badge) {
+      portrait.querySelectorAll(".preview-badge").forEach(el => el.remove());
+      const badge = document.createElement("span");
+      badge.className = "preview-badge";
+      badge.dataset.tone = opts.tone || (opts.uncertain ? "uncertain" : (opts.delta < 0 ? "loss" : (opts.delta > 0 ? "gain" : "info")));
+      badge.textContent = opts.badge;
+      portrait.appendChild(badge);
+    }
+
+    if (opts.uncertain || typeof opts.delta === "number") {
+      const hpNum = card._parts.hpNumber;
+      const hpSlot = card._parts.hpSlot;
+      if (hpNum && hpNum.dataset.origHpText === undefined) {
+        hpNum.dataset.origHpText = hpNum.textContent;
+      }
+      if (hpSlot && hpSlot.dataset.origHpHtml === undefined) {
+        hpSlot.dataset.origHpHtml = hpSlot.innerHTML;
+      }
+      if (opts.uncertain) {
+        if (hpNum) {
+          hpNum.textContent = `${fmtHp(p.hp)} → ?`;
+          hpNum.classList.add("hp-num-preview-uncertain");
+        }
+        if (hpSlot) hpSlot.innerHTML = this._renderPreviewHealth(p.hp, p.hp, true);
+      } else if (typeof opts.delta === "number" && opts.delta !== 0) {
+        const simHp = Math.max(0, Math.min(6, +(p.hp + opts.delta).toFixed(2)));
+        if (hpNum) {
+          hpNum.textContent = `${fmtHp(p.hp)} → ${fmtHp(simHp)}`;
+          hpNum.classList.add(opts.delta < 0 ? "hp-num-preview-loss" : "hp-num-preview-gain");
+        }
+        if (hpSlot) hpSlot.innerHTML = this._renderPreviewHealth(p.hp, simHp, false);
+      }
+    }
+  },
+
+  previewActionButton(g, actionType, validTargets = [], autoClearMs = 0) {
+    this.clear();
+    if (!g) return;
+    const actor = g.players.find(p => p.isSelf) || (g.activePid != null ? g.players.find(p => p.pid === g.activePid) : null);
+    if (!actor || !actor.alive) return;
+
+    if (actionType === "reproduce") {
+      this._applyCardPreview(actor, { delta: 2, badge: "下回合 +2", tone: "gain" });
+    } else if (actionType === "migrate") {
+      const parasitized = g.players.some(x => x.alive && x.role === "寄生虫" && (x.finalHostId === actor.pid || (x.intermediateHostIds || []).includes(actor.pid)));
+      if (parasitized) this._applyCardPreview(actor, { delta: 3, badge: "防寄生 · 下回合 +3", tone: "gain" });
+      else this._applyCardPreview(actor, { badge: "3回合防寄生", tone: "info" });
+    } else if (actionType === "self_clean") {
+      this._applyCardPreview(actor, { badge: "下回合免寄生", tone: "info" });
+    } else if (actionType === "parasitic_spec") {
+      this._applyCardPreview(actor, { badge: "转为寄生虫", tone: "info" });
+    } else if (actionType === "end_turn") {
+      if (actor.hasPhotosynthesis) {
+        this._applyCardPreview(actor, { delta: 1, badge: "光合 +1", tone: "gain" });
+      }
+    } else if (Array.isArray(validTargets) && validTargets.length > 0) {
+      for (const pid of validTargets) {
+        const card = specimenCards.get(pid);
+        if (card) {
+          card.classList.add("preview-valid-hint");
+          this._hintedCards.push(card);
+        }
+      }
+    }
+
+    if (autoClearMs > 0) {
+      this._clearTimer = setTimeout(() => this.clear(), autoClearMs);
+    }
+  },
+
+  previewTarget(g, actionType, targetPid, autoClearMs = 0) {
+    this.clear();
+    if (!g) return;
+    const actor = g.players.find(p => p.isSelf) || (g.activePid != null ? g.players.find(p => p.pid === g.activePid) : null);
+    const target = g.players.find(p => p.pid === targetPid);
+    if (!actor || !target || !target.alive) return;
+
+    if (actionType === "compete") {
+      this._applyCardPreview(actor, { uncertain: true, badge: "骰子 ?", tone: "uncertain" });
+      this._applyCardPreview(target, { uncertain: true, badge: "骰子 ?", tone: "uncertain" });
+    } else if (actionType === "animal_prey") {
+      const isAmbush = actor.stealthAmbushTargetId === target.pid && actor.stealthAmbushRound === g.roundNum;
+      if (isAmbush) {
+        this._applyCardPreview(target, { delta: -3, badge: "伏击 -3", tone: "loss" });
+        this._applyCardPreview(actor, { delta: 2, badge: "伏击 +2", tone: "gain" });
+      } else if (target.hasShell) {
+        this._applyCardPreview(target, { badge: "贝壳抵御 (0)", tone: "info" });
+        this._applyCardPreview(actor, { badge: "被贝壳抵御", tone: "info" });
+      } else {
+        const hasRandomDodge =
+          target.species === "鸟类" ||
+          (target.species === "环节动物" && actor.taxonomicGroup === "无脊椎动物") ||
+          target.species === "被子植物" ||
+          (target.role === "植物" && Array.isArray(target.learnedToxins) && target.learnedToxins.includes(actor.species));
+        if (hasRandomDodge) {
+          this._applyCardPreview(target, { uncertain: true, badge: "?", tone: "uncertain" });
+          this._applyCardPreview(actor, { uncertain: true, badge: "?", tone: "uncertain" });
+        } else {
+          let baseDmg = 1.0;
+          if (actor.species === "两栖类" && target.taxonomicGroup === "无脊椎动物") baseDmg += 1.0;
+          if (actor.species === "哺乳类" && target.taxonomicGroup === "脊椎动物") baseDmg += 1.0;
+          this._applyCardPreview(target, { delta: -baseDmg, badge: `-${fmtHp(baseDmg)}`, tone: "loss" });
+          this._applyCardPreview(actor, { delta: 1, badge: "+1", tone: "gain" });
+        }
+      }
+    } else if (actionType === "parasite_feed") {
+      if (target.hasShell) {
+        this._applyCardPreview(target, { badge: "贝壳抵御 (0)", tone: "info" });
+      } else if (target.learnedImmuneCount > 0 || target.learnedRepellentCount > 0) {
+        this._applyCardPreview(target, { uncertain: true, badge: "?", tone: "uncertain" });
+        this._applyCardPreview(actor, { uncertain: true, badge: "?", tone: "uncertain" });
+      } else {
+        const isFinal = actor.finalHostId === target.pid;
+        const dmg = isFinal ? 0.5 : 1.0;
+        this._applyCardPreview(target, { delta: -dmg, badge: `-${fmtHp(dmg)}`, tone: "loss" });
+        this._applyCardPreview(actor, { delta: 0.5, badge: "+0.5", tone: "gain" });
+      }
+    } else if (actionType === "carnivore_plant") {
+      if (target.hasShell) {
+        this._applyCardPreview(target, { badge: "贝壳抵御 (0)", tone: "info" });
+      } else if (target.species === "鸟类") {
+        this._applyCardPreview(target, { uncertain: true, badge: "?", tone: "uncertain" });
+        this._applyCardPreview(actor, { uncertain: true, badge: "?", tone: "uncertain" });
+      } else {
+        this._applyCardPreview(target, { delta: -1, badge: "-1", tone: "loss" });
+        this._applyCardPreview(actor, { delta: 1, badge: "+1", tone: "gain" });
+      }
+    } else if (actionType === "root_expansion") {
+      if (target.hasShell) {
+        this._applyCardPreview(target, { badge: "贝壳抵御 (0)", tone: "info" });
+      } else {
+        this._applyCardPreview(target, { delta: -1, badge: "-1", tone: "loss" });
+        this._applyCardPreview(actor, { delta: 1, badge: "+1", tone: "gain" });
+      }
+    } else if (actionType === "stealth_ambush") {
+      this._applyCardPreview(target, { badge: "下回合伏击 -3", tone: "info" });
+      this._applyCardPreview(actor, { badge: "暗中蓄力", tone: "info" });
+    } else if (actionType === "brood_parasitism") {
+      this._applyCardPreview(target, { badge: "2回合后 -1", tone: "info" });
+      this._applyCardPreview(actor, { badge: "2回合后 +2", tone: "gain" });
+    } else if (actionType === "psych_war") {
+      this._applyCardPreview(target, { badge: "下回合禁捕", tone: "info" });
+    } else if (actionType === "symbiosis_facultative") {
+      this._applyCardPreview(target, { badge: "邀约兼性 ?", tone: "uncertain" });
+      this._applyCardPreview(actor, { badge: "待回应 ?", tone: "uncertain" });
+    } else if (actionType === "symbiosis_obligate") {
+      this._applyCardPreview(target, { badge: "邀约专性 ?", tone: "uncertain" });
+      this._applyCardPreview(actor, { badge: "待回应 ?", tone: "uncertain" });
+    } else if (actionType === "host_switch" || actionType === "host_succession") {
+      this._applyCardPreview(target, { badge: "设为终宿主", tone: "info" });
+    }
+
+    if (autoClearMs > 0) {
+      this._clearTimer = setTimeout(() => this.clear(), autoClearMs);
+    }
+  }
+};
+
+function syncSelectedActionButtons() {
+  const box = document.getElementById("action-buttons");
+  if (!box) return;
+  const activeType = pendingTargetPick ? pendingTargetPick.actionType : null;
+  box.querySelectorAll("button[data-tut-action]").forEach(btn => {
+    btn.classList.toggle("is-selected-action", Boolean(activeType && btn.dataset.tutAction === activeType));
+  });
+}
+
+function cancelPendingTargetPick(silent = false) {
+  if (!pendingTargetPick) return false;
+  const prevLabel = pendingTargetPick.label || "";
+  pendingTargetPick = null;
+  ActionPreview.clear();
+  document.getElementById("target-prompt")?.classList.add("hidden");
+  syncSelectedActionButtons();
+  if (state && state.game) renderIslandBoard(state.game);
+  if (window.Tutorial && window.Tutorial.isActive()) window.Tutorial.syncHighlights();
+  if (!silent && prevLabel) showToast(`已取消【${prevLabel}】`);
+  return true;
+}
+
+function bindActionPreviewTriggers(button, actionType, validTargets = []) {
+  button.addEventListener("mouseenter", () => {
+    if (_hoverMediaQuery.matches && state?.game && !button.disabled) {
+      ActionPreview.previewActionButton(state.game, actionType, validTargets);
+    }
+  });
+  button.addEventListener("mouseleave", () => {
+    if (_hoverMediaQuery.matches) ActionPreview.clear();
+  });
+  let pressTimer = 0;
+  let startX = 0, startY = 0;
+  button.addEventListener("touchstart", event => {
+    if (event.touches.length !== 1 || button.disabled) return;
+    const t = event.touches[0];
+    startX = t.clientX; startY = t.clientY;
+    clearTimeout(pressTimer);
+    pressTimer = setTimeout(() => {
+      if (state?.game) ActionPreview.previewActionButton(state.game, actionType, validTargets, 2200);
+    }, 280);
+  }, { passive: true });
+  button.addEventListener("touchmove", event => {
+    if (!pressTimer || event.touches.length !== 1) return;
+    const t = event.touches[0];
+    if (Math.hypot(t.clientX - startX, t.clientY - startY) > 10) {
+      clearTimeout(pressTimer); pressTimer = 0;
+    }
+  }, { passive: true });
+  const stopPress = () => { clearTimeout(pressTimer); pressTimer = 0; };
+  button.addEventListener("touchend", stopPress, { passive: true });
+  button.addEventListener("touchcancel", stopPress, { passive: true });
+}
+
 function renderWaitingRoom() {
   document.getElementById("wait-room-code").textContent = state.code;
   const count = state.members.length;
@@ -327,8 +601,9 @@ function renderControlsAndModal(g) {
         : (opt.color === "sky" ? "bg-sky-800 hover:bg-sky-700 text-sky-50 border border-sky-500/40" : "bg-[#c9a66b] hover:bg-[#dbb97e] text-[#0f1614]");
       b.className = `px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${cls}`;
       if (opt.tip) bindPopover(b, stripLeadingEmoji(opt.label), escapeHtml(opt.tip));
+      bindActionPreviewTriggers(b, opt.value, []);
       b.addEventListener("click", async () => {
-        Sound.play("click"); Popover.hide();
+        Sound.play("click"); Popover.hide(); ActionPreview.clear();
         const siblings = [...group.querySelectorAll("button")];
         siblings.forEach(btn => { btn.disabled = true; });
         try {
@@ -384,17 +659,28 @@ function renderControlsAndModal(g) {
       }
 
       if (act.enabled) {
+        bindActionPreviewTriggers(b, act.type, act.validTargets || []);
         b.addEventListener("click", async () => {
-          if (act.type === "stealth_ambush") Sound.playSkill("stealth_ambush");
-          else Sound.play("click");
           Popover.hide();
+          ActionPreview.clear();
           if (act.needsTarget) {
-            pendingTargetPick = { promptId: prompt.id, actionType: act.type, validIds: new Set(act.validTargets) };
-            document.getElementById("target-prompt-text").textContent = `请点击岛屿上高亮的物种卡牌执行【${cleanLabel}】：`;
+            // 需求4：再次点击已选中的操作按钮即可取消当前操作
+            if (pendingTargetPick && pendingTargetPick.actionType === act.type) {
+              Sound.play("click");
+              cancelPendingTargetPick(false);
+              return;
+            }
+            if (act.type === "stealth_ambush") Sound.playSkill("stealth_ambush");
+            else Sound.play("click");
+            pendingTargetPick = { promptId: prompt.id, actionType: act.type, label: cleanLabel, validIds: new Set(act.validTargets) };
+            document.getElementById("target-prompt-text").textContent = `已选中【${cleanLabel}】：点击高亮物种确认（再次点击该按钮或双击空白处可取消）`;
             document.getElementById("target-prompt").classList.remove("hidden");
+            syncSelectedActionButtons();
             renderIslandBoard(state.game);
             if (window.Tutorial && window.Tutorial.isActive()) window.Tutorial.syncHighlights();
           } else {
+            cancelPendingTargetPick(true);
+            Sound.play("click");
             const siblings = [...box.querySelectorAll("button:not(:disabled)")];
             siblings.forEach(btn => { btn.disabled = true; });
             try {
@@ -586,6 +872,7 @@ async function selectSpeciesTarget(pid) {
   pick.submitting = true;
   Sound.play("click");
   Popover.hide();
+  ActionPreview.clear();
   try {
     const data = await apiPost(`/api/rooms/${roomCode}/respond`, {
       token: myToken, promptId: pick.promptId, actionType: pick.actionType, targetId: pid
@@ -593,6 +880,7 @@ async function selectSpeciesTarget(pid) {
     if (pendingTargetPick === pick) {
       pendingTargetPick = null;
       document.getElementById("target-prompt").classList.add("hidden");
+      syncSelectedActionButtons();
       if (data && data.snapshot) {
         onStateSnapshot(data.snapshot);
       } else if (state?.status === "playing") {
@@ -613,8 +901,13 @@ function createSpecimenCard(pid) {
   card.style.setProperty("--seat-delay", `${-(pid * .67)}s`);
   const open = event => {
     RelationshipWeb.highlight(pid);
-    if (pendingTargetPick) return;
     const pointer = event.type.startsWith("pointer");
+    if (pendingTargetPick) {
+      if (pendingTargetPick.validIds.has(pid) && (!pointer || event.pointerType === "mouse" || event.pointerType === "pen")) {
+        ActionPreview.previewTarget(state?.game, pendingTargetPick.actionType, pid);
+      }
+      return;
+    }
     if (pointer && event.pointerType !== "mouse" && event.pointerType !== "pen") return;
     const rect = card.getBoundingClientRect();
     const point = pointer ? event : { clientX: rect.right - 8, clientY: rect.top + 8 };
@@ -622,12 +915,49 @@ function createSpecimenCard(pid) {
   };
   const close = () => {
     if (RelationshipWeb.focus === pid) RelationshipWeb.highlight(null);
+    if (pendingTargetPick) ActionPreview.clear();
     Popover.deferHide(card);
   };
   card.addEventListener("pointerenter", open);
   card.addEventListener("pointerleave", close);
   card.addEventListener("focus", open);
   card.addEventListener("blur", close);
+
+  // 移动端长按目标卡牌：预览直接效果（不执行）；短按：确定执行
+  let cardPressTimer = 0;
+  let cardLongPressed = false;
+  let cardStartX = 0, cardStartY = 0;
+  card.addEventListener("touchstart", event => {
+    if (event.touches.length !== 1) return;
+    cardLongPressed = false;
+    const t = event.touches[0];
+    cardStartX = t.clientX; cardStartY = t.clientY;
+    clearTimeout(cardPressTimer);
+    if (pendingTargetPick?.validIds.has(pid)) {
+      cardPressTimer = setTimeout(() => {
+        cardLongPressed = true;
+        ActionPreview.previewTarget(state?.game, pendingTargetPick.actionType, pid, 2400);
+      }, 280);
+    }
+  }, { passive: true });
+  card.addEventListener("touchmove", event => {
+    if (!cardPressTimer || event.touches.length !== 1) return;
+    const t = event.touches[0];
+    if (Math.hypot(t.clientX - cardStartX, t.clientY - cardStartY) > 10) {
+      clearTimeout(cardPressTimer); cardPressTimer = 0;
+    }
+  }, { passive: true });
+  card.addEventListener("touchend", event => {
+    clearTimeout(cardPressTimer); cardPressTimer = 0;
+    if (cardLongPressed) {
+      event.preventDefault();
+      card.dataset.suppressClickUntil = String(Date.now() + 420);
+    }
+  }, { passive: false });
+  card.addEventListener("touchcancel", () => {
+    clearTimeout(cardPressTimer); cardPressTimer = 0;
+  }, { passive: true });
+
   card.addEventListener("keydown", event => {
     if (event.target !== card || !["Enter", " "].includes(event.key)) return;
     event.preventDefault();
@@ -636,8 +966,14 @@ function createSpecimenCard(pid) {
   });
   card.addEventListener("click", event => {
     if (event.target.closest(".takeover-btn")) return;
+    if (Number(card.dataset.suppressClickUntil || 0) > Date.now()) {
+      event.preventDefault();
+      return;
+    }
     if (pendingTargetPick) {
-      selectSpeciesTarget(pid);
+      if (pendingTargetPick.validIds.has(pid)) {
+        selectSpeciesTarget(pid);
+      }
     } else if (window.matchMedia("(hover: none)").matches || document.body.classList.contains("short-landscape")) {
       if (Popover.owner === card && !document.getElementById("hover-popover").classList.contains("hidden")) {
         Popover.hide();
@@ -663,6 +999,7 @@ function displayHealthDelta(card, delta, infected = false) {
 }
 
 function renderIslandBoard(g, hpDeltas = {}, deferPlague = false) {
+  ActionPreview.clear();
   const table = document.getElementById("eco-table");
   const zones = Object.fromEntries(Object.entries({
     "寄生虫": "seat-top", "食草动物": "seat-left", "食肉动物": "seat-right", "植物": "seat-bottom"
@@ -690,7 +1027,7 @@ function renderIslandBoard(g, hpDeltas = {}, deferPlague = false) {
     const hasPlague = p.alive && p.taxonomicGroup === g.currentPlague && p.species !== "蕨类植物" && table.hasAttribute("data-outbreak");
     const statuses = specimenStatuses(p, g, parasites);
     const takeover = state.isHost && p.isHuman && !p.isSelf && p.alive && !p.online && !p.aiTakeover;
-    const details = !p.attrsHidden ? p.attributes.join(" · ") : (p.attributes.length ? `${p.attributes[0]} · 隐藏` : "隐藏属性");
+    const details = !p.attrsHidden ? (p.attributes.length ? p.attributes.join(" · ") : "无属性") : "隐藏属性";
     const identity = identityLabel(p);
     const title = `#${p.pid + 1} ${p.name}（${p.species} · ${p.role}）`;
     const detailBody = specimenDetails(p, statuses, details);

@@ -124,7 +124,10 @@ window.__SPECIES_PACK_VER__ = "a0164a0d";
     { key: "盘古大陆分裂", category: "cataclysm", desc: "超级大陆板块撕裂碾压 + 地壳锁链崩断 + 大洋裂谷奔涌" },
     { key: "二叠纪末大灭绝", category: "cataclysm", desc: "史上最大灭绝双重地壳震爆 + 末日丧钟铜管 + 死寂虚空狂风" },
     { key: "埃迪卡拉纪", category: "blessing", desc: "太古海洋清澈回响 + 透明水下竖琴泛音 + 原始生命光晕（光明）" },
-    { key: "志留纪生物多样性事件", category: "blessing", desc: "远古森林苏醒木琴与长笛琶音 + 林海清风 + 翡翠利底亚和弦（光明）" }
+    { key: "志留纪生物多样性事件", category: "blessing", desc: "远古森林苏醒木琴与长笛琶音 + 林海清风 + 翡翠利底亚和弦（光明）" },
+    { key: "石炭纪雨林崩溃事件", category: "disaster", desc: "枯林断木低沉震响 + 干热疾风呼啸 + 沼泽干涸龟裂" },
+    { key: "早三叠世生物复苏事件", category: "blessing", desc: "劫后荒原微风转暖 + 灵动快速拨弦脉冲 + 新生号角（光明）" },
+    { key: "大奥陶纪生物辐射事件", category: "blessing", desc: "深海宏大弦乐铺底 + 珊瑚礁清透钟琴泛音 + 生态繁盛共鸣（光明）" }
   ];
 
   const STORAGE_KEY = "bio_evo_audio_prefs_v2";
@@ -1957,6 +1960,24 @@ window.__SPECIES_PACK_VER__ = "a0164a0d";
         });
       },
 
+      "石炭纪雨林崩溃事件"(now) {
+        this._subImpact(now, 92, 26, 0.95, 0.42);
+        this._noise({ color: "brown", start: now + 0.04, dur: 1.5, gain: 0.32, attack: 0.08, filterType: "bandpass", filterFreq: 520, filterFreqEnd: 220, filterQ: 1.4 });
+        this._noise({ color: "pink", start: now + 0.14, dur: 1.2, gain: 0.2, attack: 0.1, filterType: "highpass", filterFreq: 1400 });
+      },
+
+      "早三叠世生物复苏事件"(now) {
+        ["C4", "G4", "D5", "E5", "G5", "C6"].forEach((n, i) => {
+          this._fmBell({ freq: hz(n), modRatio: 2, modIndex: 28, start: now + i * 0.09, dur: 0.85, gain: 0.09, pan: -0.4 + i * 0.16 });
+        });
+      },
+
+      "大奥陶纪生物辐射事件"(now) {
+        ["D4", "A4", "F#5", "A5", "D6"].forEach((n, i) => {
+          this._fmBell({ freq: hz(n), modRatio: 1.5, modIndex: 32, start: now + 0.06 + i * 0.13, dur: 1.25, gain: 0.095, pan: -0.45 + i * 0.22 });
+        });
+      },
+
       "志留纪生物多样性事件"(now) {
         this._noise({ color: "pink", start: now, dur: 1.5, gain: 0.16, attack: 0.2, filterType: "bandpass", filterFreq: 1250, filterFreqEnd: 2400, filterQ: 1.4 });
         ["G3", "D4", "B4", "F#5"].forEach((n, i) => {
@@ -2133,6 +2154,7 @@ const GEOLOGICAL_WEATHER = {
   "古新世始新世极热事件": "ember",
   "寒武纪生命大爆发": "life",
   "卡尼期洪积事件": "rain",
+  "石炭纪雨林崩溃事件": "ember",
   "大氧化事件": "bubble",
   "泥盆纪海洋富营养化事件": "bubble",
   "西伯利亚火山大爆发": "ember",
@@ -2141,7 +2163,9 @@ const GEOLOGICAL_WEATHER = {
   "盘古大陆分裂": "split",
   "二叠纪末大灭绝": "meteor",
   "埃迪卡拉纪": "life",
-  "志留纪生物多样性事件": "life"
+  "志留纪生物多样性事件": "life",
+  "早三叠世生物复苏事件": "life",
+  "大奥陶纪生物辐射事件": "life"
 };
 
 const FACTION_PRESENTATION = {
@@ -3343,6 +3367,280 @@ async function sendChatFrom(inputId, selectId) {
 // 6. 等待室、全岛地质灾害模拟、2.5D 卡牌桌面与 24 动作专属特效
 // ============================================================================
 
+
+// ============================================================================
+// 直接效果悬停/长按预览引擎（仅模拟直接数值变化，不触发灭绝/连带灭绝，随机判定以 ? 显示）
+// ============================================================================
+const ActionPreview = {
+  _clearTimer: 0,
+  _affectedCards: [],
+  _hintedCards: [],
+
+  clear() {
+    clearTimeout(this._clearTimer);
+    this._clearTimer = 0;
+    for (const card of this._affectedCards) {
+      card.classList.remove("preview-affected", "preview-uncertain-card");
+      card.querySelectorAll(".preview-badge").forEach(el => el.remove());
+      const hpNum = card._parts?.hpNumber;
+      if (hpNum && hpNum.dataset.origHpText !== undefined) {
+        hpNum.textContent = hpNum.dataset.origHpText;
+        hpNum.classList.remove("hp-num-preview-loss", "hp-num-preview-gain", "hp-num-preview-uncertain");
+        delete hpNum.dataset.origHpText;
+      }
+      const hpSlot = card._parts?.hpSlot;
+      if (hpSlot && hpSlot.dataset.origHpHtml !== undefined) {
+        hpSlot.innerHTML = hpSlot.dataset.origHpHtml;
+        delete hpSlot.dataset.origHpHtml;
+      }
+    }
+    this._affectedCards = [];
+    for (const card of this._hintedCards) {
+      card.classList.remove("preview-valid-hint");
+    }
+    this._hintedCards = [];
+  },
+
+  _renderPreviewHealth(curHp, simHp, uncertain) {
+    const fillAt = (hp, i) => Math.max(0, Math.min(1, hp - i));
+    const barColor = curHp <= 1.5 ? "#c44d5a" : curHp <= 3 ? "#dbaa53" : "#63c69e";
+    const cells = Array.from({ length: 6 }, (_, i) => {
+      const curFill = fillAt(curHp, i);
+      if (uncertain) {
+        return `<span class="hp-segment hp-seg-uncertain" style="--hp-fill:${curFill};--hp-before:${curFill}"></span>`;
+      }
+      const simFill = fillAt(simHp, i);
+      if (simFill < curFill) {
+        return `<span class="hp-segment hp-seg-sim-loss" style="--hp-fill:${simFill};--hp-sim-from:${curFill}"></span>`;
+      }
+      if (simFill > curFill) {
+        return `<span class="hp-segment hp-seg-sim-gain" style="--hp-fill:${curFill};--hp-sim-to:${simFill}"></span>`;
+      }
+      return `<span class="hp-segment" style="--hp-fill:${curFill};--hp-before:${curFill}"></span>`;
+    }).join("");
+    return `<div class="hp-track hp-track-preview" aria-hidden="true" style="--hp-ink:${barColor}">${cells}</div>`;
+  },
+
+  _applyCardPreview(p, opts) {
+    const card = specimenCards.get(p.pid);
+    if (!card || !card._parts) return;
+    card.classList.add("preview-affected");
+    if (opts.uncertain) card.classList.add("preview-uncertain-card");
+    if (!this._affectedCards.includes(card)) this._affectedCards.push(card);
+
+    const portrait = card.querySelector(".portrait-box");
+    if (portrait && opts.badge) {
+      portrait.querySelectorAll(".preview-badge").forEach(el => el.remove());
+      const badge = document.createElement("span");
+      badge.className = "preview-badge";
+      badge.dataset.tone = opts.tone || (opts.uncertain ? "uncertain" : (opts.delta < 0 ? "loss" : (opts.delta > 0 ? "gain" : "info")));
+      badge.textContent = opts.badge;
+      portrait.appendChild(badge);
+    }
+
+    if (opts.uncertain || typeof opts.delta === "number") {
+      const hpNum = card._parts.hpNumber;
+      const hpSlot = card._parts.hpSlot;
+      if (hpNum && hpNum.dataset.origHpText === undefined) {
+        hpNum.dataset.origHpText = hpNum.textContent;
+      }
+      if (hpSlot && hpSlot.dataset.origHpHtml === undefined) {
+        hpSlot.dataset.origHpHtml = hpSlot.innerHTML;
+      }
+      if (opts.uncertain) {
+        if (hpNum) {
+          hpNum.textContent = `${fmtHp(p.hp)} → ?`;
+          hpNum.classList.add("hp-num-preview-uncertain");
+        }
+        if (hpSlot) hpSlot.innerHTML = this._renderPreviewHealth(p.hp, p.hp, true);
+      } else if (typeof opts.delta === "number" && opts.delta !== 0) {
+        const simHp = Math.max(0, Math.min(6, +(p.hp + opts.delta).toFixed(2)));
+        if (hpNum) {
+          hpNum.textContent = `${fmtHp(p.hp)} → ${fmtHp(simHp)}`;
+          hpNum.classList.add(opts.delta < 0 ? "hp-num-preview-loss" : "hp-num-preview-gain");
+        }
+        if (hpSlot) hpSlot.innerHTML = this._renderPreviewHealth(p.hp, simHp, false);
+      }
+    }
+  },
+
+  previewActionButton(g, actionType, validTargets = [], autoClearMs = 0) {
+    this.clear();
+    if (!g) return;
+    const actor = g.players.find(p => p.isSelf) || (g.activePid != null ? g.players.find(p => p.pid === g.activePid) : null);
+    if (!actor || !actor.alive) return;
+
+    if (actionType === "reproduce") {
+      this._applyCardPreview(actor, { delta: 2, badge: "下回合 +2", tone: "gain" });
+    } else if (actionType === "migrate") {
+      const parasitized = g.players.some(x => x.alive && x.role === "寄生虫" && (x.finalHostId === actor.pid || (x.intermediateHostIds || []).includes(actor.pid)));
+      if (parasitized) this._applyCardPreview(actor, { delta: 3, badge: "防寄生 · 下回合 +3", tone: "gain" });
+      else this._applyCardPreview(actor, { badge: "3回合防寄生", tone: "info" });
+    } else if (actionType === "self_clean") {
+      this._applyCardPreview(actor, { badge: "下回合免寄生", tone: "info" });
+    } else if (actionType === "parasitic_spec") {
+      this._applyCardPreview(actor, { badge: "转为寄生虫", tone: "info" });
+    } else if (actionType === "end_turn") {
+      if (actor.hasPhotosynthesis) {
+        this._applyCardPreview(actor, { delta: 1, badge: "光合 +1", tone: "gain" });
+      }
+    } else if (Array.isArray(validTargets) && validTargets.length > 0) {
+      for (const pid of validTargets) {
+        const card = specimenCards.get(pid);
+        if (card) {
+          card.classList.add("preview-valid-hint");
+          this._hintedCards.push(card);
+        }
+      }
+    }
+
+    if (autoClearMs > 0) {
+      this._clearTimer = setTimeout(() => this.clear(), autoClearMs);
+    }
+  },
+
+  previewTarget(g, actionType, targetPid, autoClearMs = 0) {
+    this.clear();
+    if (!g) return;
+    const actor = g.players.find(p => p.isSelf) || (g.activePid != null ? g.players.find(p => p.pid === g.activePid) : null);
+    const target = g.players.find(p => p.pid === targetPid);
+    if (!actor || !target || !target.alive) return;
+
+    if (actionType === "compete") {
+      this._applyCardPreview(actor, { uncertain: true, badge: "骰子 ?", tone: "uncertain" });
+      this._applyCardPreview(target, { uncertain: true, badge: "骰子 ?", tone: "uncertain" });
+    } else if (actionType === "animal_prey") {
+      const isAmbush = actor.stealthAmbushTargetId === target.pid && actor.stealthAmbushRound === g.roundNum;
+      if (isAmbush) {
+        this._applyCardPreview(target, { delta: -3, badge: "伏击 -3", tone: "loss" });
+        this._applyCardPreview(actor, { delta: 2, badge: "伏击 +2", tone: "gain" });
+      } else if (target.hasShell) {
+        this._applyCardPreview(target, { badge: "贝壳抵御 (0)", tone: "info" });
+        this._applyCardPreview(actor, { badge: "被贝壳抵御", tone: "info" });
+      } else {
+        const hasRandomDodge =
+          target.species === "鸟类" ||
+          (target.species === "环节动物" && actor.taxonomicGroup === "无脊椎动物") ||
+          target.species === "被子植物" ||
+          (target.role === "植物" && Array.isArray(target.learnedToxins) && target.learnedToxins.includes(actor.species));
+        if (hasRandomDodge) {
+          this._applyCardPreview(target, { uncertain: true, badge: "?", tone: "uncertain" });
+          this._applyCardPreview(actor, { uncertain: true, badge: "?", tone: "uncertain" });
+        } else {
+          let baseDmg = 1.0;
+          if (actor.species === "两栖类" && target.taxonomicGroup === "无脊椎动物") baseDmg += 1.0;
+          if (actor.species === "哺乳类" && target.taxonomicGroup === "脊椎动物") baseDmg += 1.0;
+          this._applyCardPreview(target, { delta: -baseDmg, badge: `-${fmtHp(baseDmg)}`, tone: "loss" });
+          this._applyCardPreview(actor, { delta: 1, badge: "+1", tone: "gain" });
+        }
+      }
+    } else if (actionType === "parasite_feed") {
+      if (target.hasShell) {
+        this._applyCardPreview(target, { badge: "贝壳抵御 (0)", tone: "info" });
+      } else if (target.learnedImmuneCount > 0 || target.learnedRepellentCount > 0) {
+        this._applyCardPreview(target, { uncertain: true, badge: "?", tone: "uncertain" });
+        this._applyCardPreview(actor, { uncertain: true, badge: "?", tone: "uncertain" });
+      } else {
+        const isFinal = actor.finalHostId === target.pid;
+        const dmg = isFinal ? 0.5 : 1.0;
+        this._applyCardPreview(target, { delta: -dmg, badge: `-${fmtHp(dmg)}`, tone: "loss" });
+        this._applyCardPreview(actor, { delta: 0.5, badge: "+0.5", tone: "gain" });
+      }
+    } else if (actionType === "carnivore_plant") {
+      if (target.hasShell) {
+        this._applyCardPreview(target, { badge: "贝壳抵御 (0)", tone: "info" });
+      } else if (target.species === "鸟类") {
+        this._applyCardPreview(target, { uncertain: true, badge: "?", tone: "uncertain" });
+        this._applyCardPreview(actor, { uncertain: true, badge: "?", tone: "uncertain" });
+      } else {
+        this._applyCardPreview(target, { delta: -1, badge: "-1", tone: "loss" });
+        this._applyCardPreview(actor, { delta: 1, badge: "+1", tone: "gain" });
+      }
+    } else if (actionType === "root_expansion") {
+      if (target.hasShell) {
+        this._applyCardPreview(target, { badge: "贝壳抵御 (0)", tone: "info" });
+      } else {
+        this._applyCardPreview(target, { delta: -1, badge: "-1", tone: "loss" });
+        this._applyCardPreview(actor, { delta: 1, badge: "+1", tone: "gain" });
+      }
+    } else if (actionType === "stealth_ambush") {
+      this._applyCardPreview(target, { badge: "下回合伏击 -3", tone: "info" });
+      this._applyCardPreview(actor, { badge: "暗中蓄力", tone: "info" });
+    } else if (actionType === "brood_parasitism") {
+      this._applyCardPreview(target, { badge: "2回合后 -1", tone: "info" });
+      this._applyCardPreview(actor, { badge: "2回合后 +2", tone: "gain" });
+    } else if (actionType === "psych_war") {
+      this._applyCardPreview(target, { badge: "下回合禁捕", tone: "info" });
+    } else if (actionType === "symbiosis_facultative") {
+      this._applyCardPreview(target, { badge: "邀约兼性 ?", tone: "uncertain" });
+      this._applyCardPreview(actor, { badge: "待回应 ?", tone: "uncertain" });
+    } else if (actionType === "symbiosis_obligate") {
+      this._applyCardPreview(target, { badge: "邀约专性 ?", tone: "uncertain" });
+      this._applyCardPreview(actor, { badge: "待回应 ?", tone: "uncertain" });
+    } else if (actionType === "host_switch" || actionType === "host_succession") {
+      this._applyCardPreview(target, { badge: "设为终宿主", tone: "info" });
+    }
+
+    if (autoClearMs > 0) {
+      this._clearTimer = setTimeout(() => this.clear(), autoClearMs);
+    }
+  }
+};
+
+function syncSelectedActionButtons() {
+  const box = document.getElementById("action-buttons");
+  if (!box) return;
+  const activeType = pendingTargetPick ? pendingTargetPick.actionType : null;
+  box.querySelectorAll("button[data-tut-action]").forEach(btn => {
+    btn.classList.toggle("is-selected-action", Boolean(activeType && btn.dataset.tutAction === activeType));
+  });
+}
+
+function cancelPendingTargetPick(silent = false) {
+  if (!pendingTargetPick) return false;
+  const prevLabel = pendingTargetPick.label || "";
+  pendingTargetPick = null;
+  ActionPreview.clear();
+  document.getElementById("target-prompt")?.classList.add("hidden");
+  syncSelectedActionButtons();
+  if (state && state.game) renderIslandBoard(state.game);
+  if (window.Tutorial && window.Tutorial.isActive()) window.Tutorial.syncHighlights();
+  if (!silent && prevLabel) showToast(`已取消【${prevLabel}】`);
+  return true;
+}
+
+function bindActionPreviewTriggers(button, actionType, validTargets = []) {
+  button.addEventListener("mouseenter", () => {
+    if (_hoverMediaQuery.matches && state?.game && !button.disabled) {
+      ActionPreview.previewActionButton(state.game, actionType, validTargets);
+    }
+  });
+  button.addEventListener("mouseleave", () => {
+    if (_hoverMediaQuery.matches) ActionPreview.clear();
+  });
+  let pressTimer = 0;
+  let startX = 0, startY = 0;
+  button.addEventListener("touchstart", event => {
+    if (event.touches.length !== 1 || button.disabled) return;
+    const t = event.touches[0];
+    startX = t.clientX; startY = t.clientY;
+    clearTimeout(pressTimer);
+    pressTimer = setTimeout(() => {
+      if (state?.game) ActionPreview.previewActionButton(state.game, actionType, validTargets, 2200);
+    }, 280);
+  }, { passive: true });
+  button.addEventListener("touchmove", event => {
+    if (!pressTimer || event.touches.length !== 1) return;
+    const t = event.touches[0];
+    if (Math.hypot(t.clientX - startX, t.clientY - startY) > 10) {
+      clearTimeout(pressTimer); pressTimer = 0;
+    }
+  }, { passive: true });
+  const stopPress = () => { clearTimeout(pressTimer); pressTimer = 0; };
+  button.addEventListener("touchend", stopPress, { passive: true });
+  button.addEventListener("touchcancel", stopPress, { passive: true });
+}
+
 function renderWaitingRoom() {
   document.getElementById("wait-room-code").textContent = state.code;
   const count = state.members.length;
@@ -3668,8 +3966,9 @@ function renderControlsAndModal(g) {
         : (opt.color === "sky" ? "bg-sky-800 hover:bg-sky-700 text-sky-50 border border-sky-500/40" : "bg-[#c9a66b] hover:bg-[#dbb97e] text-[#0f1614]");
       b.className = `px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${cls}`;
       if (opt.tip) bindPopover(b, stripLeadingEmoji(opt.label), escapeHtml(opt.tip));
+      bindActionPreviewTriggers(b, opt.value, []);
       b.addEventListener("click", async () => {
-        Sound.play("click"); Popover.hide();
+        Sound.play("click"); Popover.hide(); ActionPreview.clear();
         const siblings = [...group.querySelectorAll("button")];
         siblings.forEach(btn => { btn.disabled = true; });
         try {
@@ -3725,17 +4024,28 @@ function renderControlsAndModal(g) {
       }
 
       if (act.enabled) {
+        bindActionPreviewTriggers(b, act.type, act.validTargets || []);
         b.addEventListener("click", async () => {
-          if (act.type === "stealth_ambush") Sound.playSkill("stealth_ambush");
-          else Sound.play("click");
           Popover.hide();
+          ActionPreview.clear();
           if (act.needsTarget) {
-            pendingTargetPick = { promptId: prompt.id, actionType: act.type, validIds: new Set(act.validTargets) };
-            document.getElementById("target-prompt-text").textContent = `请点击岛屿上高亮的物种卡牌执行【${cleanLabel}】：`;
+            // 需求4：再次点击已选中的操作按钮即可取消当前操作
+            if (pendingTargetPick && pendingTargetPick.actionType === act.type) {
+              Sound.play("click");
+              cancelPendingTargetPick(false);
+              return;
+            }
+            if (act.type === "stealth_ambush") Sound.playSkill("stealth_ambush");
+            else Sound.play("click");
+            pendingTargetPick = { promptId: prompt.id, actionType: act.type, label: cleanLabel, validIds: new Set(act.validTargets) };
+            document.getElementById("target-prompt-text").textContent = `已选中【${cleanLabel}】：点击高亮物种确认（再次点击该按钮或双击空白处可取消）`;
             document.getElementById("target-prompt").classList.remove("hidden");
+            syncSelectedActionButtons();
             renderIslandBoard(state.game);
             if (window.Tutorial && window.Tutorial.isActive()) window.Tutorial.syncHighlights();
           } else {
+            cancelPendingTargetPick(true);
+            Sound.play("click");
             const siblings = [...box.querySelectorAll("button:not(:disabled)")];
             siblings.forEach(btn => { btn.disabled = true; });
             try {
@@ -3927,6 +4237,7 @@ async function selectSpeciesTarget(pid) {
   pick.submitting = true;
   Sound.play("click");
   Popover.hide();
+  ActionPreview.clear();
   try {
     const data = await apiPost(`/api/rooms/${roomCode}/respond`, {
       token: myToken, promptId: pick.promptId, actionType: pick.actionType, targetId: pid
@@ -3934,6 +4245,7 @@ async function selectSpeciesTarget(pid) {
     if (pendingTargetPick === pick) {
       pendingTargetPick = null;
       document.getElementById("target-prompt").classList.add("hidden");
+      syncSelectedActionButtons();
       if (data && data.snapshot) {
         onStateSnapshot(data.snapshot);
       } else if (state?.status === "playing") {
@@ -3954,8 +4266,13 @@ function createSpecimenCard(pid) {
   card.style.setProperty("--seat-delay", `${-(pid * .67)}s`);
   const open = event => {
     RelationshipWeb.highlight(pid);
-    if (pendingTargetPick) return;
     const pointer = event.type.startsWith("pointer");
+    if (pendingTargetPick) {
+      if (pendingTargetPick.validIds.has(pid) && (!pointer || event.pointerType === "mouse" || event.pointerType === "pen")) {
+        ActionPreview.previewTarget(state?.game, pendingTargetPick.actionType, pid);
+      }
+      return;
+    }
     if (pointer && event.pointerType !== "mouse" && event.pointerType !== "pen") return;
     const rect = card.getBoundingClientRect();
     const point = pointer ? event : { clientX: rect.right - 8, clientY: rect.top + 8 };
@@ -3963,12 +4280,49 @@ function createSpecimenCard(pid) {
   };
   const close = () => {
     if (RelationshipWeb.focus === pid) RelationshipWeb.highlight(null);
+    if (pendingTargetPick) ActionPreview.clear();
     Popover.deferHide(card);
   };
   card.addEventListener("pointerenter", open);
   card.addEventListener("pointerleave", close);
   card.addEventListener("focus", open);
   card.addEventListener("blur", close);
+
+  // 移动端长按目标卡牌：预览直接效果（不执行）；短按：确定执行
+  let cardPressTimer = 0;
+  let cardLongPressed = false;
+  let cardStartX = 0, cardStartY = 0;
+  card.addEventListener("touchstart", event => {
+    if (event.touches.length !== 1) return;
+    cardLongPressed = false;
+    const t = event.touches[0];
+    cardStartX = t.clientX; cardStartY = t.clientY;
+    clearTimeout(cardPressTimer);
+    if (pendingTargetPick?.validIds.has(pid)) {
+      cardPressTimer = setTimeout(() => {
+        cardLongPressed = true;
+        ActionPreview.previewTarget(state?.game, pendingTargetPick.actionType, pid, 2400);
+      }, 280);
+    }
+  }, { passive: true });
+  card.addEventListener("touchmove", event => {
+    if (!cardPressTimer || event.touches.length !== 1) return;
+    const t = event.touches[0];
+    if (Math.hypot(t.clientX - cardStartX, t.clientY - cardStartY) > 10) {
+      clearTimeout(cardPressTimer); cardPressTimer = 0;
+    }
+  }, { passive: true });
+  card.addEventListener("touchend", event => {
+    clearTimeout(cardPressTimer); cardPressTimer = 0;
+    if (cardLongPressed) {
+      event.preventDefault();
+      card.dataset.suppressClickUntil = String(Date.now() + 420);
+    }
+  }, { passive: false });
+  card.addEventListener("touchcancel", () => {
+    clearTimeout(cardPressTimer); cardPressTimer = 0;
+  }, { passive: true });
+
   card.addEventListener("keydown", event => {
     if (event.target !== card || !["Enter", " "].includes(event.key)) return;
     event.preventDefault();
@@ -3977,8 +4331,14 @@ function createSpecimenCard(pid) {
   });
   card.addEventListener("click", event => {
     if (event.target.closest(".takeover-btn")) return;
+    if (Number(card.dataset.suppressClickUntil || 0) > Date.now()) {
+      event.preventDefault();
+      return;
+    }
     if (pendingTargetPick) {
-      selectSpeciesTarget(pid);
+      if (pendingTargetPick.validIds.has(pid)) {
+        selectSpeciesTarget(pid);
+      }
     } else if (window.matchMedia("(hover: none)").matches || document.body.classList.contains("short-landscape")) {
       if (Popover.owner === card && !document.getElementById("hover-popover").classList.contains("hidden")) {
         Popover.hide();
@@ -4004,6 +4364,7 @@ function displayHealthDelta(card, delta, infected = false) {
 }
 
 function renderIslandBoard(g, hpDeltas = {}, deferPlague = false) {
+  ActionPreview.clear();
   const table = document.getElementById("eco-table");
   const zones = Object.fromEntries(Object.entries({
     "寄生虫": "seat-top", "食草动物": "seat-left", "食肉动物": "seat-right", "植物": "seat-bottom"
@@ -4031,7 +4392,7 @@ function renderIslandBoard(g, hpDeltas = {}, deferPlague = false) {
     const hasPlague = p.alive && p.taxonomicGroup === g.currentPlague && p.species !== "蕨类植物" && table.hasAttribute("data-outbreak");
     const statuses = specimenStatuses(p, g, parasites);
     const takeover = state.isHost && p.isHuman && !p.isSelf && p.alive && !p.online && !p.aiTakeover;
-    const details = !p.attrsHidden ? p.attributes.join(" · ") : (p.attributes.length ? `${p.attributes[0]} · 隐藏` : "隐藏属性");
+    const details = !p.attrsHidden ? (p.attributes.length ? p.attributes.join(" · ") : "无属性") : "隐藏属性";
     const identity = identityLabel(p);
     const title = `#${p.pid + 1} ${p.name}（${p.species} · ${p.role}）`;
     const detailBody = specimenDetails(p, statuses, details);
@@ -4289,14 +4650,21 @@ function renderGameOver() {
     "休伦冰河期": "无耐寒 -1；耐热 -1.5；耐寒免疫（裸子植物免疫）",
     "西伯利亚火山大爆发": "所有食肉动物 -1；苔藓血量降至原有的25%(向上取整)",
     "寒武纪生命大爆发": "所有存活生物血量 +2",
-    "白垩纪末大灭绝": "除哺乳类外所有生物血量 -1"
+    "白垩纪末大灭绝": "除哺乳类外所有生物血量 -1",
+    "早三叠世生物复苏事件": "r策略 +1.5；K策略不变；无此组属性 +0.5",
+    "大奥陶纪生物辐射事件": "K策略 +1.5；r策略不变；无此组属性 +0.5",
+    "石炭纪雨林崩溃事件": "喜干免疫；无喜干/喜湿 -1；喜湿 -1.5"
   };
 
   const MODULE_META = [
-    { id: 0, short: "一 · 阵营与胜利", full: "板块一：阵营组成与四种胜利结算" },
-    { id: 1, short: "二 · 技能实战", full: "板块二：核心技能 1v1 实战教学" },
-    { id: 2, short: "三 · 天赋与属性", full: "板块三：代表性物种天赋与开局属性" },
-    { id: 3, short: "四 · 年代与灾变", full: "板块四：地质年代、地质事件与瘟疫" }
+    { id: 0, tier: "basic", short: "基础一 · 阵营", full: "基础一：操作方式、阵营组成与四种胜利" },
+    { id: 1, tier: "basic", short: "基础二 · 技能", full: "基础二：核心技能 1v1 实战教学" },
+    { id: 2, tier: "basic", short: "基础三 · 天赋", full: "基础三：代表性物种天赋与开局属性（含r/K策略）" },
+    { id: 3, tier: "basic", short: "基础四 · 环境", full: "基础四：地质年代、地质事件与瘟疫" },
+    { id: 4, tier: "advanced", short: "进阶一 · 习得反制", full: "进阶一：习得型技能与反制链（毒素/食肉者/心理战）" },
+    { id: 5, tier: "advanced", short: "进阶二 · 伏击寄生", full: "进阶二：潜行伏击、育幼寄生与宿主博弈" },
+    { id: 6, tier: "advanced", short: "进阶三 · 局面研判", full: "进阶三：生态崩溃、似然竞争与共生锁胜研判" },
+    { id: 7, tier: "advanced", short: "进阶四 · 生态科普", full: "进阶四：r/K策略、生物复苏与石炭纪雨林崩溃" }
   ];
 
   function makePlayer(cfg) {
@@ -4322,7 +4690,8 @@ function renderGameOver() {
       hp: cfg.hp !== undefined ? cfg.hp : 4,
       alive: cfg.alive !== undefined ? cfg.alive : true,
       deathRound: cfg.deathRound || null,
-      attributes: cfg.attributes ? [...cfg.attributes] : (role === "食肉动物" ? ["食肉", "耐寒"] : role === "食草动物" ? ["食草", "喜湿"] : ["耐寒", "喜湿"]),
+      attributes: cfg.attributes ? [...cfg.attributes] : (role === "食肉动物" ? ["耐寒", "K策略"] : role === "食草动物" ? ["喜湿", "r策略"] : ["耐寒", "喜湿"]),
+      hasPhotosynthesis: role === "植物" && cfg.facultativePartnerId == null && cfg.obligatePartnerId == null,
       attrsHidden: cfg.attrsHidden !== undefined ? cfg.attrsHidden : !cfg.isSelf,
       hasShell: Boolean(cfg.hasShell),
       amnioticEggUsed: Boolean(cfg.amnioticEggUsed),
@@ -4708,6 +5077,10 @@ function renderGameOver() {
       else if (idx === 1) this._startModule2();
       else if (idx === 2) this._startModule3();
       else if (idx === 3) this._startModule4();
+      else if (idx === 4) this._startAdvModule1();
+      else if (idx === 5) this._startAdvModule2();
+      else if (idx === 6) this._startAdvModule3();
+      else if (idx === 7) this._startAdvModule4();
     },
 
     // ========================================================================
@@ -4718,16 +5091,16 @@ function renderGameOver() {
       // 先渲染一个标准 9 人残局画面作为背景（残局 1：植物）
       this._setupM1PlantEndgame(false);
       this._showModal({
-        kicker: "板块一 · 阵营与胜利结算",
-        title: "欢迎登上《竞生岛》！先认识 9 人局生态",
-        body: "正式对局为 9 人生态博弈，由四大阵营构成。每一回合都有固定节奏，先由大自然演化环境，再按食物链顺位依次行动：",
+        kicker: "基础教程 · 第 1 课 · 操控与 9 人局生态",
+        title: "欢迎登上《竞生岛》！先掌握操作手势与 9 人局节奏",
+        body: "开始前请先记住本游戏最核心的交互方式（支持直接效果预览与随时取消）：",
         bullets: [
-          "9 人标准组成：北岸 寄生虫×1、东崖 食肉动物×2、西谷 食草动物×3、南林 植物×3（所有角色初始 4 血，上限 6 血）。",
-          "每回合流程：① 刷新地质年代 → ② 随机瘟疫（每3回合）→ ③ 地质事件与持续效果 → ④ 按顺位等待玩家操作（每人最多 3 次主动操作）。",
-          "固定行动顺位：① 寄生虫 → ② 食肉动物 → ③ 食草动物 → ④ 植物。",
-          "接下来，你将依次进入 4 个 9 人残局，只需点击 1 步即可亲身体验全部四种胜利结算！"
+          "【手机端操作】长按技能按钮或目标卡牌 = 预览直接效果（随机判定以「?」显示）；短按 = 确定执行；再次短按已选按钮（或两次短按空白处）= 取消操作。",
+          "【电脑端操作】鼠标悬停技能按钮或目标卡牌 = 预览直接效果模拟（仅展示直接血量变化，不含灭绝动画）；再次点击已选按钮或按 Esc = 取消操作。",
+          "【9 人局阵营】北岸 寄生虫×1、东崖 食肉动物×2、西谷 食草动物×3、南林 植物×3（初始 4 血，上限 6 血）。",
+          "【行动顺位】① 寄生虫 → ② 食肉动物 → ③ 食草动物 → ④ 植物（每人每回合最多 3 次主动操作）。"
         ],
-        btnText: "体验残局 1/4：植物阵营",
+        btnText: "知道了，体验残局 1/4：植物阵营",
         onConfirm: () => this._runM1PlantStep()
       });
     },
@@ -4804,7 +5177,7 @@ function renderGameOver() {
         makePlayer({ pid: 0, name: "AI-寄生虫", species: "寄生虫", role: "寄生虫", hp: 0, alive: false, deathRound: 6 }),
         makePlayer({ pid: 1, name: "AI-食肉1", species: "哺乳类", role: "食肉动物", hp: 0, alive: false, deathRound: 7 }),
         makePlayer({ pid: 2, name: "AI-食肉2", species: "鸟类", role: "食肉动物", hp: 0, alive: false, deathRound: 8 }),
-        makePlayer({ pid: 3, name: "你", isSelf: true, species: "环节动物", role: "食草动物", hp: 4, attributes: ["食草", "喜湿"] }),
+        makePlayer({ pid: 3, name: "你", isSelf: true, species: "环节动物", role: "食草动物", hp: 4, attributes: ["喜湿", "r策略"] }),
         makePlayer({ pid: 4, name: "AI-食草2", species: "节肢动物", role: "食草动物", hp: 0, alive: false, deathRound: 5 }),
         makePlayer({ pid: 5, name: "AI-食草3", species: "软体动物", role: "食草动物", hp: 0, alive: false, deathRound: 6 }),
         makePlayer({ pid: 6, name: "AI-植物1", species: "蕨类植物", role: "植物", hp: 0, alive: false, deathRound: 7 }),
@@ -4863,7 +5236,7 @@ function renderGameOver() {
       this._updateBar("残局 3/4 · 食肉胜利");
       const players = [
         makePlayer({ pid: 0, name: "AI-寄生虫", species: "寄生虫", role: "寄生虫", hp: 0, alive: false, deathRound: 5 }),
-        makePlayer({ pid: 1, name: "你", isSelf: true, species: "鸟类", role: "食肉动物", hp: 4, attributes: ["食肉", "耐热"] }),
+        makePlayer({ pid: 1, name: "你", isSelf: true, species: "鸟类", role: "食肉动物", hp: 4, attributes: ["耐热", "K策略"] }),
         makePlayer({ pid: 2, name: "AI-食肉2", species: "哺乳类", role: "食肉动物", hp: 0, alive: false, deathRound: 7 }),
         makePlayer({ pid: 3, name: "AI-食草1", species: "节肢动物", role: "食草动物", hp: 1 }),
         makePlayer({ pid: 4, name: "AI-食草2", species: "环节动物", role: "食草动物", hp: 0, alive: false, deathRound: 6 }),
@@ -5284,7 +5657,7 @@ function renderGameOver() {
       this._updateBar("第 3/4 局 · 食草动物技能");
       const players = [
         makePlayer({ pid: 0, name: "陪练AI", species: "鸟类", role: "食肉动物", hp: 3 }),
-        makePlayer({ pid: 1, name: "你", isSelf: true, species: "节肢动物", role: "食草动物", hp: 4, attributes: ["食草", "喜湿"] })
+        makePlayer({ pid: 1, name: "你", isSelf: true, species: "节肢动物", role: "食草动物", hp: 4, attributes: ["喜湿", "r策略"] })
       ];
       this.game = makeBaseGame({
         roundNum: 1, activePid: 0, viewerPid: 1,
@@ -5498,7 +5871,7 @@ function renderGameOver() {
     _m2CarnStep1() {
       this._updateBar("第 4/4 局 · 食肉动物技能");
       const players = [
-        makePlayer({ pid: 0, name: "你", isSelf: true, species: "哺乳类", role: "食肉动物", hp: 4, attributes: ["食肉", "耐寒"] }),
+        makePlayer({ pid: 0, name: "你", isSelf: true, species: "哺乳类", role: "食肉动物", hp: 4, attributes: ["耐寒", "K策略"] }),
         makePlayer({ pid: 1, name: "陪练AI", species: "两栖类", role: "食草动物", hp: 5 })
       ];
       this.game = makeBaseGame({
@@ -5723,7 +6096,7 @@ function renderGameOver() {
       this._updateBar("典型天赋实操 3/4 · 软体动物贝壳");
       const players = [
         makePlayer({ pid: 0, name: "陪练AI", species: "鸟类", role: "食肉动物", hp: 4 }),
-        makePlayer({ pid: 1, name: "你", isSelf: true, species: "软体动物", role: "食草动物", hp: 4, attributes: ["食草", "喜湿"], hasShell: true })
+        makePlayer({ pid: 1, name: "你", isSelf: true, species: "软体动物", role: "食草动物", hp: 4, attributes: ["喜湿", "r策略"], hasShell: true })
       ];
       this.game = makeBaseGame({
         roundNum: 2, activePid: 0, viewerPid: 1,
@@ -5804,20 +6177,19 @@ function renderGameOver() {
     },
 
     _m3ShowAllAttributes() {
-      this._updateBar("开局随机属性总览");
+      this._updateBar("开局随机属性总览（含 r/K 策略）");
       this._showModal({
-        kicker: "板块三 · 开局随机属性（共 5 组互斥对）",
-        title: "除了物种天赋，开局还会随机分配 2 项基础属性",
-        body: "每局开始时，系统会从以下 5 组互斥属性对中为每个角色随机分配 2 项（动物必含“食肉/食草” + 前四组中随机 1 项；植物和寄生虫从前四组随机获得 2 项）。除“食肉/食草”外，其余属性开局仅自己可见！",
+        kicker: "基础三 · 开局随机属性（共 4 组互斥对）",
+        title: "所有角色开局均随机获得 2 项独立隐藏属性",
+        body: "每局开始时，包括食肉/食草动物在内的全部 9 名角色，都会从以下 4 组互斥属性对中随机抽选 2 组各得 1 项（「食草/食肉」是阵营身份，不再占用属性位）。这些属性开局仅自己可见，会在对应地质事件中决定你的命运：",
         attrTable: [
           { pair: "1. 耐热 vs 耐寒", desc: "关联【休伦冰河期】与【古新世始新世极热事件】的免疫或加重伤害。" },
-          { pair: "2. 喜湿 vs 喜干", desc: "关联【卡尼期洪积事件】的免疫或加重伤害。" },
+          { pair: "2. 喜湿 vs 喜干", desc: "关联【卡尼期洪积事件】与【石炭纪雨林崩溃事件】的免疫或加重伤害。" },
           { pair: "3. 适应高氧 vs 适应低氧", desc: "关联【大氧化事件】与【泥盆纪海洋富营养化事件】的伤害判定。" },
-          { pair: "4. 大型 vs 小型", desc: "基础体型生态属性，标志物种的体型生态位。" },
-          { pair: "5. 食肉 vs 食草", desc: "仅动物随机分配，决定你的阵营、食物链捕食对象与胜利路径。" }
+          { pair: "4. r策略 vs K策略", desc: "关联【早三叠世生物复苏事件】（r策略 +1.5，无此组 +0.5）与【大奥陶纪生物辐射事件】（K策略 +1.5，无此组 +0.5）。" }
         ],
-        bio: "过渡思考：那么，这些随机分配的属性和物种天赋，究竟会在实战中如何影响整场比赛的命运呢？让我们进入最后一关亲自感受！",
-        btnText: "进入板块四：地质年代、事件与瘟疫",
+        bio: "生态学核心概念【r/K选择理论】：r策略生物（如蒲公英、蝗虫、鼠类）繁殖极快、世代短，擅长在大灭绝后的空旷环境中迅速扩张；K策略生物（如大象、鲸、大型乔木）繁殖慢但竞争力强、寿命长，擅长在稳定饱和的生态系统中占据优势生态位。",
+        btnText: "进入基础四：地质年代、事件与瘟疫",
         onConfirm: () => this.runModule(3)
       });
     },
@@ -5828,7 +6200,7 @@ function renderGameOver() {
     _startModule4() {
       this._updateBar("环境演化 1/4 · 地质年代");
       const players = [
-        makePlayer({ pid: 0, name: "AI-哺乳类", species: "哺乳类", role: "食肉动物", hp: 4, attributes: ["食肉", "耐寒"], attrsHidden: false }),
+        makePlayer({ pid: 0, name: "AI-哺乳类", species: "哺乳类", role: "食肉动物", hp: 4, attributes: ["耐寒", "K策略"], attrsHidden: false }),
         makePlayer({ pid: 1, name: "你", isSelf: true, species: "苔藓", role: "植物", hp: 4, attributes: ["耐寒", "喜干"] }),
         makePlayer({ pid: 2, name: "AI-蕨类", species: "蕨类植物", role: "植物", hp: 4, attributes: ["耐热", "喜湿"], attrsHidden: false })
       ];
@@ -5926,25 +6298,374 @@ function renderGameOver() {
         this._pushState(false);
         this._later(() => {
           this._showModal({
-            kicker: "板块四完成 · 新手导引终章",
-            title: "不必背诵全部机制，但请敬畏大自然的残酷！",
-            body: "每 3 回合都会随机爆发一次群体瘟疫（植物/无脊椎/脊椎/寄生虫）。不过请放轻松——开局属性是随机分配的，即使你暂时记不住所有地质事件和天赋细节，也完全不影响愉快游玩！\n\n只需牢记一条生存铁律：千万不要主动让自己陷入残血等危险境地，否则随时可能被一场突如其来的地质事件或瘟疫一波带走，亲身体验自然演化的残酷。",
+            kicker: "基础教程完成！",
+            title: "恭喜完成基础教程！你已经可以开局对战了",
+            body: "你已经掌握了四大胜利条件、基础技能、物种天赋、4 组随机属性与地质灾变。接下来强烈建议继续体验【进阶教程】（4 关）：学习习得型反制技能、潜行伏击、局面研判以及 r/K 策略深度生态科普！",
             bullets: [
-              "实战中，悬停任何物种卡牌或技能按钮都能随时查看完整说明。",
-              "右上角的【规则速查】随时可打开查阅胜负条件、12 物种天赋与 24 项操作详解。",
-              "现在，请点击右上角高亮闪烁的【规则速查】按钮，完成最后一步导引！"
+              "进阶一：习得技能与反制链（释放毒素、食肉者、绝地反击 → 心理战、免疫防御）。",
+              "进阶二：高阶主动技能（潜行伏击、育幼寄生、自我清洁、宿主转换与寄生特化）。",
+              "进阶三：9 人局残局研判（生态崩溃倒计时、似然竞争、专性共生锁胜）。",
+              "进阶四：深度生物学科普（早三叠世生物复苏、大奥陶纪生物辐射、石炭纪雨林崩溃）。"
             ],
-            btnText: "前往点击《规则速查》",
-            onConfirm: () => {
-              this.waitingForRulesClick = true;
-              this.expected = { rulesOnly: true };
-              this._showStepHint("最后一步：请点击页面右上角金色高亮的「规则速查」按钮，结束新手导引并浏览完整速查手册！");
-              this.syncHighlights();
-            }
+            btnText: "继续挑战：进阶教程（4 关）",
+            onConfirm: () => this.runModule(4)
           });
         }, 1700);
       }, 250);
     }
+,
+
+    // ========================================================================
+    // 进阶一（idx=4）：习得型技能与反制链（释放毒素 / 食肉者 / 绝地反击→心理战 / 免疫防御）
+    // ========================================================================
+    _startAdvModule1() {
+      this._updateBar("进阶一 1/2 · 植物释放毒素与食肉者");
+      const players = [
+        makePlayer({ pid: 0, name: "陪练AI-食草", species: "爬行类", role: "食草动物", hp: 3, attributes: ["耐热", "r策略"] }),
+        makePlayer({ pid: 1, name: "你", isSelf: true, species: "蕨类植物", role: "植物", hp: 4, attributes: ["喜湿", "K策略"] })
+      ];
+      this.game = makeBaseGame({
+        roundNum: 3, activePid: 1, viewerPid: 1,
+        plantProsperityDisabled: true, players
+      });
+      this._addLog("=== 进阶一：习得型技能与反制链 ===", "round");
+      this._addLog("你在前两回合已累计受到陪练AI(爬行类) 3 点捕食伤害，解锁了【食肉者】并习得了针对爬行类的【毒素】！", "skill");
+      this.game.players[1].learnedToxins = ["爬行类"];
+      this._pushState(true);
+      this._showModal({
+        kicker: "进阶一 · 习得型技能与反制链",
+        title: "被动挨打也能反杀：毒素、食肉者与心理战",
+        body: "游戏中有多种「必须先满足条件才能习得」的强力反制技能，它们是弱势阵营翻盘的关键：",
+        bullets: [
+          "【释放毒素（植物）】：被食草捕食时主动选受 2 伤习得，后续被该物种捕食可反伤并禁其下次再捕自己（触发 2 次后失效可重学）。",
+          "【食肉者（植物）】：被某动物累计造成 ≥3 伤后解锁，可主动反过来捕食该动物（+1/-1，当回合暂停光合，冷却 1 回合）。",
+          "【天然驱虫剂（植物）/ 免疫防御（动物）】：被寄生虫捕食后分别有概率习得反伤或 50% 彻底驱逐寄生虫。"
+        ],
+        bio: "捕蝇草、猪笼草等食虫植物在贫瘠生境中演化出捕食动物的能力；夹竹桃、茄科植物则合成次生代谢毒素抵御植食动物啃食。",
+        btnText: "实操：用【食肉者】反杀食草动物",
+        onConfirm: () => {
+          this.game.myPrompt = {
+            id: this.promptSeq++, pid: 1, kind: "action",
+            title: "你的回合：蕨类植物（已解锁食肉者）", actionsLeft: 3,
+            options: [
+              { type: "carnivore_plant", label: "🪴 食肉者捕食", tip: "反过来捕食曾累计对自己造成≥3伤的动物（目标-1，自身+1，当回合无光合，冷却1回合）。", color: "danger", needsTarget: true, validTargets: [0], enabled: true }
+            ]
+          };
+          this._pushState(false);
+          this._showStepHint("点击「食肉者捕食」，再悬停/长按「陪练AI-食草」预览直接血量变化，随后点击确认反击！");
+          this.expected = {
+            kind: "action", actionType: "carnivore_plant", targetId: 0,
+            wrongTip: "请点击「食肉者捕食」并选中陪练AI-食草",
+            onMatch: () => {
+              this.game.players[0].hp = 2;
+              this.game.players[1].hp = 5;
+              this._addLog("🪴 你发动【食肉者捕食】反咬陪练AI-食草！目标 -1 → 2，自身 +1 → 5！", "skill");
+              this._emitAction(1, 0, "attack", "sprout", "食肉者反杀：-1 / +1", null, "carnivore_plant");
+              this._pushState(false);
+              this._later(() => this._adv1PsychWarDemo(), 1000);
+            }
+          };
+          this.syncHighlights();
+        }
+      });
+    },
+
+    _adv1PsychWarDemo() {
+      this._updateBar("进阶一 2/2 · 绝地反击解锁心理战");
+      const players = [
+        makePlayer({ pid: 0, name: "陪练AI-食肉", species: "哺乳类", role: "食肉动物", hp: 4, attributes: ["耐寒", "K策略"] }),
+        makePlayer({ pid: 1, name: "你", isSelf: true, species: "两栖类", role: "食草动物", hp: 3, attributes: ["喜湿", "r策略"], psychWarUnlockByPredator: { 0: true } })
+      ];
+      this.game = makeBaseGame({
+        roundNum: 3, activePid: 1, viewerPid: 1,
+        plantProsperityDisabled: true, players
+      });
+      this._addLog("上一回合你对哺乳类发动了【绝地反击】（自损2血但阻断对方回血），成功解锁针对它的【心理战】！", "skill");
+      this.game.myPrompt = {
+        id: this.promptSeq++, pid: 1, kind: "action",
+        title: "你的回合：两栖类（已解锁心理战）", actionsLeft: 3,
+        options: [
+          { type: "psych_war", label: "🧠 心理战", tip: "指定曾反击过且血量>2的食肉动物，使其下回合无法捕食自己（同时可破除其潜行伏击），冷却1回合。", color: "purple", needsTarget: true, validTargets: [0], enabled: true }
+        ]
+      };
+      this._pushState(true);
+      this._showStepHint("点击「心理战」并选中「陪练AI-食肉」，使其下回合无法捕食你（还能废掉对方暗藏的潜行伏击）！");
+      this.expected = {
+        kind: "action", actionType: "psych_war", targetId: 0,
+        wrongTip: "请点击「心理战」并选中陪练AI-食肉",
+        onMatch: () => {
+          this._addLog("🧠 你对陪练AI-食肉发动【心理战】！它下回合将被禁止捕食你（若正在潜行伏击也会立即失效）！", "skill");
+          this._emitAction(1, 0, "special", "wave", "心理战震慑：下回合禁捕", null, "psych_war");
+          this._pushState(false);
+          this._later(() => {
+            this._showModal({
+              kicker: "进阶一完成",
+              title: "习得型反制链已掌握！",
+              body: "注意【心理战】的限制：当食肉动物血量 ≤ 2 时，它已被逼到绝境，无法再被心理战震慑！接下来我们学习食肉动物的王牌杀招【潜行伏击】以及寄生/育幼博弈。",
+              btnText: "进入进阶二：潜行伏击与宿主博弈",
+              onConfirm: () => this.runModule(5)
+            });
+          }, 950);
+        }
+      };
+      this.syncHighlights();
+    },
+
+    // ========================================================================
+    // 进阶二（idx=5）：潜行伏击、育幼寄生与宿主博弈
+    // ========================================================================
+    _startAdvModule2() {
+      this._updateBar("进阶二 1/2 · 食肉动物潜行伏击");
+      const players = [
+        makePlayer({ pid: 0, name: "你", isSelf: true, species: "爬行类", role: "食肉动物", hp: 4, attributes: ["耐热", "K策略"] }),
+        makePlayer({ pid: 1, name: "陪练AI-鸟类", species: "鸟类", role: "食草动物", hp: 3, attributes: ["耐寒", "r策略"] })
+      ];
+      this.game = makeBaseGame({
+        roundNum: 2, activePid: 0, viewerPid: 0,
+        plantProsperityDisabled: true, players
+      });
+      this._addLog("=== 进阶二：潜行伏击、育幼寄生与宿主博弈 ===", "round");
+      this._pushState(true);
+      this._showModal({
+        kicker: "进阶二 · 潜行伏击（暗中蓄力一击必杀）",
+        title: "克制鸟类飞行与软体贝壳的终极杀招",
+        body: "面对 50% 飞行免伤的鸟类或带贝壳的软体动物，常规捕食很不稳定。食肉动物可选择本回合放弃捕食，暗中发动【潜行伏击】（仅自己可见）：下回合对其捕食时，固定造成 3 点伤害、自身 +2 血，且无视防御、绝地反击、鸟类飞行与软体贝壳（贝壳保留）！",
+        bio: "鳄鱼、猫科等伏击型捕食者通过隐蔽潜行大幅缩短攻击距离，让猎物来不及启动逃逸或防御反应。",
+        btnText: "实操：先蓄力潜行伏击，下回合一击斩杀",
+        onConfirm: () => {
+          this.game.myPrompt = {
+            id: this.promptSeq++, pid: 0, kind: "action",
+            title: "你的回合（第2回合）：准备潜行伏击", actionsLeft: 3,
+            options: [
+              { type: "stealth_ambush", label: "🕶 潜行伏击", tip: "暗中锁定一名食草动物，下回合捕食固定 -3 血、自身 +2 血，无视防御/飞行/贝壳。", color: "purple", needsTarget: true, validTargets: [1], enabled: true }
+            ]
+          };
+          this._pushState(false);
+          this._showStepHint("点击「潜行伏击」并选中「陪练AI-鸟类」（该标记仅自己可见）！");
+          this.expected = {
+            kind: "action", actionType: "stealth_ambush", targetId: 1,
+            wrongTip: "请点击「潜行伏击」并选中陪练AI-鸟类",
+            onMatch: () => {
+              this.game.roundNum = 3;
+              this.game.players[0].stealthAmbushTargetId = 1;
+              this.game.players[0].stealthAmbushRound = 3;
+              this._addLog("🕶 你暗中对陪练AI-鸟类设下了【潜行伏击】！进入第 3 回合，现在兑现致命一击！", "skill");
+              this.game.myPrompt = {
+                id: this.promptSeq++, pid: 0, kind: "action",
+                title: "你的回合（第3回合）：兑现潜行伏击", actionsLeft: 3,
+                options: [
+                  { type: "animal_prey", label: "⚔ 捕食（潜行伏击就绪）", tip: "兑现潜行伏击：固定造成 3 点伤害、自身 +2 血，无视鸟类飞行免伤！", color: "danger", needsTarget: true, validTargets: [1], enabled: true }
+                ]
+              };
+              this._pushState(false);
+              this._showStepHint("点击「捕食」，悬停/长按鸟类卡牌可看到直接预览「3 → 0 (-3)」与自身「+2」，点击确认斩杀！");
+              this.expected = {
+                kind: "action", actionType: "animal_prey", targetId: 1,
+                wrongTip: "请点击「捕食」并选中陪练AI-鸟类兑现伏击",
+                onMatch: () => {
+                  this.game.players[0].stealthAmbushTargetId = null;
+                  this.game.players[0].hp = 6;
+                  this.game.players[1].hp = 0;
+                  this.game.players[1].alive = false;
+                  this.game.players[1].deathRound = 3;
+                  this._addLog("💥 潜行伏击兑现！无视鸟类飞行，造成 3 点致命伤害（3→0 灭绝），你回血 +2 → 6！", "death");
+                  this._emitAction(0, 1, "attack", "ambush", "潜行伏击：-3 / +2！", null, "stealth_ambush");
+                  this._pushState(false);
+                  this._later(() => this._adv2OtherSkillsSummary(), 1050);
+                }
+              };
+              this.syncHighlights();
+            }
+          };
+          this.syncHighlights();
+        }
+      });
+    },
+
+    _adv2OtherSkillsSummary() {
+      this._updateBar("进阶二 2/2 · 育幼寄生、自我清洁与宿主机制");
+      this._showModal({
+        kicker: "进阶二 · 其他高阶主动机制速览",
+        title: "灵活运用这些技能，打乱对手节奏",
+        body: "除了潜行伏击，实战中还有 4 项容易被忽略却极具战术价值的主动操作：",
+        bullets: [
+          "【育幼寄生（动物）】：对另一动物发动，若你在下回合全程未受伤，2 回合后自身 +2 血、目标 -1 血（类似杜鹃巢寄生）。",
+          "【自我清洁（动物）】：消耗 1 次操作，下回合完全免疫寄生虫捕食，常用来卡死缺血的寄生虫。",
+          "【宿主转换 / 宿主继任（寄生虫）】：每 3 回合可更换终宿主（原终宿主转为中间宿主，被吸 -1 血）；终宿主死后下回合可将中间宿主扶正为终宿主。",
+          "【根系扩张 & 寄生特化（植物）】：连续 2 回合 ≥3 血解锁根系扩张（吸另一植物 -1/+1）；第 3 回合起若生态繁荣无望，可发动寄生特化（如菟丝子）直接转为寄生虫！"
+        ],
+        btnText: "进入进阶三：9人局生态局面研判",
+        onConfirm: () => this.runModule(6)
+      });
+    },
+
+    // ========================================================================
+    // 进阶三（idx=6）：局面研判（生态崩溃控血、似然竞争、共生锁胜）
+    // ========================================================================
+    _startAdvModule3() {
+      this._updateBar("进阶三 · 9人残局局面研判");
+      const players = [
+        makePlayer({ pid: 0, name: "AI-寄生虫", species: "寄生虫", role: "寄生虫", hp: 3, finalHostId: 1 }),
+        makePlayer({ pid: 1, name: "你", isSelf: true, species: "哺乳类", role: "食肉动物", hp: 4, attributes: ["耐寒", "K策略"] }),
+        makePlayer({ pid: 2, name: "AI-食肉2", species: "爬行类", role: "食肉动物", hp: 3 }),
+        makePlayer({ pid: 3, name: "AI-独苗食草", species: "软体动物", role: "食草动物", hp: 1.5 }),
+        makePlayer({ pid: 4, name: "AI-食草2", species: "鸟类", role: "食草动物", hp: 0, alive: false, deathRound: 4 }),
+        makePlayer({ pid: 5, name: "AI-食草3", species: "两栖类", role: "食草动物", hp: 0, alive: false, deathRound: 5 }),
+        makePlayer({ pid: 6, name: "AI-植物1", species: "蕨类植物", role: "植物", hp: 4 }),
+        makePlayer({ pid: 7, name: "AI-植物2", species: "裸子植物", role: "植物", hp: 3 }),
+        makePlayer({ pid: 8, name: "AI-植物3", species: "被子植物", role: "植物", hp: 0, alive: false, deathRound: 4 })
+      ];
+      this.game = makeBaseGame({
+        roundNum: 6, activePid: 1, viewerPid: 1,
+        currentEra: "白垩纪", currentEvent: "寒武纪生命大爆发",
+        plantProsperityDisabled: true, players
+      });
+      this._addLog("=== 进阶三：局面研判（切忌盲目杀光猎物！）===", "round");
+      this._pushState(true);
+      this._showModal({
+        kicker: "进阶三 · 局面研判实战考题",
+        title: "场上只剩 1 只残血食草动物，但还有另一只食肉动物和寄生虫！",
+        body: "仔细观察局势：你是【哺乳类（食肉）】，当前 4 血很健康，场上还有【AI-食肉2】与【AI-寄生虫】。而【AI-独苗食草】仅剩 1.5 血。此时如果直接把它吃死，并不能达成「唯一食肉专属胜利」，反而会触发【3 回合后食肉动物全体生态崩溃】！\n\n此刻最合理的局面研判是？",
+        bullets: [
+          "正确思路：先用【种间竞争】削弱同阵营对手【AI-食肉2】（或与健康植物结成共生），留住独苗食草避免触发生态崩溃！",
+          "【似然竞争 & 竞争释放】：被成功捕食后可拉同阵营高血量同行 -1 血；同分类物种灭绝时，存活同行 +1 血、曾与它种间竞争过的人 +2 血。",
+          "【专性共生锁胜】：若场上仅剩唯一一对专性共生或一方达胜即共赢；但若有 ≥2 对专性同时达标，会互相阻塞直到只剩一对！"
+        ],
+        btnText: "实操：向 AI-食肉2 发起种间竞争",
+        onConfirm: () => {
+          this.game.myPrompt = {
+            id: this.promptSeq++, pid: 1, kind: "action",
+            title: "局面研判：优先解决同行竞争者", actionsLeft: 3,
+            options: [
+              { type: "compete", label: "🎲 种间竞争", tip: "与同阵营食肉动物掷骰对决，削弱同行竞争者而不是盲目杀光唯一猎物。", color: "default", needsTarget: true, validTargets: [2], enabled: true }
+            ]
+          };
+          this._pushState(false);
+          this._showStepHint("点击「种间竞争」，悬停/长按 AI-食肉2 可见随机结果预览「?」，随后点击确认对决！");
+          this.expected = {
+            kind: "action", actionType: "compete", targetId: 2,
+            wrongTip: "请点击「种间竞争」并选中 AI-食肉2（爬行类）",
+            onMatch: () => {
+              this.game.players[1].hp = 3.5;
+              this.game.players[2].hp = 1.5;
+              this._addLog("🎲 种间竞争：你掷出 5 点 vs AI-食肉2 掷出 2 点！你仅 -0.5 → 3.5，对手 -1.5 → 1.5，同时保住了食物链！", "skill");
+              this._emitAction(1, 2, "compete", "dice", "种间竞争胜出：5 vs 2", { actor: 5, target: 2 }, "compete");
+              this._pushState(false);
+              this._later(() => {
+                this._showModal({
+                  kicker: "进阶三完成",
+                  title: "精准控场！这就是顶级生态博弈思维",
+                  body: "永远在动手前想两步：杀掉猎物能否直接赢？不能赢时，会不会把自己拖入 3 回合生态崩溃？杀掉同行是否能顺带触发【竞争释放】回血？",
+                  btnText: "进入进阶四：r/K 策略与新地质事件科普",
+                  onConfirm: () => this.runModule(7)
+                });
+              }, 1100);
+            }
+          };
+          this.syncHighlights();
+        }
+      });
+    },
+
+    // ========================================================================
+    // 进阶四（idx=7）：r/K 策略与三大新增地质事件深度科普
+    // ========================================================================
+    _startAdvModule4() {
+      this._updateBar("进阶四 1/3 · 早三叠世生物复苏（r策略）");
+      const players = [
+        makePlayer({ pid: 0, name: "你", isSelf: true, species: "爬行类", role: "食肉动物", hp: 3, attributes: ["r策略", "喜干"] }),
+        makePlayer({ pid: 1, name: "AI-哺乳类", species: "哺乳类", role: "食草动物", hp: 3, attributes: ["K策略", "喜湿"], attrsHidden: false }),
+        makePlayer({ pid: 2, name: "AI-蕨类", species: "蕨类植物", role: "植物", hp: 3, attributes: ["耐寒", "喜湿"], attrsHidden: false })
+      ];
+      this.game = makeBaseGame({
+        roundNum: 1, activePid: null, viewerPid: 0,
+        plantProsperityDisabled: true, players
+      });
+      this._addLog("=== 进阶四：r/K策略与古生态演化科普 ===", "round");
+      this._pushState(true);
+      this._showModal({
+        kicker: "进阶四 · 深度生物学科普（1/3）",
+        title: "r 策略 vs K 策略：两种截然不同的演化人生",
+        body: "本局你携带【r策略 + 喜干】，AI-哺乳类携带【K策略 + 喜湿】，AI-蕨类不携带 r/K 策略属性（携带耐寒 + 喜湿）。下面依次演示三个极具科普价值的地质事件！",
+        bio: "生态学家麦克阿瑟与威尔逊提出了著名的 r/K 选择理论：r 代表种群内禀增长率（重数量、快繁殖），K 代表环境容纳量（重质量、强竞争）。",
+        btnText: "第 1 幕：早三叠世生物复苏事件",
+        onConfirm: () => {
+          this.game.currentEvent = "早三叠世生物复苏事件";
+          this.game.currentEventDesc = TUT_EVENT_DESC["早三叠世生物复苏事件"];
+          this.game.players[0].hp = 4.5; // r策略 +1.5
+          // K策略不变 (3)
+          this.game.players[2].hp = 3.5; // 无 +0.5
+          this._addLog("🌱 触发【早三叠世生物复苏事件】：你(r策略) +1.5 → 4.5；AI-哺乳类(K策略) 不变；AI-蕨类(无r/K) +0.5 → 3.5！", "heal");
+          this._emitBanner("event", "早三叠世生物复苏事件", "二叠纪末大灭绝后生态位极度空缺，r策略生物爆发式扩张", "r策略 +1.5 · K策略不变 · 无 +0.5", { eventName: "早三叠世生物复苏事件" });
+          this._pushState(false);
+          this._later(() => {
+            this._showModal({
+              kicker: "科普解析 1/3 · 早三叠世生物复苏",
+              title: "灾变废墟上的「机会主义者」狂欢",
+              body: "拥有「r策略」获得 +1.5 血，没有 r/K 属性者 +0.5 血，「K策略」不变。",
+              bio: "约 2.52 亿年前二叠纪末大灭绝消灭了 90% 以上的物种。在早三叠世动荡荒芜的地球上，水龙兽等高繁殖、广食性的 r 策略“灾难类群”率先填满生态空白，开启了中生代复苏。",
+              btnText: "第 2 幕：大奥陶纪生物辐射事件",
+              onConfirm: () => this._adv4OrdovicianStep()
+            });
+          }, 1600);
+        }
+      });
+    },
+
+    _adv4OrdovicianStep() {
+      this._updateBar("进阶四 2/3 · 大奥陶纪生物辐射（K策略）");
+      this.game.roundNum = 2;
+      this.game.currentEvent = "大奥陶纪生物辐射事件";
+      this.game.currentEventDesc = TUT_EVENT_DESC["大奥陶纪生物辐射事件"];
+      // 你(r策略) 不变 4.5；AI-哺乳类(K策略) +1.5 -> 4.5；AI-蕨类(无) +0.5 -> 4
+      this.game.players[1].hp = 4.5;
+      this.game.players[2].hp = 4;
+      this._addLog("🪸 触发【大奥陶纪生物辐射事件】：AI-哺乳类(K策略) +1.5 → 4.5；你(r策略) 不变；AI-蕨类(无r/K) +0.5 → 4！", "heal");
+      this._emitBanner("event", "大奥陶纪生物辐射事件", "海洋环境长期稳定，精细分化生态位的 K 策略物种迎来繁荣", "K策略 +1.5 · r策略不变 · 无 +0.5", { eventName: "大奥陶纪生物辐射事件" });
+      this._pushState(false);
+      this._later(() => {
+        this._showModal({
+          kicker: "科普解析 2/3 · 大奥陶纪生物辐射",
+          title: "稳定世界的「精耕细作者」时代",
+          body: "与早三叠世正好相反：在【大奥陶纪生物辐射事件】中，「K策略」获得 +1.5 血，没有 r/K 属性者 +0.5 血，「r策略」不变。",
+          bio: "约 4.7 亿年前的大奥陶纪生物辐射（GOBE）使海洋生物科级多样性暴增三倍。生态位高度细分、竞争激烈，更注重竞争力与亲代投入的 K 策略物种脱颖而出。",
+          btnText: "第 3 幕：石炭纪雨林崩溃事件",
+          onConfirm: () => this._adv4CarboniferousStep()
+        });
+      }, 1600);
+    },
+
+    _adv4CarboniferousStep() {
+      this._updateBar("进阶四 3/3 · 石炭纪雨林崩溃（喜干 vs 喜湿）");
+      this.game.roundNum = 3;
+      this.game.currentEvent = "石炭纪雨林崩溃事件";
+      this.game.currentEventDesc = TUT_EVENT_DESC["石炭纪雨林崩溃事件"];
+      // 你(喜干) 0 伤；AI-哺乳类(喜湿) -1.5 -> 3；AI-蕨类(喜湿) -1.5 -> 2.5
+      this.game.players[1].hp = 3;
+      this.game.players[2].hp = 2.5;
+      this._addLog("🏜️ 触发【石炭纪雨林崩溃事件】：你(喜干) 免伤！AI-哺乳类与AI-蕨类(喜湿) 均受 -1.5 血重创！", "damage");
+      this._emitBanner("event", "石炭纪雨林崩溃事件", "全球变冷变干、热带沼泽雨林碎片化：喜干免伤，无属性 -1，喜湿 -1.5", "喜干免疫 · 无 -1 · 喜湿 -1.5", { eventName: "石炭纪雨林崩溃事件" });
+      this._pushState(false);
+      this._later(() => {
+        this._showModal({
+          kicker: "全部教程完成！",
+          title: "从荒原复苏到雨林崩溃，你已完全读懂《竞生岛》",
+          body: "【石炭纪雨林崩溃事件】与【卡尼期洪积事件】正好互为镜像：喜湿怕雨林崩溃（-1.5），喜干怕洪积暴雨（-1.5）。至此，基础与进阶共 8 关教程已全部完成！",
+          bio: "约 3.05 亿年前的石炭纪雨林崩溃导致依赖水体繁殖的两栖类大幅衰退，而拥有防水羊膜卵、耐旱的早期爬行类（羊膜动物）趁势辐射演化，改写了陆地脊椎动物的格局。",
+          bullets: [
+            "点击下方按钮，前往打开全新排版的《规则速查》手册，随时查阅 17 项地质事件与 24 项操作详解！"
+          ],
+          btnText: "前往打开新版《规则速查》",
+          onConfirm: () => {
+            this.waitingForRulesClick = true;
+            this.expected = { rulesOnly: true };
+            this._showStepHint("最后一步：请点击页面右上角金色高亮的「规则速查」按钮，完成全部导引！");
+            this.syncHighlights();
+          }
+        });
+      }, 1600);
+    }
+
   };
 
   window.Tutorial = Tutorial;
@@ -6142,10 +6863,28 @@ window.addEventListener("DOMContentLoaded", () => {
   document.getElementById("btn-back-lobby").addEventListener("click", leaveRoom);
 
   document.getElementById("btn-cancel-target").addEventListener("click", () => {
-    pendingTargetPick = null;
-    document.getElementById("target-prompt").classList.add("hidden");
-    if (state && state.game) renderIslandBoard(state.game);
+    Sound.play("click");
+    cancelPendingTargetPick(false);
   });
+
+  // 移动端：两次短按空白区取消当前选中的操作
+  let lastNeutralTapTs = 0;
+  document.getElementById("eco-table")?.addEventListener("touchend", evt => {
+    if (!pendingTargetPick) { lastNeutralTapTs = 0; return; }
+    const targetCard = evt.target.closest?.(".species-card");
+    if (targetCard && pendingTargetPick.validIds.has(Number(targetCard.dataset.pid))) {
+      lastNeutralTapTs = 0;
+      return;
+    }
+    const now = Date.now();
+    if (now - lastNeutralTapTs <= 380) {
+      lastNeutralTapTs = 0;
+      Sound.play("click");
+      cancelPendingTargetPick(false);
+    } else {
+      lastNeutralTapTs = now;
+    }
+  }, { passive: true });
 
   const switchTab = (tab) => {
     activeSideTab = tab;
@@ -6289,6 +7028,7 @@ window.addEventListener("DOMContentLoaded", () => {
   document.getElementById("drawer-scrim").addEventListener("click", () => setDrawer(false));
   document.addEventListener("keydown", event => {
     if (event.key !== "Escape") return;
+    if (pendingTargetPick) { cancelPendingTargetPick(false); return; }
     if (!document.getElementById("hover-popover").classList.contains("hidden")) Popover.hide();
     else if (drawerToggle.getAttribute("aria-expanded") === "true") setDrawer(false);
   });

@@ -123,7 +123,10 @@
     { key: "盘古大陆分裂", category: "cataclysm", desc: "超级大陆板块撕裂碾压 + 地壳锁链崩断 + 大洋裂谷奔涌" },
     { key: "二叠纪末大灭绝", category: "cataclysm", desc: "史上最大灭绝双重地壳震爆 + 末日丧钟铜管 + 死寂虚空狂风" },
     { key: "埃迪卡拉纪", category: "blessing", desc: "太古海洋清澈回响 + 透明水下竖琴泛音 + 原始生命光晕（光明）" },
-    { key: "志留纪生物多样性事件", category: "blessing", desc: "远古森林苏醒木琴与长笛琶音 + 林海清风 + 翡翠利底亚和弦（光明）" }
+    { key: "志留纪生物多样性事件", category: "blessing", desc: "远古森林苏醒木琴与长笛琶音 + 林海清风 + 翡翠利底亚和弦（光明）" },
+    { key: "石炭纪雨林崩溃事件", category: "disaster", desc: "枯林断木低沉震响 + 干热疾风呼啸 + 沼泽干涸龟裂" },
+    { key: "早三叠世生物复苏事件", category: "blessing", desc: "劫后荒原微风转暖 + 灵动快速拨弦脉冲 + 新生号角（光明）" },
+    { key: "大奥陶纪生物辐射事件", category: "blessing", desc: "深海宏大弦乐铺底 + 珊瑚礁清透钟琴泛音 + 生态繁盛共鸣（光明）" }
   ];
 
   const STORAGE_KEY = "bio_evo_audio_prefs_v2";
@@ -1953,6 +1956,24 @@
         });
         ["C5", "E5", "G5", "A5", "C6", "E6"].forEach((n, i) => {
           this._fmBell({ freq: hz(n), modRatio: 2, modIndex: 32, start: now + 0.15 + i * 0.1, dur: 1.1, gain: 0.085, pan: -0.5 + i * 0.2 });
+        });
+      },
+
+      "石炭纪雨林崩溃事件"(now) {
+        this._subImpact(now, 92, 26, 0.95, 0.42);
+        this._noise({ color: "brown", start: now + 0.04, dur: 1.5, gain: 0.32, attack: 0.08, filterType: "bandpass", filterFreq: 520, filterFreqEnd: 220, filterQ: 1.4 });
+        this._noise({ color: "pink", start: now + 0.14, dur: 1.2, gain: 0.2, attack: 0.1, filterType: "highpass", filterFreq: 1400 });
+      },
+
+      "早三叠世生物复苏事件"(now) {
+        ["C4", "G4", "D5", "E5", "G5", "C6"].forEach((n, i) => {
+          this._fmBell({ freq: hz(n), modRatio: 2, modIndex: 28, start: now + i * 0.09, dur: 0.85, gain: 0.09, pan: -0.4 + i * 0.16 });
+        });
+      },
+
+      "大奥陶纪生物辐射事件"(now) {
+        ["D4", "A4", "F#5", "A5", "D6"].forEach((n, i) => {
+          this._fmBell({ freq: hz(n), modRatio: 1.5, modIndex: 32, start: now + 0.06 + i * 0.13, dur: 1.25, gain: 0.095, pan: -0.45 + i * 0.22 });
         });
       },
 

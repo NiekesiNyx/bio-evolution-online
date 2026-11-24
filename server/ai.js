@@ -44,6 +44,7 @@ const aiMethods = {
         (hasAttr("耐热") && p.species !== "裸子植物") || // 休伦冰河期 -1.5
         hasAttr("耐寒") ||                                // 古新世极热 -1.5
         (hasAttr("喜干") && p.species !== "裸子植物") || // 卡尼期洪积 -1.5
+        hasAttr("喜湿") ||                                // 石炭纪雨林崩溃 -1.5
         hasAttr("适应低氧") ||                            // 大氧化 -1.5
         hasAttr("适应高氧");                              // 海洋富营养化 -1.5
       maxGeoDmg = vulnerable15 ? 1.5 : 1.0;

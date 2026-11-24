@@ -106,12 +106,7 @@ class OnlineBioEvolutionGame {
 
     this.players = specs.map((spec, pid) => {
       const attrs = new Set();
-      if (spec.role === "食草动物" || spec.role === "食肉动物") {
-        attrs.add(spec.role === "食肉动物" ? "食肉" : "食草");
-        attrs.add(choice(choice(ATTR_PAIRS)));
-      } else {
-        sample(ATTR_PAIRS, 2).forEach(pair => attrs.add(choice(pair)));
-      }
+      sample(ATTR_PAIRS, 2).forEach(pair => attrs.add(choice(pair)));
       return {
         pid,
         name: seats[pid].name,
@@ -535,7 +530,7 @@ class OnlineBioEvolutionGame {
 
     const sanitizedPlayers = this.players.map(p => {
       const showAttrs = !p.alive || gameOver || (viewerPid !== null && p.pid === viewerPid);
-      const visibleDiet = isAnimal(p) ? (isCarn(p) ? "食肉" : "食草") : "";
+      const hasPhotosynthesis = isPlant(p) && !p.gaveUpPhotosynthesis && p.facultativePartnerId === null && p.obligatePartnerId === null;
 
       // O(1) 提取当前查看者与该角色发生过的最近12条互动
       let myInteractions = [];
@@ -560,8 +555,9 @@ class OnlineBioEvolutionGame {
         hp: p.hp,
         alive: p.alive,
         deathRound: p.deathRound,
-        attributes: showAttrs ? [...p.attributes] : (visibleDiet ? [visibleDiet] : []),
+        attributes: showAttrs ? [...p.attributes] : [],
         attrsHidden: !showAttrs,
+        hasPhotosynthesis,
         hasShell: p.hasShell,
         amnioticEggUsed: p.amnioticEggUsed,
         facultativePartnerId: p.facultativePartnerId,
@@ -1589,6 +1585,16 @@ class OnlineBioEvolutionGame {
         if (ev === "寒武纪生命大爆发") { this.heal(p, 2.0, "寒武纪大爆发"); continue; }
         if (ev === "埃迪卡拉纪") { if (p.taxonomicGroup === "无脊椎动物") this.heal(p, 1.0, "埃迪卡拉纪"); continue; }
         if (ev === "志留纪生物多样性事件") { if (isPlant(p)) this.heal(p, 1.0, "志留纪多样性事件"); continue; }
+        if (ev === "早三叠世生物复苏事件") {
+          if (p.attributes.has("r策略")) this.heal(p, 1.5, "早三叠世生物复苏(r策略)");
+          else if (!p.attributes.has("K策略")) this.heal(p, 0.5, "早三叠世生物复苏");
+          continue;
+        }
+        if (ev === "大奥陶纪生物辐射事件") {
+          if (p.attributes.has("K策略")) this.heal(p, 1.5, "大奥陶纪生物辐射(K策略)");
+          else if (!p.attributes.has("r策略")) this.heal(p, 0.5, "大奥陶纪生物辐射");
+          continue;
+        }
 
         if (p.species === "节肢动物") continue;
         if (p.species === "苔藓" && ev !== "西伯利亚火山大爆发") continue;
@@ -1604,6 +1610,9 @@ class OnlineBioEvolutionGame {
         } else if (ev === "卡尼期洪积事件") {
           if (p.species === "裸子植物" || p.attributes.has("喜湿")) dmg = 0;
           else dmg = p.attributes.has("喜干") ? 1.5 : 1.0;
+        } else if (ev === "石炭纪雨林崩溃事件") {
+          if (p.attributes.has("喜干")) dmg = 0;
+          else dmg = p.attributes.has("喜湿") ? 1.5 : 1.0;
         } else if (ev === "大氧化事件") {
           if (p.attributes.has("适应高氧")) dmg = 0;
           else dmg = p.attributes.has("适应低氧") ? 1.5 : 1.0;

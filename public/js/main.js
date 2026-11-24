@@ -189,10 +189,28 @@ window.addEventListener("DOMContentLoaded", () => {
   document.getElementById("btn-back-lobby").addEventListener("click", leaveRoom);
 
   document.getElementById("btn-cancel-target").addEventListener("click", () => {
-    pendingTargetPick = null;
-    document.getElementById("target-prompt").classList.add("hidden");
-    if (state && state.game) renderIslandBoard(state.game);
+    Sound.play("click");
+    cancelPendingTargetPick(false);
   });
+
+  // 移动端：两次短按空白区取消当前选中的操作
+  let lastNeutralTapTs = 0;
+  document.getElementById("eco-table")?.addEventListener("touchend", evt => {
+    if (!pendingTargetPick) { lastNeutralTapTs = 0; return; }
+    const targetCard = evt.target.closest?.(".species-card");
+    if (targetCard && pendingTargetPick.validIds.has(Number(targetCard.dataset.pid))) {
+      lastNeutralTapTs = 0;
+      return;
+    }
+    const now = Date.now();
+    if (now - lastNeutralTapTs <= 380) {
+      lastNeutralTapTs = 0;
+      Sound.play("click");
+      cancelPendingTargetPick(false);
+    } else {
+      lastNeutralTapTs = now;
+    }
+  }, { passive: true });
 
   const switchTab = (tab) => {
     activeSideTab = tab;
@@ -336,6 +354,7 @@ window.addEventListener("DOMContentLoaded", () => {
   document.getElementById("drawer-scrim").addEventListener("click", () => setDrawer(false));
   document.addEventListener("keydown", event => {
     if (event.key !== "Escape") return;
+    if (pendingTargetPick) { cancelPendingTargetPick(false); return; }
     if (!document.getElementById("hover-popover").classList.contains("hidden")) Popover.hide();
     else if (drawerToggle.getAttribute("aria-expanded") === "true") setDrawer(false);
   });

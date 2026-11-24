@@ -1637,3 +1637,260 @@ body.short-landscape #tutorial-modal-bio-text {
   font-size: 11.5px;
   line-height: 1.45;
 }
+
+/* ============================================================================
+   v2.0 视觉减负、更大操作空间（尤其移动端）、直接效果预览与新版《规则速查》
+   ============================================================================ */
+
+/* 1. 简化视觉负担：柔化背景纹理与水印，降低卡牌装饰噪音，突出核心数值与操作区 */
+.island-relief { opacity: 0.42; filter: saturate(0.72) brightness(0.78); }
+.island-tone { opacity: 0.58; }
+.island-swell, .island-rays { opacity: 0.14; }
+.atlas-engraving { opacity: 0.11 !important; }
+
+.species-card {
+  box-shadow: inset 0 0 0 1px rgba(18, 27, 27, 0.72), 0 4px 12px rgba(4, 10, 11, 0.58);
+}
+.species-card:not(.card-fossil) .portrait-box img {
+  animation: none;
+}
+.species-card .portrait-box {
+  border-color: rgba(182, 154, 100, 0.65);
+  box-shadow: inset 0 0 0 1px rgba(24, 22, 16, 0.8), 0 2px 6px rgba(3, 11, 13, 0.5);
+}
+.card-body {
+  grid-template-columns: clamp(54px, 5.4vw, 76px) minmax(0, 1fr);
+  gap: 8px;
+  padding: 7px 9px;
+}
+.species-name { font-size: 12.5px; }
+.hp-number { font-size: 11px; }
+.card-attributes { font-size: 10px; color: #cad8d0; }
+
+/* 行动控制台更舒展、按钮点击区域更大 */
+#action-panel {
+  padding: 14px 16px;
+}
+#action-buttons {
+  gap: 8px;
+}
+.action-group {
+  gap: 8px;
+}
+.action-group button {
+  padding: 7px 12px;
+  min-height: 34px;
+  font-size: 12.5px;
+  border-radius: 9px;
+}
+
+/* 移动端横屏：显著拓宽操作区，放大按钮触控面积，减少文字与图画拥挤 */
+body.short-landscape.is-game-view .game-play-area {
+  grid-template-columns: minmax(194px, 28.5%) minmax(0, 1fr);
+  gap: 7px;
+}
+body.short-landscape.is-game-view #action-panel {
+  padding: 7px 8px;
+  gap: 6px;
+}
+body.short-landscape.is-game-view #human-secret-talent {
+  display: none;
+}
+body.short-landscape.is-game-view #action-buttons {
+  padding: 2px 0;
+  gap: 5px;
+}
+body.short-landscape.is-game-view .action-group {
+  gap: 5px;
+}
+body.short-landscape.is-game-view .action-group button {
+  padding: 5px 8px;
+  min-height: 29px;
+  font-size: 11px;
+  line-height: 1.25;
+  border-radius: 7px;
+}
+body.short-landscape.is-game-view #table-center {
+  background: rgba(11, 21, 23, 0.86);
+}
+body.short-landscape.is-game-view #table-center #env-event-desc {
+  -webkit-line-clamp: 2;
+  color: #dfe6e1;
+}
+body.short-landscape.is-game-view .card-body {
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 5px;
+  padding: 3px 6px;
+}
+body.short-landscape.is-game-view .portrait-box {
+  width: 34px;
+  height: 34px;
+}
+body.short-landscape.is-game-view .species-name,
+body.short-landscape.is-game-view .card-nickname {
+  font-size: 10.5px;
+}
+body.short-landscape.is-game-view .hp-number {
+  font-size: 10px;
+}
+
+/* 2. 二次点击取消：已选中技能按钮高亮态 */
+.action-group button.is-selected-action {
+  outline: 2px solid #ffd882;
+  outline-offset: 2px;
+  box-shadow: 0 0 14px rgba(255, 216, 130, 0.55);
+  filter: brightness(1.12);
+}
+
+/* 3. 直接效果悬停/长按预览模拟动画（只模拟直接血量/状态变化，不触发灭绝） */
+.species-card.preview-valid-hint {
+  outline: 1.5px dashed rgba(244, 212, 140, 0.82);
+  outline-offset: 2px;
+}
+.species-card.preview-affected {
+  box-shadow: 0 0 0 2px rgba(255, 216, 130, 0.85), 0 8px 20px rgba(0, 0, 0, 0.65);
+}
+.hp-num-preview-loss { color: #ff9c9e !important; font-weight: 800; }
+.hp-num-preview-gain { color: #8cf2be !important; font-weight: 800; }
+.hp-num-preview-uncertain { color: #ffd97d !important; font-weight: 800; }
+
+.hp-seg-sim-loss::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  transform: scaleX(var(--hp-sim-from, 1));
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(244, 63, 94, 0.92) 0 4px,
+    rgba(255, 190, 196, 0.88) 4px 8px
+  );
+  animation: preview-pulse-bar 0.85s ease-in-out infinite;
+  z-index: 0;
+}
+.hp-seg-sim-gain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  transform: scaleX(var(--hp-sim-to, 1));
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(52, 211, 153, 0.92) 0 4px,
+    rgba(187, 247, 208, 0.88) 4px 8px
+  );
+  animation: preview-pulse-bar 0.85s ease-in-out infinite;
+  z-index: 0;
+}
+.hp-seg-uncertain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(245, 158, 11, 0.72) 0 4px,
+    rgba(254, 243, 199, 0.45) 4px 8px
+  );
+  animation: preview-pulse-bar 0.9s ease-in-out infinite;
+  z-index: 2;
+}
+@keyframes preview-pulse-bar {
+  0%, 100% { opacity: 0.48; }
+  50% { opacity: 1; }
+}
+
+.preview-badge {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 8;
+  pointer-events: none;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.75);
+  animation: preview-badge-bob 1.1s ease-in-out infinite;
+}
+.preview-badge[data-tone="loss"] {
+  background: #9f1239;
+  color: #ffe4e6;
+  border: 1px solid #fda4af;
+}
+.preview-badge[data-tone="gain"] {
+  background: #065f46;
+  color: #d1fae5;
+  border: 1px solid #6ee7b7;
+}
+.preview-badge[data-tone="uncertain"] {
+  background: #92400e;
+  color: #fef3c7;
+  border: 1px solid #fcd34d;
+  font-size: 12px;
+}
+.preview-badge[data-tone="info"] {
+  background: #1e3a5f;
+  color: #e0f2fe;
+  border: 1px solid #7dd3fc;
+}
+@keyframes preview-badge-bob {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, -3px); }
+}
+
+/* 4. 重设计《规则速查》清晰舒展排版 */
+#rules-overlay .rules-body {
+  font-size: 14px;
+  line-height: 1.85;
+  letter-spacing: 0.01em;
+}
+#rules-overlay .rule-section {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(201, 166, 107, 0.22);
+}
+#rules-overlay .rule-section-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #f4d48c;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#rules-overlay .rule-card {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(14, 24, 22, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  line-height: 1.8;
+}
+#rules-overlay .rule-card-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #fbf2dd;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#rules-overlay .rule-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(201, 166, 107, 0.18);
+  color: #f0cf8b;
+  border: 1px solid rgba(201, 166, 107, 0.35);
+}
+#rules-overlay .rule-list > li {
+  margin-bottom: 8px;
+}
+#rules-overlay .rule-list > li:last-child {
+  margin-bottom: 0;
+}
