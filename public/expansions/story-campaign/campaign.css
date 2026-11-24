@@ -515,3 +515,46 @@
   .sc-fish-swim { width: 132px; }
   .sc-choice-btn { padding: 0.62rem 0.78rem; font-size: 12px; }
 }
+
+/* ---------- 9. 演化日志弹窗与基因码跨设备同步区 ---------- */
+.sc-ledger-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+@media (max-width: 520px) {
+  .sc-ledger-grid { grid-template-columns: 1fr; }
+}
+
+.sc-ledger-card {
+  padding: 0.65rem 0.8rem;
+  border-radius: 0.7rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(125, 211, 252, 0.22);
+}
+
+.sc-gene-box {
+  margin-top: 0.85rem;
+  padding: 0.8rem 0.9rem;
+  border-radius: 0.8rem;
+  background: rgba(6, 20, 28, 0.72);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+}
+
+.sc-gene-input {
+  width: 100%;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  color: #fef3c7;
+  background: rgba(0, 0, 0, 0.42);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  border-radius: 0.55rem;
+  padding: 0.48rem 0.65rem;
+  outline: none;
+}
+
+.sc-gene-input:focus {
+  border-color: #fde047;
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.22);
+}
