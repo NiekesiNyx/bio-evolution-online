@@ -863,7 +863,7 @@ const aiMethods = {
       if (isPara(p) && !didSucc && (r - p.lastHostSwitchRound >= 3) && !(p.isConvertedParasite && r < (p.convertedRound || 0) + 2)) {
         const cands = curLiving.filter(t =>
           t.pid !== p.pid && t.pid !== p.finalHostId &&
-          t.migrateImmuneUntilRound < r && !p.bannedHostIds.has(t.pid)
+          t.migrateImmuneUntilRound < r
         );
         if (cands.length > 0) {
           const livingInterCount = [...p.intermediateHostIds].filter(id => this.players[id].alive).length;
@@ -1194,7 +1194,7 @@ const aiMethods = {
         s += 14;
       }
 
-      // 3. 避开天然驱虫剂（反伤-0.5且不回血）与免疫防御（50%永久驱逐）
+      // 3. 避开天然驱虫剂（反伤-0.5且不回血）与免疫防御（50%解除当前寄生）
       if (x.t.learnedRepellentFrom.has(p.pid)) s -= 15;
       if (x.t.learnedImmuneDefense.has(p.pid)) s -= 7;
       if (x.t.hasShell) s -= 6;

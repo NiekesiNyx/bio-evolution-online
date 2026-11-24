@@ -803,12 +803,12 @@ function specimenStatuses(p, g, parasites) {
   if (p.learnedRepellentCount) {
     add("驱虫", "toxin", "green", "天然驱虫剂（已习得）", true,
       "植物特有（被动）· 天然驱虫剂",
-      "被寄生虫捕食后有 50% 概率习得。后续每次被该寄生虫捕食时，自身仅 -0.5 血，寄生虫判定捕食成功但不加血，反而 -0.5 血。");
+      "被寄生虫捕食后有 25% 概率习得。后续每次被该寄生虫捕食时，自身仅 -0.5 血，寄生虫判定捕食成功但不加血，反而 -0.5 血。");
   }
   if (p.learnedImmuneCount) {
     add("免疫", "shield", "ice", "免疫防御（已习得）", false,
       "动物特有（被动）· 免疫防御",
-      "被寄生虫累计造成 ≥ 2 点伤害后习得。后续每次被该寄生虫捕食结算后，有 50% 概率将其彻底清除出体内，不再作为其宿主，且该寄生虫无法再次指定自己为新宿主。");
+      "被寄生虫累计造成 ≥ 2 点伤害后习得。后续每次被该寄生虫捕食结算后，有 50% 概率将其彻底清除出体内，解除当前寄生。若该寄生虫仍存活，之后可以通过宿主转换再次指定该个体。");
   }
   if (p.selfCleanImmuneRound > 0 && p.selfCleanImmuneRound >= g.roundNum) {
     add("清洁", "clean", "ice", `自我清洁（R${p.selfCleanImmuneRound}免寄生捕食）`, true,

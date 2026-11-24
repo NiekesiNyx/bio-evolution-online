@@ -12,15 +12,18 @@
   function loadLedger() {
     try {
       const raw = localStorage.getItem(LEDGER_KEY);
-      if (raw) return JSON.parse(raw);
+      const saved = raw && JSON.parse(raw);
+      if (saved) {
+        return {
+          ...defaultLedger(),
+          ...saved,
+          cambrian_attempts: Math.max(0, Math.floor(Number(saved.cambrian_attempts) || 0)),
+          cambrian_turbidity_deaths: Array.isArray(saved.cambrian_turbidity_deaths) ? saved.cambrian_turbidity_deaths : [],
+          unlocked_traits: Array.isArray(saved.unlocked_traits) ? saved.unlocked_traits : []
+        };
+      }
     } catch (e) {}
-    return {
-      cambrian_attempts: 0,
-      cambrian_cleared: false,
-      cambrian_fell_for_competition_trap: false,
-      cambrian_turbidity_deaths: [],
-      unlocked_traits: []
-    };
+    return defaultLedger();
   }
 
   function saveLedger(ledger) {
@@ -80,8 +83,8 @@
 
   function decodeGeneCode(codeStr) {
     const trimmed = String(codeStr || "").trim().replace(/\s+/g, "");
-    const parts = trimmed.split("-");
-    if (parts.length !== 3 || parts[0] !== "EVO1") {
+    const parts = /^EVO1-([A-Za-z0-9]{6})-([A-Za-z0-9_-]+)$/.exec(trimmed);
+    if (!parts) {
       throw new Error("基因码格式无效，请确认以 EVO1- 开头并完整粘贴");
     }
     const [, check, payload] = parts;
@@ -112,7 +115,8 @@
     } catch (e) {}
   }
 
-  const { art } = global.CAMBRIAN_LEVEL_1;
+  const cambrian = global.CAMBRIAN_LEVEL_1;
+  const { art } = cambrian;
   const sceneArt = {
     birth: art.birth,
     predators: art.predators,
@@ -126,7 +130,33 @@
       <path d="m9 9 3 3-2 3m3-7 3 3-2 4m3-7 2 2-1 3" fill="none" stroke="#9bbba0" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="M5 13c4-1 8-1 14-3" fill="none" stroke="#ffe09a" stroke-width="2" stroke-linecap="round"/>
     </svg>`;
-  const SPINE_ICON = '<span aria-hidden="true">🦴</span>';
+  const SPINE_ICON = `
+    <svg class="sc-spine-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 17C9 16 9 8 20 6" fill="none" stroke="#40594c" stroke-width="3" stroke-linecap="round"/>
+      <path d="m3 15 3.5-1.5 2.5 4L5 20l-1-1.5L2 18Zm5-4 3-2.5 3 3-3 3.5-1.5-.5-2 .5Zm5-4 4-1.5 2 4-4 1.5-1.5-1.5L12 9Zm6-2 2.5-.5 1 3.5-2.5 1-1.2-1.1L18 6Z"
+        fill="#ffe4aa" stroke="#55452b" stroke-width="0.9" stroke-linejoin="round"/>
+    </svg>`;
+  const TRAIT_ICONS = { "脊索": NOTOCHORD_ICON, "原始脊椎": SPINE_ICON };
+  const CHAPTERS = [
+    {
+      id: "cambrian", level: cambrian,
+      start: campaign => campaign.startCambrian(),
+      readArchive: ledger => ({
+        attempts: ledger.cambrian_attempts,
+        cleared: ledger.cambrian_cleared,
+        collected: cambrian.copy.r4Choices
+          .filter(choice => choice.outcome === "death" && ledger.cambrian_turbidity_deaths.includes(choice.key)),
+        totalChoices: cambrian.copy.r4Choices.filter(choice => choice.outcome === "death").length,
+        choiceTitle: "海底浊流 · 选过的错误选项",
+        choiceCountLabel: "已收录浊流错误选项",
+        emptyChoices: "尚未选过会导致演化支系中断的浊流选项。",
+        noteTitle: "种间竞争陷阱",
+        note: ledger.cambrian_fell_for_competition_trap ? "已记录 · 开局过早竞争，未熬过奇虾伏击。" : "尚未触发",
+        traitHint: "通关后收藏原始脊椎。",
+        traits: ledger.unlocked_traits.filter(trait => trait === "原始脊椎")
+      })
+    }
+  ];
 
   function warmArt(url) {
     if (global.navigator?.connection?.saveData || typeof decodeImageUrl !== "function") return;
@@ -466,7 +496,7 @@
           bar.querySelector("#sc-bar-trait-btn").addEventListener("click", () => this._onTraitIconClicked());
           bar.querySelector("#sc-bar-ledger-btn").addEventListener("click", () => {
             safeSound("click");
-            this.openLedgerModal();
+            this.openLedger();
           });
           bar.querySelector("#sc-bar-restart-btn").addEventListener("click", () => {
             safeSound("click");
@@ -561,7 +591,7 @@
       overlay.classList.remove("hidden");
       const stage = overlay.querySelector(".sc-cinema-stage");
       stage?.setAttribute("tabindex", "-1");
-      stage?.focus({ preventScroll: true });
+      if (typeof currentView === "undefined" || currentView !== "ledger") stage?.focus({ preventScroll: true });
       const image = stage?.querySelector(".sc-scene-art");
       if (image) {
         const reveal = () => {
@@ -1791,7 +1821,7 @@
             <div class="sc-trait-unlock-card">
               <span class="sc-trait-upgrade-from">${NOTOCHORD_ICON}${escapeHtml(v.upgradeFrom)}</span>
               <span class="text-amber-300 font-black">➔</span>
-              <span class="text-base font-black text-amber-200">🦴 ${escapeHtml(v.upgradeTo)}</span>
+              <span class="sc-trait-upgrade-from text-base font-black text-amber-200">${SPINE_ICON}${escapeHtml(v.upgradeTo)}</span>
             </div>
           </div>
           <p class="text-xs sm:text-sm text-[#e6f1ee] leading-relaxed">${escapeHtml(v.upgradeNote)}</p>
@@ -1839,27 +1869,17 @@
       const list = document.getElementById("sc-lobby-chapters");
       if (!list) return;
 
-      // 按地质年代排列。后续章节在这里注册各自的入口与通关状态。
-      const chapters = [
-        {
-          id: "cambrian",
-          title: "寒武纪浅海",
-          detail: "脊索初生",
-          status: this.ledger.cambrian_cleared ? "已通关" : "试玩",
-          start: () => this.startCambrian()
-        }
-      ];
-      list.replaceChildren(...chapters.map(chapter => {
+      list.replaceChildren(...CHAPTERS.map(chapter => {
         const item = document.createElement("li");
+        const status = chapter.readArchive(this.ledger).cleared ? "已通关" : "试玩";
         item.innerHTML = `
           <button type="button" class="sc-lobby-chapter" id="btn-start-${chapter.id}-story">
-            <span class="sc-lobby-chapter-copy"><strong>${escapeHtml(chapter.title)}</strong><small>${escapeHtml(chapter.detail)}</small></span>
-            <span class="sc-lobby-chapter-status">${escapeHtml(chapter.status)} <span aria-hidden="true">→</span></span>
+            <span class="sc-lobby-chapter-copy"><strong>${escapeHtml(chapter.level.chapterName)}</strong><small>${escapeHtml(chapter.level.chapterSubtitle)}</small></span>
+            <span class="sc-lobby-chapter-status">${status} <span aria-hidden="true">→</span></span>
           </button>`;
-        const button = item.firstElementChild;
-        button.addEventListener("click", () => {
+        item.firstElementChild.addEventListener("click", () => {
           safeSound("click");
-          chapter.start();
+          chapter.start(this);
         });
         return item;
       }));
@@ -1869,80 +1889,94 @@
       opening?.addEventListener("focus", warmOpening, { once: true });
     },
 
-    openLedgerModal() {
-      this._ensureDomScaffold();
-      const l = this.ledger;
-      const geneCode = encodeGeneCode(l);
-      const traitsHtml = l.unlocked_traits.length
-        ? l.unlocked_traits.map(t => `<span class="sc-card-trait-pill">${t === "脊索" ? NOTOCHORD_ICON : SPINE_ICON} ${escapeHtml(t)}</span>`).join(" ")
-        : `<span class="text-xs text-slate-400">尚未解锁永久继承特征（通关寒武纪可获得【原始脊椎】）</span>`;
-
-      const deathMap = {
-        A: "A · 埋入沙子（化石预定）",
-        B: "B · 放松漂流（随波逐流）",
-        D: "D · 浊流很有营养（生态回馈）"
+    openLedger() {
+      const back = document.getElementById("sc-collection-back");
+      const returnView = this.active ? "game" : "lobby";
+      const opener = document.activeElement;
+      const scrollTop = global.scrollY;
+      back.textContent = this.active ? "← 返回战役" : "← 返回大厅";
+      back.onclick = () => {
+        safeSound("click");
+        showView(returnView);
+        if (this.active) this._pushState(false);
+        global.scrollTo(0, scrollTop);
+        const stage = document.querySelector("#sc-cinema-overlay.sc-visible .sc-cinema-stage");
+        (stage || opener)?.focus({ preventScroll: true });
       };
-      const deathsHtml = l.cambrian_turbidity_deaths.length
-        ? l.cambrian_turbidity_deaths.map(k => `<span class="inline-block mr-1.5 mb-1 px-2 py-0.5 rounded-md bg-rose-950/70 border border-rose-400/35 text-[11px] text-rose-200">${escapeHtml(deathMap[k] || k)}</span>`).join("")
-        : `<span class="text-xs text-slate-400">暂未解锁浊流彩蛋死法（共 3 种）</span>`;
+      this._renderLedger();
+      showView("ledger");
+      global.scrollTo(0, 0);
+      document.getElementById("sc-collection-title").focus({ preventScroll: true });
+    },
 
-      this._showCinemaHtml(`
-        <div class="sc-cinema-stage" style="max-width: 600px; border-color: rgba(251, 191, 36, 0.45);">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <div class="text-[11px] font-bold tracking-[0.14em] uppercase text-amber-300">EVOLUTION LEDGER · 博物演化档案</div>
-              <h2 class="text-lg sm:text-xl font-bold text-[#fff8e7] font-serif-title mt-0.5">📜 你的演化日志与基因码</h2>
+    _renderLedger(chapterId = CHAPTERS[0].id, status = "", toolsOpen = false) {
+      const chapter = CHAPTERS.find(item => item.id === chapterId) || CHAPTERS[0];
+      const { attempts, cleared, collected, totalChoices, choiceTitle, choiceCountLabel, emptyChoices, noteTitle, note, traits, traitHint } = chapter.readArchive(this.ledger);
+      const title = `${chapter.level.chapterName} · ${chapter.level.chapterSubtitle}`;
+      const nav = document.getElementById("sc-collection-nav");
+      nav.innerHTML = `
+        <h3>剧集档案</h3>
+        <ol>
+          ${CHAPTERS.map(item => `<li><button type="button" data-sc-archive="${item.id}"${item === chapter ? ' aria-current="true"' : ""}>
+            <strong>${escapeHtml(item.level.chapterName)}</strong><span>${escapeHtml(item.level.chapterSubtitle)}</span>
+          </button></li>`).join("")}
+        </ol>`;
+      nav.querySelectorAll("[data-sc-archive]").forEach(button => {
+        button.onclick = () => {
+          this._renderLedger(button.dataset.scArchive);
+          document.getElementById("sc-collection-chapter-title").focus({ preventScroll: true });
+        };
+      });
+
+      const discoveries = collected.length
+        ? collected.map(choice => `
+          <li class="sc-collection-specimen">
+            <span class="sc-collection-choice-key">${escapeHtml(choice.key)}</span>
+            <div><h4>${escapeHtml(choice.label)}</h4><p>${escapeHtml(choice.deathTitle)}</p></div>
+          </li>`).join("")
+        : `<li class="sc-collection-empty">${escapeHtml(emptyChoices)}</li>`;
+
+      document.getElementById("sc-collection-record").innerHTML = `
+        <article aria-labelledby="sc-collection-chapter-title">
+          <header class="sc-collection-chapter" style="--sc-archive-cover: url('${chapter.level.art.birth}')">
+            <div class="sc-collection-era">${escapeHtml(chapter.level.era)}</div>
+            <h3 id="sc-collection-chapter-title" tabindex="-1">${escapeHtml(title)}</h3>
+          </header>
+          <dl class="sc-collection-stats">
+            <div><dt>累计试错</dt><dd>${attempts}<small> 次</small></dd></div>
+            <div><dt>通关状态</dt><dd>${cleared ? "已通关" : "尚未通关"}</dd></div>
+            <div><dt>${escapeHtml(choiceCountLabel)}</dt><dd>${collected.length}<small> / ${totalChoices}</small></dd></div>
+          </dl>
+          <div class="sc-collection-body">
+            <h4>${escapeHtml(choiceTitle)}</h4>
+            <ol class="sc-collection-specimens">${discoveries}</ol>
+            <p class="sc-collection-trap"><strong>${escapeHtml(noteTitle)}</strong><span>${escapeHtml(note)}</span></p>
+            <div class="sc-collection-traits">
+              <h4>继承的进化特征</h4>
+              ${traits.length
+                ? traits.map(trait => `<span class="sc-card-trait-pill">${TRAIT_ICONS[trait] || ""}${escapeHtml(trait)}</span>`).join(" ")
+                : `<p>${escapeHtml(traitHint)}</p>`}
             </div>
-            <button type="button" id="sc-ledger-close-x" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-xs font-bold transition">关闭</button>
           </div>
+        </article>`;
 
-          <div class="sc-ledger-grid mt-3.5">
-            <div class="sc-ledger-card">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-sky-300">寒武纪 · 澄江浅海</div>
-              <div class="text-sm font-bold text-[#fbf4e4] mt-1">${l.cambrian_cleared ? "✅ 已通关（浅海存续）" : "⏳ 尚未通关"}</div>
-              <div class="text-[11px] text-slate-300 mt-1">累计自然选择试错：<strong>${l.cambrian_attempts}</strong> 次</div>
-            </div>
-            <div class="sc-ledger-card">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300">已继承进化特征（槽位 ${l.unlocked_traits.length}/6）</div>
-              <div class="mt-1.5 flex flex-wrap gap-1">${traitsHtml}</div>
-            </div>
+      document.getElementById("sc-collection-tools").innerHTML = `
+        <details class="sc-gene-box"${toolsOpen ? " open" : ""}>
+          <summary>演化基因码与存档管理</summary>
+          <p>复制基因码，或粘贴此前的基因码以恢复演化进度。</p>
+          <label for="sc-gene-export-input">当前基因码</label>
+          <div class="sc-gene-row">
+            <input id="sc-gene-export-input" type="text" readonly class="sc-gene-input" value="${escapeHtml(this.exportGeneCode())}">
+            <button type="button" id="sc-gene-copy-btn" class="sc-lobby-btn-primary px-3 py-1.5 rounded-lg text-xs font-bold">复制基因码</button>
           </div>
-
-          <div class="sc-ledger-card mt-2.5">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">寒武纪彩蛋记录（将写入大结局科普视频）</div>
-            <div class="text-xs text-[#d7e6e2] mt-1">
-              • 第 1 回合「种间竞争陷阱」：${l.cambrian_fell_for_competition_trap ? "<span class='text-amber-300 font-bold'>已踩坑触发专属台词</span>" : "<span class='text-slate-400'>尚未踩坑</span>"}
-            </div>
-            <div class="text-xs text-[#d7e6e2] mt-1.5">
-              • 海底浊流奇葩死法收集（${l.cambrian_turbidity_deaths.length}/3）：
-              <div class="mt-1">${deathsHtml}</div>
-            </div>
+          <label for="sc-gene-import-input">导入基因码</label>
+          <div class="sc-gene-row">
+            <input id="sc-gene-import-input" type="text" class="sc-gene-input" placeholder="EVO1-…" autocomplete="off" spellcheck="false">
+            <button type="button" id="sc-gene-import-btn" class="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-600 text-amber-50 text-xs font-bold">导入恢复</button>
           </div>
-
-          <div class="sc-gene-box">
-            <div class="text-xs font-bold text-amber-200">🧬 演化基因码（无账号跨设备存档同步）</div>
-            <p class="text-[11px] text-slate-300 mt-0.5">复制下方基因码发给自己，在手机或另一台电脑粘贴导入，即可完整还原你的演化特征与日志。</p>
-            <div class="mt-2 flex items-center gap-2">
-              <input id="sc-gene-export-input" type="text" readonly class="sc-gene-input flex-1" value="${escapeHtml(geneCode)}" />
-              <button type="button" id="sc-gene-copy-btn" class="sc-lobby-btn-primary px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">复制基因码</button>
-            </div>
-            <div class="mt-2.5 flex items-center gap-2">
-              <input id="sc-gene-import-input" type="text" class="sc-gene-input flex-1" placeholder="在此粘贴 EVO1- 开头的基因码以恢复进度..." />
-              <button type="button" id="sc-gene-import-btn" class="px-3 py-1.5 rounded-lg bg-amber-700 hover:bg-amber-600 text-amber-50 text-xs font-bold border border-amber-400/40 shrink-0 transition">导入恢复</button>
-            </div>
-            <div id="sc-gene-status" class="text-[11px] mt-1.5 min-h-[16px] text-emerald-300"></div>
-          </div>
-
-          <div class="mt-3.5 flex items-center justify-between gap-2 flex-wrap">
-            <button type="button" id="sc-ledger-reset-btn" class="px-3 py-1.5 rounded-lg bg-rose-950/75 hover:bg-rose-900 text-rose-200 border border-rose-500/35 text-[11px] font-semibold transition">重置本地档案</button>
-            <button type="button" id="sc-ledger-close-btn" class="px-4 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-100 text-xs font-bold transition">完成并返回</button>
-          </div>
-        </div>
-      `);
-
-      const closeFn = () => { safeSound("click"); this._hideCinema(); };
-      document.getElementById("sc-ledger-close-x").onclick = closeFn;
-      document.getElementById("sc-ledger-close-btn").onclick = closeFn;
+          <p id="sc-gene-status" role="status">${escapeHtml(status)}</p>
+          <button type="button" id="sc-ledger-reset-btn" class="px-3 py-1.5 rounded-lg bg-rose-950/75 hover:bg-rose-900 text-rose-200 border border-rose-500/35 text-xs font-semibold">重置本地档案</button>
+        </details>`;
 
       const statusEl = document.getElementById("sc-gene-status");
       document.getElementById("sc-gene-copy-btn").onclick = async () => {
@@ -1969,12 +2003,8 @@
         try {
           this.importGeneCode(raw);
           if (typeof showToast === "function") showToast("🧬 演化基因码导入成功！");
-          this.openLedgerModal();
-          const st = document.getElementById("sc-gene-status");
-          if (st) {
-            st.className = "text-[11px] mt-1.5 min-h-[16px] text-emerald-300";
-            st.textContent = "✅ 导入成功！演化特征与日志已同步更新。";
-          }
+          this._renderLedger(chapter.id, "导入成功，演化日志已更新。", true);
+          document.getElementById("sc-gene-import-btn").focus();
         } catch (err) {
           statusEl.className = "text-[11px] mt-1.5 min-h-[16px] text-rose-300";
           statusEl.textContent = `❌ ${err.message}`;
@@ -1993,9 +2023,8 @@
         this.ledger = defaultLedger();
         saveLedger(this.ledger);
         this._refreshLobbyChapters();
-        this.openLedgerModal();
-        const st = document.getElementById("sc-gene-status");
-        if (st) st.textContent = "已清空本地演化档案。";
+        this._renderLedger(chapter.id, "已清空本地演化档案。", true);
+        document.getElementById("sc-ledger-reset-btn").focus();
       };
     },
 
@@ -2055,7 +2084,7 @@
       this._refreshLobbyChapters();
       document.getElementById("btn-open-evolution-ledger")?.addEventListener("click", () => {
         safeSound("click");
-        this.openLedgerModal();
+        this.openLedger();
       });
 
       const headerTut = document.getElementById("btn-header-tutorial");

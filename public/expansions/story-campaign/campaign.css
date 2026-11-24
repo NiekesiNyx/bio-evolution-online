@@ -219,7 +219,7 @@
   box-shadow: 0 0 16px rgba(251, 191, 36, 0.42);
 }
 
-.sc-notochord-icon {
+.sc-notochord-icon, .sc-spine-icon {
   display: inline-block;
   flex: none;
   width: 1rem;
@@ -227,7 +227,7 @@
   vertical-align: middle;
 }
 
-.sc-trait-unlock-card .sc-notochord-icon {
+.sc-trait-unlock-card :is(.sc-notochord-icon, .sc-spine-icon) {
   width: 1.5rem;
   height: 1.5rem;
 }
@@ -683,47 +683,190 @@
   }
 }
 
-/* ---------- 9. 演化日志弹窗与基因码跨设备同步区 ---------- */
-.sc-ledger-grid {
+/* 演化收藏阁 */
+body.is-ledger-view #sc-cinema-overlay,
+body.is-ledger-view #sc-turbidity-backdrop,
+body.is-ledger-view #sc-notochord-cta,
+body.is-ledger-view .sc-dodge-fx-layer {
+  display: none;
+}
+
+.sc-collection {
+  width: min(100%, 70rem);
+  margin: 1rem auto 2rem;
+  color: #e5e6d6;
+}
+
+.sc-collection-hero {
+  position: relative;
+  margin-bottom: 1.2rem;
+  padding: clamp(1.15rem, 4vw, 2.6rem);
+  border: 1px solid #c9a66b87;
+  border-radius: 0.75rem;
+  background: linear-gradient(95deg, #0c1d1fee 6%, #142824b0 68%, #12252060),
+    #122822 url("scene-cover.webp?v=2") center 44% / cover;
+}
+
+.sc-collection-hero h2 {
+  margin: 0.7rem 0 0.35rem;
+  color: #f9e8c0;
+  font: 900 clamp(2rem, 5vw, 3.45rem)/1.13 var(--serif, serif);
+  letter-spacing: 0.055em;
+  text-shadow: 0 3px 20px #000a;
+}
+
+.sc-collection-hero p { margin: 0; color: #d0ded3; font-size: 0.875rem; }
+.sc-collection-back {
+  min-height: 2.5rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid #e4c99166;
+  border-radius: 0.4rem;
+  background: #0b1a1bba;
+  color: #f2deb5;
+  font-size: 0.8125rem;
+}
+.sc-collection-back:hover { background: #27392f; }
+
+.sc-collection-layout {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.6rem;
+  align-items: start;
+  grid-template-columns: minmax(10.75rem, 1fr) minmax(0, 3.4fr);
+  gap: 1rem;
 }
 
-@media (max-width: 520px) {
-  .sc-ledger-grid { grid-template-columns: 1fr; }
+.sc-collection-shelf, .sc-collection-record, .sc-gene-box {
+  min-width: 0;
+  border: 1px solid #c9a66b59;
+  border-radius: 0.65rem;
+  background: var(--grain, none), linear-gradient(135deg, #1b2d28, #111f21 75%);
 }
 
-.sc-ledger-card {
-  padding: 0.65rem 0.8rem;
-  border-radius: 0.7rem;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(125, 211, 252, 0.22);
+.sc-collection-shelf { padding: 0.8rem; }
+.sc-collection-shelf h3 {
+  margin: 0 0 0.55rem 0.25rem;
+  font: 700 0.9rem/1.4 var(--serif, serif);
+  color: #e4c68e;
 }
-
-.sc-gene-box {
-  margin-top: 0.85rem;
-  padding: 0.8rem 0.9rem;
-  border-radius: 0.8rem;
-  background: rgba(6, 20, 28, 0.72);
-  border: 1px solid rgba(251, 191, 36, 0.35);
-}
-
-.sc-gene-input {
+.sc-collection-shelf ol, .sc-collection-specimens { list-style: none; padding: 0; margin: 0; }
+.sc-collection-shelf ol { display: grid; gap: 0.35rem; }
+.sc-collection-shelf button {
+  display: block;
   width: 100%;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 11px;
-  color: #fef3c7;
-  background: rgba(0, 0, 0, 0.42);
-  border: 1px solid rgba(251, 191, 36, 0.35);
-  border-radius: 0.55rem;
-  padding: 0.48rem 0.65rem;
-  outline: none;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid transparent;
+  border-radius: 0.4rem;
+  color: #eae8d6;
+  text-align: left;
+}
+.sc-collection-shelf button[aria-current], .sc-collection-shelf button:hover {
+  background: #c9a66b1f;
+  border-color: #c9a66b6b;
+}
+.sc-collection-shelf button span { display: block; font-size: 0.75rem; color: #bdcabe; }
+
+.sc-collection-record { overflow: hidden; }
+.sc-collection-chapter {
+  padding: clamp(1rem, 3vw, 1.65rem);
+  background: linear-gradient(90deg, #101f1ef5, #10211ebe 65%, #10211e60),
+    #122521 var(--sc-archive-cover) center / cover;
+  border-bottom: 1px solid #c9a66b50;
+}
+.sc-collection-era { color: #dfbf87; font-size: 0.78rem; letter-spacing: 0.18em; }
+.sc-collection-chapter h3 {
+  margin: 0.4rem 0 0;
+  color: #f6e6c2;
+  font: 800 clamp(1.3rem, 3.5vw, 2.05rem)/1.3 var(--serif, serif);
 }
 
-.sc-gene-input:focus {
-  border-color: #fde047;
-  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.22);
+.sc-collection-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  background: #0b1819a8;
+  border-bottom: 1px solid #c9a66b50;
+}
+.sc-collection-stats div { padding: 0.85rem clamp(0.65rem, 2.5vw, 1.2rem); }
+.sc-collection-stats div + div { border-left: 1px solid #c9a66b3b; }
+.sc-collection-stats dt { color: #d0d9ca; font-size: 0.75rem; }
+.sc-collection-stats dd {
+  margin: 0.2rem 0 0;
+  color: #ffe6ae;
+  font: 800 clamp(1rem, 2.6vw, 1.4rem)/1.3 var(--serif, serif);
+}
+.sc-collection-stats small { font-size: 0.75rem; }
+
+.sc-collection-body { padding: clamp(0.9rem, 3vw, 1.45rem); }
+.sc-collection-body h4 {
+  margin: 0 0 0.55rem;
+  color: #f2dbac;
+  font: 700 1rem/1.35 var(--serif, serif);
+}
+.sc-collection-specimens {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0.55rem;
+}
+.sc-collection-specimen, .sc-collection-empty {
+  border: 1px solid #c9a66b64;
+  border-radius: 0.45rem;
+  padding: 0.7rem;
+  background: #192a26;
+}
+.sc-collection-specimen { display: flex; align-items: flex-start; gap: 0.55rem; }
+.sc-collection-choice-key {
+  flex: 0 0 1.65rem;
+  border-radius: 0.25rem;
+  padding: 0.2rem 0;
+  text-align: center;
+  font: 700 0.875rem/1.35 var(--serif, serif);
+  color: #221b0e;
+  background: #eacb8d;
+}
+.sc-collection-specimen h4 { margin: 0; font-size: 0.86rem; }
+.sc-collection-specimen p, .sc-collection-empty, .sc-collection-traits p {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: #cad7ca;
+}
+.sc-collection-specimen p { margin-top: 0.35rem; }
+.sc-collection-trap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.7rem;
+  margin: 0.8rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid #c9a66b36;
+  color: #cfdbd0;
+  font-size: 0.8125rem;
+}
+.sc-collection-trap strong { color: #edd8a8; }
+.sc-collection-traits { margin-top: 0.9rem; }
+
+.sc-gene-box { margin-top: 1rem; padding: 0.85rem 1rem; }
+.sc-gene-box summary { cursor: pointer; color: #e9cf99; font-weight: 700; }
+.sc-gene-box p { color: #cedace; font-size: 0.8rem; margin: 0.5rem 0; }
+.sc-gene-box label { display: block; font-size: 0.75rem; margin: 0.65rem 0 0.25rem; }
+.sc-gene-row { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.sc-gene-input {
+  flex: 1 1 12rem;
+  min-width: 0;
+  font: 0.8125rem ui-monospace, monospace;
+  color: #fef3c7;
+  background: #0b1819;
+  border: 1px solid #c9a66b6b;
+  border-radius: 0.35rem;
+  padding: 0.48rem 0.65rem;
+}
+
+.sc-collection :is(button, summary, input):focus-visible {
+  outline: 2px solid #f3d7a4;
+  outline-offset: 2px;
+}
+
+@media (max-width: 690px) {
+  .sc-collection-layout { grid-template-columns: minmax(0, 1fr); }
+  .sc-collection-shelf ol { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
 }
 
 .sc-turbidity-encounters {

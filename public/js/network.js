@@ -200,6 +200,8 @@ function updatePortraitHint() {
 
 function onStateSnapshot(snap) {
   if (!snap) return;
+  // 剧情状态由本地战役保管，离开收藏阁时再绘制当前棋盘。
+  if (currentView === "ledger" && snap.code === "CAMPAIGN") return;
   // 按 rev 去重，避免 POST 直返快照与 SSE / 兜底轮询重复触发整盘渲染
   if (
     state &&
@@ -305,13 +307,14 @@ function showView(name) {
     currentView = name;
   }
   document.body.classList.toggle("is-game-view", name === "game");
+  document.body.classList.toggle("is-ledger-view", name === "ledger");
   document.getElementById("btn-header-campaign")?.classList.toggle("hidden", name !== "lobby");
   if (name !== "game" && document.body.classList.contains("force-landscape")) {
     document.body.classList.remove("force-landscape");
     const lbtn = document.getElementById("btn-landscape");
     if (lbtn && !document.fullscreenElement) lbtn.textContent = "全屏模式";
   }
-  ["lobby", "waiting", "game", "gameover"].forEach(v => {
+  ["lobby", "waiting", "game", "gameover", "ledger"].forEach(v => {
     document.getElementById(`view-${v}`).classList.toggle("hidden", v !== name);
   });
   updatePortraitHint();

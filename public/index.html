@@ -6,7 +6,7 @@
   <title>竞生岛</title>
   <!-- BUNDLE_CSS_START -->
   <link rel="preload" as="image" href="/assets/island_bg.webp" type="image/webp" />
-  <link rel="stylesheet" href="/css/app.bundle.css?v=cc520f10" />
+  <link rel="stylesheet" href="/css/app.bundle.css?v=d3572e1f" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <!-- BUNDLE_CSS_END -->
 </head>
@@ -526,6 +526,19 @@
       </div>
     </section>
 
+    <section id="view-ledger" class="hidden sc-collection" aria-labelledby="sc-collection-title">
+      <header class="sc-collection-hero ornamented">
+        <button type="button" id="sc-collection-back" class="sc-collection-back"></button>
+        <h2 id="sc-collection-title" tabindex="-1">演化收藏阁</h2>
+        <p>按剧集查阅试错记录与继承的进化特征。</p>
+      </header>
+      <div class="sc-collection-layout">
+        <nav id="sc-collection-nav" class="sc-collection-shelf" aria-label="剧集档案"></nav>
+        <div id="sc-collection-record" class="sc-collection-record"></div>
+      </div>
+      <div id="sc-collection-tools"></div>
+    </section>
+
   </main>
 
   <!-- 智能悬停弹窗 -->
@@ -754,7 +767,7 @@
               <div class="rule-card"><div class="rule-card-title">18. 绝地反击 <span class="rule-tag">被动 · 食草动物</span></div><p>被食肉动物捕食时，放弃防御方可选择发动：自身固定承受 -2 血，但彻底阻断捕食者回血，并永久解锁针对该食肉动物的【心理战】。</p></div>
               <div class="rule-card"><div class="rule-card-title">19. 心理战 <span class="rule-tag">习得主动 · 食草动物</span></div><p>成功对某食肉动物发动【绝地反击】后解锁（仅对该食肉动物有效）。从下一回合起，只要该食肉动物血量 > 2，即可指定其下回合无法捕食自己，并能破除其已准备好的【潜行伏击】（冷却 1 回合）。</p></div>
               <div class="rule-card"><div class="rule-card-title">21. 自我清洁 <span class="rule-tag">主动 · 动物</span></div><p>消耗 1 次主动操作，使自己在下一回合完全免疫寄生虫的捕食。</p></div>
-              <div class="rule-card"><div class="rule-card-title">22. 免疫防御 <span class="rule-tag">习得被动 · 动物</span></div><p>被同一寄生虫累计造成 ≥ 2 点伤害后自动习得。后续每次被该寄生虫捕食结算后，均有 50% 概率将其彻底清除出体内，且该寄生虫永久无法再指定自己为宿主。</p></div>
+              <div class="rule-card"><div class="rule-card-title">22. 免疫防御 <span class="rule-tag">习得被动 · 动物</span></div><p>被同一寄生虫累计造成 ≥ 2 点伤害后自动习得。后续每次被该寄生虫捕食结算后，均有 50% 概率将其彻底清除出体内。若该寄生虫仍存活，之后可以通过宿主转换再次指定该个体。</p></div>
               <div class="rule-card"><div class="rule-card-title">24. 潜行伏击 <span class="rule-tag">主动 · 食肉动物</span></div><p>本回合放弃捕食，暗中锁定 1 名食草动物（其他玩家不可见）。下回合对其捕食时固定造成 3 点伤害、自身 +2 血，无视防御、绝地反击、鸟类飞行、环节闪避与软体贝壳（贝壳保留）。若被对方【心理战】禁捕则伏击失效，冷却 1 回合。</p></div>
             </div>
           </div>
@@ -766,7 +779,7 @@
               <div class="rule-card"><div class="rule-card-title">15. 释放毒素 <span class="rule-tag">被动习得 · 植物</span></div><p>被食草动物捕食时，可选择承受 2 点伤害来习得针对该物种的毒素。后续再被该物种捕食时：50% 概率自身 -0.5 且对方不变，50% 概率自身 -1 且对方 -0.5，且对方下次捕食不能再以自己为目标。同一食草动物累计触发该毒素 2 次后失效，植物可重新习得。</p></div>
               <div class="rule-card"><div class="rule-card-title">16. 寄生特化 <span class="rule-tag">主动 · 植物</span></div><p>第 3 回合起，植物在执行其他主动操作前可选择转变为寄生虫（全场仅限 1 次），立即选定 1 名宿主；发动后植物【生态繁荣】胜利永久失效（共生期间暂停，解除后恢复）。</p></div>
               <div class="rule-card"><div class="rule-card-title">17. 食肉者 <span class="rule-tag">习得主动 · 植物</span></div><p>被某一只动物累计造成 ≥ 3 点伤害后解锁。可主动反过来捕食该动物（目标 -1 血、自身 +1 血），发动当回合失去光合作用，冷却 1 回合。</p></div>
-              <div class="rule-card"><div class="rule-card-title">20. 天然驱虫剂 <span class="rule-tag">习得被动 · 植物</span></div><p>被寄生虫捕食后有 50% 概率自动习得。后续每次被该寄生虫捕食时，植物自身仅 -0.5 血，寄生虫虽判定捕食成功但不加血，反而自身 -0.5 血。</p></div>
+              <div class="rule-card"><div class="rule-card-title">20. 天然驱虫剂 <span class="rule-tag">习得被动 · 植物</span></div><p>被寄生虫捕食后有 25% 概率自动习得。后续每次被该寄生虫捕食时，植物自身仅 -0.5 血，寄生虫虽判定捕食成功但不加血，反而自身 -0.5 血。</p></div>
               <div class="rule-card"><div class="rule-card-title">23. 宿主转换 / 宿主继任 <span class="rule-tag">主动 · 寄生虫</span></div><p>每间隔 3 回合，寄生虫可执行【宿主转换】更换终宿主，原终宿主自动转为中间宿主（被吸 -1 血）。当终宿主灭绝且仍有存活中间宿主时，下回合需执行【宿主继任】指定新的终宿主。</p></div>
             </div>
           </div>
@@ -899,7 +912,7 @@
 
   </div>
   <!-- BUNDLE_JS_START -->
-  <script defer src="/js/app.bundle.js?v=1c1d7a44"></script>
+  <script defer src="/js/app.bundle.js?v=608b4d5f"></script>
   <!-- BUNDLE_JS_END -->
   <!-- EXPANSION_STORY_CAMPAIGN_START -->
   <link rel="stylesheet" href="/expansions/story-campaign/campaign.css" />

@@ -3177,6 +3177,8 @@ function updatePortraitHint() {
 
 function onStateSnapshot(snap) {
   if (!snap) return;
+  // 剧情状态由本地战役保管，离开收藏阁时再绘制当前棋盘。
+  if (currentView === "ledger" && snap.code === "CAMPAIGN") return;
   // 按 rev 去重，避免 POST 直返快照与 SSE / 兜底轮询重复触发整盘渲染
   if (
     state &&
@@ -3282,13 +3284,14 @@ function showView(name) {
     currentView = name;
   }
   document.body.classList.toggle("is-game-view", name === "game");
+  document.body.classList.toggle("is-ledger-view", name === "ledger");
   document.getElementById("btn-header-campaign")?.classList.toggle("hidden", name !== "lobby");
   if (name !== "game" && document.body.classList.contains("force-landscape")) {
     document.body.classList.remove("force-landscape");
     const lbtn = document.getElementById("btn-landscape");
     if (lbtn && !document.fullscreenElement) lbtn.textContent = "全屏模式";
   }
-  ["lobby", "waiting", "game", "gameover"].forEach(v => {
+  ["lobby", "waiting", "game", "gameover", "ledger"].forEach(v => {
     document.getElementById(`view-${v}`).classList.toggle("hidden", v !== name);
   });
   updatePortraitHint();
@@ -4187,12 +4190,12 @@ function specimenStatuses(p, g, parasites) {
   if (p.learnedRepellentCount) {
     add("驱虫", "toxin", "green", "天然驱虫剂（已习得）", true,
       "植物特有（被动）· 天然驱虫剂",
-      "被寄生虫捕食后有 50% 概率习得。后续每次被该寄生虫捕食时，自身仅 -0.5 血，寄生虫判定捕食成功但不加血，反而 -0.5 血。");
+      "被寄生虫捕食后有 25% 概率习得。后续每次被该寄生虫捕食时，自身仅 -0.5 血，寄生虫判定捕食成功但不加血，反而 -0.5 血。");
   }
   if (p.learnedImmuneCount) {
     add("免疫", "shield", "ice", "免疫防御（已习得）", false,
       "动物特有（被动）· 免疫防御",
-      "被寄生虫累计造成 ≥ 2 点伤害后习得。后续每次被该寄生虫捕食结算后，有 50% 概率将其彻底清除出体内，不再作为其宿主，且该寄生虫无法再次指定自己为新宿主。");
+      "被寄生虫累计造成 ≥ 2 点伤害后习得。后续每次被该寄生虫捕食结算后，有 50% 概率将其彻底清除出体内，解除当前寄生。若该寄生虫仍存活，之后可以通过宿主转换再次指定该个体。");
   }
   if (p.selfCleanImmuneRound > 0 && p.selfCleanImmuneRound >= g.roundNum) {
     add("清洁", "clean", "ice", `自我清洁（R${p.selfCleanImmuneRound}免寄生捕食）`, true,
@@ -6467,8 +6470,8 @@ function renderGameOver() {
               title: "这 4 项容易被忽略的机制，关键时刻能逆转乾坤",
               body: "除了刚演练的【释放毒素】【食肉者】【自我清洁】，实战中还有以下关键寄生交互：",
               bullets: [
-                "【免疫防御（动物被动）】：被同一寄生虫累计造成 ≥2 伤后习得；此后每次被其捕食后有 50% 概率将其彻底清除，且该寄生虫永久无法再寄生你。",
-                "【天然驱虫剂（植物被动）】：被寄生虫捕食后 50% 习得；此后被吸时自己仅 -0.5，寄生虫不加血反而 -0.5。",
+                "【免疫防御（动物被动）】：被同一寄生虫累计造成 ≥2 伤后习得；此后每次被其捕食后有 50% 概率将其彻底清除。若该寄生虫仍存活，之后仍可再次指定你为宿主。",
+                "【天然驱虫剂（植物被动）】：被寄生虫捕食后 25% 习得；此后被吸时自己仅 -0.5，寄生虫不加血反而 -0.5。",
                 "【寄生特化（植物主动）】：第 3 回合起，若植物生态繁荣无望，可在主动操作前直接蜕变为寄生虫（如菟丝子），立刻选定宿主（全场限 1 次，繁荣永久失效）。",
                 "【宿主继任（寄生虫主动）】：当终宿主灭绝且仍有存活中间宿主时，下回合必须将一名中间宿主扶正为新终宿主。"
               ],

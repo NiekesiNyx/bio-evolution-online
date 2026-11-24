@@ -650,11 +650,18 @@ img,video{max-width:100%;height:auto}
       gap: clamp(14px, 2.4vw, 24px);
       margin-bottom: 1.4rem;
     }
-    .lobby-online { min-width: 0; }
+    .lobby-online {
+      min-width: 0;
+      padding: clamp(0.85rem, 2.8vw, 1.25rem);
+      border: 1px solid #c9a66b70;
+      border-radius: 0.75rem;
+      background: var(--grain), linear-gradient(160deg, #202e2a, #101d1f 70%);
+      box-shadow: 0 12px 30px #0005, inset 0 1px #eed19d24;
+    }
     .lobby-online > h3 {
       margin: 0 0 0.65rem;
       color: #f6ebd4;
-      font-size: 1.125rem;
+      font-size: clamp(1.25rem, 3vw, 1.65rem);
       font-weight: 700;
     }
     @media (min-width: 760px) {

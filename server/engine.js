@@ -127,7 +127,6 @@ class OnlineBioEvolutionGame {
 
         finalHostId: null,
         intermediateHostIds: new Set(),
-        bannedHostIds: new Set(),
         lastHostSwitchRound: 0,
         pendingHostSuccessionRound: null,
         isConvertedParasite: false,
@@ -499,11 +498,11 @@ class OnlineBioEvolutionGame {
       const canSwitch = !st.didHostSuccession && !convBlock && (r - p.lastHostSwitchRound >= 3);
       const switchCands = this.players.filter(t =>
         t.alive && t.pid !== p.pid && t.pid !== p.finalHostId &&
-        t.migrateImmuneUntilRound < r && !p.bannedHostIds.has(t.pid)
+        t.migrateImmuneUntilRound < r
       ).map(t => t.pid);
       actions.push({
         type: "host_switch", label: "🔄 宿主转换",
-        tip: "每3回合可更换一次终宿主，原终宿主自动变为中间宿主（占1次主动操作；无法选处于迁徙免疫或免疫清除的目标）。",
+        tip: "每3回合可更换一次终宿主，原终宿主自动变为中间宿主（占1次主动操作；无法选处于迁徙免疫的目标）。",
         color: "purple", needsTarget: true, validTargets: switchCands, enabled: canSwitch && switchCands.length > 0
       });
     }
@@ -1074,7 +1073,7 @@ class OnlineBioEvolutionGame {
     p.fedThisRound = true;
     p.roundsSinceFed = 0;
 
-    if (isPlant(target) && target.alive && !target.learnedRepellentFrom.has(p.pid) && Math.random() < 0.5) {
+    if (isPlant(target) && target.alive && !target.learnedRepellentFrom.has(p.pid) && Math.random() < 0.25) {
       target.learnedRepellentFrom.add(p.pid);
       target.repellentUnlockRound[p.pid] = r + 1;
       this.addLog(`🌿 ${target.name} 习得了针对 ${p.name} 的【天然驱虫剂】（下回合起生效）！`, "skill");
@@ -1085,7 +1084,6 @@ class OnlineBioEvolutionGame {
       this.addLog(`🛡️ ${target.name} 触发【免疫防御】，彻底清除了体内的 ${p.name}！`, "skill");
       this.recordInteraction(target.pid, p.pid, `${target.name} 触发【免疫防御】彻底清除 ${p.name}`);
       this.emitAction(target.pid, p.pid, "buff", "shield", `${target.name} 【免疫防御】彻底清除 ${p.name}！`, "immune_clear");
-      p.bannedHostIds.add(target.pid);
       if (p.finalHostId === target.pid) {
         p.finalHostId = null;
         const livingInter = [...p.intermediateHostIds].filter(id => this.players[id].alive);
