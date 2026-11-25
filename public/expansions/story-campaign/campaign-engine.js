@@ -8,6 +8,10 @@
   "use strict";
 
   const LEDGER_KEY = "jingshengdao_campaign_ledger_v1";
+  const AI_HERBIVORE_MS = 1050;
+  const AI_CARNIVORE_MS = 1150;
+  const AI_PARASITE_RESULT_MS = 1100;
+  const ORD_LATERAL_LINE_CHANCE = 0.25;
 
   function loadLedger() {
     try {
@@ -122,6 +126,14 @@
     };
   }
 
+  function copyRunState(state) {
+    return {
+      ...state,
+      carnReproPending: { ...state.carnReproPending },
+      playerActedTypes: new Set(state.playerActedTypes)
+    };
+  }
+
   function clampHp(v, isInf) {
     if (isInf) return 999;
     return Math.max(0, Math.min(6, Math.round(v * 100) / 100));
@@ -145,6 +157,7 @@
     ambush: art.predators,
     turbidity: art.turbidity,
     fossil: art.fossil,
+    ord_prologue: ordArt.prologue || art.birth,
     ord_birth: ordArt.birth || art.birth,
     ord_radiation: ordArt.radiation || art.habitat,
     ord_raid: ordArt.raid || art.predators,
@@ -301,8 +314,9 @@
     const fish = scene === "notochord_unlock" || scene === "victory"
       ? `<div class="sc-fish-swim">${buildFishArt(scene === "victory")}</div>`
       : "";
+    const specimen = ["ord_birth", "ord_fossil", "fossil"].includes(scene) ? " sc-scene-specimen" : "";
     return `
-      <div class="sc-cinema-canvas-wrap sc-scene-${scene}" aria-hidden="true">
+      <div class="sc-cinema-canvas-wrap sc-scene-${scene}${specimen}" aria-hidden="true">
         <img class="sc-scene-art" src="${sceneArt[scene] || art.habitat}" alt="" decoding="async">
         ${fish}
       </div>`;
@@ -356,7 +370,7 @@
 
     _clearTimers() {
       while (this.timers.length) clearTimeout(this.timers.pop());
-      document.querySelector(".sc-dodge-fx-layer")?.remove();
+      document.querySelectorAll(".sc-dodge-fx-layer, .sc-oil-fx-layer, .sc-iceage-fx-layer").forEach(effect => effect.remove());
     },
 
     _sleep(ms) {
@@ -807,9 +821,11 @@
       const overlay = document.getElementById("sc-cinema-overlay");
       if (!overlay) return;
       overlay.innerHTML = html;
+      overlay.setAttribute("aria-label", `${this.level.era}剧情`);
       overlay.classList.remove("hidden");
       const stage = overlay.querySelector(".sc-cinema-stage");
       stage?.setAttribute("tabindex", "-1");
+      stage?.querySelector(".sc-cinema-body")?.setAttribute("tabindex", "0");
       if (typeof currentView === "undefined" || currentView !== "ledger") stage?.focus({ preventScroll: true });
       const image = stage?.querySelector(".sc-scene-art");
       if (image) {
@@ -841,6 +857,7 @@
         fx.className = "sc-dodge-fx-layer";
         fx.setAttribute("aria-hidden", "true");
         fx.innerHTML = `
+          <img class="sc-event-art sc-event-silt" src="${art.turbidity}" alt="">
           <div class="sc-fx-flash sc-fx-flash-gold"></div>
           <div class="sc-fx-speedlines"></div>
           <div class="sc-fx-ring sc-fx-ring-1"></div>
@@ -895,6 +912,7 @@
         fx.className = "sc-iceage-fx-layer";
         fx.setAttribute("aria-hidden", "true");
         fx.innerHTML = `
+          <img class="sc-event-art sc-event-glacier" src="${ordArt.iceage}" alt="">
           <div class="sc-iceage-moss-pulse"></div>
           <div class="sc-iceage-frost-sweep"></div>
           <div class="sc-iceage-counter">原始苔藓 · 0 ➔ 10000</div>
@@ -906,7 +924,7 @@
         const id = setTimeout(() => {
           fx.remove();
           resolve();
-        }, 1650);
+        }, 2400);
         this.timers.push(id);
       });
     },
@@ -1050,6 +1068,7 @@
         ordDefending: false,
         ordR2Defended: false,
         ordMissedR2Defense: false,
+        ordCamerocerasRecoverThrough: -1,
         ordEarlyCompeted: false,
         mossDormant: false,
         mossLanded: false,
@@ -1358,7 +1377,7 @@
       this.game.activePid = 0;
       this.game.waitingForName = para.name;
       this._pushState(false);
-      await this._sleep(1050);
+      await this._sleep(AI_HERBIVORE_MS);
 
       para.hp = clampHp(para.hp + 0.5);
       host.hp = clampHp(host.hp - 0.5);
@@ -1376,7 +1395,7 @@
       }
       this._checkNpcWithdraw(host);
       this._pushState(false);
-      await this._sleep(1100);
+      await this._sleep(AI_PARASITE_RESULT_MS);
     },
 
     // ---------- 食肉动物行动（奇虾 & 全齿虫） ----------
@@ -1559,7 +1578,7 @@
         this.game.activePid = carn.pid;
         this.game.waitingForName = carn.name;
         this._pushState(false);
-        await this._sleep(resumeAtOmniSymbiosis ? 450 : 1150);
+        await this._sleep(resumeAtOmniSymbiosis ? 450 : AI_CARNIVORE_MS);
 
         // 第 9 回合特别桥段：若玩家此前未主动找掠食者共生，全齿虫会主动发来“兼性互利共生”鸿门宴邀请
         if (roundNum === 9 && carn.pid === 2 && !this.runState.r9SymbiosisResolved && me.alive) {
@@ -1680,7 +1699,7 @@
             this._checkNpcWithdraw(target);
           }
           this._pushState(false);
-          await this._sleep(1150);
+          await this._sleep(AI_CARNIVORE_MS);
         }
       }
       return true;
@@ -1736,7 +1755,7 @@
         this.game.activePid = 3;
         this.game.waitingForName = "太阳女神螺";
         this._pushState(false);
-        await this._sleep(1050);
+        await this._sleep(AI_HERBIVORE_MS);
 
         if (roundNum === 3) {
           // 第 3 回合剧本：确定性种间竞争压低玩家血线（-1.5）
@@ -1763,7 +1782,7 @@
           this._addLog(`太阳女神螺 刮食 绿藻（血量 +1 → ${fmtHp(helc.hp)}${helc.hasShell ? "，并制造了贝壳" : ""}）`, "heal");
           this._emitPredation(3, 6, "摄食菌藻 +1", "heal");
           this._pushState(false);
-          await this._sleep(1050);
+          await this._sleep(AI_HERBIVORE_MS);
 
           // 第 5–10 回合：若玩家主动挑起过种间竞争，太阳女神螺强势反扑；若玩家血量偏高，也会触发资源摩擦压低血线
           const playerProvoked = this.runState.playerCompeteCount > 0;
@@ -1801,13 +1820,13 @@
         this.game.activePid = 4;
         this.game.waitingForName = "三叶虫";
         this._pushState(false);
-        await this._sleep(1050);
+        await this._sleep(AI_HERBIVORE_MS);
         trilo.hp = clampHp(trilo.hp + 1);
         this._markFed(trilo);
         this._addLog(`三叶虫 摄食 蓝细菌（血量 +1 → ${fmtHp(trilo.hp)}）`, "heal");
         this._emitPredation(4, 8, "摄食菌藻 +1", "heal");
         this._pushState(false);
-        await this._sleep(1050);
+        await this._sleep(AI_HERBIVORE_MS);
 
         // 第 5–10 回合：若玩家主动挑起过种间竞争，三叶虫积极夹击；否则在玩家血量偏高时制造挤压
         const playerProvoked = this.runState.playerCompeteCount > 0;
@@ -2472,6 +2491,7 @@
             this.ledger.ordovician_attempts += 1;
             saveLedger(this.ledger);
             this.game = JSON.parse(JSON.stringify(this.r4CheckpointGame));
+            this.runState = copyRunState(this.r4CheckpointRunState);
             this._pushState(true);
             this._runOrdovicianRound(4, true);
           } else {
@@ -2492,11 +2512,7 @@
           saveLedger(this.ledger);
           const cp = this.r9SymbiosisCheckpoint;
           this.game = JSON.parse(JSON.stringify(cp.game));
-          this.runState = {
-            ...cp.runState,
-            carnReproPending: { ...cp.runState.carnReproPending },
-            playerActedTypes: new Set(cp.runState.playerActedTypes)
-          };
+          this.runState = copyRunState(cp.runState);
           this._pushState(true);
           this._runRound(9, "r9_symbiosis");
         };
@@ -2504,7 +2520,7 @@
     },
 
     // ========================================================================
-    // 奥陶纪第二关：12 回合完整主状态机（骨质甲胄防御、0→10000 苔藓冰期、淘汰房角石）
+    // 奥陶纪第二关：完整主状态机（骨质甲胄防御、0→10000 苔藓冰期、淘汰房角石）
     // ========================================================================
     async _runOrdovicianRound(roundNum, retryMode = false) {
       if (!this.active || !this.isOrdovician()) return;
@@ -2543,7 +2559,10 @@
 
       // 第 4 回合：礁盘突袭四选一 + 点亮【骨质甲胄】
       if (roundNum === 4) {
-        this.r4CheckpointGame = JSON.parse(JSON.stringify(this.game));
+        if (!retryMode) {
+          this.r4CheckpointGame = JSON.parse(JSON.stringify(this.game));
+          this.r4CheckpointRunState = copyRunState(this.runState);
+        }
         const survivedR4 = await this._runOrdovicianRound4Raid();
         if (!survivedR4 || !this.active) return;
       }
@@ -2554,16 +2573,20 @@
         if (!okIce || !this.active) return;
       }
 
-      // 冰期低温损耗移至回合末（捕食结算后）判定，严格遵守最高解释捕食 +1 规则
-
       // 顺位 1：寄生虫（钻孔海稚虫 pid:0）
       await this._runParasiteTurn();
-      if (!this.active || !me.alive) return;
+      if (!this.active) return;
 
       // 顺位 2：食肉动物（房角石 pid:1、五桨翼鲎 pid:2）
-      const aliveAfterCarns = await this._runOrdovicianCarnivoresTurn(roundNum);
-      if (!aliveAfterCarns || !this.active) return;
-      if (!cam.alive) {
+      if (me.alive) {
+        const resolved = await this._runOrdovicianCarnivoresTurn(roundNum);
+        if (!resolved || !this.active) return;
+      }
+      if (!me.alive) {
+        this._showFailureScreen(this.level.copy.deathReasons.freePlay, false);
+        return;
+      }
+      if (this.runState.iceAgeActive && !cam.alive) {
         await this._handleCamerocerasExtinction();
         return;
       }
@@ -2581,7 +2604,7 @@
       if (!aliveAfterStarve || !this.active) return;
 
       // 检查房角石是否因饥饿灭绝！
-      if (!cam.alive) {
+      if (this.runState.iceAgeActive && !cam.alive) {
         await this._handleCamerocerasExtinction();
         return;
       }
@@ -2602,7 +2625,7 @@
         if (!this.active) return;
       }
 
-      // 第 12 回合结束仍未淘汰房角石 → 专属失败
+      // 最后一回合结束仍未淘汰房角石 → 专属失败
       if (roundNum >= this.level.maxRounds) {
         await this._sleep(1100);
         if (!this.active) return;
@@ -2643,7 +2666,7 @@
       this._breakFacultative(carn, me);
 
       // 【进化特征 · 侧线】：在捕食者发起捕食后、弹出防御前，按隐藏概率提前感知水流震动直接无伤逃脱（不向玩家披露概率；R2 强制防御检验跳过）
-      if (!isR2MandatoryCheck && !this.runState.ordMissedR2Defense && Math.random() < 0.33) {
+      if (!isR2MandatoryCheck && !this.runState.ordMissedR2Defense && Math.random() < ORD_LATERAL_LINE_CHANCE) {
         if (!this.runState.lateralLineTriggeredOnce) {
           this.runState.lateralLineTriggeredOnce = true;
           await this._playLateralLineFx(carn.name);
@@ -2705,6 +2728,9 @@
       // 规则 5.18 绝地反击：自身 -2 血，捕食者血量不变（捕食失败计入饥饿）
       if (reaction === "counter") {
         me.hp = clampHp(me.hp - 2);
+        if (carn.pid === 1 && this.runState.iceAgeActive && !this.game.players[3].alive && !this.game.players[4].alive) {
+          this.runState.ordCamerocerasRecoverThrough = this.game.roundNum + 2;
+        }
         this._addLog(`💥 你(萨卡班甲鱼) 发动【绝地反击】对抗 ${carn.name}！你 -2 → ${fmtHp(me.hp)}，${carn.name} 未能回血！`, "dmg");
         this._emitAction(me.pid, carn.pid, "attack", "sword", "💥 绝地反击！", "desperate_counter");
         this._pushState(false);
@@ -2789,26 +2815,26 @@
         this.game.activePid = 1;
         this.game.waitingForName = cam.name;
         this._pushState(false);
-        await this._sleep(1050);
+        await this._sleep(AI_CARNIVORE_MS);
         ort.hp = clampHp(ort.hp - 1);
         cam.hp = clampHp(cam.hp + 1);
         this._markFed(cam);
         this._addLog(`房角石 调整气室俯冲捕食 正形贝（正形贝 -1 → ${fmtHp(ort.hp)}），同时阴影已向你逼近。`, "dmg");
         this._emitPredation(1, 3, "捕食 -1");
         this._pushState(false);
-        await this._sleep(1050);
+        await this._sleep(AI_CARNIVORE_MS);
 
         this.game.activePid = 2;
         this.game.waitingForName = eur.name;
         this._pushState(false);
-        await this._sleep(1050);
+        await this._sleep(AI_CARNIVORE_MS);
         cri.hp = clampHp(cri.hp - 1);
         eur.hp = clampHp(eur.hp + 1);
         this._markFed(eur);
         this._addLog(`五桨翼鲎 巡猎捕食 海百合（海百合 -1 → ${fmtHp(cri.hp)}）`, "dmg");
         this._emitPredation(2, 4, "捕食 -1");
         this._pushState(false);
-        await this._sleep(1050);
+        await this._sleep(AI_CARNIVORE_MS);
         return true;
       }
 
@@ -2817,15 +2843,15 @@
         this.game.activePid = 1;
         this.game.waitingForName = cam.name;
         this._pushState(false);
-        await this._sleep(1000);
+        await this._sleep(1450);
         const okCam = await this._resolveOrdovicianAttackOnPlayer(cam, 1, true);
         if (!okCam || !this.active) return false;
 
         this.game.activePid = 2;
         this.game.waitingForName = eur.name;
         this._pushState(false);
-        await this._sleep(1000);
-        if (this.runState.ordMissedR2Defense && me.alive) {
+        await this._sleep(AI_CARNIVORE_MS);
+        if ((this.runState.ordMissedR2Defense || this.runState.ordEarlyCompeted) && me.alive) {
           const okEur = await this._resolveOrdovicianAttackOnPlayer(eur, 2, false);
           if (!okEur) return false;
         } else if (cri.alive) {
@@ -2836,18 +2862,18 @@
           this._emitPredation(2, 4, "捕食 -1");
           this._checkNpcWithdraw(cri);
           this._pushState(false);
-          await this._sleep(1000);
+          await this._sleep(AI_CARNIVORE_MS);
         }
         return true;
       }
 
-      // R3–R12：动态生态博弈
+      // 第 3 回合起：动态生态博弈
       for (const carn of [cam, eur]) {
         if (!carn.alive || !me.alive) continue;
         this.game.activePid = carn.pid;
         this.game.waitingForName = carn.name;
         this._pushState(false);
-        await this._sleep(1000);
+        await this._sleep(AI_CARNIVORE_MS);
 
         // 若玩家第 2 回合放弃防御，掠食者持续集火收割并触发嘲讽失败
         if (this.runState.ordMissedR2Defense) {
@@ -2856,49 +2882,46 @@
           continue;
         }
 
-        // 五桨翼鲎：R5-R7 血量偏低时可繁殖休整（且不抢着把已残血的邻居提前杀掉）
-        if (carn.pid === 2 && (carn.hp <= 2.5 || (roundNum >= 5 && roundNum <= 7 && Math.random() < 0.25)) && (carn.roundsSinceFed || 0) < 1) {
-          this.runState.carnReproPending[carn.pid] = roundNum + 1;
-          this._addLog(`${carn.name} 暂停巡猎，选择【繁殖】休整。`, "heal");
-          this._emitAction(carn.pid, carn.pid, "heal", "cross", "繁殖", "reproduce");
+        if (carn.pid === 1 && this.runState.ordCamerocerasRecoverThrough >= roundNum) {
+          this._addLog("❄ 房角石被绝地反击逼退，在冰海中休整，错过本轮捕食。", "info");
           this._pushState(false);
-          await this._sleep(950);
+          await this._sleep(AI_CARNIVORE_MS);
           continue;
         }
 
         const otherHerbs = [ort, cri].filter(h => h.alive);
-        // R3-R7 防止两个食草邻居在 R5/6 自行暴毙：未到冰期时，掠食者优先选血量 > 2.0 的食草邻居
+        // 危机后，捕食者会追击因种间竞争暴露的邻居。
+        const exposedHerbs = !this.runState.iceAgeActive && !this.runState.ordEarlyCompeted
+          ? otherHerbs.filter(h => h.competedWith.includes(me.pid))
+          : [];
+        // 食物充足时可以休整；有暴露的猎物或断粮时则继续围猎。
+        if (carn.pid === 2 && otherHerbs.length > 0 && !exposedHerbs.length && (carn.hp <= 2.5 || (roundNum >= 5 && roundNum <= 7 && Math.random() < 0.30)) && (carn.roundsSinceFed || 0) < 1) {
+          this.runState.carnReproPending[carn.pid] = roundNum + 1;
+          this._addLog(`${carn.name} 暂停巡猎，选择【繁殖】休整。`, "heal");
+          this._emitAction(carn.pid, carn.pid, "heal", "cross", "繁殖", "reproduce");
+          this._pushState(false);
+          await this._sleep(AI_CARNIVORE_MS);
+          continue;
+        }
+
         const healthyHerbs = otherHerbs.filter(h => h.hp > 2.0);
         let target = me;
 
-        if (carn.pid === 1) {
-          if (this.runState.iceAgeActive) {
-            if (otherHerbs.length > 0 && Math.random() < 0.95) {
-              target = otherHerbs[Math.floor(Math.random() * otherHerbs.length)];
-            }
-          } else if (this.runState.ordEarlyCompeted) {
-            // 过早竞争引来房角石高度盯防
-            if (healthyHerbs.length > 0 && Math.random() < 0.15) {
-              target = healthyHerbs[Math.floor(Math.random() * healthyHerbs.length)];
-            }
-          } else {
-            if (healthyHerbs.length > 0 && Math.random() < 0.60) {
-              target = healthyHerbs[Math.floor(Math.random() * healthyHerbs.length)];
-            }
+        if (exposedHerbs.length) {
+          target = exposedHerbs.reduce((weakest, herb) => herb.hp < weakest.hp ? herb : weakest);
+        } else if (carn.pid === 1) {
+          if (this.runState.iceAgeActive && healthyHerbs.length > 0) {
+            // 冰期优先捕食体力足够的邻居，避免仅靠冰期自然清空食物链。
+            target = healthyHerbs.reduce((strongest, herb) => herb.hp > strongest.hp ? herb : strongest);
+          } else if (!this.runState.iceAgeActive && !this.runState.ordEarlyCompeted && healthyHerbs.length > 0 && Math.random() < 0.75) {
+            target = healthyHerbs[Math.floor(Math.random() * healthyHerbs.length)];
           }
-        } else {
-          if (this.runState.ordEarlyCompeted) {
-            // 过早竞争引来五桨翼鲎夹击
-            if (healthyHerbs.length > 0 && Math.random() < 0.12) {
-              target = healthyHerbs[Math.floor(Math.random() * healthyHerbs.length)];
-            }
-          } else {
-            const pHitMe = me.hp >= 4.0 ? 0.36 : (me.hp >= 2.5 ? 0.22 : 0.10);
-            if (healthyHerbs.length > 0 && Math.random() > pHitMe) {
-              target = healthyHerbs[Math.floor(Math.random() * healthyHerbs.length)];
-            } else if (otherHerbs.length > 0 && me.hp <= 2.0 && Math.random() < 0.65) {
-              target = otherHerbs[Math.floor(Math.random() * otherHerbs.length)];
-            }
+        } else if (!this.runState.ordEarlyCompeted) {
+          const pHitMe = me.hp >= 4.0 ? 0.36 : (me.hp >= 2.5 ? 0.22 : 0.10);
+          if (healthyHerbs.length > 0 && Math.random() > pHitMe) {
+            target = healthyHerbs[Math.floor(Math.random() * healthyHerbs.length)];
+          } else if (otherHerbs.length > 0 && me.hp <= 2.0 && Math.random() < 0.80) {
+            target = otherHerbs[Math.floor(Math.random() * otherHerbs.length)];
           }
         }
 
@@ -2922,7 +2945,7 @@
             this._checkNpcWithdraw(target);
           }
           this._pushState(false);
-          await this._sleep(1000);
+          await this._sleep(AI_CARNIVORE_MS);
         }
       }
       return true;
@@ -2940,7 +2963,11 @@
         this.game.activePid = herb.pid;
         this.game.waitingForName = herb.name;
         this._pushState(false);
-        await this._sleep(950);
+        await this._sleep(AI_HERBIVORE_MS);
+
+        // 礁盘危机后，受过种间竞争的邻居滤食收益降低。
+        const contested = roundNum >= 4 && herb.competedWith.includes(this.level.playerPid);
+        const gain = contested ? 0.5 : algaeHeal;
 
         // R1–R2 优先啃食原始苔藓直至其变为 0 血假死态
         if (roundNum <= 2 && !this.runState.mossDormant && moss.hp > 0) {
@@ -2956,13 +2983,13 @@
         } else {
           const algaePid = herb.pid === 3 ? 6 : 7;
           const algaeName = this.game.players[algaePid].name;
-          herb.hp = clampHp(herb.hp + algaeHeal);
+          herb.hp = clampHp(herb.hp + gain);
           this._markFed(herb);
-          this._addLog(`${herb.name} 滤食 ${algaeName}（血量 +${fmtHp(algaeHeal)} → ${fmtHp(herb.hp)}）`, "heal");
-          this._emitPredation(herb.pid, algaePid, `摄食 +${fmtHp(algaeHeal)}`, "heal");
+          this._addLog(`${herb.name} 滤食 ${algaeName}（血量 +${fmtHp(gain)} → ${fmtHp(herb.hp)}）`, "heal");
+          this._emitPredation(herb.pid, algaePid, `摄食 +${fmtHp(gain)}`, "heal");
         }
         this._pushState(false);
-        await this._sleep(950);
+        await this._sleep(AI_HERBIVORE_MS);
       }
       return true;
     },
@@ -2979,7 +3006,7 @@
       this.game.currentEventDesc = "房角石与五桨翼鲎合围礁盘；如何应对近在咫尺的撕咬？";
       this._emitBanner("event", "突发危机 · 礁盘合围", "房角石自上方张口压下", "五桨翼鲎封死了侧翼退路");
       this._pushState(false);
-      await this._sleep(1350);
+      await this._sleep(1750);
 
       const choiceKey = await this._showOrdovicianFourChoice();
       if (!this.active) return false;
@@ -3020,7 +3047,7 @@
       await this._playArmorBlockFx();
       if (!this.active) return false;
 
-      // 结算：玩家被房角石咬一口承受 -1 血；房角石硌牙松口，转头和五桨翼鲎重创正形贝与海百合（各 -1.5 血）
+      // 结算：玩家被房角石咬一口承受 -1 血；房角石硌牙松口，转头和五桨翼鲎重创正形贝与海百合（各 -2 血）
       me.hp = clampHp(me.hp - 1);
       for (const neighbor of [ort, cri]) {
         if (!neighbor.alive) continue;
@@ -3443,45 +3470,72 @@
           ? "尽管你曾一度忘了举起自己辛苦进化出的铠甲，"
           : (this.ledger.ordovician_cameroceras_survived_fail ? "尽管你曾一度放任房角石吃饱过冬，" : ""));
 
-      this._showCinemaHtml(`
-        <div class="sc-cinema-stage">
-          ${buildSceneHtml("ord_birth")}
-          <div class="sc-cinema-body">
-            <div class="text-[11px] font-bold tracking-[0.14em] uppercase text-amber-300">${escapeHtml(v.kicker)}</div>
-            <h2 class="text-lg sm:text-xl font-bold text-[#fffbeb] font-serif-title mt-1">${escapeHtml(v.title)}</h2>
-            <div class="flex justify-center my-2.5">
-              <div class="sc-trait-unlock-card">
-                <span class="sc-trait-upgrade-from">${ARMOR_ICON}${escapeHtml(v.upgradeFrom)}</span>
-                <span class="text-amber-300 font-black">➔</span>
-                <span class="sc-trait-upgrade-from text-base font-black text-amber-200">${JAW_ICON}${escapeHtml(v.upgradeTo)}</span>
+      const renderPage = (showJaw) => {
+        this._showCinemaHtml(`
+          <div class="sc-cinema-stage sc-cinema-settlement">
+            ${buildSceneHtml(showJaw ? "ord_birth" : "ord_iceage")}
+            <div class="sc-cinema-body">
+              <div class="text-[11px] font-bold tracking-[0.14em] uppercase text-amber-300">${escapeHtml(v.kicker)}</div>
+              <h2 class="text-lg sm:text-xl font-bold text-[#fffbeb] font-serif-title mt-1">${escapeHtml(v.title)}</h2>
+              ${showJaw ? `
+              <div class="flex justify-center my-2.5">
+                <div class="sc-trait-unlock-card">
+                  <span class="sc-trait-upgrade-from">${ARMOR_ICON}${escapeHtml(v.upgradeFrom)}</span>
+                  <span class="text-amber-300 font-black">➔</span>
+                  <span class="sc-trait-upgrade-from text-base font-black text-amber-200">${JAW_ICON}${escapeHtml(v.upgradeTo)}</span>
+                </div>
               </div>
+              <p class="text-xs sm:text-sm text-[#e6f1ee] leading-relaxed">${escapeHtml(v.upgradeNote)}</p>
+              <div class="mt-2.5 p-2.5 rounded-xl bg-emerald-950/50 border border-emerald-400/35">
+                <div class="text-xs font-bold text-emerald-300">${escapeHtml(v.scienceTitle)}</div>
+                <p class="text-xs text-[#d6ebe2] mt-1 leading-relaxed">${escapeHtml(v.scienceBody)}</p>
+              </div>
+              <div class="mt-2.5 p-2 rounded-lg bg-black/30 border border-amber-400/25 text-[11px] text-amber-100/90">
+                📜 <strong>你的奥陶纪演化日志：</strong>历经 ${this.ledger.ordovician_attempts} 次自然选择试错，${deathNote}这条呆萌却倔强的萨卡班甲鱼终于熬走了房角石，带着【原始脊椎】、【骨质甲胄】与崭新的【初生颌】游向了志留纪的碧海。
+              </div>
+              <p class="mt-2.5 text-xs sm:text-sm text-[#f7e7c4] leading-relaxed">${escapeHtml(v.epilogue)}</p>
+              ` : `
+                <p class="mt-2.5 text-xs sm:text-sm text-[#e6f1ee] leading-relaxed">${escapeHtml(v.survivalLesson)}</p>
+                <p class="mt-2.5 text-xs sm:text-sm text-[#f7e7c4] leading-relaxed">${escapeHtml(v.transition)}</p>
+              `}
             </div>
-            <p class="text-xs sm:text-sm text-[#e6f1ee] leading-relaxed">${escapeHtml(v.upgradeNote)}</p>
-            <p class="mt-2 text-xs sm:text-sm text-[#f7e7c4] leading-relaxed">${escapeHtml(v.survivalLesson)}</p>
-            <div class="mt-2.5 p-2.5 rounded-xl bg-emerald-950/50 border border-emerald-400/35">
-              <div class="text-xs font-bold text-emerald-300">${escapeHtml(v.scienceTitle)}</div>
-              <p class="text-xs text-[#d6ebe2] mt-1 leading-relaxed">${escapeHtml(v.scienceBody)}</p>
-            </div>
-            <div class="mt-2.5 p-2 rounded-lg bg-black/30 border border-amber-400/25 text-[11px] text-amber-100/90">
-              📜 <strong>你的奥陶纪演化日志：</strong>历经 ${this.ledger.ordovician_attempts} 次自然选择试错，${deathNote}这条呆萌却倔强的萨卡班甲鱼终于熬走了房角石，带着【原始脊椎】、【骨质甲胄】与崭新的【初生颌】游向了志留纪的碧海。
+            <div class="sc-cinema-footer flex items-center gap-2 flex-wrap">
+              <span class="text-xs text-slate-400 mr-auto">第 ${showJaw ? 2 : 1} / 2 页</span>
+              ${showJaw ? `
+                <button type="button" id="sc-win-prev" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-100 text-xs font-semibold transition">上一页</button>
+                <button type="button" id="sc-win-replay" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-100 text-xs font-semibold transition">重温奥陶纪</button>
+                <button type="button" id="sc-win-exit" class="sc-lobby-btn-primary px-5 py-2 rounded-xl text-sm font-bold">保存特征并返回大厅</button>
+              ` : `
+                <button type="button" id="sc-win-next" class="sc-lobby-btn-primary px-5 py-2 rounded-xl text-sm font-bold">下一页</button>
+              `}
             </div>
           </div>
-          <div class="sc-cinema-footer flex items-center justify-end gap-2 flex-wrap">
-            <button type="button" id="sc-win-replay" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-100 text-xs font-semibold transition">重温奥陶纪</button>
-            <button type="button" id="sc-win-exit" class="sc-lobby-btn-primary px-5 py-2 rounded-xl text-sm font-bold">保存特征并返回大厅</button>
-          </div>
-        </div>
-      `);
+        `);
 
-      document.getElementById("sc-win-replay").onclick = () => {
-        safeSound("click");
-        this._hideCinema();
-        this.startOrdovician(false);
+        if (!showJaw) {
+          document.getElementById("sc-win-next").onclick = () => {
+            safeSound("heal");
+            renderPage(true);
+          };
+          warmArt(ordArt.birth);
+          return;
+        }
+
+        document.getElementById("sc-win-prev").onclick = () => {
+          safeSound("click");
+          renderPage(false);
+        };
+        document.getElementById("sc-win-replay").onclick = () => {
+          safeSound("click");
+          this._hideCinema();
+          this.startOrdovician(false);
+        };
+        document.getElementById("sc-win-exit").onclick = () => {
+          safeSound("click");
+          this.exit();
+        };
       };
-      document.getElementById("sc-win-exit").onclick = () => {
-        safeSound("click");
-        this.exit();
-      };
+      renderPage(false);
     },
 
     // ========================================================================

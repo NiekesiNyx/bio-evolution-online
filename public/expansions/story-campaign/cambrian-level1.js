@@ -33,10 +33,10 @@
     playerPid: 5,
     infinityHpValue: 999,
     art: {
-      birth: artUrl("scene-birth.webp"),
+      birth: artUrl("scene-birth-panorama.webp"),
       predators: artUrl("scene-predators.webp"),
       habitat: artUrl("scene-habitat.webp"),
-      turbidity: artUrl("scene-turbidity.webp"),
+      turbidity: artUrl("scene-turbidity-panorama.webp"),
       fossil: artUrl("scene-fossil.webp"),
       fish: artUrl("fish-sprite.webp")
     },

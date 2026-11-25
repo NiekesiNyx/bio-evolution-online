@@ -388,16 +388,13 @@
   100% { background-position: 200% 50%; }
 }
 
-/* 剧情弹窗与油画场景 */
+/* 剧情油画铺满舞台；文字与控件位于独立可滚动区域。 */
 .sc-cinema-overlay {
   position: fixed;
   inset: 0;
   z-index: 90;
   display: grid;
-  place-items: center;
-  padding: 0.9rem;
-  background: linear-gradient(150deg, #081619cb, #050e11f2),
-    #081619 url("scene-cover.webp?v=2") center / cover;
+  background: #0a191a;
   opacity: 0;
   transition: opacity 0.25s ease;
 }
@@ -411,42 +408,69 @@
 }
 
 .sc-cinema-stage {
+  --sc-inset: clamp(1.25rem, 4.2vw, 5rem);
+  --sc-copy-width: min(47%, 38rem);
   box-sizing: border-box;
   position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
-  width: min(100%, 46rem);
-  max-height: 92vh;
-  max-height: calc(100dvh - 1.4rem);
+  justify-content: flex-end;
+  min-width: 0;
+  min-height: 0;
   overflow: hidden;
   overscroll-behavior: contain;
-  border-radius: 0.8rem;
-  border: 1px solid #c9a66b88;
-  background: var(--grain, none), linear-gradient(150deg, #192b2a, #0c1c1f 64%, #101d1d);
-  box-shadow: 0 24px 64px #000a, inset 0 0 0 3px #c9a66b18;
-  padding: clamp(0.75rem, 2.6vw, 1.35rem);
-  color: #e8e0cd;
-  scrollbar-color: #806746 #101e20;
+  padding: var(--sc-inset);
+  padding-bottom: max(var(--sc-inset), env(safe-area-inset-bottom));
+  background: #0b1b1d url("scene-cover.webp?v=2") center / cover;
+  color: #f0e6d3;
+}
+
+.sc-cinema-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #071012f5 0%, #071012e8 27%, #071012b0 43%, #07101200 70%),
+    linear-gradient(0deg, #070f14e8, #070f1400 52%);
+  pointer-events: none;
+}
+
+.sc-cinema-stage:has(.sc-scene-specimen) {
+  background: radial-gradient(ellipse at 72% 44%, #283d36, #0d1c1b 62%, #071012);
+}
+
+.sc-cinema-stage:has(.sc-scene-specimen)::after {
+  background: none;
+}
+
+.sc-cinema-header,
+.sc-cinema-body,
+.sc-cinema-footer {
+  width: var(--sc-copy-width);
+  box-sizing: border-box;
 }
 
 .sc-cinema-header {
   flex: none;
-  margin-bottom: 0.55rem;
+  margin-bottom: 0.85rem;
 }
 
 .sc-cinema-body {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding-right: 2px;
+  padding-right: 0.45rem;
   scrollbar-width: thin;
-  scrollbar-color: #806746 #101e20;
+  scrollbar-color: #9b8057 #101e20;
 }
 
 .sc-cinema-footer {
   flex: none;
-  margin-top: 0.75rem;
+  margin-top: 1.05rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid #e3bc7459;
 }
 
 .sc-cinema-stage:focus {
@@ -454,42 +478,32 @@
 }
 
 .sc-cinema-stage button:focus-visible,
+.sc-cinema-body:focus-visible,
 .sc-lobby-banner button:focus-visible {
   outline: 2px solid #ffe7b2;
   outline-offset: 3px;
 }
 
+ 
+.sc-cinema-body:focus-visible {
+  outline-offset: -2px;
+}
+
 .sc-cinema-stage h2 {
-  margin-top: 0.27rem;
-  font-size: clamp(1.125rem, 3vw, 1.65rem);
-  line-height: 1.36;
+  margin-top: 0.35rem;
+  font-size: clamp(1.45rem, 2.75vw, 2.85rem);
+  line-height: 1.22;
   color: #fff1d1;
+  text-wrap: balance;
 }
 
 .sc-cinema-canvas-wrap {
-  position: relative;
-  flex: none;
-  isolation: isolate;
-  width: 100%;
-  aspect-ratio: 2.15 / 1;
-  overflow: hidden;
-  margin-bottom: 0.75rem;
-  border: 1px solid #c9a66b7b;
-  border-radius: 0.5rem;
-  background: radial-gradient(ellipse at 72% 0%, #254642, #102b2c 60%, #0a2023);
-}
-
-.sc-cinema-canvas-wrap:is(.sc-scene-notochord_unlock, .sc-scene-victory, .sc-scene-recovery) {
-  aspect-ratio: 2.35 / 1;
-}
-
-.sc-cinema-canvas-wrap::after {
-  content: "";
   position: absolute;
-  inset: 4px;
-  border-radius: 0.3rem;
-  border: 1px solid #ead5a344;
-  box-shadow: 0 0 0 5px #030b0b35, inset 0 0 24px #030b0b40;
+  inset: 0;
+  z-index: -2;
+  isolation: isolate;
+  overflow: hidden;
+  background: #102223;
   pointer-events: none;
 }
 
@@ -500,44 +514,74 @@
   height: 100%;
   display: block;
   object-fit: cover;
+  object-position: 60% center;
   opacity: 0;
-  transition: opacity 0.18s ease-out;
+  transition: opacity 0.45s ease-out;
 }
 
 .sc-scene-art.sc-art-ready {
   opacity: 1;
-  animation: scSceneDrift 13s ease-out both;
+  animation: scSceneDrift 16s cubic-bezier(.2,.45,.35,1) both;
 }
 
-.sc-scene-recovery .sc-scene-art,
-.sc-scene-notochord_unlock .sc-scene-art,
-.sc-scene-victory .sc-scene-art {
-  object-position: center 34%;
+.sc-scene-canvas-wrap:not(.sc-scene-specimen)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 9vmax #07101a70;
+  background: radial-gradient(ellipse at 68% 7%, #ffe4a51e, transparent 58%);
+  pointer-events: none;
+}
+
+.sc-scene-specimen {
+  inset: var(--sc-inset) var(--sc-inset) var(--sc-inset) 51%;
+  background: transparent;
+}
+
+.sc-scene-specimen .sc-scene-art {
+  object-fit: contain;
+  object-position: center;
+  animation: none;
+}
+
+.sc-scene-ord_prologue .sc-scene-art {
+  object-position: 78% center;
 }
 
 .sc-scene-crisis .sc-scene-art {
-  filter: saturate(0.62) brightness(0.74);
+  filter: saturate(0.75) brightness(0.78);
   object-position: center 78%;
 }
 
-.sc-scene-ambush .sc-scene-art.sc-art-ready {
-  animation: scAmbush 0.82s cubic-bezier(.15,.65,.25,1) both;
+.sc-scene-ambush .sc-scene-art.sc-art-ready,
+.sc-scene-ord_raid .sc-scene-art.sc-art-ready {
+  animation: scAmbush 1.25s cubic-bezier(.15,.65,.25,1) both;
+}
+
+.sc-scene-turbidity .sc-scene-art.sc-art-ready {
+  animation: scSiltAdvance 7s cubic-bezier(.15,.6,.25,1) both;
 }
 
 @keyframes scSceneDrift {
-  to { transform: scale(1.075); }
+  from { transform: scale(1.025); }
+  to { transform: scale(1.105) translateX(-1%); }
 }
 
 @keyframes scAmbush {
-  from { transform: scale(1.01); filter: brightness(0.65); }
-  to { transform: scale(1.11) translateX(-1%); filter: brightness(1.03); }
+  from { transform: scale(1.025); filter: brightness(0.72); }
+  to { transform: scale(1.12) translateX(-1%); filter: brightness(1.05); }
+}
+
+@keyframes scSiltAdvance {
+  from { transform: scale(1.025) translateX(0.6%); }
+  to { transform: scale(1.15) translateX(-3%); }
 }
 
 .sc-fish-swim {
   position: absolute;
   width: min(68%, 380px);
-  top: 49%;
-  left: 48%;
+  top: 45%;
+  left: 70%;
   filter: drop-shadow(0 10px 12px #031717bc);
   animation: scFishFloat 5s ease-in-out infinite alternate;
 }
@@ -618,7 +662,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(140deg, #09171a50, #3526186d), url("scene-turbidity.webp?v=2") 65% 60% / cover;
+  background: linear-gradient(140deg, #09171a50, #3526186d), url("scene-turbidity-panorama.webp?v=2") 65% 60% / cover;
   opacity: 0.62;
   animation: scMudSurge 4s ease-in-out infinite alternate;
 }
@@ -779,24 +823,9 @@
    7. 单机寒武纪剧情 & 战斗移动端全面视觉优化（对齐联机9人房一屏适配）
    ============================================================================ */
 
-/* 竖屏手机：剧情油画完整比例展示、顶部固定不滚走，仅长文案区可滚 */
+/* 竖屏手机 */
 @media (max-width: 640px) and (orientation: portrait) {
-  .sc-cinema-overlay { padding: 0.55rem; }
-  .sc-cinema-stage {
-    padding: 0.72rem;
-    max-height: calc(100dvh - 1.1rem);
-  }
   .sc-cinema-header { margin-bottom: 0.45rem; }
-  .sc-cinema-canvas-wrap {
-    width: 100%;
-    height: auto;
-    max-height: none;
-    aspect-ratio: 16 / 9;
-    margin-bottom: 0.65rem;
-  }
-  .sc-cinema-canvas-wrap:is(.sc-scene-notochord_unlock, .sc-scene-victory, .sc-scene-recovery) {
-    aspect-ratio: 16 / 9;
-  }
   .sc-cinema-footer { margin-top: 0.6rem; }
   .sc-choice-btn { padding: 0.55rem 0.7rem; font-size: 12px; }
 
@@ -812,42 +841,9 @@
   .sc-card-trait-pill { font-size: 9.5px; padding: 0.05rem 0.36rem; }
 }
 
-/* 手机横屏 / 矮屏（原生横屏 + CSS强制横屏）：剧情油画按原生3:1完整居中展示，零裁剪零溢出 */
+/* 手机横屏 / 矮屏 */
 @media (max-height: 560px) and (orientation: landscape) {
-  .sc-cinema-overlay { padding: 6px; }
-  .sc-cinema-stage {
-    width: min(100%, 44rem);
-    max-height: calc(100dvh - 12px);
-    padding: 0.5rem 0.75rem;
-  }
   .sc-cinema-header { margin-bottom: 0.32rem; }
-  .sc-cinema-canvas-wrap {
-    height: clamp(92px, 32dvh, 138px);
-    width: auto;
-    max-width: 100%;
-    aspect-ratio: 3 / 1;
-    margin: 0 auto 0.42rem;
-  }
-  .sc-cinema-canvas-wrap:is(.sc-scene-notochord_unlock, .sc-scene-victory, .sc-scene-recovery) {
-    aspect-ratio: 2.2 / 1;
-  }
-  .sc-cinema-choices .sc-cinema-canvas-wrap {
-    height: clamp(74px, 24dvh, 106px);
-    margin-bottom: 0.32rem;
-  }
-  .sc-fish-swim {
-    height: 54%;
-    width: auto;
-  }
-  .sc-fish-swim img {
-    height: 100%;
-    width: auto;
-  }
-  .sc-cinema-stage h2 {
-    margin-top: 0.1rem;
-    font-size: clamp(0.95rem, 2.4vw, 1.18rem);
-    line-height: 1.26;
-  }
   .sc-cinema-body p {
     margin-top: 0.35rem;
     font-size: 12px;
@@ -870,50 +866,7 @@
 }
 
 /* 同步覆盖 body.short-landscape（含 CSS 强制横屏，旋转后壳内高度为 100vw） */
-body.short-landscape .sc-cinema-overlay { padding: 6px; }
-body.short-landscape .sc-cinema-stage {
-  width: min(100%, 44rem);
-  max-height: calc(100dvh - 12px);
-  padding: 0.5rem 0.75rem;
-}
-body.force-landscape .sc-cinema-stage {
-  width: min(calc(100dvh - 12px), 44rem);
-  max-height: calc(100vw - 12px);
-}
 body.short-landscape .sc-cinema-header { margin-bottom: 0.32rem; }
-body.short-landscape .sc-cinema-canvas-wrap {
-  height: clamp(92px, 32dvh, 138px);
-  width: auto;
-  max-width: 100%;
-  aspect-ratio: 3 / 1;
-  margin: 0 auto 0.42rem;
-}
-body.force-landscape .sc-cinema-canvas-wrap {
-  height: clamp(92px, 32vw, 138px);
-}
-body.short-landscape .sc-cinema-canvas-wrap:is(.sc-scene-notochord_unlock, .sc-scene-victory, .sc-scene-recovery) {
-  aspect-ratio: 2.2 / 1;
-}
-body.short-landscape .sc-cinema-choices .sc-cinema-canvas-wrap {
-  height: clamp(74px, 24dvh, 106px);
-  margin-bottom: 0.32rem;
-}
-body.force-landscape .sc-cinema-choices .sc-cinema-canvas-wrap {
-  height: clamp(74px, 24vw, 106px);
-}
-body.short-landscape .sc-fish-swim {
-  height: 54%;
-  width: auto;
-}
-body.short-landscape .sc-fish-swim img {
-  height: 100%;
-  width: auto;
-}
-body.short-landscape .sc-cinema-stage h2 {
-  margin-top: 0.1rem;
-  font-size: clamp(0.95rem, 2.4vw, 1.18rem);
-  line-height: 1.26;
-}
 body.short-landscape .sc-cinema-body p {
   margin-top: 0.35rem;
   font-size: 12px;
@@ -1471,11 +1424,6 @@ body.is-ledger-view .sc-dodge-fx-layer {
   line-height: 1.78;
 }
 
-.sc-scene-ord_fossil .sc-scene-art {
-  object-fit: cover;
-  object-position: center 45%;
-}
-
 /* 房角石博物学油画剖面图版 + 轻柔浮力浮动与气室流光 */
 .sc-sub-plate-stage {
   position: relative;
@@ -1512,13 +1460,16 @@ body.is-ledger-view .sc-dodge-fx-layer {
 
 .sc-sub-plate-legend {
   position: relative;
+  align-self: flex-end;
+  margin: 0 4% 7%;
   z-index: 2;
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
   gap: 0.45rem 0.9rem;
-  padding: 0.36rem 0.65rem;
-  background: linear-gradient(0deg, rgba(5, 16, 20, 0.88), rgba(5, 16, 20, 0.45) 75%, transparent);
+  padding: 0.6rem 0.8rem;
+  background: #061416d9;
+  border-top: 1px solid #e3bc7459;
   font: 600 11px/1.25 var(--serif, Georgia, serif);
   color: #f3e0b2;
   letter-spacing: 0.05em;
@@ -1679,7 +1630,7 @@ body.is-ledger-view .sc-dodge-fx-layer {
 .sc-iceage-frost-sweep {
   position: absolute;
   inset: 0;
-  box-shadow: inset 0 0 120px 36px rgba(186, 230, 253, 0.45);
+  box-shadow: inset 0 0 120px 36px rgba(186, 230, 253, 0.35);
   animation: scFxFlashOut 1.5s ease-out forwards;
 }
 
@@ -1932,47 +1883,32 @@ body.is-ledger-view .sc-dodge-fx-layer {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 20px;
+  justify-content: flex-end;
   overflow: hidden;
   animation: scOilLayerLife 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.sc-oil-fx-layer.sc-oil-fx-lateralline {
+  animation-duration: 2.25s;
 }
 
 .sc-oil-fx-backdrop {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at center, rgba(12, 22, 26, 0.78) 0%, rgba(5, 10, 14, 0.94) 78%);
-  backdrop-filter: blur(4px);
+  background: radial-gradient(ellipse at center, #182d31, #070e14 75%);
 }
 
 .sc-oil-fx-frame {
-  position: relative;
+  position: absolute;
+  inset: 0;
   z-index: 2;
-  width: min(84vw, 760px);
-  aspect-ratio: 16 / 9;
-  border-radius: 6px;
   overflow: hidden;
-  border: 2px solid rgba(216, 184, 120, 0.82);
-  box-shadow:
-    0 0 0 5px rgba(18, 26, 24, 0.92),
-    0 0 0 6.5px rgba(186, 150, 88, 0.5),
-    0 24px 64px rgba(0, 0, 0, 0.85);
-  animation: scOilFrameEnter 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.sc-oil-fx-lateralline .sc-oil-fx-frame {
-  border-color: rgba(140, 218, 224, 0.72);
-  box-shadow:
-    0 0 0 5px rgba(10, 24, 30, 0.92),
-    0 0 0 6.5px rgba(212, 180, 118, 0.5),
-    0 24px 64px rgba(0, 0, 0, 0.88),
-    0 0 42px rgba(94, 212, 224, 0.22);
 }
 
 .sc-oil-fx-img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
 }
 
@@ -2013,7 +1949,8 @@ body.is-ledger-view .sc-dodge-fx-layer {
 .sc-oil-fx-plaque {
   position: relative;
   z-index: 3;
-  margin-top: -18px;
+  margin: 0 0 max(1rem, 5vh);
+  max-width: calc(100% - 2rem);
   padding: 10px 26px 12px;
   text-align: center;
   background: linear-gradient(180deg, rgba(22, 30, 26, 0.96), rgba(14, 19, 17, 0.98));
@@ -2053,13 +1990,6 @@ body.is-ledger-view .sc-dodge-fx-layer {
   100% { opacity: 0; }
 }
 
-@keyframes scOilFrameEnter {
-  0% { transform: scale(0.92) translateY(10px); opacity: 0; }
-  16% { transform: scale(1) translateY(0); opacity: 1; }
-  85% { transform: scale(1) translateY(0); opacity: 1; }
-  100% { transform: scale(1.02) translateY(-4px); opacity: 0; }
-}
-
 @keyframes scOilZoomImpact {
   0% { transform: scale(1.16); filter: brightness(1.22) contrast(1.08); }
   22% { transform: scale(1.03); filter: brightness(1.05) contrast(1.04); }
@@ -2088,4 +2018,104 @@ body.is-ledger-view .sc-dodge-fx-layer {
   20% { opacity: 1; transform: translateY(0); }
   84% { opacity: 1; transform: translateY(0); }
   100% { opacity: 0; transform: translateY(-4px); }
+}
+
+/* Full-screen event paintings and layout on short or portrait displays. */
+.sc-event-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sc-event-silt {
+  animation: scSiltAdvance 1.5s ease-out both;
+  filter: brightness(0.74);
+}
+
+.sc-event-glacier {
+  animation: scSceneDrift 2.4s ease-out both;
+  filter: brightness(0.75);
+}
+
+body.short-landscape .sc-cinema-stage,
+body.force-landscape .sc-cinema-stage {
+  --sc-inset: clamp(0.65rem, 3vmin, 1.2rem);
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+  .sc-cinema-stage {
+    --sc-inset: clamp(0.65rem, 3vmin, 1.2rem);
+  }
+
+  .sc-cinema-stage h2 {
+    font-size: clamp(1.05rem, 2.5vw, 1.6rem);
+  }
+
+  .sc-cinema-stage .sc-cinema-body p {
+    font-size: 0.8rem;
+    line-height: 1.48;
+  }
+
+  .sc-cinema-stage .sc-cinema-footer {
+    margin-top: 0.45rem;
+    padding-top: 0.4rem;
+  }
+}
+
+@media (max-width: 750px) and (orientation: portrait) {
+  body:not(.force-landscape) .sc-cinema-stage {
+    --sc-inset: clamp(0.9rem, 4vw, 1.5rem);
+    --sc-copy-width: 100%;
+    padding-top: max(env(safe-area-inset-top), 41%);
+    padding-top: min(44dvh, 80vw);
+  }
+
+  body:not(.force-landscape) .sc-cinema-stage::after {
+    background: linear-gradient(0deg, #071012 7%, #071012f0 34%, #071012a6 53%, #07101200 75%);
+  }
+
+  body:not(.force-landscape) .sc-cinema-stage:has(.sc-scene-specimen)::after {
+    background: none;
+  }
+
+  body:not(.force-landscape) .sc-cinema-canvas-wrap {
+    bottom: 24%;
+  }
+
+  body:not(.force-landscape) .sc-scene-specimen {
+    inset: max(0.5rem, env(safe-area-inset-top)) var(--sc-inset) 58%;
+  }
+
+  body:not(.force-landscape) .sc-fish-swim {
+    top: 33%;
+    left: 50%;
+  }
+
+  .sc-sub-plate-legend {
+    position: absolute;
+    top: 46%;
+    right: 0;
+    margin: 0 0.6rem;
+  }
+
+  .sc-cinema-stage h2 {
+    font-size: clamp(1.4rem, 5.1vw, 2rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-cinema-stage .sc-scene-art.sc-art-ready,
+  .sc-event-art,
+  .sc-oil-fx-layer,
+  .sc-oil-fx-img,
+  .sc-oil-fx-glint,
+  .sc-oil-fx-plaque,
+  .sc-sub-plate-float,
+  .sc-sub-chamber-glint,
+  .sc-iceage-fx-layer > * {
+    animation: none;
+    transition: none;
+  }
 }
