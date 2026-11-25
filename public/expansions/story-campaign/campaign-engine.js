@@ -256,7 +256,7 @@
           {
             title: "帮霸主渡过难关",
             text: ledger.ordovician_cameroceras_survived_fail
-              ? "已记录 · 撑满 14 回合却没切断房角石的食物链，眼睁睁看着旧霸主活过了大冰期。"
+              ? "已记录 · 撑满 15 回合却没切断房角石的食物链，眼睁睁看着旧霸主活过了大冰期。"
               : "尚未触发"
           }
         ],
@@ -562,7 +562,7 @@
         if (p.isInfiniteHp) {
           const algaeReduced = this.isOrdovician() && this.runState.iceAgeActive;
           if (card._parts.hpNumber) {
-            card._parts.hpNumber.textContent = algaeReduced ? "∞ (减产+0.5)" : "∞";
+            card._parts.hpNumber.textContent = "∞";
             card._parts.hpNumber.classList.add("sc-inf-hp-num");
             card._parts.hpNumber.title = lvl.copy.infAlgaeTip;
           }
@@ -861,16 +861,22 @@
 
     _playArmorBlockFx() {
       return new Promise(resolve => {
+        const imgUrl = (ordArt && ordArt.armorFx) || "/expansions/story-campaign/fx-ord-armor-plate.webp?v=1";
         const fx = document.createElement("div");
-        fx.className = "sc-armor-fx-layer";
+        fx.className = "sc-oil-fx-layer sc-oil-fx-armor";
         fx.setAttribute("aria-hidden", "true");
         fx.innerHTML = `
-          <div class="sc-fx-flash sc-fx-flash-bronze"></div>
-          <div class="sc-armor-shockwave sc-armor-shockwave-1"></div>
-          <div class="sc-armor-shockwave sc-armor-shockwave-2"></div>
-          <div class="sc-armor-sparks"></div>
-          <div class="sc-armor-emblem">${ARMOR_ICON}</div>
-          <div class="sc-fx-caption">骨质甲胄 · 硬抗啃咬！</div>
+          <div class="sc-oil-fx-backdrop"></div>
+          <div class="sc-oil-fx-frame">
+            <img class="sc-oil-fx-img sc-oil-fx-zoom-impact" src="${imgUrl}" alt="" decoding="async">
+            <div class="sc-oil-fx-glint sc-oil-fx-glint-bronze"></div>
+            <div class="sc-oil-fx-vignette"></div>
+          </div>
+          <div class="sc-oil-fx-plaque">
+            <div class="sc-oil-fx-kicker">EVOLUTIONARY TRAIT · DERMAL HEAD SHIELD</div>
+            <div class="sc-oil-fx-title">骨质甲胄 · 硬抗啃咬</div>
+            <div class="sc-oil-fx-sub">厚重骨质头盾稳稳抵住巨型房角石的角质喙冲击</div>
+          </div>
         `;
         (document.getElementById("landscape-shell") || document.body).appendChild(fx);
         this._shakeBoard();
@@ -878,7 +884,7 @@
         const id = setTimeout(() => {
           fx.remove();
           resolve();
-        }, 1350);
+        }, 2150);
         this.timers.push(id);
       });
     },
@@ -907,38 +913,29 @@
 
     _playLateralLineFx(carnName = "掠食者") {
       return new Promise(resolve => {
+        const imgUrl = (ordArt && ordArt.lateralLineFx) || "/expansions/story-campaign/fx-ord-lateralline-plate.webp?v=1";
         const fx = document.createElement("div");
-        fx.className = "sc-lateralline-fx-layer";
+        fx.className = "sc-oil-fx-layer sc-oil-fx-lateralline";
         fx.setAttribute("aria-hidden", "true");
         fx.innerHTML = `
-          <div class="sc-ll-vignette"></div>
-          <div class="sc-ll-sonar sc-ll-sonar-1"></div>
-          <div class="sc-ll-sonar sc-ll-sonar-2"></div>
-          <div class="sc-ll-sonar sc-ll-sonar-3"></div>
-          <div class="sc-ll-dart"></div>
-          <div class="sc-ll-emblem">
-            <svg viewBox="0 0 360 120" class="sc-ll-svg" aria-hidden="true">
-              <path class="sc-ll-silhouette" d="M46 62 C78 26, 152 20, 232 38 C268 46, 300 48, 330 34 C318 54, 318 68, 330 86 C300 72, 268 74, 232 82 C152 100, 78 94, 46 62 Z" />
-              <path class="sc-ll-canal-path" d="M62 60 C110 56, 168 56, 224 59 C252 60, 276 60, 296 60" />
-              <path class="sc-ll-canal-sub" d="M76 44 C118 39, 168 40, 214 46" />
-              <path class="sc-ll-canal-sub" d="M76 76 C118 81, 168 80, 214 74" />
-              <circle class="sc-ll-node sc-ll-n1" cx="88" cy="59" r="4.2" />
-              <circle class="sc-ll-node sc-ll-n2" cx="122" cy="57" r="4.2" />
-              <circle class="sc-ll-node sc-ll-n3" cx="156" cy="57" r="4.2" />
-              <circle class="sc-ll-node sc-ll-n4" cx="190" cy="58" r="4.2" />
-              <circle class="sc-ll-node sc-ll-n5" cx="224" cy="59" r="4.2" />
-              <circle class="sc-ll-node sc-ll-n6" cx="258" cy="60" r="3.8" />
-            </svg>
+          <div class="sc-oil-fx-backdrop"></div>
+          <div class="sc-oil-fx-frame">
+            <img class="sc-oil-fx-img sc-oil-fx-zoom-glide" src="${imgUrl}" alt="" decoding="async">
+            <div class="sc-oil-fx-glint sc-oil-fx-glint-aqua"></div>
+            <div class="sc-oil-fx-vignette"></div>
           </div>
-          <div class="sc-fx-caption sc-fx-caption-ll">侧线觉醒 · 提前洞察水流震动！</div>
-          <div class="sc-ll-subcaption">抢先察觉 ${escapeHtml(carnName)} 的突袭压差 · 瞬间无伤脱身</div>
+          <div class="sc-oil-fx-plaque">
+            <div class="sc-oil-fx-kicker">EVOLUTIONARY TRAIT · LATERAL LINE SYSTEM</div>
+            <div class="sc-oil-fx-title">侧线觉醒 · 洞察暗流震动</div>
+            <div class="sc-oil-fx-sub">抢先感知 ${escapeHtml(carnName)} 掀起的细微水流压差 · 瞬间无伤脱身</div>
+          </div>
         `;
         (document.getElementById("landscape-shell") || document.body).appendChild(fx);
         safeSound("heal");
         const id = setTimeout(() => {
           fx.remove();
           resolve();
-        }, 1850);
+        }, 2250);
         this.timers.push(id);
       });
     },
@@ -996,6 +993,8 @@
       document.body.classList.remove("sc-iceage-active");
       if (typeof updatePortraitHint === "function") updatePortraitHint();
       global.Sound?.setBgmTrack("ordovician", { fromGesture: true });
+      if (ordArt.armorFx) warmArt(ordArt.armorFx);
+      if (ordArt.lateralLineFx) warmArt(ordArt.lateralLineFx);
       this.awaitingNotochordClick = false;
       this.pendingResolver = null;
       this.r4CheckpointGame = null;
@@ -2644,7 +2643,7 @@
       this._breakFacultative(carn, me);
 
       // 【进化特征 · 侧线】：在捕食者发起捕食后、弹出防御前，按隐藏概率提前感知水流震动直接无伤逃脱（不向玩家披露概率；R2 强制防御检验跳过）
-      if (!isR2MandatoryCheck && !this.runState.ordMissedR2Defense && Math.random() < 0.50) {
+      if (!isR2MandatoryCheck && !this.runState.ordMissedR2Defense && Math.random() < 0.33) {
         if (!this.runState.lateralLineTriggeredOnce) {
           this.runState.lateralLineTriggeredOnce = true;
           await this._playLateralLineFx(carn.name);
@@ -3219,7 +3218,7 @@
       } else if (roundNum === 2) {
         this._setHint(this.level.copy.r2Hint);
       } else if (this.runState.iceAgeActive) {
-        this._setHint(`第 ${roundNum}/${this.level.maxRounds} 回合（大冰期）：藻类已减产至 +0.5 血！善用【防御】耗死房角石！`);
+        this._setHint(`第 ${roundNum}/${this.level.maxRounds} 回合（大冰期）：善用【侧线】、【防御】与【绝地反击】耗死房角石！`);
       } else {
         this._setHint(`第 ${roundNum}/${this.level.maxRounds} 回合：目标「${this.level.goalShort}」`);
       }

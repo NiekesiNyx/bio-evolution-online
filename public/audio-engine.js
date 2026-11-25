@@ -93,7 +93,7 @@
     }
     return (_canPlayM4aCached && meta.fastUrl) ? meta.fastUrl : meta.url;
   }
-  const BGM_ORDER = ["river", "natural", "predatory", "echoes", "cambrian"];
+  const BGM_ORDER = ["river", "natural", "predatory", "echoes", "cambrian", "ordovician"];
   const DEFAULT_CROSSFADE_SEC = 1.6;
 
   // 24 项技能完整目录（供程序路由与前端试听室使用）
@@ -1112,7 +1112,12 @@
      * 3) 对局进行中：存活 ≤ 4 或食物链崩溃 → Predatory Pulse（循环），否则 → Natural Selection（循环）
      */
     resolveTrackForState(snap, viewName = "lobby") {
-      if (snap?.code === "CAMPAIGN") return "cambrian";
+      if (snap?.code === "CAMPAIGN") {
+        if (global.StoryCampaign && typeof global.StoryCampaign.isOrdovician === "function" && global.StoryCampaign.isOrdovician()) {
+          return "ordovician";
+        }
+        return "cambrian";
+      }
       if (viewName === "gameover" || snap?.status === "ended" || snap?.game?.winType) {
         return "echoes";
       }

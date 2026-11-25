@@ -542,7 +542,7 @@ window.addEventListener("DOMContentLoaded", () => {
   });
   const closeAudioStudio = () => {
     audioStudioOverlay.classList.add("hidden");
-    if (window.StoryCampaign?.isActive()) Sound.setBgmTrack("cambrian", { fromGesture: true });
+    if (window.StoryCampaign?.isActive()) Sound.setBgmTrack(window.StoryCampaign.isOrdovician?.() ? "ordovician" : "cambrian", { fromGesture: true });
   };
   document.getElementById("btn-close-audio-studio").addEventListener("click", closeAudioStudio);
   audioStudioOverlay.addEventListener("click", (e) => { if (e.target === audioStudioOverlay) closeAudioStudio(); });

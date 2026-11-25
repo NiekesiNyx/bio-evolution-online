@@ -1922,3 +1922,170 @@ body.is-ledger-view .sc-dodge-fx-layer {
   85% { opacity: 1; }
   100% { opacity: 0; }
 }
+
+/* ==================== 博物学典藏油画全屏特写过场（骨质甲胄 & 侧线） ==================== */
+.sc-oil-fx-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 9996;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow: hidden;
+  animation: scOilLayerLife 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.sc-oil-fx-backdrop {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(12, 22, 26, 0.78) 0%, rgba(5, 10, 14, 0.94) 78%);
+  backdrop-filter: blur(4px);
+}
+
+.sc-oil-fx-frame {
+  position: relative;
+  z-index: 2;
+  width: min(84vw, 760px);
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 2px solid rgba(216, 184, 120, 0.82);
+  box-shadow:
+    0 0 0 5px rgba(18, 26, 24, 0.92),
+    0 0 0 6.5px rgba(186, 150, 88, 0.5),
+    0 24px 64px rgba(0, 0, 0, 0.85);
+  animation: scOilFrameEnter 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.sc-oil-fx-lateralline .sc-oil-fx-frame {
+  border-color: rgba(140, 218, 224, 0.72);
+  box-shadow:
+    0 0 0 5px rgba(10, 24, 30, 0.92),
+    0 0 0 6.5px rgba(212, 180, 118, 0.5),
+    0 24px 64px rgba(0, 0, 0, 0.88),
+    0 0 42px rgba(94, 212, 224, 0.22);
+}
+
+.sc-oil-fx-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.sc-oil-fx-zoom-impact {
+  animation: scOilZoomImpact 2.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.sc-oil-fx-zoom-glide {
+  animation: scOilZoomGlide 2.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.sc-oil-fx-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 52%, rgba(8, 12, 14, 0.62) 100%);
+  pointer-events: none;
+}
+
+.sc-oil-fx-glint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+
+.sc-oil-fx-glint-bronze {
+  background: radial-gradient(circle at 58% 48%, rgba(255, 224, 150, 0.55) 0%, rgba(214, 154, 68, 0.18) 38%, transparent 68%);
+  animation: scOilGlintFlash 1.5s ease-out 0.12s forwards;
+}
+
+.sc-oil-fx-glint-aqua {
+  background: linear-gradient(110deg, transparent 20%, rgba(125, 244, 255, 0.28) 48%, rgba(240, 214, 152, 0.2) 56%, transparent 80%);
+  background-size: 220% 100%;
+  animation: scOilAquaSweep 1.8s ease-out 0.1s forwards;
+}
+
+.sc-oil-fx-plaque {
+  position: relative;
+  z-index: 3;
+  margin-top: -18px;
+  padding: 10px 26px 12px;
+  text-align: center;
+  background: linear-gradient(180deg, rgba(22, 30, 26, 0.96), rgba(14, 19, 17, 0.98));
+  border: 1px solid rgba(216, 184, 120, 0.72);
+  border-radius: 4px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72);
+  animation: scOilPlaqueRise 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.sc-oil-fx-kicker {
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  color: #c8ab72;
+  text-transform: uppercase;
+}
+
+.sc-oil-fx-title {
+  margin-top: 3px;
+  font-size: clamp(18px, 2.6vw, 24px);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #f7ebd0;
+  font-family: "Noto Serif SC", "Songti SC", Georgia, serif;
+}
+
+.sc-oil-fx-sub {
+  margin-top: 3px;
+  font-size: 12px;
+  color: #d6dfd9;
+  letter-spacing: 0.04em;
+}
+
+@keyframes scOilLayerLife {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  84% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes scOilFrameEnter {
+  0% { transform: scale(0.92) translateY(10px); opacity: 0; }
+  16% { transform: scale(1) translateY(0); opacity: 1; }
+  85% { transform: scale(1) translateY(0); opacity: 1; }
+  100% { transform: scale(1.02) translateY(-4px); opacity: 0; }
+}
+
+@keyframes scOilZoomImpact {
+  0% { transform: scale(1.16); filter: brightness(1.22) contrast(1.08); }
+  22% { transform: scale(1.03); filter: brightness(1.05) contrast(1.04); }
+  100% { transform: scale(1.10); filter: brightness(1.0) contrast(1.02); }
+}
+
+@keyframes scOilZoomGlide {
+  0% { transform: scale(1.02) translateX(-1.5%); }
+  100% { transform: scale(1.12) translateX(1.5%); }
+}
+
+@keyframes scOilGlintFlash {
+  0% { opacity: 0; }
+  18% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes scOilAquaSweep {
+  0% { opacity: 0; background-position: 100% 0; }
+  25% { opacity: 0.9; }
+  100% { opacity: 0; background-position: -60% 0; }
+}
+
+@keyframes scOilPlaqueRise {
+  0% { opacity: 0; transform: translateY(14px); }
+  20% { opacity: 1; transform: translateY(0); }
+  84% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-4px); }
+}
