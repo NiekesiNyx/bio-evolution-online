@@ -218,41 +218,43 @@
 .sc-trait-chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.32rem;
-  padding: 0.2rem 0.6rem;
+  gap: 0.36rem;
+  padding: 0.22rem 0.66rem;
   border-radius: 999px;
   font-size: 11px;
-  font-weight: 800;
-  color: #fef3c7;
-  background: linear-gradient(135deg, rgba(180, 122, 34, 0.4), rgba(120, 74, 18, 0.55));
-  border: 1px solid rgba(251, 191, 36, 0.65);
-  box-shadow: 0 0 10px rgba(251, 191, 36, 0.18);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #f3e4c3;
+  background: linear-gradient(135deg, #1b2f2d, #132224 62%, #242117);
+  border: 1px solid #c9a66b88;
+  box-shadow: inset 0 1px rgba(244, 222, 174, 0.16), 0 2px 8px rgba(3, 12, 14, 0.45);
   cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, filter 0.2s ease;
 }
 
 .sc-trait-chip:hover {
-  transform: scale(1.04);
-  box-shadow: 0 0 16px rgba(251, 191, 36, 0.42);
+  border-color: #e4c68b;
+  filter: brightness(1.08);
+  box-shadow: inset 0 1px rgba(244, 222, 174, 0.26), 0 3px 14px rgba(201, 166, 107, 0.28);
 }
 
 .sc-notochord-icon, .sc-spine-icon {
   display: inline-block;
   flex: none;
-  width: 1rem;
-  height: 1rem;
+  width: 1.45rem;
+  height: 0.9rem;
   vertical-align: middle;
 }
 
 .sc-trait-unlock-card :is(.sc-notochord-icon, .sc-spine-icon) {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 2.15rem;
+  height: 1.32rem;
 }
 
 .sc-trait-upgrade-from {
   display: inline-flex;
   align-items: center;
-  gap: 0.2rem;
+  gap: 0.28rem;
 }
 
 .sc-trait-chip.sc-trait-cooldown {
@@ -261,26 +263,59 @@
   cursor: default;
 }
 
+/* 博物学铜版烫金高亮态：深海青铜底 + 双线古铜框 + 温润琥珀流光 */
 .sc-trait-chip.sc-trait-urgent {
   position: relative;
   z-index: 70;
-  color: #1c1204;
-  background: linear-gradient(135deg, #fde68a 0%, #f59e0b 65%, #fbbf24 100%);
-  border: 2px solid #fffbeb;
-  box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.9), 0 0 28px rgba(251, 191, 36, 0.95);
-  animation: scTraitPulse 0.95s ease-in-out infinite;
+  overflow: hidden;
+  color: #fbf0d4;
+  background: linear-gradient(135deg, #272216 0%, #17302e 48%, #342614 100%);
+  border: 1px solid #e7c98b;
+  box-shadow:
+    inset 0 0 0 2px rgba(231, 201, 139, 0.22),
+    0 0 0 1px rgba(201, 166, 107, 0.35),
+    0 6px 20px rgba(4, 12, 14, 0.68),
+    0 0 18px rgba(214, 174, 98, 0.38);
+  animation: scTraitPulse 2.1s ease-in-out infinite;
   cursor: pointer;
+}
+
+.sc-trait-chip.sc-trait-urgent::after {
+  content: "";
+  position: absolute;
+  inset: -40% -20%;
+  background: linear-gradient(108deg, transparent 38%, rgba(246, 224, 172, 0.28) 50%, transparent 62%);
+  transform: translateX(-110%);
+  animation: scBrassSheen 2.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.sc-trait-chip.sc-trait-urgent .sc-notochord-icon {
+  filter: drop-shadow(0 0 5px rgba(236, 208, 142, 0.72));
 }
 
 @keyframes scTraitPulse {
   0%, 100% {
     transform: scale(1);
-    box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.85), 0 0 22px rgba(251, 191, 36, 0.9);
+    box-shadow:
+      inset 0 0 0 2px rgba(231, 201, 139, 0.22),
+      0 0 0 0 rgba(214, 174, 98, 0.42),
+      0 6px 20px rgba(4, 12, 14, 0.68),
+      0 0 16px rgba(214, 174, 98, 0.32);
   }
   50% {
-    transform: scale(1.1);
-    box-shadow: 0 0 0 12px rgba(251, 191, 36, 0), 0 0 36px rgba(253, 224, 71, 1);
+    transform: scale(1.028);
+    box-shadow:
+      inset 0 0 0 2px rgba(244, 220, 164, 0.38),
+      0 0 0 6px rgba(214, 174, 98, 0),
+      0 8px 24px rgba(4, 12, 14, 0.74),
+      0 0 26px rgba(230, 192, 118, 0.54);
   }
+}
+
+@keyframes scBrassSheen {
+  0%, 58% { transform: translateX(-115%); }
+  100% { transform: translateX(115%); }
 }
 
 /* 角色卡片内与天赋、属性并列显示的「进化特征」行 */
@@ -318,10 +353,11 @@
 }
 
 .sc-card-trait-pill.sc-trait-urgent {
-  color: #1c1204;
-  background: linear-gradient(135deg, #fef08a, #f59e0b);
-  border-color: #ffffff;
-  animation: scTraitPulse 0.9s ease-in-out infinite;
+  color: #fbf0d4;
+  background: linear-gradient(135deg, #2b2316, #193230 55%, #372814);
+  border-color: #e7c98b;
+  box-shadow: inset 0 0 0 1px rgba(231, 201, 139, 0.28), 0 0 12px rgba(214, 174, 98, 0.42);
+  animation: scTraitPulse 2.1s ease-in-out infinite;
   cursor: pointer;
 }
 
@@ -676,22 +712,63 @@
   background: linear-gradient(135deg, #fde68a, #d97706);
 }
 
-/* 脊索主动点亮覆盖提示条 */
+/* 脊索主动点亮覆盖提示条（博物学标本图版风格） */
 .sc-notochord-cta-banner {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: 14%;
+  bottom: 11%;
   margin-inline: auto;
   z-index: 92;
-  width: min(500px, 92vw);
-  padding: 0.95rem 1.15rem;
-  border-radius: 1rem;
-  border: 2px solid #fde047;
-  background: linear-gradient(135deg, rgba(30, 20, 6, 0.96), rgba(15, 28, 36, 0.96));
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.72), 0 0 32px rgba(251, 191, 36, 0.45);
+  width: min(510px, 92vw);
+  padding: 1rem 1.2rem 1.1rem;
+  border-radius: 0.8rem;
+  border: 1px solid #c9a66bb3;
+  background: var(--grain, none), linear-gradient(155deg, rgba(22, 39, 38, 0.97), rgba(11, 24, 27, 0.98) 62%, rgba(23, 27, 22, 0.97));
+  box-shadow:
+    0 22px 56px rgba(2, 9, 11, 0.82),
+    inset 0 0 0 4px rgba(201, 166, 107, 0.14),
+    0 0 28px rgba(201, 166, 107, 0.22);
   text-align: center;
-  animation: scPopIn 0.35s ease-out forwards;
+  animation: scPopIn 0.38s ease-out forwards;
+}
+
+.sc-notochord-plate {
+  position: relative;
+  margin: 0 auto 0.65rem;
+  padding: 0.55rem 0.9rem 0.4rem;
+  max-width: 310px;
+  border-radius: 0.45rem;
+  border: 1px solid rgba(201, 166, 107, 0.48);
+  background: radial-gradient(ellipse at 50% 48%, rgba(36, 68, 63, 0.72), rgba(10, 25, 27, 0.92));
+  box-shadow: inset 0 0 18px rgba(3, 12, 14, 0.65);
+}
+
+.sc-notochord-plate-fish {
+  position: relative;
+  width: min(220px, 62vw);
+  margin: 0 auto;
+  filter: drop-shadow(0 6px 10px rgba(3, 15, 16, 0.75));
+}
+
+.sc-notochord-plate-fish img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sc-notochord-plate-caption {
+  display: block;
+  margin-top: 0.3rem;
+  font: italic 600 10px/1.2 var(--serif, Georgia, serif);
+  letter-spacing: 0.12em;
+  color: rgba(226, 202, 152, 0.78);
+}
+
+.sc-cta-specimen-btn {
+  border-radius: 0.55rem;
+  font-family: var(--serif, serif);
+  letter-spacing: 0.05em;
 }
 
 .sc-notochord-cta-banner.hidden {

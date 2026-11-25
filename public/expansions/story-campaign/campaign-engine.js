@@ -128,16 +128,22 @@
     fossil: art.fossil
   };
   const NOTOCHORD_ICON = `
-    <svg class="sc-notochord-icon" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M2 13c4-1 7-8 13-8 3 0 5 2 7 5-2 4-5 8-10 8-4 0-7-2-10-5Z" fill="#173932" stroke="#243f37" stroke-width="1.5"/>
-      <path d="m9 9 3 3-2 3m3-7 3 3-2 4m3-7 2 2-1 3" fill="none" stroke="#9bbba0" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M5 13c4-1 8-1 14-3" fill="none" stroke="#ffe09a" stroke-width="2" stroke-linecap="round"/>
+    <svg class="sc-notochord-icon" viewBox="0 0 36 22" aria-hidden="true">
+      <path d="M2 12.2c5.2-.6 10.6-6.2 19.2-6.4 5.5-.1 9.6 1.9 12.4 5-2.6 3.5-7 5.8-12.8 5.9-7.8.1-13.2-2.6-18.8-4.5Z"
+        fill="#142d2b" stroke="#c9a66b" stroke-width="1.15" stroke-linejoin="round"/>
+      <path d="M11 9.4l2.2 2.2-2 2.4m4-5.4 2.4 2.8-2.2 3m4.1-6.1 2.4 3-2.1 3.2m4-6.1 2.1 2.9-1.9 2.9"
+        fill="none" stroke="#7d9d8b" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+      <path d="M5.5 12c6.8-.4 14.5-1.1 23.2-1.3"
+        fill="none" stroke="#ecd29a" stroke-width="1.85" stroke-linecap="round"/>
+      <path d="M7.5 12c6.2-.3 13-.9 20.5-1.1"
+        fill="none" stroke="#fff4d2" stroke-width="0.7" stroke-linecap="round" opacity="0.9"/>
+      <circle cx="30.2" cy="10.4" r="1.05" fill="#ecd29a"/>
     </svg>`;
   const SPINE_ICON = `
-    <svg class="sc-spine-icon" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M4 17C9 16 9 8 20 6" fill="none" stroke="#40594c" stroke-width="3" stroke-linecap="round"/>
-      <path d="m3 15 3.5-1.5 2.5 4L5 20l-1-1.5L2 18Zm5-4 3-2.5 3 3-3 3.5-1.5-.5-2 .5Zm5-4 4-1.5 2 4-4 1.5-1.5-1.5L12 9Zm6-2 2.5-.5 1 3.5-2.5 1-1.2-1.1L18 6Z"
-        fill="#ffe4aa" stroke="#55452b" stroke-width="0.9" stroke-linejoin="round"/>
+    <svg class="sc-spine-icon" viewBox="0 0 36 22" aria-hidden="true">
+      <path d="M3 15.5c8.5-1.2 12.5-8.2 29-9.5" fill="none" stroke="#6f8776" stroke-width="2.2" stroke-linecap="round" opacity="0.75"/>
+      <path d="M5 13.8l3.4-1.2 1.8 3.2-3.4 1.3-1.8-3.3Zm5.5-2.2 3.4-1.8 2 3.1-3.4 1.8-2-3.1Zm5.7-2.6 3.5-1.5 1.8 3.1-3.5 1.5-1.8-3.1Zm5.9-2 3.6-1 1.4 3.2-3.6 1-1.4-3.2Zm6-1.3 3.4-.5.9 3.1-3.4.6-.9-3.2Z"
+        fill="#ecd29a" stroke="#5b4626" stroke-width="0.85" stroke-linejoin="round"/>
     </svg>`;
   const TRAIT_ICONS = { "脊索": NOTOCHORD_ICON, "原始脊椎": SPINE_ICON };
   const CHAPTERS = [
@@ -234,7 +240,8 @@
       playerActedTypes: new Set(),
       r6AmbushArmed: false,
       r6AmbushTarget: null,
-      r9SymbiosisResolved: false
+      r9SymbiosisResolved: false,
+      nonCarnSymbiosisAttempts: 0
     },
 
     isActive() {
@@ -258,7 +265,7 @@
 
     _addLog(text, tone = "normal") {
       if (!this.game) return;
-      this.game.logs.push({ id: this.logSeq++, text, tone, ts: Date.now() });
+      this.game.logs.push({ id: this.logSeq++, round: this.game.roundNum, text, tone, ts: Date.now() });
       if (this.game.logs.length > 100) this.game.logs.shift();
     },
 
@@ -350,6 +357,8 @@
         stealthAmbushRound: null,
         finalHostId: cfg.finalHostId ?? null,
         intermediateHostIds: [],
+        fedThisRound: false,
+        roundsSinceFed: 0,
         myInteractions: []
       }));
 
@@ -718,7 +727,8 @@
         playerActedTypes: new Set(),
         r6AmbushArmed: false,
         r6AmbushTarget: null,
-        r9SymbiosisResolved: false
+        r9SymbiosisResolved: false,
+        nonCarnSymbiosisAttempts: 0
       };
     },
 
@@ -835,6 +845,9 @@
       if (!retryMode) {
         this.game.roundNum = roundNum;
         this.game.myPrompt = null;
+        for (const p of this.game.players) {
+          p.fedThisRound = false;
+        }
         this._addLog(`=== 第 ${roundNum} 回合开始 ===`, "round");
 
         // 结算玩家延迟繁殖回血（下回合最开始生效）
@@ -878,7 +891,7 @@
       // 顺位 1：寄生虫（pid: 0）（若为第 9 回合共生重选则跳过已结算部分）
       if (!isR9Retry) {
         await this._runParasiteTurn();
-        if (!this.active) return;
+        if (!this.active || !me.alive) return;
       }
 
       // 顺位 2：食肉动物（奇虾 pid:1、全齿虫 pid:2）
@@ -897,9 +910,13 @@
       await this._runPlayerTurn(roundNum);
       if (!this.active || !this.game.players[this.level.playerPid].alive) return;
 
-      // 追踪玩家高血量连击（第 4 回合起，连续 2 回合结束血量 ≥ 4.5 将吸引寄生虫转换宿主）
+      // 回合末饥饿结算：食草动物与食肉动物连续 2 回合未成功捕食，自身 -1 血
+      const aliveAfterStarve = await this._resolveStarvation(roundNum);
+      if (!aliveAfterStarve || !this.active) return;
+
+      // 追踪玩家高血量连击（第 4 回合起，连续 2 回合结束血量 ≥ 4.0 将吸引寄生虫转换宿主）
       if (roundNum >= 4 && me.alive) {
-        if (me.hp >= 4.5) this.runState.highHpStreak += 1;
+        if (me.hp >= 3.5) this.runState.highHpStreak += 1;
         else this.runState.highHpStreak = 0;
       }
 
@@ -922,6 +939,50 @@
 
       await this._sleep(1250);
       this._runRound(roundNum + 1);
+    },
+
+    _markFed(p) {
+      if (!p) return;
+      p.fedThisRound = true;
+      p.roundsSinceFed = 0;
+    },
+
+    // ---------- 回合末饥饿结算（食草/食肉连续 2 回合未成功捕食 -1 血） ----------
+    async _resolveStarvation(roundNum) {
+      const me = this.game.players[this.level.playerPid];
+      for (const p of this.game.players) {
+        if (!p.alive) continue;
+        if (p.role !== "食肉动物" && p.role !== "食草动物") continue;
+        if (p.fedThisRound) {
+          p.roundsSinceFed = 0;
+          continue;
+        }
+        p.roundsSinceFed = (p.roundsSinceFed || 0) + 1;
+        if (p.roundsSinceFed >= 2) {
+          p.hp = clampHp(p.hp - 1);
+          this._addLog(`🍽 ${p.name} 连续 ${p.roundsSinceFed} 回合未成功捕食，因饥饿血量 -1 → ${fmtHp(p.hp)}`, "dmg");
+          this._emitAction(p.pid, p.pid, "attack", "dmg", "饥饿 -1");
+          if (p.isSelf) {
+            this._pushState(false);
+            await this._sleep(1050);
+            if (!this.active) return false;
+            if (p.hp <= 0) {
+              p.alive = false;
+              p.deathRound = roundNum;
+              this._loseFacultativePartner(p);
+              this._pushState(false);
+              this._showFailureScreen(this.level.copy.deathReasons.starvation || this.level.copy.deathReasons.freePlay, false);
+              return false;
+            }
+          } else {
+            this._checkNpcWithdraw(p);
+            this._pushState(false);
+            await this._sleep(650);
+            if (!this.active) return false;
+          }
+        }
+      }
+      return me.alive;
     },
 
     // ---------- 寄生虫行动（玩家连续高血量时将触发宿主转换寄生玩家！） ----------
@@ -960,18 +1021,21 @@
       this._pushState(false);
       await this._sleep(1050);
 
-      // 不秒杀保护：若寄生玩家且玩家仅剩 0.5 血，则本回合不致命，维持在 0.5 血紧绷状态
-      if (host.isSelf && host.hp <= 0.5) {
-        para.hp = clampHp(para.hp + 0.5);
-        this._addLog(`${para.name} 在你濒危的体内缓慢汲取（血量维持 ${fmtHp(host.hp)}）`, "dmg");
-        this._emitAction(0, host.pid, "attack", "parasite", "持续寄生", null, null, "parasite_feed");
-      } else {
-        para.hp = clampHp(para.hp + 0.5);
-        host.hp = clampHp(host.hp - 0.5);
-        this._addLog(`${para.name} 吸取宿主 ${host.name} 营养（自身 +0.5，${host.name} -0.5 → ${fmtHp(host.hp)}）`, host.isSelf ? "dmg" : "info");
-        this._emitAction(0, host.pid, "attack", "parasite", "寄生汲取 -0.5", null, null, "parasite_feed");
-        this._checkNpcWithdraw(host);
+      para.hp = clampHp(para.hp + 0.5);
+      host.hp = clampHp(host.hp - 0.5);
+      this._addLog(`${para.name} 吸取宿主 ${host.name} 营养（自身 +0.5，${host.name} -0.5 → ${fmtHp(host.hp)}）`, host.isSelf ? "dmg" : "info");
+      this._emitAction(0, host.pid, "attack", "parasite", "寄生汲取 -0.5", null, null, "parasite_feed");
+      if (host.isSelf && host.hp <= 0) {
+        host.alive = false;
+        host.deathRound = this.game.roundNum;
+        this._loseFacultativePartner(host);
+        this._pushState(false);
+        await this._sleep(1050);
+        if (!this.active) return;
+        this._showFailureScreen(this.level.copy.deathReasons.freePlay, false);
+        return;
       }
+      this._checkNpcWithdraw(host);
       this._pushState(false);
       await this._sleep(1100);
     },
@@ -1004,6 +1068,7 @@
         await this._sleep(1150);
         trilo.hp = clampHp(trilo.hp - 1);
         omni.hp = clampHp(omni.hp + 1);
+        this._markFed(omni);
         this._addLog(`全齿虫 捕食 三叶虫（三叶虫 -1 → ${fmtHp(trilo.hp)}，全齿虫 +1 → ${fmtHp(omni.hp)}）`, "dmg");
         this._emitPredation(2, 4, "捕食 -1");
         this._pushState(false);
@@ -1020,11 +1085,10 @@
 
         anoma.stealthAmbushTargetId = null;
         this._breakFacultative(anoma, me);
-        const r2AmbushDmg = !this.runState.r1DidCompete && me.hp <= 4
-          ? Math.max(0.5, Math.round((me.hp - 0.5) * 100) / 100)
-          : 4;
+        const r2AmbushDmg = 4;
         me.hp = clampHp(me.hp - r2AmbushDmg);
         anoma.hp = clampHp(anoma.hp + 2);
+        this._markFed(anoma);
         this.runState.r2NoRepro = true;
         this._addLog(`⚠ 奇虾【潜行伏击】暴起命中 你(昆明鱼)！无硬壳保护，血量 -${fmtHp(r2AmbushDmg)} → ${fmtHp(me.hp)}！`, "dmg");
         this._emitAction(1, me.pid, "attack", "sword", `潜行伏击 -${fmtHp(r2AmbushDmg)}！`, "stealth_ambush");
@@ -1067,6 +1131,7 @@
         } else {
           helc.hp = clampHp(helc.hp - 1);
           omni.hp = clampHp(omni.hp + 1);
+          this._markFed(omni);
           this._emitPredation(2, 3, "捕食 -1");
         }
         this._pushState(false);
@@ -1085,6 +1150,7 @@
           const lethalDmg = Math.max(3, me.hp);
           me.hp = clampHp(me.hp - lethalDmg);
           anoma.hp = clampHp(anoma.hp + 2);
+          this._markFed(anoma);
           this._addLog(`⚠ 奇虾察觉到你在第 2 回合贸然挑起种间竞争、体力见底，暴起猛扑命中 你(昆明鱼)（-${fmtHp(lethalDmg)} → ${fmtHp(me.hp)}）！`, "dmg");
           this._emitAction(1, me.pid, "attack", "sword", `致命追击 -${fmtHp(lethalDmg)}！`, "stealth_ambush");
           this._pushState(false);
@@ -1102,6 +1168,7 @@
         } else if (trilo.alive) {
           trilo.hp = clampHp(trilo.hp - 1);
           anoma.hp = clampHp(anoma.hp + 1);
+          this._markFed(anoma);
           this._addLog(`奇虾 转向捕食 三叶虫（三叶虫 -1 → ${fmtHp(trilo.hp)}）`, "dmg");
           this._emitPredation(1, 4, "捕食 -1");
           this._checkNpcWithdraw(trilo);
@@ -1116,6 +1183,7 @@
         if (helc.alive) {
           helc.hp = clampHp(helc.hp - 1);
           omni.hp = clampHp(omni.hp + 1);
+          this._markFed(omni);
           this._addLog(`全齿虫 捕食 太阳女神螺（太阳女神螺 -1 → ${fmtHp(helc.hp)}）`, "dmg");
           this._emitPredation(2, 3, "捕食 -1");
           this._checkNpcWithdraw(helc);
@@ -1209,8 +1277,8 @@
           }
         }
 
-        // 奇虾第 6 回合 & 第 8 回合（稳健玩家需高血量才触发第二次蓄力，主动竞争者更易被盯上）蓄力潜行伏击
-        const r8AmbushThreshold = playerProvoked ? 2.0 : 4.5;
+        // 奇虾第 6 回合 & 第 8 回合（第 8 回合在玩家血量 ≥ 3.0 或主动竞争时再次蓄力，保持后半段高压与低血量通关张力）
+        const r8AmbushThreshold = playerProvoked ? 1.5 : 3.0;
         if (carn.pid === 1 && (roundNum === 6 || (roundNum === 8 && me.hp >= r8AmbushThreshold)) && me.alive) {
           this.runState.r6AmbushArmed = true;
           this.runState.r6AmbushTarget = me.pid;
@@ -1222,29 +1290,14 @@
 
         if (carn.pid === 1 && (roundNum === 7 || roundNum === 9) && this.runState.r6AmbushArmed && me.alive) {
           this.runState.r6AmbushArmed = false;
-          // 脊索常驻生理缓冲：伏击伤害降至 -2；若玩家在 1-2 回合未主动进行种间竞争，奇虾绝不致死
-          if (!this.runState.earlyDidCompete && me.hp <= 0.5) {
-            this._addLog("⚡ 奇虾【潜行伏击】骤然扑来，你本能激活【脊索】极限甩尾脱身，惊险保住最后一线生机！", "heal");
-            this._emitAction(me.pid, me.pid, "heal", "shield", "脊索极限闪避！", "migrate");
-            this._pushState(false);
-            await this._sleep(1250);
-            if (!this.runState.notochordLimitShown && this.level.copy.r5AmbushGrowth) {
-              this.runState.notochordLimitShown = true;
-              await this._showNarrativeModal(this.level.copy.r5AmbushGrowth);
-              if (!this.active) return false;
-            }
-            continue;
-          }
-          const ambushDmg = (!this.runState.earlyDidCompete && me.hp <= 2)
-            ? Math.max(0.5, Math.round((me.hp - 0.5) * 100) / 100)
-            : 2;
-          const ok = await this._resolvePredationOnPlayer(carn, ambushDmg, true);
+          // 脊索常驻生理缓冲：潜行伏击固定造成 -2 血（无任何隐形锁血或保底）
+          const ok = await this._resolvePredationOnPlayer(carn, 2, true);
           if (!ok) return false;
           continue;
         }
 
-        // 血量偏低则繁殖
-        if (carn.hp <= 2) {
+        // 血量偏低则繁殖（若连续未捕食即将挨饿且血量 > 1，则优先捕食防饿死）
+        if (carn.hp <= 2 && (carn.roundsSinceFed || 0) < 1) {
           this.runState.carnReproPending[carn.pid] = roundNum + 1;
           this._addLog(`${carn.name} 血量偏低，选择【繁殖】休整。`, "heal");
           this._emitAction(carn.pid, carn.pid, "heal", "cross", "繁殖", "reproduce");
@@ -1253,38 +1306,27 @@
           continue;
         }
 
-        // 目标分配：主动种间竞争会大幅吸引捕食者围猎；稳健策略下捕食压力分散到三叶虫与太阳女神螺
+        // 目标分配：
+        // - 主动种间竞争：高概率围殴致死
+        // - 稳健捕食/繁殖：血量偏高（≥ 3）时掠食者明显加大压迫，把玩家压到低血量区间；濒危（≤ 1.5）时压力分流给邻居，确保稳健打法极大概率惊险低血过关
         const otherHerbs = [helc, trilo].filter(h => h.alive);
         let target = me;
         let pHitPlayer;
         if (playerProvoked) {
-          pHitPlayer = recentlyCompeted ? 0.90 : 0.78;
+          pHitPlayer = recentlyCompeted ? 0.94 : 0.86;
         } else if (carn.pid === 1) {
-          pHitPlayer = me.hp >= 4.5 ? 0.52 : (me.hp >= 3 ? 0.34 : (me.hp > 1.5 ? 0.16 : 0));
+          pHitPlayer = me.hp >= 4.0 ? 0.90 : (me.hp >= 3.0 ? 0.72 : (me.hp >= 2.0 ? 0.38 : 0.10));
         } else {
-          pHitPlayer = me.hp >= 4.5 ? 0.48 : (me.hp >= 3 ? 0.32 : (me.hp >= 2 ? 0.18 : (me.hp > 1 ? 0.08 : 0.04)));
+          pHitPlayer = me.hp >= 4.0 ? 0.88 : (me.hp >= 3.0 ? 0.68 : (me.hp >= 2.0 ? 0.34 : 0.08));
         }
 
-        // 1-2 回合未主动竞争时，奇虾在玩家濒危（≤ 1 血）时优先转向其他食草动物，确保奇虾不击杀玩家
-        if (carn.pid === 1 && !this.runState.earlyDidCompete && me.hp <= 1 && otherHerbs.length > 0) {
-          target = otherHerbs[Math.floor(Math.random() * otherHerbs.length)];
-        } else if (otherHerbs.length > 0 && Math.random() > pHitPlayer) {
+        if (otherHerbs.length > 0 && Math.random() > pHitPlayer) {
           target = otherHerbs[Math.floor(Math.random() * otherHerbs.length)];
         }
 
         if (target.isSelf) {
-          if (carn.pid === 1 && !this.runState.earlyDidCompete && me.hp <= 0.5) {
-            this._addLog("⚡ 奇虾逼近捕食，你凭借【脊索】爆发力急转脱身，勉强避开致命一击！", "heal");
-            this._emitAction(me.pid, me.pid, "heal", "shield", "脊索脱身！", "migrate");
-            this._pushState(false);
-            await this._sleep(1100);
-          } else {
-            const hitDmg = (carn.pid === 1 && !this.runState.earlyDidCompete && me.hp <= 1)
-              ? Math.max(0.5, Math.round((me.hp - 0.5) * 100) / 100)
-              : 1;
-            const ok = await this._resolvePredationOnPlayer(carn, hitDmg, false);
-            if (!ok) return false;
-          }
+          const ok = await this._resolvePredationOnPlayer(carn, 1, false);
+          if (!ok) return false;
         } else {
           if (target.pid === 3 && target.hasShell) {
             target.hasShell = false;
@@ -1293,6 +1335,7 @@
           } else {
             target.hp = clampHp(target.hp - 1);
             carn.hp = clampHp(carn.hp + 1);
+            this._markFed(carn);
             this._addLog(`${carn.name} 捕食 ${target.name}（${target.name} -1 → ${fmtHp(target.hp)}）`, "dmg");
             this._emitPredation(carn.pid, target.pid, "捕食 -1");
             this._checkNpcWithdraw(target);
@@ -1308,11 +1351,9 @@
     async _resolvePredationOnPlayer(carn, dmg, isAmbush) {
       const me = this.game.players[this.level.playerPid];
       this._breakFacultative(carn, me);
-      if (carn.pid === 1 && !this.runState.earlyDidCompete && me.hp - dmg <= 0) {
-        dmg = Math.max(0, Math.round((me.hp - 0.5) * 100) / 100);
-      }
       me.hp = clampHp(me.hp - dmg);
       carn.hp = clampHp(carn.hp + (isAmbush ? 2 : 1));
+      this._markFed(carn);
       const note = isAmbush ? "（脊索摆尾缓冲了部分冲击）" : "";
       this._addLog(`${carn.name} ${isAmbush ? "【潜行伏击】命中" : "捕食"} 你(昆明鱼)，血量 -${fmtHp(dmg)} → ${fmtHp(me.hp)}${note}`, "dmg");
       if (isAmbush) {
@@ -1378,19 +1419,20 @@
         } else {
           // 常规吃菌藻 + 未受伤造贝壳
           helc.hp = clampHp(helc.hp + 1);
+          this._markFed(helc);
           if (roundNum === 1 || roundNum >= 4) helc.hasShell = true;
           this._addLog(`太阳女神螺 刮食 绿藻（血量 +1 → ${fmtHp(helc.hp)}${helc.hasShell ? "，并制造了贝壳" : ""}）`, "heal");
           this._emitPredation(3, 6, "摄食菌藻 +1", "heal");
           this._pushState(false);
           await this._sleep(1050);
 
-          // 第 5–10 回合：若玩家主动挑起过种间竞争，太阳女神螺强势反扑；若玩家专注捕食繁殖，仅偶发低烈度摩擦
+          // 第 5–10 回合：若玩家主动挑起过种间竞争，太阳女神螺强势反扑；若玩家血量偏高，也会触发资源摩擦压低血线
           const playerProvoked = this.runState.playerCompeteCount > 0;
           const recentlyCompeted = this.runState.lastCompeteRound >= roundNum - 2;
           const helcShouldCompete = roundNum >= 5 && me.alive && (
             playerProvoked
-              ? (helc.hp >= 2 && Math.random() < (recentlyCompeted ? 0.85 : 0.70))
-              : (me.hp >= 3.5 && helc.hp >= 3.5 && Math.random() < 0.25)
+              ? (helc.hp >= 2 && Math.random() < (recentlyCompeted ? 0.88 : 0.75))
+              : (me.hp >= 3.0 && helc.hp >= 3.0 && Math.random() < (me.hp >= 4.0 ? 0.65 : 0.42))
           );
           if (helcShouldCompete) {
             const dmg = playerProvoked ? (helc.hp >= 3 ? 1.5 : 1.0) : 1.0;
@@ -1422,18 +1464,19 @@
         this._pushState(false);
         await this._sleep(1050);
         trilo.hp = clampHp(trilo.hp + 1);
+        this._markFed(trilo);
         this._addLog(`三叶虫 摄食 蓝细菌（血量 +1 → ${fmtHp(trilo.hp)}）`, "heal");
         this._emitPredation(4, 8, "摄食菌藻 +1", "heal");
         this._pushState(false);
         await this._sleep(1050);
 
-        // 第 5–10 回合：若玩家主动挑起过种间竞争，三叶虫积极夹击；否则仅在玩家高血量时偶发摩擦
+        // 第 5–10 回合：若玩家主动挑起过种间竞争，三叶虫积极夹击；否则在玩家血量偏高时制造挤压
         const playerProvoked = this.runState.playerCompeteCount > 0;
         const recentlyCompeted = this.runState.lastCompeteRound >= roundNum - 2;
         const triloShouldCompete = roundNum >= 5 && me.alive && (
           playerProvoked
-            ? (trilo.hp >= 2.5 && Math.random() < (recentlyCompeted ? 0.75 : 0.60))
-            : (me.hp >= 4.0 && trilo.hp >= 4.0 && Math.random() < 0.20)
+            ? (trilo.hp >= 2.0 && Math.random() < (recentlyCompeted ? 0.80 : 0.68))
+            : (me.hp >= 3.0 && trilo.hp >= 3.0 && Math.random() < (me.hp >= 4.0 ? 0.58 : 0.35))
         );
         if (triloShouldCompete) {
           const dmg = 1.0;
@@ -1593,11 +1636,15 @@
         const cta = document.getElementById("sc-notochord-cta");
         if (cta) {
           cta.innerHTML = `
-            <div class="text-[11px] font-bold tracking-[0.14em] uppercase text-amber-300">${escapeHtml(info.kicker)}</div>
-            <div class="text-base font-bold text-[#fffbeb] font-serif-title mt-1">${escapeHtml(info.title)}</div>
-            <p class="text-xs text-[#e6dec9] mt-1.5 leading-relaxed whitespace-pre-line">${escapeHtml(info.body)}</p>
+            <div class="sc-notochord-plate" aria-hidden="true">
+              <div class="sc-notochord-plate-fish">${buildFishArt(false)}</div>
+              <span class="sc-notochord-plate-caption">Myllokunmingia · Notochord Axis</span>
+            </div>
+            <div class="text-[11px] font-bold tracking-[0.16em] uppercase text-[#d8b878]">${escapeHtml(info.kicker)}</div>
+            <div class="text-base font-bold text-[#f7ebd0] font-serif-title mt-1">${escapeHtml(info.title)}</div>
+            <p class="text-xs text-[#d6dfd9] mt-1.5 leading-relaxed whitespace-pre-line">${escapeHtml(info.body)}</p>
             <div class="mt-3 flex justify-center">
-              <button type="button" id="sc-cta-notochord-btn" class="sc-trait-chip sc-trait-urgent px-5 py-2 text-xs sm:text-sm">
+              <button type="button" id="sc-cta-notochord-btn" class="sc-trait-chip sc-trait-urgent sc-cta-specimen-btn px-5 py-2 text-xs sm:text-sm">
                 ${NOTOCHORD_ICON}<span>${escapeHtml(info.btnLabel)}</span>
               </button>
             </div>
@@ -1736,6 +1783,7 @@
         if (actType === "animal_prey") {
           const target = this.game.players[targetId] || this.game.players[6];
           me.hp = clampHp(me.hp + 1);
+          this._markFed(me);
           this.runState.playerActedTypes.add("animal_prey");
           this.runState.playerActionsLeft -= 1;
           if (roundNum === 1) this.runState.r1DidHealOrRepro = true;
@@ -1818,10 +1866,16 @@
             this._showFailureScreen(this.level.copy.deathReasons.predatorSymbiosis, false);
             return;
           } else {
+            this.runState.nonCarnSymbiosisAttempts = (this.runState.nonCarnSymbiosisAttempts || 0) + 1;
             const refusal = target.role === "食草动物" ? this.level.copy.earlySymbiosisRefuse
               : `【${target.name}】拒绝了你的兼性互利共生邀请。`;
             if (typeof showToast === "function") showToast(refusal);
             this._addLog(refusal, "info");
+            if (this.runState.nonCarnSymbiosisAttempts === 3 && this.level.copy.earlySymbiosisModal) {
+              this._pushState(false);
+              await this._showNarrativeModal(this.level.copy.earlySymbiosisModal);
+              if (!this.active) return;
+            }
           }
           this._pushState(false);
           await this._sleep(900);
@@ -1835,7 +1889,10 @@
     // ---------- 似然竞争 ----------
     async _offerApparentCompetition() {
       const me = this.game.players[this.level.playerPid];
-      const targets = [3, 4].filter(id => this.game.players[id].alive);
+      const targets = [3, 4].filter(id => {
+        const peer = this.game.players[id];
+        return peer && peer.alive && peer.hp >= me.hp;
+      });
       if (!me.alive || !targets.length) return;
       const val = await this._waitPrompt({
         pid: me.pid,
