@@ -1296,3 +1296,130 @@ body.is-ledger-view .sc-dodge-fx-layer {
 @media (max-width: 460px) {
   .sc-turbidity-encounters { grid-template-columns: 1fr; }
 }
+
+
+/* ============================================================================
+   8. 奥陶纪第二关专属视觉（苔藓 0→10000、冰海滤镜、房角石气室潜艇动图）
+   ============================================================================ */
+.sc-campaign-ordovician .island-relief {
+  background: #0d272c url("scene-ord-radiation.webp?v=3") center 50% / cover;
+}
+
+.sc-iceage-active .island-relief {
+  background: #102430 url("scene-ord-iceage.webp?v=3") center 48% / cover;
+  filter: saturate(0.86) contrast(1.06);
+}
+
+.sc-iceage-active #eco-table {
+  --weather-wash: #38bdf822;
+  --weather-edge: #082f4988;
+}
+
+.sc-armor-icon, .sc-jaw-icon {
+  display: inline-block;
+  flex: none;
+  width: 1.45rem;
+  height: 0.95rem;
+  vertical-align: middle;
+}
+
+.sc-trait-unlock-card :is(.sc-armor-icon, .sc-jaw-icon) {
+  width: 2.15rem;
+  height: 1.38rem;
+}
+
+.sc-moss-dormant-num {
+  color: #a3c99c !important;
+  font-size: 0.85em !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em;
+}
+
+.sc-moss-dormant-track {
+  height: 7px;
+  width: 100%;
+  border-radius: 999px;
+  border: 1px dashed rgba(134, 239, 172, 0.55);
+  background: rgba(20, 83, 45, 0.25);
+}
+
+.sc-moss-land-num {
+  color: #4ade80 !important;
+  font-size: 1.05em !important;
+  font-weight: 900 !important;
+  text-shadow: 0 0 12px rgba(74, 222, 128, 0.72);
+}
+
+.sc-moss-land-track {
+  height: 8px;
+  width: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #15803d, #4ade80, #86efac, #22c55e, #15803d);
+  background-size: 200% 100%;
+  box-shadow: 0 0 14px rgba(74, 222, 128, 0.65);
+  animation: scInfShimmer 2.2s linear infinite;
+}
+
+/* 房角石气室潜艇解剖剖面动图 */
+.sc-sub-diagram-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 0.9rem;
+  background:
+    radial-gradient(ellipse at 50% 35%, rgba(30, 74, 76, 0.78), rgba(8, 22, 26, 0.96)),
+    repeating-linear-gradient(0deg, rgba(201, 166, 107, 0.04) 0 1px, transparent 1px 18px);
+}
+
+.sc-sub-svg {
+  width: min(100%, 540px);
+  height: auto;
+  max-height: 84%;
+  overflow: visible;
+  animation: scSubFloat 5.2s ease-in-out infinite;
+}
+
+.sc-sub-caption {
+  margin-top: 0.2rem;
+  font: 600 10.5px/1.2 var(--serif, Georgia, serif);
+  letter-spacing: 0.08em;
+  color: #e2ca98;
+  opacity: 0.9;
+}
+
+.sc-sub-water {
+  transform-origin: bottom;
+  animation: scChamberWater 5.2s ease-in-out infinite;
+}
+
+.sc-sub-gas {
+  animation: scGasGlow 5.2s ease-in-out infinite;
+}
+
+.sc-sub-jet {
+  animation: scJetPulse 2.6s ease-out infinite;
+}
+
+@keyframes scSubFloat {
+  0%, 100% { transform: translateY(5px) rotate(-0.8deg); }
+  50% { transform: translateY(-7px) rotate(1.1deg); }
+}
+
+@keyframes scChamberWater {
+  0%, 100% { opacity: 0.78; transform: scaleY(1); }
+  50% { opacity: 0.22; transform: scaleY(0.28); }
+}
+
+@keyframes scGasGlow {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.95; }
+}
+
+@keyframes scJetPulse {
+  0% { opacity: 0.85; transform: translateX(0) scaleX(0.75); }
+  100% { opacity: 0; transform: translateX(-18px) scaleX(1.35); }
+}
