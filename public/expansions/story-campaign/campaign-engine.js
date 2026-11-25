@@ -148,7 +148,8 @@
     ord_birth: ordArt.birth || art.birth,
     ord_radiation: ordArt.radiation || art.habitat,
     ord_raid: ordArt.raid || art.predators,
-    ord_iceage: ordArt.iceage || art.turbidity
+    ord_iceage: ordArt.iceage || art.turbidity,
+    ord_fossil: ordArt.fossil || art.fossil
   };
   const NOTOCHORD_ICON = `
     <svg class="sc-notochord-icon" viewBox="0 0 36 22" aria-hidden="true">
@@ -518,7 +519,7 @@
         activePid: 0,
         viewerPid: lvl.playerPid,
         currentEra: lvl.era,
-        currentEraBuffs: lvl.id === "ordovician_2" ? ["房角石", "正形贝"] : ["三叶虫"],
+        currentEraBuffs: lvl.id === "ordovician_2" ? [] : ["三叶虫"],
         currentPlague: null,
         currentEvent: lvl.id === "ordovician_2" ? "奥陶纪生物大辐射" : "寒武纪生命大爆发",
         currentEventDesc: lvl.id === "ordovician_2"
@@ -1094,7 +1095,7 @@
       if (this.isOrdovician()) {
         this._addLog("=== 奥陶纪 · 4.6 亿年前 · 冈瓦纳浅海 ===", "round");
         this._addLog("你作为披甲无颌鱼【萨卡班甲鱼】登场，携带进化特征【原始脊椎】与【骨质甲胄】。", "info");
-        this._addLog("浮游微藻与绿藻血量为无穷大（∞）；你已解锁受骨质甲胄强化的【防御】。", "info");
+        this._addLog("浮游微藻与绿藻血量为无穷大（∞）；遭到食肉动物捕食时可触发被动【防御】。", "info");
         this._emitBanner("era", "奥陶纪 · 冈瓦纳浅海", "进化特征【骨质甲胄】+【原始脊椎】已载入", `目标：${this.level.goalShort}`);
         this._pushState(true);
         warmArt(ordArt.raid);
@@ -1944,7 +1945,7 @@
       const trait = this.isOrdovician()
         ? (this.runState.ordJawUnlocked
           ? "【进化特征 · 初生颌】由鳃弓演化而来，将继承至下一地质年代（志留纪）。"
-          : "【进化特征 · 骨质甲胄】萨卡班甲鱼厚重的骨质头盾，强化【防御】判定为 25% 免伤 / 65% -1 血 / 10% -2 血；同时常驻继承自寒武纪的【原始脊椎】。")
+          : "【进化特征 · 骨质甲胄】萨卡班甲鱼厚重的骨质头盾，让你在遭到捕食时能够发动被动【防御】硬扛冲击；同时常驻继承自寒武纪的【原始脊椎】。")
         : (this.runState.notochordUpgraded
           ? "【进化特征 · 原始脊椎】已由脊索进化升级，将继承至下一地质年代（奥陶纪/志留纪）。"
           : "【进化特征 · 脊索】昆明鱼体内柔韧的弹性中轴，浊流中可爆发高速摆尾，并在后续回合缓冲潜行伏击冲击（通关后将进化为【原始脊椎】）。");
@@ -2091,13 +2092,13 @@
             const myRoll = roundNum === 1 ? (Math.floor(Math.random() * 4) + 1) : (Math.floor(Math.random() * 6) + 1);
             const oppRoll = roundNum === 1 ? (Math.floor(Math.random() * 4) + 3) : (Math.floor(Math.random() * 6) + 1);
             if (myRoll === oppRoll) {
-              me.hp = clampHp(me.hp - 1);
-              target.hp = clampHp(target.hp - 1);
-              this._addLog(`🎲 种间竞争平局（${myRoll} vs ${oppRoll}）：你与 ${target.name} 各 -1 血`, "dmg");
-            } else if (myRoll > oppRoll) {
               me.hp = clampHp(me.hp - 0.5);
               target.hp = clampHp(target.hp - 1.5);
-              this._addLog(`🎲 种间竞争占优（${myRoll} vs ${oppRoll}）：你 -0.5 → ${fmtHp(me.hp)}，${target.name} -1.5 → ${fmtHp(target.hp)}`, "dmg");
+              this._addLog(`🎲 种间竞争僵持（${myRoll} vs ${oppRoll}，骨甲缓冲）：你 -0.5 → ${fmtHp(me.hp)}，${target.name} -1.5 → ${fmtHp(target.hp)}`, "dmg");
+            } else if (myRoll > oppRoll) {
+              me.hp = clampHp(me.hp - 0.5);
+              target.hp = clampHp(target.hp - 2.0);
+              this._addLog(`🎲 种间竞争大胜（${myRoll} vs ${oppRoll}）：你 -0.5 → ${fmtHp(me.hp)}，${target.name} -2 → ${fmtHp(target.hp)}`, "dmg");
             } else {
               me.hp = clampHp(me.hp - 1.5);
               target.hp = clampHp(target.hp - 0.5);
@@ -2318,7 +2319,7 @@
 
       this._showCinemaHtml(`
         <div class="sc-cinema-stage">
-          ${buildSceneHtml("fossil")}
+          ${buildSceneHtml(this.isOrdovician() ? "ord_fossil" : "fossil")}
           <div class="sc-cinema-body">
             <div class="text-[11px] font-bold tracking-[0.14em] uppercase text-rose-400">${escapeHtml(reason.kicker)}</div>
             <h2 class="text-lg sm:text-xl font-bold text-rose-100 font-serif-title mt-1">${escapeHtml(reason.title)}</h2>
@@ -2540,14 +2541,62 @@
       await this._triggerOrdovicianVictory();
     },
 
-    // ---------- 奥陶纪【骨质甲胄】防御结算（25% 免伤 / 65% -1 血 / 10% -2 血） ----------
-    async _resolveOrdovicianAttackOnPlayer(carn, baseDmg = 1) {
+    // ---------- 奥陶纪被动【防御】响应与结算（与原版规则一致：被食肉动物捕食时弹出；底层静默应用骨质甲胄概率） ----------
+    async _resolveOrdovicianAttackOnPlayer(carn, baseDmg = 1, isR2MandatoryCheck = false) {
       const me = this.game.players[this.level.playerPid];
       this._breakFacultative(carn, me);
+
+      // 与原版一致：遭到食肉动物捕食时弹出被动防御响应弹窗（不向玩家透露底层概率调整）
+      let reaction = "none";
+      if (!this.runState.ordMissedR2Defense) {
+        reaction = await this._waitPrompt({
+          pid: me.pid,
+          kind: "modal",
+          icon: "⚔️",
+          title: `萨卡班甲鱼 遭到 ${carn.name}(${carn.species}) 捕食！`,
+          desc: `当前血量：${fmtHp(me.hp)}（基础伤害 ${fmtHp(baseDmg)}）\n请选择你的被动响应：`,
+          options: [
+            { label: "🛡️ 防御 (25%免伤/50%-1/25%-2)", value: "defend", primary: true },
+            { label: "不操作 (承受基础伤害)", value: "none" }
+          ]
+        });
+        if (!this.active) return false;
+      }
+
+      // 第 2 回合若玩家放弃防御 → 重创 -3.5 血（不给重选）并标记后续嘲讽致死
+      if (isR2MandatoryCheck && reaction !== "defend") {
+        this.runState.ordMissedR2Defense = true;
+        me.hp = clampHp(me.hp - 3.5);
+        carn.hp = clampHp(carn.hp + 2);
+        this._markFed(carn);
+        this._addLog(`⚠ 你放弃了被动【防御】！${carn.name} 迎面重创 你(萨卡班甲鱼)（−3.5 → ${fmtHp(me.hp)}）！`, "dmg");
+        this._emitAction(carn.pid, me.pid, "attack", "sword", "未防御重创 -3.5！", "stealth_ambush");
+        this._shakeBoard();
+        this._pushState(false);
+        await this._sleep(1300);
+        if (me.hp <= 0) {
+          me.alive = false;
+          me.deathRound = this.game.roundNum;
+          this._loseFacultativePartner(me);
+          this.ledger.ordovician_no_armor_mock = true;
+          saveLedger(this.ledger);
+          this._showFailureScreen(this.level.copy.deathReasons.noArmorMock, false);
+          return false;
+        }
+        await this._showNarrativeModal(this.level.copy.r2NoDefenseHit);
+        return this.active;
+      }
+
+      if (isR2MandatoryCheck && reaction === "defend") {
+        this.runState.ordR2Defended = true;
+      }
+
       let dmg = baseDmg;
       let blockedZero = false;
+      const didDefend = reaction === "defend";
 
-      if (this.runState.ordDefending) {
+      if (didDefend) {
+        // 静默使用骨质甲胄优化概率：25% 免伤 / 65% -1 血 / 10% -2 血
         const roll = Math.random();
         if (roll < 0.25) {
           dmg = 0;
@@ -2560,21 +2609,22 @@
       }
 
       if (blockedZero) {
-        this._addLog(`🛡 你的【骨质甲胄】防御完全生效！${carn.name} 捕食落空（你免受伤害，${carn.name} 本回合未成功捕食）！`, "heal");
-        this._emitAction(me.pid, me.pid, "buff", "shield", "骨甲免伤！(25%)", null, null, "shell_block");
+        this._addLog(`🛡️ 萨卡班甲鱼 【防御】大成功！免受伤害且 ${carn.name} 捕食失败。`, "heal");
+        this._emitAction(me.pid, me.pid, "buff", "shield", "🛡️ 防御大成功！", null, null, "defend");
         this._pushState(false);
-        await this._sleep(1350);
+        await this._sleep(1250);
         return true;
       }
 
       me.hp = clampHp(me.hp - dmg);
-      const carnHeal = (carn.pid === 1 && this.runState.ordDefending && this.runState.iceAgeActive) ? 0.5 : 1;
+      const carnHeal = (carn.pid === 1 && didDefend && this.runState.iceAgeActive) ? 0.5 : 1;
       carn.hp = clampHp(carn.hp + carnHeal);
       this._markFed(carn);
-      this._addLog(`${carn.name} 捕食 你(萨卡班甲鱼)，血量 -${fmtHp(dmg)} → ${fmtHp(me.hp)}`, "dmg");
+      const defLog = didDefend ? (dmg === 1 ? "（防御生效，承受 1 点伤害）" : "（防御失误，承受 2 点伤害）") : "";
+      this._addLog(`${carn.name} 捕食 你(萨卡班甲鱼)，血量 -${fmtHp(dmg)} → ${fmtHp(me.hp)}${defLog}`, "dmg");
       this._emitPredation(carn.pid, me.pid, `捕食 -${fmtHp(dmg)}`);
       this._pushState(false);
-      await this._sleep(1350);
+      await this._sleep(1300);
 
       if (me.hp <= 0) {
         me.alive = false;
@@ -2633,74 +2683,22 @@
         return true;
       }
 
-      // R2：房角石排空半数气室蓄势锁定玩家（提醒玩家本回合务必点击【防御】！）
+      // R2：房角石迎面扑向玩家，弹出原版被动【防御】检验！若玩家放弃防御则重创 -3.5 血（不给重选）并被迅速淘汰嘲讽
       if (roundNum === 2) {
         this.game.activePid = 1;
         this.game.waitingForName = cam.name;
         this._pushState(false);
-        await this._sleep(1050);
-        this._addLog("⚠ 房角石调节气室悬停在你正上方，触手舒展蓄势待发——下回合将迎面扑击！请在本回合务必点击【防御】！", "dmg");
-        this._pushState(false);
-        await this._sleep(1050);
+        await this._sleep(1000);
+        const okCam = await this._resolveOrdovicianAttackOnPlayer(cam, 1, true);
+        if (!okCam || !this.active) return false;
 
         this.game.activePid = 2;
         this.game.waitingForName = eur.name;
         this._pushState(false);
-        await this._sleep(1050);
-        if (ort.alive) {
-          ort.hp = clampHp(ort.hp - 1);
-          eur.hp = clampHp(eur.hp + 1);
-          this._markFed(eur);
-          this._addLog(`五桨翼鲎 捕食 正形贝（正形贝 -1 → ${fmtHp(ort.hp)}）`, "dmg");
-          this._emitPredation(2, 3, "捕食 -1");
-          this._checkNpcWithdraw(ort);
-        }
-        this._pushState(false);
-        await this._sleep(1050);
-        return true;
-      }
-
-      // R3：检验第 2 回合玩家是否点击了【防御】！未点击则重创 -3.5 血弹窗（不给重选）并标记后续嘲讽致死
-      if (roundNum === 3) {
-        this.game.activePid = 1;
-        this.game.waitingForName = cam.name;
-        this._pushState(false);
-        await this._sleep(1050);
-        if (!this.runState.ordR2Defended) {
-          this.runState.ordMissedR2Defense = true;
-          this.runState.ordDefending = false;
-          me.hp = clampHp(me.hp - 3.5);
-          cam.hp = clampHp(cam.hp + 2);
-          this._markFed(cam);
-          this._addLog(`⚠ 你第 2 回合未点击【防御】！房角石触手重重拍中 你(萨卡班甲鱼)（−3.5 → ${fmtHp(me.hp)}）！`, "dmg");
-          this._emitAction(1, me.pid, "attack", "sword", "未防御重创 -3.5！", "stealth_ambush");
-          this._shakeBoard();
-          this._pushState(false);
-          await this._sleep(1400);
-          if (me.hp <= 0) {
-            me.alive = false;
-            me.deathRound = 3;
-            this.ledger.ordovician_no_armor_mock = true;
-            saveLedger(this.ledger);
-            this._showFailureScreen(this.level.copy.deathReasons.noArmorMock, false);
-            return false;
-          }
-          await this._showNarrativeModal(this.level.copy.r2NoDefenseHit);
-          if (!this.active) return false;
-        } else {
-          this._addLog(this.level.copy.r2DefenseSuccess, "heal");
-          const ok = await this._resolveOrdovicianAttackOnPlayer(cam, 1);
-          if (!ok) return false;
-        }
-
-        // 五桨翼鲎：若玩家第 2 回合没防御导致重伤，立刻顺势追击收割并触发嘲讽失败！
-        this.game.activePid = 2;
-        this.game.waitingForName = eur.name;
-        this._pushState(false);
-        await this._sleep(1050);
+        await this._sleep(1000);
         if (this.runState.ordMissedR2Defense && me.alive) {
-          const ok = await this._resolveOrdovicianAttackOnPlayer(eur, 2);
-          if (!ok) return false;
+          const okEur = await this._resolveOrdovicianAttackOnPlayer(eur, 2, false);
+          if (!okEur) return false;
         } else if (cri.alive) {
           cri.hp = clampHp(cri.hp - 1);
           eur.hp = clampHp(eur.hp + 1);
@@ -2709,12 +2707,12 @@
           this._emitPredation(2, 4, "捕食 -1");
           this._checkNpcWithdraw(cri);
           this._pushState(false);
-          await this._sleep(1050);
+          await this._sleep(1000);
         }
         return true;
       }
 
-      // R4–R12：动态生态博弈
+      // R3–R12：动态生态博弈
       for (const carn of [cam, eur]) {
         if (!carn.alive || !me.alive) continue;
         this.game.activePid = carn.pid;
@@ -2722,41 +2720,51 @@
         this._pushState(false);
         await this._sleep(1000);
 
-        // 若玩家第 2 回合没点防御还在苟活，掠食者优先集火收割以兑现历史策略惩罚
+        // 若玩家第 2 回合放弃防御，掠食者持续集火收割并触发嘲讽失败
         if (this.runState.ordMissedR2Defense) {
-          const ok = await this._resolveOrdovicianAttackOnPlayer(carn, 2);
+          const ok = await this._resolveOrdovicianAttackOnPlayer(carn, 2, false);
           if (!ok) return false;
           continue;
         }
 
-        // 房角石冰期后因高能耗极度饥渴，绝不跳过繁殖，只专注觅食；五桨翼鲎血低可繁殖
-        if (carn.pid === 2 && (carn.hp <= 2 || (this.runState.iceAgeActive && carn.hp <= 3.5)) && (carn.roundsSinceFed || 0) < 1) {
+        // 五桨翼鲎：R5-R7 血量偏低时可繁殖休整（且不抢着把已残血的邻居提前杀掉）
+        if (carn.pid === 2 && (carn.hp <= 2.5 || (roundNum >= 5 && roundNum <= 7 && Math.random() < 0.25)) && (carn.roundsSinceFed || 0) < 1) {
           this.runState.carnReproPending[carn.pid] = roundNum + 1;
-          this._addLog(`${carn.name} 血量偏低，选择【繁殖】休整。`, "heal");
+          this._addLog(`${carn.name} 暂停巡猎，选择【繁殖】休整。`, "heal");
           this._emitAction(carn.pid, carn.pid, "heal", "cross", "繁殖", "reproduce");
           this._pushState(false);
-          await this._sleep(1000);
+          await this._sleep(950);
           continue;
         }
 
         const otherHerbs = [ort, cri].filter(h => h.alive);
+        // R3-R7 防止两个食草邻居在 R5/6 自行暴毙：未到冰期时，掠食者优先选血量 > 2.0 的食草邻居
+        const healthyHerbs = otherHerbs.filter(h => h.hp > 2.0);
         let target = me;
+
         if (carn.pid === 1) {
-          // 房角石：如果场上还有正形贝/海百合且玩家正开启防御，或随机有高概率优先捕食容易得手的邻居回血！
-          // 只有当玩家清掉了正形贝与海百合，房角石才被迫硬啃玩家的骨质甲胄！
-          if (otherHerbs.length > 0 && (this.runState.iceAgeActive ? Math.random() < 0.95 : (this.runState.ordDefending ? Math.random() < 0.65 : Math.random() < 0.45))) {
-            target = otherHerbs[Math.floor(Math.random() * otherHerbs.length)];
+          if (this.runState.iceAgeActive) {
+            // 冰期（R8-R12）：若正形贝/海百合仍在场上，房角石 95% 优先吃它们续命；若已清空，则被迫硬啃玩家！
+            if (otherHerbs.length > 0 && Math.random() < 0.95) {
+              target = otherHerbs[Math.floor(Math.random() * otherHerbs.length)];
+            }
+          } else {
+            if (healthyHerbs.length > 0 && Math.random() < 0.55) {
+              target = healthyHerbs[Math.floor(Math.random() * healthyHerbs.length)];
+            }
           }
         } else {
-          // 五桨翼鲎：常规巡猎
-          const pHitMe = this.runState.ordDefending ? 0.18 : (me.hp >= 3.5 ? 0.45 : 0.22);
-          if (otherHerbs.length > 0 && Math.random() > pHitMe) {
+          // 五桨翼鲎：R3-R7 适度分流压力，避免前期联合集火导致玩家无胜算
+          const pHitMe = me.hp >= 4.0 ? 0.42 : (me.hp >= 2.5 ? 0.28 : 0.14);
+          if (healthyHerbs.length > 0 && Math.random() > pHitMe) {
+            target = healthyHerbs[Math.floor(Math.random() * healthyHerbs.length)];
+          } else if (otherHerbs.length > 0 && me.hp <= 2.0 && Math.random() < 0.55) {
             target = otherHerbs[Math.floor(Math.random() * otherHerbs.length)];
           }
         }
 
         if (target.isSelf) {
-          const ok = await this._resolveOrdovicianAttackOnPlayer(carn, carn.pid === 1 && !this.runState.ordDefending ? 1.5 : 1);
+          const ok = await this._resolveOrdovicianAttackOnPlayer(carn, 1, false);
           if (!ok) return false;
         } else {
           const preyGain = (carn.pid === 1 && this.runState.iceAgeActive) ? 2.0 : 1;
@@ -2767,7 +2775,7 @@
           this._emitPredation(carn.pid, target.pid, "捕食 -1");
           this._checkNpcWithdraw(target);
           this._pushState(false);
-          await this._sleep(1050);
+          await this._sleep(1000);
         }
       }
       return true;
@@ -2865,13 +2873,22 @@
       this._shakeBoard();
       safeSound("event");
 
-      // 结算：房角石硌牙松口，转头和五桨翼鲎重创正形贝与海百合（各 -2.5 血）
+      // 结算：玩家被房角石咬一口承受 -1 血；房角石硌牙松口，转头和五桨翼鲎重创正形贝与海百合（各 -1.5 血）
+      me.hp = clampHp(me.hp - 1);
       for (const neighbor of [ort, cri]) {
         if (!neighbor.alive) continue;
-        neighbor.hp = clampHp(neighbor.hp - 2.0);
+        neighbor.hp = clampHp(neighbor.hp - 1.5);
         this._checkNpcWithdraw(neighbor);
       }
-      this._addLog("🛡 你点亮【骨质甲胄】硬扛下房角石的啃咬！房角石硌得慌松口转向，正形贝与海百合惨遭重创（各 −2 血）！", "heal");
+      this._addLog(`🛡 你点亮【骨质甲胄】硬扛房角石的啃咬（你 −1 → ${fmtHp(me.hp)}）！房角石硌得慌松口转向，正形贝与海百合双双受创（各 −1.5 血）！`, "heal");
+      if (me.hp <= 0) {
+        me.alive = false;
+        me.deathRound = 4;
+        this._loseFacultativePartner(me);
+        this._pushState(false);
+        this._showFailureScreen(this.level.copy.deathReasons.freePlay, true);
+        return false;
+      }
       this._emitAction(me.pid, me.pid, "buff", "shield", "骨甲硬抗成功！", null, null, "shell_block");
       this._pushState(false);
 
@@ -2972,8 +2989,7 @@
       }
       const eur = this.game.players[2];
       if (eur && eur.alive) {
-        eur.hp = clampHp(eur.hp - 4.0);
-        this._checkNpcWithdraw(eur);
+        this._markNpcWithdraw(eur, "受冰期海退影响退入深水避寒");
       }
       this._addLog("🌱 惊天反转！原始苔藓早已悄悄登陆并占领大陆，血量暴涨至 10000！", "heal");
       this._addLog(`❄ 晚奥陶世大冰期降临！海平面骤降，房角石遭到重创（−3 → ${fmtHp(cam.hp)}），浮游微藻与绿藻减产至捕食仅 +0.5 血！`, "dmg");
@@ -3020,7 +3036,7 @@
           title: `第 ${roundNum} 回合 · 萨卡班甲鱼（开局抉择）`,
           options: [
             { value: "reproduce", label: "繁殖 (+2血/下回合)", color: "emerald", tip: "放弃本回合其他主动操作，下回合最开始时血量 +2（冷却 2 回合）。" },
-            { value: "skip", label: "进入主动操作", color: "default", tip: "进入本回合主动操作（防御、捕食藻类、种间竞争、兼性互利共生）。" }
+            { value: "skip", label: "进入主动操作", color: "default", tip: "进入本回合主动操作（捕食藻类、种间竞争、兼性互利共生）。" }
           ]
         });
         if (!this.active) return;
@@ -3051,14 +3067,6 @@
           : [];
 
         const options = [
-          {
-            type: "defend",
-            label: "防御（骨质甲胄）",
-            tip: "举起骨质甲胄戒备至下回合：25% 完全免伤（令捕食者扑空计入饥饿）、65% 仅受 -1 血、10% 受 -2 血。",
-            color: "sky",
-            needsTarget: false,
-            enabled: !this.runState.playerActedTypes.has("defend")
-          },
           {
             type: "animal_prey",
             label: this.runState.iceAgeActive ? "捕食藻类 (+0.5)" : "捕食植物 (+1)",
@@ -3179,33 +3187,32 @@
           if (!symTargets.includes(targetId)) continue;
           this.runState.playerActionsLeft -= 1;
           const target = this.game.players[targetId];
-          if (target.role === "食肉动物") {
-            me.hp = 0;
-            me.alive = false;
-            me.deathRound = roundNum;
-            this._shakeBoard();
-            safeSound("extinct");
-            this._pushState(false);
-            this._showFailureScreen({
-              kicker: "演化支系中断 · 跨物种外交翻车",
-              title: `${target.name}微笑着同意了——然后顺手把你吞了`,
-              body: "试图和奥陶纪顶级掠食者谈兼性互利共生？对方确实很欣赏你送货上门的诚意。"
-            }, false);
-            return;
-          } else {
-            this.runState.nonCarnSymbiosisAttempts = (this.runState.nonCarnSymbiosisAttempts || 0) + 1;
-            const refusal = target.role === "食草动物" ? this.level.copy.earlySymbiosisRefuse
-              : `【${target.name}】拒绝了你的兼性互利共生邀请。`;
+          if (target.role === "食草动物") {
+            // 奥陶纪食草动物正常判定兼性互利共生（55% 概率同意）
+            if (Math.random() < 0.55) {
+              me.facultativePartnerId = target.pid;
+              target.facultativePartnerId = me.pid;
+              this._addLog(`🤝 【${target.name}】同意了你的【兼性互利共生】邀请！此后每回合开始双方各 +0.5 血（互攻即解除，一方退场另一方 -2 血）。`, "heal");
+              this._emitAction(me.pid, target.pid, "symbiosis", "bond", "兼性互利共生达成！", null, null, "symbiosis_facultative");
+              if (typeof showToast === "function") showToast(`已与 ${target.name} 达成兼性互利共生！`);
+            } else {
+              const refusal = `【${target.name}】权衡了浅海资源后，拒绝了你的兼性互利共生邀请。`;
+              if (typeof showToast === "function") showToast(refusal);
+              this._addLog(refusal, "info");
+            }
+          } else if (target.role === "食肉动物") {
+            // 食肉动物直接拒绝，不触发寒武纪专属即死陷阱
+            const refusal = `【${target.name}】冷冷扫了你一眼，拒绝了你的兼性互利共生邀请。`;
             if (typeof showToast === "function") showToast(refusal);
             this._addLog(refusal, "info");
-            if (this.runState.nonCarnSymbiosisAttempts === 3 && this.level.copy.earlySymbiosisModal) {
-              this._pushState(false);
-              await this._showNarrativeModal(this.level.copy.earlySymbiosisModal);
-              if (!this.active) return;
-            }
-            this._pushState(false);
-            await this._sleep(850);
+          } else {
+            // 植物拒绝
+            const refusal = `【${target.name}】无法响应复杂的结盟信号，拒绝了你的兼性互利共生邀请。`;
+            if (typeof showToast === "function") showToast(refusal);
+            this._addLog(refusal, "info");
           }
+          this._pushState(false);
+          await this._sleep(800);
         }
       }
 
