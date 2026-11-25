@@ -9,7 +9,7 @@
 - **服务器权威防作弊**：地质年代推进、瘟疫、14 项地质事件、骰子与概率判定、AI 决策及胜利条件均在服务端运行；其他玩家的隐藏状态不会下发至浏览器。
 - **双引擎跨平台音频系统（v2.1）**：
   - **24 项核心技能 + 14 项地质事件合成音效**：基于 Web Audio API 实时合成，支持事件自动闪避（Ducking）与大厅试听室。
-  - **5 首原创场景动态 BGM**：`The River of Life`（大厅/等待）、`Natural Selection`（常规对局）、`Predatory Pulse`（存活 ≤ 4 人或食物链崩溃）、`Echoes of Life`（联机结算界面单次播放）、`Cambian Depths`（寒武纪剧情循环），支持平滑交叉淡化（Crossfade）。
+  - **6 首原创场景动态 BGM**：`The River of Life`（大厅/等待）、`Natural Selection`（常规对局）、`Predatory Pulse`（存活 ≤ 4 人或食物链崩溃）、`Echoes of Life`（联机结算界面单次播放）、`Cambian Depths`（寒武纪剧情循环）、`Reefs of Memory`（奥陶纪剧情循环），支持平滑交叉淡化（Crossfade）。
   - **全平台兼容策略**：鸿蒙（HarmonyOS / 华为浏览器 / ArkWeb）、Android、桌面端采用原生 `<audio>` 配合服务端 HTTP Range（`206`）流式秒开播放；iOS / iPadOS 采用 Web Audio `AudioBufferSourceNode` 引擎，兼顾音量调节与淡入淡出。
 - **断线重连与实时聊天**：刷新页面或手机切后台断线后可自动/一键重连恢复席位，内置房间文字聊天频道。
 
@@ -31,7 +31,7 @@ jingshengdao/
 │   ├── audio-engine.js           # Web Audio 音效合成 + 双引擎 BGM 管理器
 │   ├── css/                      # 主题与工具样式
 │   ├── js/                       # 前端主控、UI 渲染、特效、聊天与网络同步
-│   └── assets/                   # 物种插画与 5 首 MP3 原创背景音乐
+│   └── assets/                   # 物种插画与 6 首背景音乐（M4A / MP3）
 └── 游戏规则（最高解释）.docx      # 完整游戏规则文档
 ```
 
