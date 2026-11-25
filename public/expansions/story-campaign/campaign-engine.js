@@ -150,8 +150,8 @@
         choiceTitle: "海底浊流 · 选过的错误选项",
         choiceCountLabel: "已收录浊流错误选项",
         emptyChoices: "尚未选过会导致演化支系中断的浊流选项。",
-        noteTitle: "种间竞争陷阱",
-        note: ledger.cambrian_fell_for_competition_trap ? "已记录 · 开局过早竞争，未熬过奇虾伏击。" : "尚未触发",
+        noteTitle: "初生小鱼不怕虾",
+        note: ledger.cambrian_fell_for_competition_trap ? "已记录 · 顶着不到 3 厘米的身板开局硬刚邻居，结果被奇虾一巴掌送上化石展柜。" : "尚未触发",
         traitHint: "通关后收藏原始脊椎。",
         traits: ledger.unlocked_traits.filter(trait => trait === "原始脊椎")
       })
@@ -199,6 +199,10 @@
     // 运行时追踪玩家关键行为
     runState: {
       r1DidCompete: false,
+      r2DidCompete: false,
+      earlyDidCompete: false,
+      playerCompeteCount: 0,
+      lastCompeteRound: -1,
       r1DidHealOrRepro: false,
       r2NoRepro: false,
       r2AteAlgae: false,
@@ -676,6 +680,10 @@
     _resetRunState() {
       this.runState = {
         r1DidCompete: false,
+        r2DidCompete: false,
+        earlyDidCompete: false,
+        playerCompeteCount: 0,
+        lastCompeteRound: -1,
         r1DidHealOrRepro: false,
         r2NoRepro: false,
         r2AteAlgae: false,
@@ -988,11 +996,14 @@
 
         anoma.stealthAmbushTargetId = null;
         this._breakFacultative(anoma, me);
-        me.hp = clampHp(me.hp - 4);
+        const r2AmbushDmg = !this.runState.r1DidCompete && me.hp <= 4
+          ? Math.max(0.5, Math.round((me.hp - 0.5) * 100) / 100)
+          : 4;
+        me.hp = clampHp(me.hp - r2AmbushDmg);
         anoma.hp = clampHp(anoma.hp + 2);
         this.runState.r2NoRepro = true;
-        this._addLog(`⚠ 奇虾【潜行伏击】暴起命中 你(昆明鱼)！无硬壳保护，血量 -4 → ${fmtHp(me.hp)}！`, "dmg");
-        this._emitAction(1, me.pid, "attack", "sword", "潜行伏击 -4！", "stealth_ambush");
+        this._addLog(`⚠ 奇虾【潜行伏击】暴起命中 你(昆明鱼)！无硬壳保护，血量 -${fmtHp(r2AmbushDmg)} → ${fmtHp(me.hp)}！`, "dmg");
+        this._emitAction(1, me.pid, "attack", "sword", `潜行伏击 -${fmtHp(r2AmbushDmg)}！`, "stealth_ambush");
         this._pushState(false);
         await this._sleep(1750);
 
@@ -1039,13 +1050,32 @@
         return true;
       }
 
-      // === 第 3 回合剧本：食肉动物不捕食玩家 ===
+      // === 第 3 回合剧本：若玩家第 2 回合贸然发起种间竞争，奇虾有极高概率趁虚秒杀；否则转向捕食三叶虫 ===
       if (roundNum === 3) {
         this.game.activePid = 1;
         this.game.waitingForName = "奇虾";
         this._pushState(false);
         await this._sleep(1100);
-        if (trilo.alive) {
+        if (this.runState.r2DidCompete && me.alive && Math.random() < 0.85) {
+          this._breakFacultative(anoma, me);
+          const lethalDmg = Math.max(3, me.hp);
+          me.hp = clampHp(me.hp - lethalDmg);
+          anoma.hp = clampHp(anoma.hp + 2);
+          this._addLog(`⚠ 奇虾察觉到你在第 2 回合贸然挑起种间竞争、体力见底，暴起猛扑命中 你(昆明鱼)（-${fmtHp(lethalDmg)} → ${fmtHp(me.hp)}）！`, "dmg");
+          this._emitAction(1, me.pid, "attack", "sword", `致命追击 -${fmtHp(lethalDmg)}！`, "stealth_ambush");
+          this._pushState(false);
+          await this._sleep(1650);
+          if (me.hp <= 0) {
+            me.alive = false;
+            me.deathRound = 3;
+            this._loseFacultativePartner(me);
+            this._pushState(false);
+            this.ledger.cambrian_fell_for_competition_trap = true;
+            saveLedger(this.ledger);
+            this._showFailureScreen(this.level.copy.deathReasons.r3Trap || this.level.copy.deathReasons.r2Trap, false);
+            return false;
+          }
+        } else if (trilo.alive) {
           trilo.hp = clampHp(trilo.hp - 1);
           anoma.hp = clampHp(anoma.hp + 1);
           this._addLog(`奇虾 转向捕食 三叶虫（三叶虫 -1 → ${fmtHp(trilo.hp)}）`, "dmg");
@@ -1088,7 +1118,10 @@
         return true;
       }
 
-      // === 第 5–10 回合：高压生态博弈（增大捕食压力，但不无脑秒杀） ===
+      // === 第 5–10 回合：策略反馈型生态博弈（稳健繁殖捕食可高概率通关；主动种间竞争招致围猎） ===
+      const playerProvoked = this.runState.playerCompeteCount > 0;
+      const recentlyCompeted = this.runState.lastCompeteRound >= roundNum - 2;
+
       for (const carn of [anoma, omni]) {
         if (!carn.alive || !me.alive) continue;
         this.game.activePid = carn.pid;
@@ -1096,8 +1129,9 @@
         this._pushState(false);
         await this._sleep(1150);
 
-        // 奇虾第 6 回合 & 第 8 回合（若玩家血量较高）蓄力潜行伏击
-        if (carn.pid === 1 && (roundNum === 6 || (roundNum === 8 && me.hp >= 3.5)) && me.alive) {
+        // 奇虾第 6 回合 & 第 8 回合（稳健玩家需高血量才触发第二次蓄力，主动竞争者更易被盯上）蓄力潜行伏击
+        const r8AmbushThreshold = playerProvoked ? 2.0 : 4.5;
+        if (carn.pid === 1 && (roundNum === 6 || (roundNum === 8 && me.hp >= r8AmbushThreshold)) && me.alive) {
           this.runState.r6AmbushArmed = true;
           this.runState.r6AmbushTarget = me.pid;
           this._addLog(`⚠ 奇虾收拢前肢隐入暗流（潜行伏击蓄力中，第 ${roundNum + 1} 回合将发起突袭！）`, "dmg");
@@ -1108,8 +1142,17 @@
 
         if (carn.pid === 1 && (roundNum === 7 || roundNum === 9) && this.runState.r6AmbushArmed && me.alive) {
           this.runState.r6AmbushArmed = false;
-          // 脊索常驻生理缓冲：伏击伤害由 3 降至 2（无临时主动技能，且若玩家血量 ≤ 2 则保留 0.5 血防突然秒杀）
-          const ambushDmg = me.hp <= 2 ? Math.max(1, me.hp - 0.5) : 2;
+          // 脊索常驻生理缓冲：伏击伤害降至 -2；若玩家在 1-2 回合未主动进行种间竞争，奇虾绝不致死
+          if (!this.runState.earlyDidCompete && me.hp <= 0.5) {
+            this._addLog("⚡ 奇虾【潜行伏击】骤然扑来，你本能激活【脊索】极限甩尾脱身，惊险保住最后一线生机！", "heal");
+            this._emitAction(me.pid, me.pid, "heal", "shield", "脊索极限闪避！", "migrate");
+            this._pushState(false);
+            await this._sleep(1250);
+            continue;
+          }
+          const ambushDmg = (!this.runState.earlyDidCompete && me.hp <= 2)
+            ? Math.max(0.5, Math.round((me.hp - 0.5) * 100) / 100)
+            : 2;
           const ok = await this._resolvePredationOnPlayer(carn, ambushDmg, true);
           if (!ok) return false;
           continue;
@@ -1125,18 +1168,38 @@
           continue;
         }
 
-        // 高压目标分配：玩家高血量时 75% 概率盯玩家，血量 ≤ 1.5 时大幅转向其他食草避免突然秒杀
+        // 目标分配：主动种间竞争会大幅吸引捕食者围猎；稳健策略下捕食压力分散到三叶虫与太阳女神螺
         const otherHerbs = [helc, trilo].filter(h => h.alive);
         let target = me;
-        const pHitPlayer = me.hp >= 4 ? 0.78 : (me.hp >= 2.5 ? 0.62 : (me.hp > 1.5 ? 0.45 : 0.15));
-        if (otherHerbs.length > 0 && Math.random() > pHitPlayer) {
+        let pHitPlayer;
+        if (playerProvoked) {
+          pHitPlayer = recentlyCompeted ? 0.90 : 0.78;
+        } else if (carn.pid === 1) {
+          pHitPlayer = me.hp >= 4.5 ? 0.52 : (me.hp >= 3 ? 0.34 : (me.hp > 1.5 ? 0.16 : 0));
+        } else {
+          pHitPlayer = me.hp >= 4.5 ? 0.48 : (me.hp >= 3 ? 0.32 : (me.hp >= 2 ? 0.18 : (me.hp > 1 ? 0.08 : 0.04)));
+        }
+
+        // 1-2 回合未主动竞争时，奇虾在玩家濒危（≤ 1 血）时优先转向其他食草动物，确保奇虾不击杀玩家
+        if (carn.pid === 1 && !this.runState.earlyDidCompete && me.hp <= 1 && otherHerbs.length > 0) {
+          target = otherHerbs[Math.floor(Math.random() * otherHerbs.length)];
+        } else if (otherHerbs.length > 0 && Math.random() > pHitPlayer) {
           target = otherHerbs[Math.floor(Math.random() * otherHerbs.length)];
         }
 
         if (target.isSelf) {
-          // 防秒杀：玩家 1 血且刚被压血线时，普通捕食仅压至 0.5 血或由玩家失误时出局
-          const ok = await this._resolvePredationOnPlayer(carn, 1, false);
-          if (!ok) return false;
+          if (carn.pid === 1 && !this.runState.earlyDidCompete && me.hp <= 0.5) {
+            this._addLog("⚡ 奇虾逼近捕食，你凭借【脊索】爆发力急转脱身，勉强避开致命一击！", "heal");
+            this._emitAction(me.pid, me.pid, "heal", "shield", "脊索脱身！", "migrate");
+            this._pushState(false);
+            await this._sleep(1100);
+          } else {
+            const hitDmg = (carn.pid === 1 && !this.runState.earlyDidCompete && me.hp <= 1)
+              ? Math.max(0.5, Math.round((me.hp - 0.5) * 100) / 100)
+              : 1;
+            const ok = await this._resolvePredationOnPlayer(carn, hitDmg, false);
+            if (!ok) return false;
+          }
         } else {
           if (target.pid === 3 && target.hasShell) {
             target.hasShell = false;
@@ -1160,6 +1223,9 @@
     async _resolvePredationOnPlayer(carn, dmg, isAmbush) {
       const me = this.game.players[this.level.playerPid];
       this._breakFacultative(carn, me);
+      if (carn.pid === 1 && !this.runState.earlyDidCompete && me.hp - dmg <= 0) {
+        dmg = Math.max(0, Math.round((me.hp - 0.5) * 100) / 100);
+      }
       me.hp = clampHp(me.hp - dmg);
       carn.hp = clampHp(carn.hp + (isAmbush ? 2 : 1));
       const note = isAmbush ? "（脊索摆尾缓冲了部分冲击）" : "";
@@ -1226,17 +1292,33 @@
           this._pushState(false);
           await this._sleep(1050);
 
-          // 第 5–10 回合：显著提高种间竞争倾向（但不直接秒杀低血量玩家）
-          if (roundNum >= 5 && me.alive && me.hp >= 2.5 && helc.hp >= 3 && Math.random() < 0.65) {
-            const dmg = me.hp >= 3.5 ? 1.5 : 1.0;
+          // 第 5–10 回合：若玩家主动挑起过种间竞争，太阳女神螺强势反扑；若玩家专注捕食繁殖，仅偶发低烈度摩擦
+          const playerProvoked = this.runState.playerCompeteCount > 0;
+          const recentlyCompeted = this.runState.lastCompeteRound >= roundNum - 2;
+          const helcShouldCompete = roundNum >= 5 && me.alive && (
+            playerProvoked
+              ? (helc.hp >= 2 && Math.random() < (recentlyCompeted ? 0.85 : 0.70))
+              : (me.hp >= 3.5 && helc.hp >= 3.5 && Math.random() < 0.25)
+          );
+          if (helcShouldCompete) {
+            const dmg = playerProvoked ? (helc.hp >= 3 ? 1.5 : 1.0) : 1.0;
             const selfDmg = dmg === 1.5 ? 0.5 : 1.0;
             me.hp = clampHp(me.hp - dmg);
             helc.hp = clampHp(helc.hp - selfDmg);
             this._addLog(`🎲 太阳女神螺 向 你(昆明鱼) 发起【种间竞争】！你 -${fmtHp(dmg)} → ${fmtHp(me.hp)}，太阳女神螺 -${fmtHp(selfDmg)}`, "dmg");
             const roll = dmg === 1.5 ? [5, 2] : [3, 3];
             this._emitCompetition(3, me.pid, `种间竞争 -${fmtHp(dmg)}`, ...roll);
+            this._checkNpcWithdraw(helc);
             this._pushState(false);
             await this._sleep(1250);
+            if (me.hp <= 0) {
+              me.alive = false;
+              me.deathRound = roundNum;
+              this._loseFacultativePartner(me);
+              this._pushState(false);
+              this._showFailureScreen(this.level.copy.deathReasons.freePlay, false);
+              return false;
+            }
           }
         }
       }
@@ -1253,15 +1335,31 @@
         this._pushState(false);
         await this._sleep(1050);
 
-        // 第 5–10 回合：三叶虫也积极发起种间竞争（不秒杀）
-        if (roundNum >= 5 && me.alive && me.hp >= 3 && trilo.hp >= 3.5 && Math.random() < 0.55) {
+        // 第 5–10 回合：若玩家主动挑起过种间竞争，三叶虫积极夹击；否则仅在玩家高血量时偶发摩擦
+        const playerProvoked = this.runState.playerCompeteCount > 0;
+        const recentlyCompeted = this.runState.lastCompeteRound >= roundNum - 2;
+        const triloShouldCompete = roundNum >= 5 && me.alive && (
+          playerProvoked
+            ? (trilo.hp >= 2.5 && Math.random() < (recentlyCompeted ? 0.75 : 0.60))
+            : (me.hp >= 4.0 && trilo.hp >= 4.0 && Math.random() < 0.20)
+        );
+        if (triloShouldCompete) {
           const dmg = 1.0;
           me.hp = clampHp(me.hp - dmg);
           trilo.hp = clampHp(trilo.hp - 1.0);
           this._addLog(`🎲 三叶虫 向 你(昆明鱼) 发起【种间竞争】！双方僵持各 -1 血（你 → ${fmtHp(me.hp)}）`, "dmg");
           this._emitCompetition(4, me.pid, "种间竞争 -1", 3, 3);
+          this._checkNpcWithdraw(trilo);
           this._pushState(false);
           await this._sleep(1250);
+          if (me.hp <= 0) {
+            me.alive = false;
+            me.deathRound = roundNum;
+            this._loseFacultativePartner(me);
+            this._pushState(false);
+            this._showFailureScreen(this.level.copy.deathReasons.freePlay, false);
+            return false;
+          }
         }
       }
 
@@ -1343,7 +1441,7 @@
       // 播放脊索高速摆尾闪避动画
       await this._playNotochordDashFx();
       document.getElementById("sc-turbidity-backdrop")?.classList.add("hidden");
-      this._addLog("你点亮【脊索】驱动肌节高速摆尾，成功冲出海底浊流，毫发无伤！", "heal");
+      this._addLog("你点亮【脊索】驱动肌节高速摆尾，成功冲出海底浊流，毫发无伤！此后面对潜行伏击时受到的伤害将降至 -2 血。", "heal");
       this._emitAction(me.pid, me.pid, "heal", "shield", "脊索高速闪避！", "migrate");
       this._pushState(false);
 
@@ -1559,10 +1657,18 @@
           if (target && target.alive) {
             this.runState.playerActedTypes.add("compete");
             this.runState.playerActionsLeft -= 1;
-            if (roundNum === 1) this.runState.r1DidCompete = true;
-            // 第 1 回合若落入陷阱，偏劣势（硬壳/外骨骼优势），正常回合公平掷骰
-            const myRoll = roundNum === 1 ? (Math.floor(Math.random() * 3) + 1) : (Math.floor(Math.random() * 6) + 1);
-            const oppRoll = roundNum === 1 ? (Math.floor(Math.random() * 3) + 4) : (Math.floor(Math.random() * 6) + 1);
+            this.runState.playerCompeteCount += 1;
+            this.runState.lastCompeteRound = roundNum;
+            if (roundNum === 1) {
+              this.runState.r1DidCompete = true;
+              this.runState.earlyDidCompete = true;
+            } else if (roundNum === 2) {
+              this.runState.r2DidCompete = true;
+              this.runState.earlyDidCompete = true;
+            }
+            // 第 1 回合若主动竞争，因无硬壳保护明显处于劣势（约 81% 概率不占优，易遭第 2 回合奇虾秒杀），正常回合公平掷骰
+            const myRoll = roundNum === 1 ? (Math.floor(Math.random() * 4) + 1) : (Math.floor(Math.random() * 6) + 1);
+            const oppRoll = roundNum === 1 ? (Math.floor(Math.random() * 4) + 3) : (Math.floor(Math.random() * 6) + 1);
             if (myRoll === oppRoll) {
               me.hp = clampHp(me.hp - 1);
               target.hp = clampHp(target.hp - 1);
