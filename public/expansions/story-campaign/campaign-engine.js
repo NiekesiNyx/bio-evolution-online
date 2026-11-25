@@ -37,6 +37,7 @@
       cambrian_attempts: 0,
       cambrian_cleared: false,
       cambrian_fell_for_competition_trap: false,
+      cambrian_predator_symbiosis_death: false,
       cambrian_turbidity_deaths: [],
       unlocked_traits: []
     };
@@ -73,6 +74,7 @@
       a: Number(ledger.cambrian_attempts) || 0,
       c: Boolean(ledger.cambrian_cleared) ? 1 : 0,
       t: Boolean(ledger.cambrian_fell_for_competition_trap) ? 1 : 0,
+      s: Boolean(ledger.cambrian_predator_symbiosis_death) ? 1 : 0,
       d: Array.isArray(ledger.cambrian_turbidity_deaths) ? ledger.cambrian_turbidity_deaths.filter(x => ["A", "B", "D"].includes(x)) : [],
       u: Array.isArray(ledger.unlocked_traits) ? ledger.unlocked_traits.slice(0, 20) : []
     };
@@ -97,6 +99,7 @@
       cambrian_attempts: Math.max(0, Number(obj.a) || 0),
       cambrian_cleared: Boolean(obj.c),
       cambrian_fell_for_competition_trap: Boolean(obj.t),
+      cambrian_predator_symbiosis_death: Boolean(obj.s),
       cambrian_turbidity_deaths: Array.isArray(obj.d) ? [...new Set(obj.d.filter(x => ["A", "B", "D"].includes(x)))] : [],
       unlocked_traits: Array.isArray(obj.u) ? [...new Set(obj.u.map(String).slice(0, 20))] : []
     };
@@ -150,8 +153,20 @@
         choiceTitle: "海底浊流 · 选过的错误选项",
         choiceCountLabel: "已收录浊流错误选项",
         emptyChoices: "尚未选过会导致演化支系中断的浊流选项。",
-        noteTitle: "初生小鱼不怕虾",
-        note: ledger.cambrian_fell_for_competition_trap ? "已记录 · 顶着不到 3 厘米的身板开局硬刚邻居，结果被奇虾一巴掌送上化石展柜。" : "尚未触发",
+        notes: [
+          {
+            title: "初生小鱼不怕虾",
+            text: ledger.cambrian_fell_for_competition_trap
+              ? "已记录 · 顶着不到 3 厘米的身板开局硬刚邻居，结果被奇虾一巴掌送上化石展柜。"
+              : "尚未触发"
+          },
+          {
+            title: "上门送餐服务",
+            text: ledger.cambrian_predator_symbiosis_death
+              ? "已记录 · 试图与奇虾或全齿虫谈兼性互利共生，成功把自己送进了对方胃里。"
+              : "尚未触发"
+          }
+        ],
         traitHint: "通关后收藏原始脊椎。",
         traits: ledger.unlocked_traits.filter(trait => trait === "原始脊椎")
       })
@@ -194,6 +209,7 @@
     pendingResolver: null,
     awaitingNotochordClick: false,
     r4CheckpointGame: null,
+    r9SymbiosisCheckpoint: null,
     ledger: loadLedger(),
 
     // 运行时追踪玩家关键行为
@@ -210,13 +226,15 @@
       playerReproCooldownUntil: -1,
       carnReproPending: {},
       notochordAwakened: false,
+      notochordLimitShown: false,
       notochordUpgraded: false,
       highHpStreak: 0,
       parasiteLockedPlayer: false,
       playerActionsLeft: 3,
       playerActedTypes: new Set(),
       r6AmbushArmed: false,
-      r6AmbushTarget: null
+      r6AmbushTarget: null,
+      r9SymbiosisResolved: false
     },
 
     isActive() {
@@ -658,6 +676,7 @@
       this.awaitingNotochordClick = false;
       this.pendingResolver = null;
       this.r4CheckpointGame = null;
+      this.r9SymbiosisCheckpoint = null;
       this.ledger.cambrian_attempts = (this.ledger.cambrian_attempts || 0) + 1;
       saveLedger(this.ledger);
 
@@ -691,13 +710,15 @@
         playerReproCooldownUntil: -1,
         carnReproPending: {},
         notochordAwakened: false,
+        notochordLimitShown: false,
         notochordUpgraded: false,
         highHpStreak: 0,
         parasiteLockedPlayer: false,
         playerActionsLeft: 3,
         playerActedTypes: new Set(),
         r6AmbushArmed: false,
-        r6AmbushTarget: null
+        r6AmbushTarget: null,
+        r9SymbiosisResolved: false
       };
     },
 
@@ -807,10 +828,11 @@
     // ========================================================================
     // 回合主状态机
     // ========================================================================
-    async _runRound(roundNum, retryTurbidity = false) {
+    async _runRound(roundNum, retryMode = false) {
       if (!this.active) return;
+      const isR9Retry = retryMode === "r9_symbiosis";
       const me = this.game.players[this.level.playerPid];
-      if (!retryTurbidity) {
+      if (!retryMode) {
         this.game.roundNum = roundNum;
         this.game.myPrompt = null;
         this._addLog(`=== 第 ${roundNum} 回合开始 ===`, "round");
@@ -853,12 +875,14 @@
         if (!survivedR4 || !this.active) return;
       }
 
-      // 顺位 1：寄生虫（pid: 0）
-      await this._runParasiteTurn();
-      if (!this.active) return;
+      // 顺位 1：寄生虫（pid: 0）（若为第 9 回合共生重选则跳过已结算部分）
+      if (!isR9Retry) {
+        await this._runParasiteTurn();
+        if (!this.active) return;
+      }
 
       // 顺位 2：食肉动物（奇虾 pid:1、全齿虫 pid:2）
-      const aliveAfterCarns = await this._runCarnivoresTurn(roundNum);
+      const aliveAfterCarns = await this._runCarnivoresTurn(roundNum, isR9Retry);
       if (!aliveAfterCarns || !this.active) return;
       if (!me.alive) {
         this._showFailureScreen(this.level.copy.deathReasons.freePlay, false);
@@ -953,7 +977,7 @@
     },
 
     // ---------- 食肉动物行动（奇虾 & 全齿虫） ----------
-    async _runCarnivoresTurn(roundNum) {
+    async _runCarnivoresTurn(roundNum, resumeAtOmniSymbiosis = false) {
       const anoma = this.game.players[1]; // 奇虾
       const omni = this.game.players[2];  // 全齿虫
       const me = this.game.players[this.level.playerPid];
@@ -1123,11 +1147,67 @@
       const recentlyCompeted = this.runState.lastCompeteRound >= roundNum - 2;
 
       for (const carn of [anoma, omni]) {
+        if (resumeAtOmniSymbiosis && carn.pid !== 2) continue;
         if (!carn.alive || !me.alive) continue;
         this.game.activePid = carn.pid;
         this.game.waitingForName = carn.name;
         this._pushState(false);
-        await this._sleep(1150);
+        await this._sleep(resumeAtOmniSymbiosis ? 450 : 1150);
+
+        // 第 9 回合特别桥段：若玩家此前未主动找掠食者共生，全齿虫会主动发来“兼性互利共生”鸿门宴邀请
+        if (roundNum === 9 && carn.pid === 2 && !this.runState.r9SymbiosisResolved && me.alive) {
+          this.r9SymbiosisCheckpoint = {
+            game: JSON.parse(JSON.stringify(this.game)),
+            runState: {
+              ...this.runState,
+              carnReproPending: { ...this.runState.carnReproPending },
+              playerActedTypes: [...this.runState.playerActedTypes]
+            }
+          };
+          const choice = await this._waitPrompt({
+            pid: me.pid,
+            kind: "modal",
+            title: "全齿虫发来【兼性互利共生】邀请",
+            desc: "巨型掠食者全齿虫突然放缓游速，向你发出友善的信号：它提议与你达成【兼性互利共生】（每回合双方各 +0.5 血），让你帮它清理身旁的残渣，换取互不侵犯。你要接受吗？",
+            options: [
+              { value: "accept", label: "同意共生（游过去结盟）", primary: true },
+              { value: "refuse", label: "果断拒绝，保持距离" }
+            ]
+          });
+          if (!this.active) return false;
+
+          if (choice === "accept") {
+            this._addLog("🤝 你接受了全齿虫的【兼性互利共生】邀请，游向这头巨型掠食者……", "heal");
+            this._emitAction(me.pid, omni.pid, "symbiosis", "bond", "接受共生邀请！", null, null, "symbiosis_facultative");
+            this._pushState(false);
+            await this._sleep(950);
+            if (!this.active) return false;
+
+            me.hp = 0;
+            me.alive = false;
+            me.deathRound = 9;
+            omni.hp = clampHp(omni.hp + 2);
+            this._loseFacultativePartner(me);
+            this._addLog("⚠ 鸿门宴！全齿虫根本没打算共生——等你游到嘴边，它顺口就把 你(昆明鱼) 吞了下去（你 → 0）！", "dmg");
+            this._emitAction(omni.pid, me.pid, "attack", "sword", "鸿门宴！", "stealth_ambush");
+            this._shakeBoard();
+            safeSound("extinct");
+            this._pushState(false);
+            await this._sleep(1000);
+            if (!this.active) return false;
+
+            this.ledger.cambrian_predator_symbiosis_death = true;
+            saveLedger(this.ledger);
+            this._showFailureScreen(this.level.copy.deathReasons.predatorSymbiosis, "r9_symbiosis");
+            return false;
+          } else {
+            this.runState.r9SymbiosisResolved = true;
+            this._addLog("你警惕地甩尾后退，果断拒绝了全齿虫的【兼性互利共生】邀请——全齿虫失望地合上了满口利齿。", "info");
+            this._pushState(false);
+            await this._sleep(950);
+            continue;
+          }
+        }
 
         // 奇虾第 6 回合 & 第 8 回合（稳健玩家需高血量才触发第二次蓄力，主动竞争者更易被盯上）蓄力潜行伏击
         const r8AmbushThreshold = playerProvoked ? 2.0 : 4.5;
@@ -1148,6 +1228,11 @@
             this._emitAction(me.pid, me.pid, "heal", "shield", "脊索极限闪避！", "migrate");
             this._pushState(false);
             await this._sleep(1250);
+            if (!this.runState.notochordLimitShown && this.level.copy.r5AmbushGrowth) {
+              this.runState.notochordLimitShown = true;
+              await this._showNarrativeModal(this.level.copy.r5AmbushGrowth);
+              if (!this.active) return false;
+            }
             continue;
           }
           const ambushDmg = (!this.runState.earlyDidCompete && me.hp <= 2)
@@ -1246,6 +1331,13 @@
         await this._sleep(1100);
         this._showFailureScreen(this.level.copy.deathReasons.freePlay, false);
         return false;
+      }
+
+      // 第 5–10 回合首次在潜行伏击下生还时，弹出脊索成长与上限剧情弹窗（承接通关进化为原始脊椎）
+      if (isAmbush && this.game.roundNum >= 5 && !this.runState.notochordLimitShown && this.level.copy.r5AmbushGrowth) {
+        this.runState.notochordLimitShown = true;
+        await this._showNarrativeModal(this.level.copy.r5AmbushGrowth);
+        if (!this.active) return false;
       }
 
       // 存活则允许触发似然竞争
@@ -1699,14 +1791,32 @@
           if (!symTargets.includes(targetId)) continue;
           this.runState.playerActionsLeft -= 1;
           const target = this.game.players[targetId];
-          // 剧情设定：食草动物始终拒绝；无穷血量的菌藻也不符合本体 AI 的受伤门槛。
-          const herbCount = this.game.players.filter(p => p.alive && p.role === "食草动物").length;
-          if (target.role === "食肉动物" && me.hp > 2 && herbCount > 2) {
-            me.facultativePartnerId = target.pid;
-            target.facultativePartnerId = me.pid;
-            const label = `${me.name} 与 ${target.name} 达成【兼性互利共生】`;
-            this._addLog(label, "heal");
-            this._emitAction(me.pid, target.pid, "symbiosis", "bond", label, null, null, "symbiosis_facultative");
+          // 剧情设定：奇虾、全齿虫一定会“同意”兼性互利共生，随即把主动游近的昆明鱼一口吞掉；食草动物与菌藻则拒绝。
+          if (target.role === "食肉动物") {
+            const acceptLabel = `${target.name} 热情同意了你的【兼性互利共生】邀请……`;
+            this._addLog(`🤝 ${acceptLabel}`, "heal");
+            this._emitAction(me.pid, target.pid, "symbiosis", "bond", "共生邀请已同意！", null, null, "symbiosis_facultative");
+            this._pushState(false);
+            await this._sleep(950);
+            if (!this.active) return;
+
+            me.hp = 0;
+            me.alive = false;
+            me.deathRound = roundNum;
+            target.hp = clampHp(target.hp + 2);
+            this._loseFacultativePartner(me);
+            this._addLog(`⚠ 鸿门宴！${target.name} 根本没打算共生——等你游到嘴边，它顺口就把 你(昆明鱼) 吞了下去（你 → 0）！`, "dmg");
+            this._emitAction(target.pid, me.pid, "attack", "sword", "鸿门宴！", "stealth_ambush");
+            this._shakeBoard();
+            safeSound("extinct");
+            this._pushState(false);
+            await this._sleep(1000);
+            if (!this.active) return;
+
+            this.ledger.cambrian_predator_symbiosis_death = true;
+            saveLedger(this.ledger);
+            this._showFailureScreen(this.level.copy.deathReasons.predatorSymbiosis, false);
+            return;
           } else {
             const refusal = target.role === "食草动物" ? this.level.copy.earlySymbiosisRefuse
               : `【${target.name}】拒绝了你的兼性互利共生邀请。`;
@@ -1853,14 +1963,20 @@
     // ========================================================================
     // 失败教育弹窗（支持快速跳过动画重开 & 第 4 回合浊流前重试）
     // ========================================================================
-    _showFailureScreen(reason, allowR4Retry) {
+    _showFailureScreen(reason, retryMode) {
       document.getElementById("sc-turbidity-backdrop")?.classList.add("hidden");
       document.getElementById("sc-notochord-cta")?.classList.add("hidden");
       safeSound("lose");
 
-      const r4Btn = allowR4Retry && this.r4CheckpointGame
+      const canRetryR4 = (retryMode === true || retryMode === "r4") && Boolean(this.r4CheckpointGame);
+      const canRetryR9 = retryMode === "r9_symbiosis" && Boolean(this.r9SymbiosisCheckpoint);
+      const hasRetry = canRetryR4 || canRetryR9;
+
+      const retryBtn = canRetryR4
         ? `<button type="button" id="sc-fail-retry-r4" class="sc-lobby-btn-primary px-4 py-2 rounded-xl text-xs sm:text-sm font-bold">回到浊流前重试（第 4 回合）</button>`
-        : "";
+        : (canRetryR9
+          ? `<button type="button" id="sc-fail-retry-r9" class="sc-lobby-btn-primary px-4 py-2 rounded-xl text-xs sm:text-sm font-bold">回到第 9 回合重新选择</button>`
+          : "");
 
       this._showCinemaHtml(`
         <div class="sc-cinema-stage">
@@ -1876,8 +1992,8 @@
           </div>
           <div class="sc-cinema-footer flex items-center justify-end gap-2 flex-wrap">
             <button type="button" id="sc-fail-exit" class="px-3.5 py-2 rounded-xl bg-white/8 hover:bg-white/15 text-slate-200 text-xs font-semibold transition">返回大厅</button>
-            <button type="button" id="sc-fail-restart" class="${allowR4Retry ? "px-3.5 py-2 rounded-xl bg-white/12 hover:bg-white/20 text-amber-100 text-xs font-bold" : "sc-lobby-btn-primary px-5 py-2 rounded-xl text-xs sm:text-sm font-bold"}">快速重开（跳过开场）</button>
-            ${r4Btn}
+            <button type="button" id="sc-fail-restart" class="${hasRetry ? "px-3.5 py-2 rounded-xl bg-white/12 hover:bg-white/20 text-amber-100 text-xs font-bold" : "sc-lobby-btn-primary px-5 py-2 rounded-xl text-xs sm:text-sm font-bold"}">快速重开（跳过开场）</button>
+            ${retryBtn}
           </div>
         </div>
       `);
@@ -1903,6 +2019,24 @@
           this._runRound(4, true);
         };
       }
+      const r9El = document.getElementById("sc-fail-retry-r9");
+      if (r9El) {
+        r9El.onclick = () => {
+          safeSound("click");
+          this._hideCinema();
+          this.ledger.cambrian_attempts += 1;
+          saveLedger(this.ledger);
+          const cp = this.r9SymbiosisCheckpoint;
+          this.game = JSON.parse(JSON.stringify(cp.game));
+          this.runState = {
+            ...cp.runState,
+            carnReproPending: { ...cp.runState.carnReproPending },
+            playerActedTypes: new Set(cp.runState.playerActedTypes)
+          };
+          this._pushState(true);
+          this._runRound(9, "r9_symbiosis");
+        };
+      }
     },
 
     // ========================================================================
@@ -1924,9 +2058,11 @@
       safeSound("win");
 
       const v = this.level.copy.victory;
-      const deathNote = this.ledger.cambrian_turbidity_deaths.includes("D")
-        ? "你甚至在海底浊流里一度试图把泥沙当成自助餐，"
-        : (this.ledger.cambrian_fell_for_competition_trap ? "尽管开局曾中过种间竞争的陷阱，" : "");
+      const deathNote = this.ledger.cambrian_predator_symbiosis_death
+        ? "哪怕你曾天真地主动游到顶级捕食者嘴边谈互利共生，"
+        : (this.ledger.cambrian_turbidity_deaths.includes("D")
+          ? "你甚至在海底浊流里一度试图把泥沙当成自助餐，"
+          : (this.ledger.cambrian_fell_for_competition_trap ? "尽管开局曾中过种间竞争的陷阱，" : ""));
 
       this._showCinemaHtml(`
         <div class="sc-cinema-stage">
@@ -2031,7 +2167,8 @@
 
     _renderLedger(chapterId = CHAPTERS[0].id, status = "", toolsOpen = false) {
       const chapter = CHAPTERS.find(item => item.id === chapterId) || CHAPTERS[0];
-      const { attempts, cleared, collected, totalChoices, choiceTitle, choiceCountLabel, emptyChoices, noteTitle, note, traits, traitHint } = chapter.readArchive(this.ledger);
+      const { attempts, cleared, collected, totalChoices, choiceTitle, choiceCountLabel, emptyChoices, notes, noteTitle, note, traits, traitHint } = chapter.readArchive(this.ledger);
+      const archiveNotes = Array.isArray(notes) ? notes : (noteTitle ? [{ title: noteTitle, text: note }] : []);
       const title = `${chapter.level.chapterName} · ${chapter.level.chapterSubtitle}`;
       const nav = document.getElementById("sc-collection-nav");
       nav.innerHTML = `
@@ -2070,7 +2207,7 @@
           <div class="sc-collection-body">
             <h4>${escapeHtml(choiceTitle)}</h4>
             <ol class="sc-collection-specimens">${discoveries}</ol>
-            <p class="sc-collection-trap"><strong>${escapeHtml(noteTitle)}</strong><span>${escapeHtml(note)}</span></p>
+            ${archiveNotes.map(item => `<p class="sc-collection-trap"><strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(item.text)}</span></p>`).join("")}
             <div class="sc-collection-traits">
               <h4>继承的进化特征</h4>
               ${traits.length
