@@ -2119,3 +2119,146 @@ body.force-landscape .sc-cinema-stage {
     transition: none;
   }
 }
+
+/* ============================================================================
+ * 志留纪第三关：非遮挡角色箭头引导文本框 + 特征舍弃选择样式
+ * ========================================================================== */
+.sc-callout-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+}
+
+.sc-callout-svg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.sc-callout-box {
+  position: fixed;
+  z-index: 96;
+  pointer-events: auto;
+  width: min(340px, calc(100vw - 24px));
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: linear-gradient(155deg, rgba(13, 30, 38, 0.96), rgba(9, 20, 28, 0.98));
+  border: 1.5px solid rgba(236, 210, 154, 0.72);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(125, 249, 255, 0.16) inset;
+  color: #f3ead6;
+  animation: scCalloutPop 0.22s ease-out;
+}
+
+@keyframes scCalloutPop {
+  from { opacity: 0; transform: translateY(6px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.sc-callout-badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #7df9ff;
+}
+
+.sc-callout-title {
+  margin-top: 2px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #fff5dd;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sc-callout-traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.sc-callout-trait-tag {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(201, 166, 107, 0.18);
+  border: 1px solid rgba(201, 166, 107, 0.48);
+  color: #f6dfad;
+}
+
+.sc-callout-desc {
+  margin-top: 7px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #dfece7;
+}
+
+.sc-callout-footer {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sc-callout-highlight {
+  position: relative;
+  z-index: 94 !important;
+  box-shadow: 0 0 0 2.5px #ecd29a, 0 0 22px rgba(236, 210, 154, 0.65) !important;
+  transform: translateY(-2px);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.sc-discard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.sc-discard-card {
+  text-align: left;
+  padding: 9px 11px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  color: #f3ead6;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.sc-discard-card:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(236, 210, 154, 0.55);
+}
+
+.sc-discard-card.sc-discard-selected {
+  background: rgba(225, 29, 72, 0.22);
+  border-color: rgba(251, 113, 133, 0.85);
+  box-shadow: 0 0 0 1px rgba(251, 113, 133, 0.4) inset;
+}
+
+.sc-milestone-option {
+  width: 100%;
+  text-align: left;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1.5px solid rgba(201, 166, 107, 0.35);
+  color: #f3ead6;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.sc-milestone-option:hover {
+  background: rgba(201, 166, 107, 0.15);
+  border-color: rgba(236, 210, 154, 0.85);
+  transform: translateY(-1px);
+}
