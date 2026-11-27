@@ -1,8 +1,0 @@
-services:
-  - type: web
-    name: bio-evolution-online
-    runtime: node
-    plan: free
-    buildCommand: ""
-    startCommand: node server.js
-    healthCheckPath: /api/health
