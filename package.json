@@ -1,0 +1,14 @@
+{
+  "name": "bio-evolution-online",
+  "version": "1.0.0",
+  "description": "《生物进化》1-9人实时联机桌游（零依赖 Node.js 权威服务器 + AI 补位）",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "build": "node scripts/build-assets.js"
+  },
+  "dependencies": {}
+}
