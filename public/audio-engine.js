@@ -81,10 +81,10 @@
     },
     devonian: {
       key: "devonian",
-      title: "Devian Tides",
+      title: "A World Untouched",
       scene: "泥盆纪剧情战役",
-      fastUrl: "/assets/audio/" + encodeURIComponent("Devian Tides.m4a") + "?v=1",
-      url: "/assets/audio/" + encodeURIComponent("Devian Tides.mp3") + "?v=1",
+      fastUrl: "/assets/audio/" + encodeURIComponent("A World Untouched.m4a") + "?v=1",
+      url: "/assets/audio/" + encodeURIComponent("A World Untouched.mp3") + "?v=1",
       loop: true
     },
     echoes: {
