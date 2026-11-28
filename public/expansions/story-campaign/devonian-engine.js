@@ -1,5 +1,5 @@
 // ============================================================================
-// 《竞生岛》单机剧情战役 · 第四关：晚泥盆世（鱼类时代）状态机模块
+// 《竞生岛》单机剧情战役 · 第四关：泥盆纪大逃杀 状态机模块
 // 路径：public/expansions/story-campaign/devonian-engine.js
 // ============================================================================
 
@@ -54,12 +54,6 @@
   }
   function isHerbivore(p) {
     return global.GameIds ? global.GameIds.isHerbivore(p) : p?.role === "食草动物";
-  }
-  function isCarnivore(p) {
-    return global.GameIds ? global.GameIds.isCarnivore(p) : p?.role === "食肉动物";
-  }
-  function isParasite(p) {
-    return global.GameIds ? global.GameIds.isParasite(p) : p?.role === "寄生虫";
   }
   function isAnimal(p) {
     return global.GameIds ? global.GameIds.isAnimal(p) : (p?.role === "食肉动物" || p?.role === "食草动物");
@@ -203,6 +197,7 @@
     _devFail(reasonKey, noteKey = null, choiceRecordKey = null) {
       if (noteKey) recordDevNote(this, noteKey);
       if (choiceRecordKey) recordDevChoice(this, choiceRecordKey);
+      this.game.myPrompt = null;
       const reason = devonian.copy.deathReasons[reasonKey] || devonian.copy.deathReasons.freePlay;
       this._showFailureScreen(reason, { devFailureKey: reasonKey });
     },
@@ -214,67 +209,87 @@
       return true;
     },
 
-    async _devDunkleosteusHuntPlayer(undefendable = false) {
+    async _devDunkleosteusHuntPlayer(undefendable = false, isAmbushStrike = false) {
       const dunk = this.game.players[1];
       const me = this.game.players[devonian.playerPid];
       if (!dunk || !dunk.alive || !me || !me.alive) return;
+
+      if (isAmbushStrike) {
+        // 本体规则 5.24 潜行伏击：固定造成 3 点伤害、自身 +2 血、无视防御与绝地反击
+        this._emitPredation(dunk.pid, me.pid, "【潜行伏击】-3", "attack");
+        applyHpDelta(me, -3);
+        applyHpDelta(dunk, 2);
+        this._markFed(dunk);
+        this._addLog(`🥷 邓氏鱼从暗流中暴起发动【潜行伏击】！无视【防御】重创了你（你 -3 → ${fmtHp(me.hp)}，邓氏鱼 +2 → ${fmtHp(dunk.hp)}）！`, "danger");
+        this._shakeBoard();
+        if (me.hp <= 0) this._devKillPlayer(me);
+        this._pushState(false);
+        await this._sleep(900);
+        return;
+      }
 
       this._emitPredation(dunk.pid, me.pid, undefendable ? "不可防御【捕食】" : "【捕食】", "attack");
       this._addLog(`🦈 邓氏鱼直接对你发动了${undefendable ? "不可防御的" : ""}【捕食】！`, "danger");
       this._pushState(false);
 
       if (undefendable) {
-        const dmg = 2;
+        // 玩家主动发动种间竞争转化为邓氏鱼不可防御捕食（标准捕食 -1 血；但紧接邓氏鱼回合压力）
+        const dmg = 1;
         applyHpDelta(me, -dmg);
         applyHpDelta(dunk, 1);
         this._markFed(dunk);
-        this._addLog(`💥 邓氏鱼的骨质颌板重创了你（你 -${dmg} → ${fmtHp(me.hp)}，邓氏鱼 +1 → ${fmtHp(dunk.hp)}）！`, "danger");
+        this._addLog(`💥 邓氏鱼的骨质颌板重重咬中了你（你 -${dmg} → ${fmtHp(me.hp)}，邓氏鱼 +1 → ${fmtHp(dunk.hp)}）！`, "danger");
         this._shakeBoard();
         if (me.hp <= 0) this._devKillPlayer(me);
         this._pushState(false);
+        await this._sleep(750);
       } else {
-        // 按食草动物规则让玩家选择被动响应：【防御】或【绝地反击】
-        const resp = await this._waitPrompt({
-          type: "react_predation",
-          title: `遭到邓氏鱼【捕食】！`,
-          desc: `体型悬殊的邓氏鱼正扑向你（当前血量 ${fmtHp(me.hp)}）。你将按食草动物规则进行被动响应：`,
+        // 严格遵循 game-ui.js 的 kind: "modal" 弹窗结构，把玩家视为食草动物执行规则
+        const reaction = await this._waitPrompt({
+          pid: me.pid,
+          kind: "modal",
+          icon: "⚔️",
+          title: `真掌鳍鱼 遭到 邓氏鱼 【捕食】！`,
+          desc: `当前血量：${fmtHp(me.hp)}（基础伤害 1）\n请按食草动物规则选择你的被动响应：`,
           options: [
-            { key: "defend", label: "🛡️ 【防御】（25%免伤并阻断 / 50%-1 / 25%-2）", desc: "收拢躯体尝试规避致命撕咬" },
-            { key: "counter", label: "💥 【绝地反击】（自身-2，对方不回血）", desc: "放弃【防御】，拼死阻止邓氏鱼回血" },
-            { key: "none", label: "不操作（承受 -2 血）", desc: "放弃主动规避，硬扛骨质颌板冲击" }
+            { label: "🛡️ 【防御】 (25%免伤/50%-1/25%-2)", value: "defend", primary: true },
+            { label: "💥 【绝地反击】 (自身-2,对方血量不变)", value: "counter", danger: true },
+            { label: "不操作 (承受基础伤害)", value: "none" }
           ]
         });
+        this.game.myPrompt = null;
         if (!this.active) return;
 
-        if (resp.choice === "defend") {
+        if (reaction === "defend") {
           const r = Math.random();
           if (r < 0.25) {
-            this._emitAction(me.pid, dunk.pid, "defense", "🛡️", "【防御】成功", "defense");
-            this._addLog(`🛡️ 你成功触发【防御】免伤！邓氏鱼本回合【捕食】落空！`, "heal");
+            this._emitAction(me.pid, dunk.pid, "defense", "shield", "【防御】大成功！", "defense");
+            this._addLog(`🛡️ 你触发【防御】大成功！免受伤害且邓氏鱼本回合【捕食】失败！`, "heal");
           } else {
             const dmg = r < 0.75 ? 1 : 2;
             applyHpDelta(me, -dmg);
             applyHpDelta(dunk, 1);
             this._markFed(dunk);
-            this._addLog(`🛡️ 你发动【防御】但仍遭骨质颌板擦伤（你 -${dmg} → ${fmtHp(me.hp)}，邓氏鱼 +1 → ${fmtHp(dunk.hp)}）。`, "danger");
+            this._addLog(`🛡️ 你发动【防御】但仍受骨质颌板冲击（你 -${dmg} → ${fmtHp(me.hp)}，邓氏鱼 +1 → ${fmtHp(dunk.hp)}）。`, "danger");
             this._shakeBoard();
             if (me.hp <= 0) this._devKillPlayer(me);
           }
-        } else if (resp.choice === "counter") {
+        } else if (reaction === "counter") {
           applyHpDelta(me, -2);
-          this._emitAction(me.pid, dunk.pid, "counter", "💥", "【绝地反击】", "attack");
+          this._emitAction(me.pid, dunk.pid, "attack", "sword", "💥 【绝地反击】！", "desperate_counter");
           this._addLog(`💥 你发动【绝地反击】！自身 -2 → ${fmtHp(me.hp)}，阻断了邓氏鱼回血！`, "danger");
           this._shakeBoard();
           if (me.hp <= 0) this._devKillPlayer(me);
         } else {
-          applyHpDelta(me, -2);
+          applyHpDelta(me, -1);
           applyHpDelta(dunk, 1);
           this._markFed(dunk);
-          this._addLog(`💥 你未作规避，被邓氏鱼重创（你 -2 → ${fmtHp(me.hp)}，邓氏鱼 +1 → ${fmtHp(dunk.hp)}）！`, "danger");
+          this._addLog(`💥 你未作规避，承受了邓氏鱼的【捕食】（你 -1 → ${fmtHp(me.hp)}，邓氏鱼 +1 → ${fmtHp(dunk.hp)}）。`, "danger");
           this._shakeBoard();
           if (me.hp <= 0) this._devKillPlayer(me);
         }
         this._pushState(false);
+        await this._sleep(650);
       }
 
       // 首次遭到邓氏鱼捕食后，解锁档案并弹出震撼介绍弹窗
@@ -300,7 +315,7 @@
         this.runState.devBranch = "deep";
         this.runState.devWrongBranchRounds = 0;
         setDevBodyTone("sc-dev-deep");
-        this.game.currentEvent = "晚泥盆世深海";
+        this.game.currentEvent = "泥盆纪深海";
         this.game.currentEventDesc = "你潜入了光线昏暗的深海，暂时摆脱了浅海霸主";
         this.game.players[1].alive = false;
         this.game.players[1].hp = 0;
@@ -331,6 +346,7 @@
       this.runState.devBranch = "estuary";
       this.runState.devStage = 2;
       this.runState.devEstuaryRounds = 0;
+      this.runState.devDunkAmbushReadyRound = -1;
       setDevBodyTone("sc-dev-estuary");
       for (const [pidStr, spec] of Object.entries(devonian.stageRosters.estuaryStage2)) {
         cloneSpecIntoSlot(this.game.players[Number(pidStr)], spec);
@@ -370,7 +386,6 @@
       });
       this.runState.devHasKidney = true;
       this.runState.devStage = 3;
-      this.runState.devStage3EnteredRound = roundNum + 1;
       this._addLog("🧬 你完成了渗透压革新，获得进化特征【高效肾脏】！", "heal");
       this._pushState(false);
       await this._showNarrativeModal(devonian.copy.kidneySuccess);
@@ -447,7 +462,7 @@
     async _devTriggerHangenberg(roundNum) {
       this.runState.devHangenbergFired = true;
       const choice = this.runState.devFoodChoice;
-      this._emitBanner("event", "汉根贝格事件 · 海平面骤降", "晚泥盆世终末冰川降临", "河口剧烈退水，水生食物链彻底瓦解");
+      this._emitBanner("event", "汉根贝格事件 · 海平面骤降", "泥盆纪末冰川降临", "河口剧烈退水，水生食物链彻底瓦解");
       this._addLog("❄️ 全球海平面骤降！淡水河口瞬间剧烈退水干涸！", "danger");
       this._shakeBoard();
       this._pushState(false);
@@ -472,7 +487,6 @@
       this.game.currentEvent = "汉根贝格退水 · 泥岸新世界";
       this.game.currentEventDesc = "海纳鱼搁浅干涸；泥岸上爬满了毫无防备的早期陆生节肢动物！";
 
-      // 清除所有残留水生食草，刷新陆生节肢动物进入食草槽位 3 和 4
       [3, 4, 5].forEach(pid => {
         this.game.players[pid].alive = false;
         this.game.players[pid].hp = 0;
@@ -481,7 +495,6 @@
       cloneSpecIntoSlot(this.game.players[3], devonian.stageRosters.shoreArthropods[3]);
       cloneSpecIntoSlot(this.game.players[4], devonian.stageRosters.shoreArthropods[4]);
 
-      // 海纳鱼搁浅受重创
       const hyneria = this.game.players[1];
       if (hyneria && hyneria.alive) {
         hyneria.hp = clampHp(hyneria.hp - 3);
@@ -496,7 +509,6 @@
 
     async _finishDevonianVictory() {
       const me = this.game.players[devonian.playerPid];
-      // 一次性彻底删除所有专属于水生生物的特征
       const aquaticOnlyNames = new Set(["侧线", "灵活偶鳍", "鱼鳔"]);
       const aquaticOnlyIds = new Set(["lateral_line", "paired_fins", "swim_bladder"]);
       me.traits = (me.traits || []).filter(t => {
@@ -510,7 +522,6 @@
         desc: "正式告别水生演化阶段，整合渗透压调节、空气呼吸与承重四肢，开启陆生脊椎动物全新纪元。"
       });
 
-      // 更新本地存档与全局继承特征（同步删除水生专属特征 ID，加入登陆）
       const ch = getChapterLedger(this.ledger, CHAPTER_ID);
       ch.cleared = true;
       this.ledger.unlocked_traits = (this.ledger.unlocked_traits || []).filter(tr => !aquaticOnlyIds.has(tr));
@@ -521,7 +532,7 @@
       }
       saveLedger(this.ledger);
       this._refreshLobbyChapters();
-      this._addLog("🏆 晚泥盆世通关！已获得里程碑进化特征【登陆】，并一次性清空所有水生专属特征！", "heal");
+      this._addLog("🏆 泥盆纪大逃杀通关！已获得里程碑进化特征【登陆】，并一次性清空所有水生专属特征！", "heal");
       this._pushState(false);
       safeSound("win");
 
@@ -546,7 +557,7 @@
             <p class="mt-2.5 text-xs text-amber-200/90 leading-relaxed">${escapeHtml(v.epilogue)}</p>
           </div>
           <div class="sc-cinema-footer flex items-center justify-end gap-2 flex-wrap">
-            <button type="button" id="sc-dev-win-replay" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-100 text-xs transition">重温晚泥盆世</button>
+            <button type="button" id="sc-dev-win-replay" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-100 text-xs transition">重温泥盆纪大逃杀</button>
             <button type="button" id="sc-dev-win-exit" class="sc-lobby-btn-primary px-5 py-2 rounded-xl text-sm">保存特征并返回大厅</button>
           </div>
         </div>
@@ -565,6 +576,7 @@
     async _runDevonianRound(roundNum) {
       if (!this.active || this.level !== devonian) return;
       this.game.roundNum = roundNum;
+      this.game.myPrompt = null;
       this.game.players.forEach(p => { p.fedThisRound = false; });
 
       this._addLog(`━━━━━━━━ 第 ${roundNum} 回合开始 ━━━━━━━━`, "round");
@@ -616,7 +628,7 @@
         for (const [pidStr, spec] of Object.entries(devonian.stageRosters.estuaryStage4)) {
           cloneSpecIntoSlot(this.game.players[Number(pidStr)], spec);
         }
-        this.game.currentEvent = "晚泥盆世河口动荡";
+        this.game.currentEvent = "泥盆纪河口动荡";
         this.game.currentEventDesc = "海纳鱼清扫残血新来食草动物，藻类减产（进食仅 +0.5 血）";
         this._emitBanner("era", "阶段四 · 食物链告急", "海纳鱼降临 · 残血新难民涌入", "目标：寻找食物来源");
         this._pushState(true);
@@ -658,7 +670,6 @@
           this._emitBanner("event", "浅海礁盘崩盘", "海平面波动 · 藻类断崖", "浅滩食物链迅速瓦解");
           await this._showNarrativeModal(devonian.copy.shallowsCollapse);
           if (!this.active) return;
-          // 压低食草与玩家血量
           [3, 4, 5].forEach(pid => {
             if (this.game.players[pid].alive) {
               applyHpDelta(this.game.players[pid], -2.5);
@@ -674,7 +685,6 @@
             return;
           }
         } else if (this.runState.devWrongBranchRounds >= 3) {
-          // 场外邓氏鱼突然杀出完成最后一击！
           this._addLog("🦈 警报！场外的邓氏鱼破浪杀入崩盘的浅滩，对你发动了不可防御的致命【捕食】！", "danger");
           this._emitBanner("event", "场外突袭 · 邓氏鱼杀回", "无处可逃的浅滩", "邓氏鱼对你发动不可防御的致命一击");
           this._shakeBoard();
@@ -688,7 +698,7 @@
         }
       }
 
-      // 阶段三有肺后的河口缺氧环境伤害（玩家免疫，其他水生动物受影响）
+      // 阶段三有肺后的河口缺氧环境伤害
       if (this.runState.devStage === 3 && this.runState.devHasLung) {
         this._addLog("🌫️ 河口水体持续缺氧：你凭【原始肺】吞咽空气毫发无伤，水下其他鱼类则承受了 -0.5 血缺氧消耗。", "info");
         for (const p of this.game.players) {
@@ -699,7 +709,7 @@
         }
       }
 
-      // 阶段四第 4 次选择后 2 回合触发汉根贝格海平面骤降！
+      // 阶段四第 4 次选择后 2 回合触发汉根贝格海平面骤降
       if (this.runState.devFoodChoice && !this.runState.devHangenbergFired) {
         this.runState.devPostChoice4Rounds += 1;
         if (this.runState.devPostChoice4Rounds >= 2) {
@@ -754,11 +764,23 @@
       if (rival && rival.alive && !this.runState.devOnShore) {
         this.game.activePid = rival.pid;
         if (this.runState.devStage === 1 && this.runState.devBranch === "ocean") {
-          // 阶段一：邓氏鱼主动直接捕食玩家！
-          await this._devDunkleosteusHuntPlayer(false);
-          if (!this.active || this._devCheckPlayerDead("dunkleosteusDeath")) return;
+          // 阶段一：邓氏鱼仅用本体官方技能【捕食】与【潜行伏击】主动压迫玩家
+          if (this.runState.devDunkAmbushReadyRound === roundNum) {
+            this.runState.devDunkAmbushReadyRound = -1;
+            this.runState.devDunkLastAmbushRound = roundNum;
+            await this._devDunkleosteusHuntPlayer(true, true);
+            if (!this.active || this._devCheckPlayerDead("dunkleosteusDeath")) return;
+          } else if (roundNum >= 2 && me.hp >= 4 && (roundNum - (this.runState.devDunkLastAmbushRound || -99)) >= 2) {
+            // 玩家血量过高时，邓氏鱼发动官方【潜行伏击】蓄力（下回合 -3 伤）
+            this.runState.devDunkAmbushReadyRound = roundNum + 1;
+            this._addLog("🌑 暗流骤然静止……巨大的邓氏鱼隐入阴影之中，放弃了本回合常规进食。", "danger");
+            this._pushState(false);
+            await this._sleep(550);
+          } else {
+            await this._devDunkleosteusHuntPlayer(false, false);
+            if (!this.active || this._devCheckPlayerDead("dunkleosteusDeath")) return;
+          }
         } else if (this.runState.devStage === 4) {
-          // 阶段四：海纳鱼不攻击/不竞争玩家，专挑食草动物狠狠清场
           const herbs = this.game.players.filter(p => p.alive && isHerbivore(p)).sort((a, b) => a.hp - b.hp);
           if (herbs.length) {
             const prey = herbs[0];
@@ -771,7 +793,6 @@
             if (prey.hp <= 0) this._devKillPlayer(prey);
           }
         } else {
-          // 裂口鲨或河口棘鱼：正常捕食场上存活食草动物
           const herbs = this.game.players.filter(p => p.alive && isHerbivore(p));
           if (herbs.length) {
             const prey = herbs[roundNum % herbs.length];
@@ -782,7 +803,6 @@
             this._addLog(`🦈 ${rival.name} 【捕食】了 ${prey.name}（${prey.name} -1 → ${fmtHp(prey.hp)}，${rival.name} +1 → ${fmtHp(rival.hp)}）`, "info");
             if (prey.hp <= 0) this._devKillPlayer(prey);
           } else if (this.runState.devBranch === "shallows") {
-            // 浅滩若食草全空，裂口鲨与玩家种间竞争挤压
             applyHpDelta(me, -1.5);
             applyHpDelta(rival, -0.5);
             this._emitCompetition(rival.pid, me.pid, "【种间竞争】", 5, 2);
@@ -800,57 +820,71 @@
         if (!this.active) return;
       }
 
-      // 4. 第 2 顺位：玩家行动回合
+      // 4. 第 2 顺位：玩家行动回合（严格遵循 game-ui.js 的 kind: "opening" 和 kind: "action" 协议）
       this.game.activePid = me.pid;
       const canRepro = (roundNum - (this.runState.devLastReproRound || -99)) >= 4;
       const canMigrate = (roundNum - (this.runState.devLastMigrateRound || -99)) >= 2;
-      const openOpts = [];
-      if (canRepro) {
-        openOpts.push({
-          key: "reproduce",
-          label: "🐣 【繁殖】（下回合 +2 血 · 冷却 4 回合）",
-          desc: "K策略食肉每 4 回合可发动一次；放弃本回合其余主动操作，下回合初血量 +2"
-        });
-      }
-      if (canMigrate) {
-        openOpts.push({
-          key: "migrate",
-          label: "🏃 【迁徙】（防寄生 · 冷却 2 回合）",
-          desc: "未来 3 回合不被寄生虫新锁定；若已被寄生则下回合免寄生且 +3 血（直接结束本回合）"
-        });
-      }
-      openOpts.push({
-        key: "skip",
-        label: "▶ 进入主动操作",
-        desc: "跳过开局选项，执行【捕食】、【潜行伏击】、【种间竞争】或【自我清洁】"
-      });
+      let skipActions = false;
 
-      const openResp = await this._waitPrompt({
-        type: "opening_choice",
-        title: `第 ${roundNum} 回合 · 真掌鳍鱼（开局抉择）`,
-        desc: `当前血量 ${fmtHp(me.hp)}。可选择【繁殖】、【迁徙】或进入常规主动操作：`,
-        options: openOpts
-      });
-      if (!this.active) return;
-
-      if (openResp.choice === "reproduce") {
-        this.runState.devLastReproRound = roundNum;
-        this.runState.devPendingRepro[me.pid] = roundNum + 1;
-        this._addLog("🐣 你选择了【繁殖】（K策略冷却 4 回合），下回合开始时血量 +2。", "heal");
-        this._pushState(false);
-      } else if (openResp.choice === "migrate") {
-        this.runState.devLastMigrateRound = roundNum;
-        me.migrateImmuneUntilRound = roundNum + 3;
-        const isHosted = para && para.alive && para.finalHostId === me.pid;
-        if (isHosted) {
-          this.runState.devPendingMigrateHeal[me.pid] = roundNum + 1;
-          this._addLog("🏃 你执行了【迁徙】摆脱寄生！下回合免受寄生捕食且血量 +3。", "heal");
-        } else {
-          this._addLog(`🏃 你执行了【迁徙】，至第 ${roundNum + 3} 回合前不会被寄生虫新锁定。`, "heal");
+      if (canRepro || canMigrate) {
+        const openOpts = [];
+        if (canRepro) {
+          openOpts.push({
+            value: "reproduce",
+            label: "繁殖 (+2血/下回合 · 冷却4回合)",
+            color: "emerald",
+            tip: "K策略掠食者每 4 回合才能【繁殖】一次；放弃本回合主动操作，下回合初血量 +2。"
+          });
         }
-        this._pushState(false);
-      } else {
-        // 主动操作循环（最多 3 次主动操作）
+        if (canMigrate) {
+          openOpts.push({
+            value: "migrate",
+            label: "迁徙 (防寄生 · 冷却2回合)",
+            color: "default",
+            tip: "未来 3 回合不能被寄生虫新锁定；若已被寄生则下回合免寄生捕食且 +3 血（直接结束本回合）。"
+          });
+        }
+        openOpts.push({
+          value: "skip",
+          label: "进入主动操作",
+          color: "default",
+          tip: "跳过开局选项，进入本回合主动操作（【捕食】 / 【潜行伏击】 / 【种间竞争】 / 【自我清洁】）。"
+        });
+
+        const openVal = await this._waitPrompt({
+          pid: me.pid,
+          kind: "opening",
+          title: `第 ${roundNum} 回合 · ${me.name}（K策略开局抉择）`,
+          options: openOpts
+        });
+        this.game.myPrompt = null;
+        if (!this.active) return;
+
+        if (openVal === "reproduce") {
+          skipActions = true;
+          this.runState.devLastReproRound = roundNum;
+          this.runState.devPendingRepro[me.pid] = roundNum + 1;
+          this._addLog("🐣 你选择了【繁殖】（K策略冷却 4 回合），下回合开始时血量 +2。", "heal");
+          this._emitAction(me.pid, me.pid, "heal", "cross", "繁殖 (下回合+2)", "reproduce");
+          this._pushState(false);
+          await this._sleep(550);
+        } else if (openVal === "migrate") {
+          skipActions = true;
+          this.runState.devLastMigrateRound = roundNum;
+          me.migrateImmuneUntilRound = roundNum + 3;
+          const isHosted = para && para.alive && para.finalHostId === me.pid;
+          if (isHosted) {
+            this.runState.devPendingMigrateHeal[me.pid] = roundNum + 1;
+            this._addLog("🏃 你执行了【迁徙】摆脱寄生！下回合免受寄生捕食且血量 +3。", "heal");
+          } else {
+            this._addLog(`🏃 你执行了【迁徙】，至第 ${roundNum + 3} 回合前不会被寄生虫新锁定。`, "heal");
+          }
+          this._pushState(false);
+          await this._sleep(550);
+        }
+      }
+
+      if (!skipActions) {
         let actionsLeft = 3;
         let usedPred = false;
         let usedComp = false;
@@ -859,62 +893,78 @@
 
         while (actionsLeft > 0 && this.active && me.alive) {
           const aliveHerbs = this.game.players.filter(p => p.alive && isHerbivore(p));
+          const herbPids = aliveHerbs.map(h => h.pid);
           const aliveRival = this.game.players[1] && this.game.players[1].alive ? this.game.players[1] : null;
           const hasSwimBladder = !this.runState.devHasLung && !this.runState.devOnShore;
-          const ambushReady = this.runState.devAmbushArmed && this.runState.devAmbushArmed.activeRound === roundNum;
-          const canArmAmbush = hasSwimBladder && !usedPred && !usedAmbush && !ambushReady && aliveHerbs.length > 0 && (roundNum - (this.runState.devLastAmbushRound || -99)) >= 2;
+          const ambushReady = Boolean(this.runState.devAmbushArmed && this.runState.devAmbushArmed.activeRound === roundNum);
+          const armedName = ambushReady && this.game.players[this.runState.devAmbushArmed.targetId]
+            ? this.game.players[this.runState.devAmbushArmed.targetId].name
+            : "";
+          const canAmbush = hasSwimBladder && !usedPred && !usedAmbush && !ambushReady && herbPids.length > 0 && (roundNum - (this.runState.devLastAmbushRound || -99)) >= 2;
 
-          const actOpts = [];
-          if (!usedPred && aliveHerbs.length > 0) {
-            actOpts.push({
-              key: "predate",
-              label: ambushReady ? `🍖 【捕食】（【潜行伏击】就绪）` : (this.runState.devOnShore ? "🍖 【捕食】岸边无脊椎动物（伤害 +1）" : "🍖 【捕食】"),
-              desc: this.runState.devOnShore
+          const options = [
+            {
+              type: "animal_prey",
+              label: ambushReady ? `捕食 (伏击${armedName}就绪)` : (this.runState.devOnShore ? "捕食 (岸边无脊椎 +1伤)" : "捕食"),
+              tip: this.runState.devOnShore
                 ? "在湿润泥岸扑杀陆生节肢动物：固定造成 2 点伤害，自身血量 +1！"
-                : "指定一只存活食草动物发动【捕食】（成功则目标 -1 血、自身 +1 血）",
-              targets: aliveHerbs.map(h => h.pid)
-            });
-          }
-          if (canArmAmbush) {
-            actOpts.push({
-              key: "ambush",
-              label: "🥷 【潜行伏击】",
-              desc: "凭【鱼鳔】静默悬停锁定一名食草动物（放弃本回合捕食），下回合对其捕食造成 3 点伤害、自身 +2 血",
-              targets: aliveHerbs.map(h => h.pid)
-            });
-          }
-          if (!usedComp && aliveRival && !this.runState.devOnShore && this.runState.devStage !== 4) {
-            actOpts.push({
-              key: "compete",
-              label: "🎲 【种间竞争】",
-              desc: "向另一位食肉动物发起【种间竞争】掷骰对决",
-              targets: [aliveRival.pid]
-            });
-          }
-          if (!usedClean && para && para.alive && !this.runState.devOnShore) {
-            actOpts.push({
-              key: "clean",
-              label: "🧼 【自我清洁】",
-              desc: "下回合完全免疫寄生虫的【捕食】"
-            });
-          }
-          actOpts.push({
-            key: "end_turn",
-            label: "✔ 结束本回合",
-            desc: "结束当前回合主动操作"
-          });
+                : "指定一只存活食草动物发动【捕食】（成功则目标 -1 血、自身 +1 血）。",
+              color: "emerald",
+              needsTarget: true,
+              validTargets: herbPids,
+              enabled: !usedPred && herbPids.length > 0
+            },
+            ...(hasSwimBladder ? [{
+              type: "stealth_ambush",
+              label: "🥷 潜行伏击",
+              tip: "凭【鱼鳔】静默悬停锁定一名食草动物（放弃本回合捕食），下回合对其捕食造成 3 点伤害、自身 +2 血。",
+              color: "purple",
+              needsTarget: true,
+              validTargets: herbPids,
+              enabled: canAmbush
+            }] : []),
+            {
+              type: "compete",
+              label: "种间竞争",
+              tip: "向另一位食肉动物发起【种间竞争】掷骰对决。",
+              color: "danger",
+              needsTarget: true,
+              validTargets: (aliveRival && !this.runState.devOnShore && this.runState.devStage !== 4) ? [aliveRival.pid] : [],
+              enabled: Boolean(!usedComp && aliveRival && !this.runState.devOnShore && this.runState.devStage !== 4)
+            },
+            {
+              type: "self_clean",
+              label: "自我清洁",
+              tip: "发动后下一回合免疫寄生虫的【捕食】。",
+              color: "default",
+              needsTarget: false,
+              enabled: Boolean(!usedClean && para && para.alive && !this.runState.devOnShore)
+            },
+            {
+              type: "end_turn",
+              label: "结束本回合",
+              tip: "结束当前回合操作。",
+              color: "dark",
+              needsTarget: false,
+              enabled: true
+            }
+          ];
 
-          const act = await this._waitPrompt({
-            type: "action",
-            title: `第 ${roundNum} 回合 · 你的回合（剩余主动操作 ${actionsLeft}/3）`,
-            desc: `当前血量 ${fmtHp(me.hp)}。请选择操作：`,
-            options: actOpts
+          const res = await this._waitPrompt({
+            pid: me.pid,
+            kind: "action",
+            title: `第 ${roundNum} 回合 · 你的回合（${me.name}）`,
+            actionsLeft,
+            options
           });
+          this.game.myPrompt = null;
           if (!this.active) return;
 
-          if (act.choice === "end_turn") break;
+          const actType = res && typeof res === "object" ? (res.actionType || res.type) : res;
+          const targetId = res && typeof res === "object" && res.targetId != null ? Number(res.targetId) : null;
+          if (actType === "end_turn" || !actType) break;
 
-          if (act.choice === "clean") {
+          if (actType === "self_clean") {
             usedClean = true;
             actionsLeft -= 1;
             me.selfCleanImmuneRound = roundNum + 1;
@@ -923,8 +973,8 @@
             continue;
           }
 
-          if (act.choice === "ambush") {
-            const target = this.game.players[act.targetId];
+          if (actType === "stealth_ambush") {
+            const target = this.game.players[targetId];
             if (target && target.alive) {
               usedAmbush = true;
               usedPred = true;
@@ -932,13 +982,15 @@
               this.runState.devLastAmbushRound = roundNum;
               this.runState.devAmbushArmed = { targetId: target.pid, activeRound: roundNum + 1 };
               this._addLog(`🥷 你凭【鱼鳔】静默悬停锁定了 ${target.name}，下回合对其发动【捕食】将触发【潜行伏击】！`, "info");
+              this._emitAction(me.pid, target.pid, "buff", "shield", "潜行锁定");
               this._pushState(false);
+              await this._sleep(450);
             }
             continue;
           }
 
-          if (act.choice === "predate") {
-            const target = this.game.players[act.targetId];
+          if (actType === "animal_prey") {
+            const target = this.game.players[targetId];
             if (target && target.alive) {
               usedPred = true;
               actionsLeft -= 1;
@@ -966,10 +1018,10 @@
               }
               if (target.hp <= 0) this._devKillPlayer(target);
               this._pushState(false);
+              await this._sleep(450);
 
-              // 检查泥岸通关条件！
               if (this.runState.devOnShore && this.runState.devShoreHunts >= 2 && me.hp >= 5) {
-                await this._sleep(500);
+                await this._sleep(400);
                 if (!this.active) return;
                 await this._finishDevonianVictory();
                 return;
@@ -978,15 +1030,16 @@
             continue;
           }
 
-          if (act.choice === "compete") {
-            const target = this.game.players[act.targetId];
+          if (actType === "compete") {
+            const target = this.game.players[targetId];
             if (target && target.alive) {
               usedComp = true;
               actionsLeft -= 1;
               if (this.runState.devStage === 1 && this.runState.devBranch === "ocean" && target.pid === 1) {
-                // 特殊规则：玩家对邓氏鱼发动种间竞争 → 直接转为邓氏鱼不可防御的捕食！
+                // 玩家主动对邓氏鱼发动种间竞争 → 直接转为邓氏鱼不可防御的捕食，且激怒邓氏鱼在下回合发动潜行伏击！
                 this._addLog(devonian.copy.dunkleosteusCompeteTrap, "danger");
-                await this._devDunkleosteusHuntPlayer(true);
+                this.runState.devDunkAmbushReadyRound = roundNum + 1;
+                await this._devDunkleosteusHuntPlayer(true, false);
                 if (!this.active || this._devCheckPlayerDead("dunkleosteusDeath")) return;
               } else {
                 const rMe = 1 + Math.floor(Math.random() * 6);
@@ -1039,7 +1092,7 @@
       // 6. 回合末饥饿结算（连续 2 回合未成功捕食 -1 血）
       for (const p of this.game.players) {
         if (!p.alive || !isAnimal(p)) continue;
-        if (this.runState.devOnShore && p.pid === 1) continue; // 搁浅海纳鱼已单独结算
+        if (this.runState.devOnShore && p.pid === 1) continue;
         if (!p.fedThisRound) {
           p.roundsSinceFed = (p.roundsSinceFed || 0) + 1;
           if (p.roundsSinceFed >= 2) {
@@ -1068,26 +1121,29 @@
         return;
       }
 
-      // 泥岸再次检查通关
       if (this.runState.devOnShore && this.runState.devShoreHunts >= 2 && me.hp >= 5) {
         await this._finishDevonianVictory();
         return;
       }
 
       // 7. 各阶段关键抉择触发判定
-      // 阶段一 → 触发第 1 次选择（生境迁徙）
+      // 阶段一 → 延长至最多第 6 回合：在邓氏鱼持续【捕食】与【潜行伏击】压迫下，血量 ≤ 2.5（第 3 回合起）或到达第 6 回合末触发第 1 次选择
       if (this.runState.devStage === 1 && this.runState.devBranch === "ocean") {
-        if (me.hp <= 2 || roundNum >= 4) {
+        if ((roundNum >= 3 && me.hp <= 2.5) || roundNum >= 6) {
           await this._devRunChoice1(roundNum);
           return;
         }
       }
 
-      // 阶段二 → 玩家回血达标（≥ 5 血且至少休整 2 回合）或到 R9 末 → 触发第 2 次选择（肾脏革新）
+      // 阶段二 → 进入淡水河口后，至少休整 2 回合且血量 ≥ 5 触发第 2 次选择；满 5 回合仍未达标则判定未完成阶段目标失败
       if (this.runState.devStage === 2 && !this.runState.devHasKidney) {
         this.runState.devEstuaryRounds += 1;
-        if ((this.runState.devEstuaryRounds >= 2 && me.hp >= 5) || roundNum >= 9) {
+        if (this.runState.devEstuaryRounds >= 2 && me.hp >= 5) {
           await this._devRunChoice2(roundNum);
+          return;
+        }
+        if (this.runState.devEstuaryRounds >= 5 && me.hp < 5) {
+          this._devFail("stageGoalFailed", "stageGoalFailed");
           return;
         }
       }
@@ -1095,12 +1151,12 @@
       // 阶段三有肺后，稳过 2–3 回合 → 进入阶段四
       if (this.runState.devStage === 3 && this.runState.devHasLung) {
         this.runState.devStage3DoneRounds += 1;
-        if (this.runState.devStage3DoneRounds >= 3 || roundNum >= 14) {
+        if (this.runState.devStage3DoneRounds >= 3) {
           this.runState.devStage = 4;
         }
       }
 
-      // 阶段四 → 食草动物仅剩 ≤ 1 只（或进入阶段四满 2 回合）→ 触发第 4 次选择（寻找食物来源）
+      // 阶段四 → 食草动物仅剩 ≤ 1 只（或进入阶段四满 2 回合）→ 触发第 4 次选择
       if (this.runState.devStage === 4 && this.runState.devStage4Entered && !this.runState.devFoodChoice) {
         this.runState.devStage4Rounds += 1;
         if (remainingHerbs.length <= 1 || this.runState.devStage4Rounds >= 2) {
@@ -1109,7 +1165,6 @@
         }
       }
 
-      // 回合上限判定
       if (roundNum >= devonian.maxRounds) {
         this._devFail("timeout", "timeout");
         return;
@@ -1125,7 +1180,7 @@
     storeUrl: "",
     branch: null,
     bgmTrack: "silurian",
-    bodyClasses: ["sc-campaign-ordovician"],
+    bodyClasses: ["sc-campaign-devonian"],
     transientBodyClasses: ["sc-dev-deep", "sc-dev-anoxia", "sc-dev-estuary", "sc-dev-landing"],
     parasiteHighHpLock: false,
     competitiveRelease: true,
@@ -1151,20 +1206,21 @@
     },
     initialGameConfig: {
       currentEraBuffs: [],
-      currentEvent: "晚泥盆世鱼类时代",
-      currentEventDesc: "动态抉择已开启；在晚泥盆世海域中站稳脚跟"
+      currentEvent: "泥盆纪大逃杀",
+      currentEventDesc: "剧烈动荡的时代；在泥盆纪海域中站稳脚跟"
     },
 
     createRunState: () => ({
       devStage: 1,
       devBranch: "ocean",
       devDunkRevealed: false,
+      devDunkAmbushReadyRound: -1,
+      devDunkLastAmbushRound: -99,
       devWrongBranchRounds: 0,
       devEstuaryRounds: 0,
       devHasKidney: false,
       devDeepHorrorShown: false,
       devHasLung: false,
-      devStage3EnteredRound: 0,
       devStage3DoneRounds: 0,
       devStage4Entered: false,
       devStage4Rounds: 0,
@@ -1195,10 +1251,10 @@
     },
 
     onBeginMatch: (engine) => {
-      engine._addLog("=== 晚泥盆世 · 3.82 亿年前 · 鱼类时代 ===", "round");
-      engine._addLog("你以早期肉鳍鱼真掌鳍鱼身份启程，本关将出现多次主动抉择，每次都会动态规划下一阶段目标。", "info");
-      engine._addLog("岸边早期海岸蕨类血量固定为 100；卡面进化特征已简化为图标，悬停即可查看详情。", "info");
-      engine._emitBanner("era", "晚泥盆世 · 鱼类时代", "动态阶段抉择已开启", "阶段一目标：在晚泥盆世海洋中站稳脚跟");
+      engine._addLog("=== 泥盆纪大逃杀 · 3.82 亿年前 · 剧烈动荡的时代 ===", "round");
+      engine._addLog("你以早期肉鳍鱼真掌鳍鱼身份启程，本关沿用 K 策略每 4 回合可【繁殖】一次的限制。", "info");
+      engine._addLog("岸边早期海岸蕨类血量固定为 100；请先在泥盆纪海域中站稳脚跟。", "info");
+      engine._emitBanner("era", "泥盆纪大逃杀", "剧烈动荡的时代", "阶段一目标：在泥盆纪海洋中站稳脚跟");
       engine._pushState(true);
       engine._runDevonianRound(1);
     },
@@ -1226,7 +1282,7 @@
       if (rs.devBranch === "shallows") {
         return `目标：在近海浅滩中稳住脚跟（R${r}）`;
       }
-      return `阶段一目标：在晚泥盆世海洋中站稳脚跟（R${r}）`;
+      return `阶段一目标：在泥盆纪海洋中站稳脚跟（R${r}）`;
     },
 
     getBarTraitState: (engine) => {
@@ -1242,7 +1298,6 @@
     },
 
     decorateCard: (engine, p, card) => {
-      // 陆地植物（血量 100）保持满格美观显示，不因默认上限 6 溢出
       if (isPlant(p) && !p.isInfiniteHp && p.hp > 6 && card._parts) {
         if (card._parts.hpNumber) card._parts.hpNumber.textContent = `${fmtHp(p.hp)}`;
         if (card._parts.hpBar) card._parts.hpBar.style.width = `${Math.min(100, Math.max(0, p.hp))}%`;
@@ -1276,7 +1331,7 @@
 
       return {
         scene: "dev_fossil",
-        logSummary: `📜 演化日志已记录：第 ${ch.attempts} 次晚泥盆世试错 · 已解锁死法彩蛋 ${ch.notes.length} 项`,
+        logSummary: `📜 演化日志已记录：第 ${ch.attempts} 次泥盆纪试错 · 已解锁死法彩蛋 ${ch.notes.length} 项`,
         restartLabel: "快速重开（跳过开场）",
         customRetryHtml,
         bindCustomEvents: (eng) => {
@@ -1305,7 +1360,7 @@
         allChoices: [],
         collected: [],
         totalChoices: 0,
-        notesTitle: "晚泥盆世分支与死法图鉴",
+        notesTitle: "泥盆纪分支与死法图鉴",
         notes: [
           { title: "古生代原味水煮鱼", unlocked: ch.notes.includes("ventEgg"), text: "逃向海底热泉，亲身验证了常温鱼类不适合泡火山温泉。" },
           { title: "黑页岩里的无声墓碑", unlocked: ch.notes.includes("deepAnoxia"), text: "潜入蔚蓝深海，最终在海洋富营养化缺氧事件中耗尽生机。" },

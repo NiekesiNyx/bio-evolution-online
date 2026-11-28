@@ -2592,3 +2592,21 @@ body.sc-dev-estuary #view-game {
 body.sc-dev-landing #view-game {
   filter: sepia(0.12) brightness(1.04) saturate(1.06);
 }
+
+/* 泥盆纪大逃杀专属对战背景（按阶段动态切换，彻底替换奥陶纪背景） */
+.sc-campaign-devonian .island-relief {
+  background: #0d2629 url("scene-dev-ocean.webp?v=1") center 50% / cover;
+}
+.sc-campaign-devonian.sc-dev-estuary .island-relief {
+  background: #1a261c url("scene-dev-estuary.webp?v=1") center 50% / cover;
+}
+.sc-campaign-devonian.sc-dev-deep .island-relief,
+.sc-campaign-devonian.sc-dev-anoxia .island-relief {
+  background: #0e1715 url("scene-dev-anoxia.webp?v=1") center 50% / cover;
+}
+.sc-campaign-devonian.sc-dev-landing .island-relief {
+  background: #232217 url("scene-dev-landing.webp?v=1") center 50% / cover;
+}
+.sc-campaign-devonian #eco-table::before {
+  background: radial-gradient(circle at 50% 42%, rgba(16, 42, 44, 0.22), rgba(7, 15, 16, 0.68));
+}
