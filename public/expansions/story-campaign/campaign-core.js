@@ -144,6 +144,10 @@
       return Boolean(this.level && this.level.id === "silurian_3");
     },
 
+    isDevonian() {
+      return Boolean(this.level && this.level.id === "devonian_4");
+    },
+
     startChapter(chapterId, skipIntro = false) {
       const chapter = getChapter(chapterId);
       if (!chapter || typeof chapter.start !== "function") return false;
@@ -715,6 +719,7 @@
 
     _beginMatch() {
       this._hideCinema();
+      this._warmPortraits();
       const chapter = this.getActiveChapter();
       if (chapter && typeof chapter.onBeginMatch === "function") {
         chapter.onBeginMatch(this);
@@ -1391,10 +1396,21 @@
       } else if (hintEl) {
         hintEl.remove();
       }
-      const opening = document.getElementById("btn-start-cambrian-story");
-      const warmOpening = () => warmArt(art.birth);
-      opening?.addEventListener("pointerenter", warmOpening, { once: true });
-      opening?.addEventListener("focus", warmOpening, { once: true });
+      CHAPTERS.forEach(chapter => {
+        const hasAccess = !chapter.dlcId || (global.Platform ? global.Platform.hasDlc(chapter.dlcId) : true);
+        if (!hasAccess) return;
+        const btn = document.getElementById(`btn-start-${chapter.id}-story`);
+        if (!btn) return;
+        const warmChapter = () => {
+          const birthUrl = chapter.level?.art?.birth;
+          if (birthUrl) warmArt(birthUrl);
+          if (chapter.bgmTrack && typeof global.Sound?.preloadBgm === "function") {
+            global.Sound.preloadBgm(chapter.bgmTrack);
+          }
+        };
+        btn.addEventListener("pointerenter", warmChapter, { once: true });
+        btn.addEventListener("focus", warmChapter, { once: true });
+      });
     },
 
     _showDlcLockedModal(chapter) {

@@ -79,6 +79,14 @@
       url: "/assets/audio/" + encodeURIComponent("The Journey Begins.mp3") + "?v=1",
       loop: true
     },
+    devonian: {
+      key: "devonian",
+      title: "Devian Tides",
+      scene: "泥盆纪剧情战役",
+      fastUrl: "/assets/audio/" + encodeURIComponent("Devian Tides.m4a") + "?v=1",
+      url: "/assets/audio/" + encodeURIComponent("Devian Tides.mp3") + "?v=1",
+      loop: true
+    },
     echoes: {
       key: "echoes",
       title: "Echoes of Life",
@@ -101,7 +109,7 @@
     }
     return (_canPlayM4aCached && meta.fastUrl) ? meta.fastUrl : meta.url;
   }
-  const BGM_ORDER = ["river", "natural", "predatory", "echoes", "cambrian", "ordovician", "silurian"];
+  const BGM_ORDER = ["river", "natural", "predatory", "echoes", "cambrian", "ordovician", "silurian", "devonian"];
   const DEFAULT_CROSSFADE_SEC = 1.6;
 
   // 24 项技能完整目录（供程序路由与前端试听室使用）
@@ -739,6 +747,14 @@
               this._rampStreamDeck(target, 1.0, inFade);
               this._scheduleNextTrackPreload(trackKey);
               this._notify();
+            } else {
+              // 竞态兜底：若切歌期间上一首异步 play() 才完成，立即静音并暂停，防止串音盖过当前章节音乐
+              target.fadeLevel = 0;
+              this._applyStreamDeckVolume(target, true);
+              try {
+                target.audio.pause();
+                target.audio.currentTime = 0;
+              } catch (e) {}
             }
           }).catch(() => {
             if (this._transitionSeq === seq) {
@@ -1128,9 +1144,14 @@
      * 3) 对局进行中：存活 ≤ 4 或食物链崩溃 → Predatory Pulse（循环），否则 → Natural Selection（循环）
      */
     resolveTrackForState(snap, viewName = "lobby") {
-      if (snap?.code === "CAMPAIGN") {
+      const inStoryCampaign = snap?.code === "CAMPAIGN"
+        || (global.StoryCampaign && typeof global.StoryCampaign.isActive === "function" && global.StoryCampaign.isActive());
+      if (inStoryCampaign) {
         if (global.StoryCampaign && typeof global.StoryCampaign.getActiveBgmTrack === "function") {
           return global.StoryCampaign.getActiveBgmTrack();
+        }
+        if (global.StoryCampaign && typeof global.StoryCampaign.isDevonian === "function" && global.StoryCampaign.isDevonian()) {
+          return "devonian";
         }
         if (global.StoryCampaign && typeof global.StoryCampaign.isSilurian === "function" && global.StoryCampaign.isSilurian()) {
           return "silurian";

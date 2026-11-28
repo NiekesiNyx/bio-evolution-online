@@ -21,6 +21,7 @@
     safeSound,
     FIN_ICON,
     LUNG_ICON,
+    warmArt,
     buildSceneHtml
   } = Shared;
 
@@ -182,6 +183,9 @@
     const cp = engine.checkpoints && engine.checkpoints[key];
     if (!cp) return;
     engine._clearTimers();
+    if (global.Sound && global.Sound.currentTrackKey !== "devonian") {
+      global.Sound.setBgmTrack("devonian", { fromGesture: true });
+    }
     clearDevFxOverlays();
     // 严格清除比目标检查点更靠后的所有检查点，杜绝跨级跳选
     pruneLaterCheckpoints(engine, key);
@@ -295,6 +299,61 @@
       el.remove();
     },
 
+    // 单页剧情 + 🔬 科普卡片弹窗（用于围心腔科普、汉根贝格事件等）
+    _showDevScienceModal(cfg) {
+      return new Promise(resolve => {
+        safeSound("click");
+        this._showCinemaHtml(`
+          <div class="sc-cinema-stage">
+            ${buildSceneHtml(cfg.scene || "dev_estuary")}
+            <div class="sc-cinema-body">
+              <div class="text-[11px] tracking-[0.14em] uppercase text-amber-300">${escapeHtml(cfg.kicker || "")}</div>
+              <h2 class="text-lg sm:text-xl text-[#fff5dd] font-serif-title mt-1">${escapeHtml(cfg.title || "")}</h2>
+              <p class="mt-2 text-xs sm:text-sm text-[#e6f0ed] leading-relaxed whitespace-pre-line">${escapeHtml(cfg.body || "")}</p>
+              ${cfg.scienceBody ? `
+                <div class="mt-3 p-2.5 rounded-xl bg-emerald-950/50 border border-emerald-400/35">
+                  <div class="text-xs text-emerald-300">🔬 ${escapeHtml(cfg.scienceTitle || "生物学背景")}</div>
+                  <p class="text-xs text-[#d6ebe2] mt-1 leading-relaxed">${escapeHtml(cfg.scienceBody)}</p>
+                </div>
+              ` : ""}
+            </div>
+            <div class="sc-cinema-footer flex items-center justify-end">
+              <button type="button" id="sc-dev-sci-ok" class="sc-lobby-btn-primary px-5 py-2 rounded-xl text-sm">${escapeHtml(cfg.btnText || "继续")}</button>
+            </div>
+          </div>
+        `);
+        const okBtn = document.getElementById("sc-dev-sci-ok");
+        if (okBtn) {
+          okBtn.onclick = () => {
+            safeSound("click");
+            this._hideCinema();
+            resolve();
+          };
+        } else {
+          resolve();
+        }
+      });
+    },
+
+    // 海纳鱼尝试捕食陆生动物失败清晰动画
+    async _playDevHyneriaFailFx(preyName) {
+      if (typeof document === "undefined" || !document.body || !document.createElement) return;
+      safeSound("event");
+      clearDevFxOverlays();
+      const el = document.createElement("div");
+      el.className = "sc-dev-fx-overlay sc-dev-dunk-raid";
+      el.innerHTML = `
+        <div class="sc-dev-fx-banner">
+          <div class="text-[11px] tracking-[0.16em] uppercase text-amber-300">捕食失败 · 浅泥搁浅</div>
+          <div class="text-lg sm:text-xl mt-1 text-[#fff4d4] font-serif-title">海纳鱼扑向 ${escapeHtml(preyName)}，却被浅泥死死拦住！</div>
+          <div class="text-xs text-rose-200 mt-1.5">它沉重的身躯无法爬上泥岸——海纳鱼已经彻底失去了所有食物来源！</div>
+        </div>
+      `;
+      document.body.appendChild(el);
+      await this._sleep(1900);
+      el.remove();
+    },
+
     _devKillPlayer(target) {
       if (!target || !target.alive) return;
       target.alive = false;
@@ -359,6 +418,7 @@
         this._pushState(false);
         await this._sleep(750);
       } else {
+        const isR1Dunk = this.game.roundNum === 1;
         const reaction = await this._waitPrompt({
           pid: me.pid,
           kind: "modal",
@@ -366,7 +426,7 @@
           title: `真掌鳍鱼 遭到 邓氏鱼 捕食！`,
           desc: `当前血量：${fmtHp(me.hp)}（基础伤害 1）\n请选择你的被动响应：`,
           options: [
-            { label: "🛡️ 防御 (25%免伤/50%-1/25%-2)", value: "defend", primary: true },
+            { label: isR1Dunk ? "🛡️ 防御 (50%-1 / 50%-2)" : "🛡️ 防御 (25%免伤/50%-1/25%-2)", value: "defend", primary: true },
             { label: "💥 绝地反击 (自身-2,对方血量不变)", value: "counter", danger: true },
             { label: "不操作 (承受基础伤害)", value: "none" }
           ]
@@ -376,11 +436,11 @@
 
         if (reaction === "defend") {
           const r = Math.random();
-          if (r < 0.25) {
+          if (!isR1Dunk && r < 0.25) {
             this._emitAction(me.pid, dunk.pid, "defense", "shield", "防御大成功！", "defense");
             this._addLog(`🛡️ 你触发防御大成功！免受伤害且邓氏鱼本回合捕食失败！`, "heal");
           } else {
-            const dmg = r < 0.75 ? 1 : 2;
+            const dmg = isR1Dunk ? (r < 0.5 ? 1 : 2) : (r < 0.75 ? 1 : 2);
             applyHpDelta(me, -dmg);
             applyHpDelta(dunk, 1);
             this._markFed(dunk);
@@ -539,7 +599,7 @@
       this.game.currentEventDesc = "你凭【原始肺】免疫缺氧，水下其他鱼类每回合受到缺氧消耗；淘汰河口棘鱼！";
       this._addLog("🫁 你演化出【原始肺】，视野重归清明！水下其他生物每回合将受到缺氧波及。", "heal");
       this._pushState(false);
-      await this._showNarrativeModal(devonian.copy.lungSuccess);
+      await this._showDevScienceModal(devonian.copy.lungSuccess);
       if (!this.active) return;
       this._runDevonianRound(roundNum + 1);
     },
@@ -590,7 +650,7 @@
       this._pushState(false);
 
       // 无论选对选错，先弹出“汉根贝格事件”独立科普弹窗，明确交代这是此前未预料到的灾变
-      await this._showNarrativeModal(devonian.copy.hangenbergUnexpectedModal);
+      await this._showDevScienceModal(devonian.copy.hangenbergUnexpectedModal);
       if (!this.active) return;
 
       if (choice !== "limbs") {
@@ -672,41 +732,69 @@
       await this._playDevLandingEpicFx();
       if (!this.active) return;
 
+      // 跳出通关文案时播放获胜音效
+      safeSound("win");
+
       const v = devonian.copy.victory;
-      this._showCinemaHtml(`
-        <div class="sc-cinema-stage sc-cinema-settlement">
-          ${buildSceneHtml("dev_landing")}
-          <div class="sc-cinema-body">
-            <div class="text-[11px] tracking-[0.14em] uppercase text-amber-300">${escapeHtml(v.kicker)}</div>
-            <h2 class="text-lg sm:text-xl text-[#fffbeb] font-serif-title mt-1">${escapeHtml(v.title)}</h2>
-            <p class="mt-2 text-xs sm:text-sm text-[#e6f1ee] leading-relaxed whitespace-pre-line">${escapeHtml(v.body)}</p>
-            <div class="mt-2.5 p-2.5 rounded-xl bg-amber-950/45 border border-amber-400/35 space-y-1">
-              <div class="text-xs text-amber-300">${escapeHtml(v.cleanupTitle)}</div>
-              <div class="text-xs text-rose-200">${escapeHtml(v.cleanupRemoved)}</div>
-              <div class="text-xs text-emerald-200">${escapeHtml(v.cleanupAdded)}</div>
-              <div class="text-[11px] text-[#f3e6c8] leading-relaxed">${escapeHtml(v.cleanupNote)}</div>
+      const renderWinPage = (pageIdx) => {
+        if (pageIdx === 0) {
+          this._showCinemaHtml(`
+            <div class="sc-cinema-stage sc-cinema-settlement">
+              ${buildSceneHtml("dev_landing")}
+              <div class="sc-cinema-body">
+                <div class="text-[11px] tracking-[0.14em] uppercase text-amber-300">${escapeHtml(v.kicker)}</div>
+                <h2 class="text-lg sm:text-xl text-[#fffbeb] font-serif-title mt-1">${escapeHtml(v.title)}</h2>
+                <p class="mt-2 text-xs sm:text-sm text-[#e6f1ee] leading-relaxed whitespace-pre-line">${escapeHtml(v.body)}</p>
+                <div class="mt-2.5 p-2.5 rounded-xl bg-emerald-950/50 border border-emerald-400/35">
+                  <div class="text-xs text-emerald-300">🔬 ${escapeHtml(v.scienceTitle)}</div>
+                  <p class="text-xs text-[#d6ebe2] mt-1 leading-relaxed">${escapeHtml(v.scienceBody)}</p>
+                </div>
+              </div>
+              <div class="sc-cinema-footer flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-[11px] text-slate-400">第 1 / 2 页</span>
+                <button type="button" id="sc-dev-win-next" class="sc-lobby-btn-primary px-5 py-2 rounded-xl text-sm">下一页：特征大清洗 →</button>
+              </div>
             </div>
-            <div class="mt-2.5 p-2.5 rounded-xl bg-emerald-950/50 border border-emerald-400/35">
-              <div class="text-xs text-emerald-300">${escapeHtml(v.scienceTitle)}</div>
-              <p class="text-xs text-[#d6ebe2] mt-1 leading-relaxed">${escapeHtml(v.scienceBody)}</p>
+          `);
+          const nextBtn = document.getElementById("sc-dev-win-next");
+          if (nextBtn) {
+            nextBtn.onclick = () => {
+              safeSound("click");
+              renderWinPage(1);
+            };
+          }
+        } else {
+          this._showCinemaHtml(`
+            <div class="sc-cinema-stage sc-cinema-settlement">
+              ${buildSceneHtml("dev_landing")}
+              <div class="sc-cinema-body">
+                <div class="text-[11px] tracking-[0.14em] uppercase text-amber-300">${escapeHtml(v.kicker)} · 特征结算</div>
+                <h2 class="text-lg sm:text-xl text-[#fffbeb] font-serif-title mt-1">${escapeHtml(v.cleanupTitle)}</h2>
+                <div class="mt-3 p-3 rounded-xl bg-amber-950/45 border border-amber-400/35 space-y-1.5">
+                  <div class="text-xs sm:text-sm text-rose-200">${escapeHtml(v.cleanupRemoved)}</div>
+                  <div class="text-xs sm:text-sm text-emerald-200">${escapeHtml(v.cleanupAdded)}</div>
+                  <div class="text-xs text-[#f3e6c8] leading-relaxed pt-1">${escapeHtml(v.cleanupNote)}</div>
+                </div>
+                <p class="mt-3 text-xs sm:text-sm text-amber-200/95 leading-relaxed">${escapeHtml(v.epilogue)}</p>
+              </div>
+              <div class="sc-cinema-footer flex items-center justify-between gap-2 flex-wrap">
+                <button type="button" id="sc-dev-win-prev" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-100 text-xs transition">← 上一页</button>
+                <div class="flex items-center gap-2">
+                  <button type="button" id="sc-dev-win-replay" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-100 text-xs transition">重温泥盆纪大逃杀</button>
+                  <button type="button" id="sc-dev-win-exit" class="sc-lobby-btn-primary px-5 py-2 rounded-xl text-sm">保存特征并返回大厅</button>
+                </div>
+              </div>
             </div>
-            <p class="mt-2.5 text-xs text-amber-200/90 leading-relaxed">${escapeHtml(v.epilogue)}</p>
-          </div>
-          <div class="sc-cinema-footer flex items-center justify-end gap-2 flex-wrap">
-            <button type="button" id="sc-dev-win-replay" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-100 text-xs transition">重温泥盆纪大逃杀</button>
-            <button type="button" id="sc-dev-win-exit" class="sc-lobby-btn-primary px-5 py-2 rounded-xl text-sm">保存特征并返回大厅</button>
-          </div>
-        </div>
-      `);
-      document.getElementById("sc-dev-win-replay").onclick = () => {
-        safeSound("click");
-        this._hideCinema();
-        this.startChapter(CHAPTER_ID, false);
+          `);
+          const prevBtn = document.getElementById("sc-dev-win-prev");
+          if (prevBtn) prevBtn.onclick = () => { safeSound("click"); renderWinPage(0); };
+          const repBtn = document.getElementById("sc-dev-win-replay");
+          if (repBtn) repBtn.onclick = () => { safeSound("click"); this._hideCinema(); this.startChapter(CHAPTER_ID, false); };
+          const exitBtn = document.getElementById("sc-dev-win-exit");
+          if (exitBtn) exitBtn.onclick = () => { safeSound("click"); this.exit(); };
+        }
       };
-      document.getElementById("sc-dev-win-exit").onclick = () => {
-        safeSound("click");
-        this.exit();
-      };
+      renderWinPage(0);
     },
 
     async _runDevonianRound(roundNum) {
@@ -841,10 +929,10 @@
 
       // 阶段三有【原始肺】后：屏幕已恢复正常亮度，水下其他动物每回合受 -0.5 缺氧波及
       if (this.runState.devStage === 3 && this.runState.devHasLung) {
-        this._addLog("🌫️ 河口水体持续缺氧：你凭【原始肺】呼吸空气毫发无伤，河口棘鱼等水下生物承受 -0.5 血缺氧消耗。", "info");
+        this._addLog("🌫️ 河口水体持续缺氧：你凭【原始肺】呼吸空气毫发无伤，不适应低氧的河口棘鱼等水下生物承受 -1 血缺氧消耗。", "info");
         for (const p of this.game.players) {
           if (p.alive && isAnimal(p) && !p.isSelf) {
-            applyHpDelta(p, -0.5);
+            applyHpDelta(p, -1);
             if (p.hp <= 0) this._devKillPlayer(p);
           }
         }
@@ -905,17 +993,24 @@
       if (rival && rival.alive) {
         this.game.activePid = rival.pid;
         if (this.runState.devOnShore) {
-          // 登陆后：海纳鱼尝试捕食岸边陆生动物，惨遭失败！
+          // 登陆后：先等待片刻让玩家看清局面，再展现海纳鱼捕食陆生动物失败的完整动画！
           const shorePrey = this.game.players[3].alive ? this.game.players[3] : (this.game.players[4].alive ? this.game.players[4] : null);
           if (shorePrey) {
+            if (!this.runState.devHyneriaFailShown) {
+              await this._sleep(1300);
+              if (!this.active) return;
+            }
             this._emitPredation(rival.pid, shorePrey.pid, "捕食失败！", "attack");
             this._addLog(`🐊 海纳鱼试图冲上泥岸捕食 ${shorePrey.name}，却因沉重身躯搁浅在浅泥里，捕食失败！它已经彻底没有食物来源了！`, "danger");
             this._pushState(false);
-            await this._sleep(650);
             if (!this.runState.devHyneriaFailShown) {
               this.runState.devHyneriaFailShown = true;
+              await this._playDevHyneriaFailFx(shorePrey.name);
+              if (!this.active) return;
               await this._showNarrativeModal(devonian.copy.hyneriaFailHuntModal);
               if (!this.active) return;
+            } else {
+              await this._sleep(900);
             }
           }
         } else if (this.runState.devStage === 1 && this.runState.devBranch === "ocean") {
@@ -938,7 +1033,7 @@
           const herbs = this.game.players.filter(p => p.alive && isHerbivore(p)).sort((a, b) => a.hp - b.hp);
           if (herbs.length) {
             const prey = herbs[0];
-            const dmg = 1.5;
+            const dmg = 1;
             applyHpDelta(prey, -dmg);
             applyHpDelta(rival, 1);
             this._markFed(rival);
@@ -966,39 +1061,27 @@
       // 4. 第 2 顺位：玩家行动回合
       this.game.activePid = me.pid;
       const canRepro = (roundNum - (this.runState.devLastReproRound || -99)) >= 4;
-      const canMigrate = (roundNum - (this.runState.devLastMigrateRound || -99)) >= 2 && !this.runState.devOnShore;
       let skipActions = false;
 
-      if (canRepro || canMigrate) {
-        const openOpts = [];
-        if (canRepro) {
-          openOpts.push({
-            value: "reproduce",
-            label: "繁殖 (+2血/下回合 · 冷却4回合)",
-            color: "emerald",
-            tip: "K策略掠食者每 4 回合才能繁殖一次；放弃本回合主动操作，下回合初血量 +2。"
-          });
-        }
-        if (canMigrate) {
-          openOpts.push({
-            value: "migrate",
-            label: "迁徙 (防寄生 · 冷却2回合)",
-            color: "default",
-            tip: "未来 3 回合不能被寄生虫新锁定；若已被寄生则下回合免寄生捕食且 +3 血（直接结束本回合）。"
-          });
-        }
-        openOpts.push({
-          value: "skip",
-          label: "进入主动操作",
-          color: "default",
-          tip: "跳过开局选项，进入本回合主动操作（捕食 / 潜行伏击 / 种间竞争 / 自我清洁）。"
-        });
-
+      if (canRepro) {
         const openVal = await this._waitPrompt({
           pid: me.pid,
           kind: "opening",
           title: `第 ${roundNum} 回合 · ${me.name}（K策略开局抉择）`,
-          options: openOpts
+          options: [
+            {
+              value: "reproduce",
+              label: "繁殖 (+2血/下回合 · 冷却4回合)",
+              color: "emerald",
+              tip: "K策略掠食者每 4 回合才能繁殖一次；放弃本回合主动操作，下回合初血量 +2。"
+            },
+            {
+              value: "skip",
+              label: "进入主动操作",
+              color: "default",
+              tip: "跳过开局选项，进入本回合主动操作（捕食 / 潜行伏击 / 种间竞争 / 自我清洁）。"
+            }
+          ]
         });
         this.game.myPrompt = null;
         if (!this.active) return;
@@ -1009,19 +1092,6 @@
           this.runState.devPendingRepro[me.pid] = roundNum + 1;
           this._addLog("🐣 你选择了繁殖（K策略冷却 4 回合），下回合开始时血量 +2。", "heal");
           this._emitAction(me.pid, me.pid, "heal", "cross", "繁殖 (下回合+2)", "reproduce");
-          this._pushState(false);
-          await this._sleep(550);
-        } else if (openVal === "migrate") {
-          skipActions = true;
-          this.runState.devLastMigrateRound = roundNum;
-          me.migrateImmuneUntilRound = roundNum + 3;
-          const isHosted = para && para.alive && para.finalHostId === me.pid;
-          if (isHosted) {
-            this.runState.devPendingMigrateHeal[me.pid] = roundNum + 1;
-            this._addLog("🏃 你执行了迁徙摆脱寄生！下回合免受寄生捕食且血量 +3。", "heal");
-          } else {
-            this._addLog(`🏃 你执行了迁徙，至第 ${roundNum + 3} 回合前不会被寄生虫新锁定。`, "heal");
-          }
           this._pushState(false);
           await this._sleep(550);
         }
@@ -1050,9 +1120,9 @@
           const options = [
             {
               type: "animal_prey",
-              label: ambushReady ? `捕食 (伏击${armedName}就绪)` : (this.runState.devOnShore ? "捕食 (岸边无脊椎 +1伤)" : "捕食"),
+              label: ambushReady ? `捕食 (伏击${armedName}就绪)` : "捕食",
               tip: this.runState.devOnShore
-                ? "在湿润泥岸扑杀陆生节肢动物：固定造成 2 点伤害，自身血量 +1！"
+                ? "在湿润泥岸捕食陆生节肢动物（成功则目标 -1 血、自身 +1 血）。"
                 : "指定一只存活食草动物发动捕食（成功则目标 -1 血、自身 +1 血）。",
               color: "emerald",
               needsTarget: true,
@@ -1150,13 +1220,13 @@
                 this._emitPredation(me.pid, target.pid, "潜行伏击 -3/+2", "attack");
                 this._addLog(`🥷 潜行伏击命中 ${target.name}（目标 -3 → ${fmtHp(target.hp)}，你 +2 → ${fmtHp(me.hp)}）！`, "heal");
               } else if (this.runState.devOnShore) {
-                applyHpDelta(target, -2);
+                applyHpDelta(target, -1);
                 applyHpDelta(me, 1);
                 this._markFed(me);
                 if (!this.runState.devShoreSpeciesHunted) this.runState.devShoreSpeciesHunted = new Set();
                 this.runState.devShoreSpeciesHunted.add(target.species);
-                this._emitPredation(me.pid, target.pid, "陆缘捕食 -2/+1", "attack");
-                this._addLog(`🐾 你在湿润泥岸成功捕食了 ${target.name}（目标 -2 → ${fmtHp(target.hp)}，你 +1 → ${fmtHp(me.hp)}）！已向 ${this.runState.devShoreSpeciesHunted.size}/2 种陆生无脊椎动物证明统治力。`, "heal");
+                this._emitPredation(me.pid, target.pid, "陆缘捕食 -1/+1", "attack");
+                this._addLog(`🐾 你在湿润泥岸成功捕食了 ${target.name}（目标 -1 → ${fmtHp(target.hp)}，你 +1 → ${fmtHp(me.hp)}）！已向 ${this.runState.devShoreSpeciesHunted.size}/2 种陆生节肢动物证明统治力。`, "heal");
               } else {
                 applyHpDelta(target, -1);
                 applyHpDelta(me, 1);
@@ -1189,10 +1259,8 @@
                 await this._devDunkleosteusHuntPlayer(true, false);
                 if (!this.active || this._devCheckPlayerDead("dunkleosteusDeath")) return;
               } else {
-                // 对搁浅在泥潭的海纳鱼或缺氧虚弱的河口棘鱼，玩家享有明显优势骰
-                const advantaged = (this.runState.devOnShore && target.pid === 1) || (this.runState.devStage === 3 && this.runState.devHasLung && target.pid === 1);
-                const rMe = advantaged ? (4 + Math.floor(Math.random() * 3)) : (1 + Math.floor(Math.random() * 6));
-                const rOp = advantaged ? (1 + Math.floor(Math.random() * 3)) : (1 + Math.floor(Math.random() * 6));
+                const rMe = 1 + Math.floor(Math.random() * 6);
+                const rOp = 1 + Math.floor(Math.random() * 6);
                 if (!me.competedWith.includes(target.pid)) me.competedWith.push(target.pid);
                 if (!target.competedWith.includes(me.pid)) target.competedWith.push(me.pid);
                 this._emitCompetition(me.pid, target.pid, `种间竞争 ${rMe}:${rOp}`, rMe, rOp);
@@ -1337,12 +1405,12 @@
     dlcId: null,
     storeUrl: "",
     branch: null,
-    bgmTrack: "silurian",
+    bgmTrack: "devonian",
     bodyClasses: ["sc-campaign-devonian"],
     transientBodyClasses: ["sc-dev-deep", "sc-dev-anoxia", "sc-dev-estuary", "sc-dev-landing"],
     parasiteHighHpLock: false,
     competitiveRelease: true,
-    isExtinctBoss: (p) => p && (p.species === "邓氏鱼" || p.species === "海纳鱼"),
+    isExtinctBoss: () => false,
     level: devonian,
     portraits: global.DEVONIAN_PORTRAITS || {},
     sceneArt: {
@@ -1403,6 +1471,8 @@
       engine.checkpoints = {};
       clearDevFxOverlays();
       setDevBodyTone("");
+      warmArt(devArt.ocean);
+      warmArt(devArt.dunkleosteus);
       if (skipIntro) {
         engine._beginMatch();
       } else {
@@ -1411,6 +1481,14 @@
     },
 
     onBeginMatch: (engine) => {
+      if (global.Sound && global.Sound.currentTrackKey !== "devonian") {
+        global.Sound.setBgmTrack("devonian", { fromGesture: true });
+      }
+      warmArt(devArt.dunkleosteus);
+      warmArt(devArt.estuary);
+      warmArt(devArt.anoxia);
+      warmArt(devArt.landing);
+      warmArt(devArt.fossil);
       engine._addLog("=== 泥盆纪大逃杀 · 3.82 亿年前 · 剧烈动荡的时代 ===", "round");
       engine._addLog("你以早期肉鳍鱼真掌鳍鱼身份启程，本关沿用 K 策略每 4 回合可繁殖一次的限制。", "info");
       engine._emitBanner("era", "泥盆纪大逃杀", "剧烈动荡的时代", "阶段一目标：在泥盆纪海洋中站稳脚跟");
@@ -1459,6 +1537,19 @@
     },
 
     decorateCard: (engine, p, card) => {
+      if (!p.alive && !p.isSelf && card._parts) {
+        if (engine.runState.devBranch === "deep" && p.pid === 1) {
+          if (card._parts.hpNumber) card._parts.hpNumber.textContent = "不在此海域";
+          if (card._parts.fossilSlot) {
+            card._parts.fossilSlot.innerHTML = `<span class="fossil-stamp" aria-hidden="true">不在此海域</span>`;
+          }
+        } else {
+          if (card._parts.hpNumber) card._parts.hpNumber.textContent = "已淘汰";
+          if (card._parts.fossilSlot) {
+            card._parts.fossilSlot.innerHTML = `<span class="fossil-stamp" aria-hidden="true">R${p.deathRound || engine.game.roundNum} 淘汰</span>`;
+          }
+        }
+      }
       if (isPlant(p) && !p.isInfiniteHp && p.hp > 6 && card._parts) {
         if (card._parts.hpNumber) card._parts.hpNumber.textContent = `${fmtHp(p.hp)}`;
         if (card._parts.hpBar) card._parts.hpBar.style.width = `${Math.min(100, Math.max(0, p.hp))}%`;
@@ -1522,24 +1613,49 @@
 
     readArchive: (ledger) => {
       const ch = getChapterLedger(ledger, CHAPTER_ID);
+      const wrongChoiceDefs = [
+        { id: "migration_deep", key: "1A", label: "蔚蓝深海", deathTitle: devonian.copy.deathReasons.deepAnoxia.title },
+        { id: "migration_shallows", key: "1B", label: "近海浅滩", deathTitle: devonian.copy.deathReasons.shallowsCollapse.title },
+        { id: "migration_vent", key: "1D", label: "海底热泉", deathTitle: devonian.copy.deathReasons.ventEgg.title },
+        { id: "osmoreg_respiration", key: "2A", label: "呼吸系统革新", deathTitle: devonian.copy.deathReasons.wrongOsmoregRespiration.title },
+        { id: "osmoreg_locomotion", key: "2B", label: "运动系统革新", deathTitle: devonian.copy.deathReasons.wrongOsmoregLocomotion.title },
+        { id: "osmoreg_circulation", key: "2C", label: "循环系统革新", deathTitle: devonian.copy.deathReasons.wrongOsmoregCirculation.title },
+        { id: "o2_rbc", key: "3A", label: "红细胞数量大幅扩增", deathTitle: devonian.copy.deathReasons.wrongO2Rbc.title },
+        { id: "o2_hemoglobin", key: "3B", label: "血红蛋白高亲和力变异", deathTitle: devonian.copy.deathReasons.wrongO2Hemoglobin.title },
+        { id: "o2_heart_gill", key: "3D", label: "强化心脏与鳃部高频泵水", deathTitle: devonian.copy.deathReasons.wrongO2HeartGill.title },
+        { id: "food_estivation", key: "4A", label: "降低代谢并钻泥结茧休眠", deathTitle: devonian.copy.deathReasons.wrongFoodEstivation.title },
+        { id: "food_tail_speed", key: "4B", label: "强化尾鳍与流线型躯干", deathTitle: devonian.copy.deathReasons.wrongFoodTail.title },
+        { id: "food_benthic_crusher", key: "4C", label: "强化厚重齿板与底栖滤食", deathTitle: devonian.copy.deathReasons.wrongFoodBenthic.title }
+      ];
+      const allChoices = wrongChoiceDefs.map(item => ({
+        ...item,
+        unlocked: (ch.choices || []).includes(item.id)
+      }));
+      const collected = allChoices.filter(c => c.unlocked);
+      const allDevonianClearTraits = [
+        "原始脊椎", "初生颌", "颌齿", "髓鞘", "成对鼻孔", "颈关节雏形",
+        "三对半规管", "高效肾脏", "原始肺", "承重四肢", "登陆"
+      ];
       return {
         attempts: ch.attempts,
         cleared: ch.cleared,
-        allChoices: [],
-        collected: [],
-        totalChoices: 0,
+        allChoices,
+        collected,
+        totalChoices: allChoices.length,
+        choiceTitle: "泥盆纪大逃杀 · 错误选项图鉴",
+        choiceCountLabel: "已解锁错误选项",
         notesTitle: "泥盆纪分支与死法图鉴",
         notes: [
           { title: "古生代原味水煮鱼", unlocked: ch.notes.includes("ventEgg"), text: "逃向海底热泉，亲身验证了常温鱼类不适合泡火山温泉。" },
           { title: "黑页岩里的无声墓碑", unlocked: ch.notes.includes("deepAnoxia"), text: "潜入蔚蓝深海，最终在海洋富营养化缺氧事件中耗尽生机。" },
-          { title: "邓氏鱼的回马枪", unlocked: ch.notes.includes("shallowsCollapse"), text: "退守近海浅滩，在礁盘崩盘后被场外杀出的邓氏鱼终结。" },
-          { title: "渗透压休克（运动/循环/呼吸误选）", unlocked: ["wrongOsmoregLocomotion", "wrongOsmoregCirculation", "wrongOsmoregRespiration"].some(k => ch.notes.includes(k)), text: "初入淡水未优先解决体液渗透压危机，在低渗水肿中迅速出局。" },
+          { title: "回马枪", unlocked: ch.notes.includes("shallowsCollapse"), text: "退守近海浅滩，在礁盘崩盘后被偶尔巡逻路过的邓氏鱼终结。" },
+          { title: "水肿患者", unlocked: ["wrongOsmoregLocomotion", "wrongOsmoregCirculation", "wrongOsmoregRespiration"].some(k => ch.notes.includes(k)), text: "初入淡水未优先解决体液渗透压危机，在低渗水肿中迅速出局。" },
           { title: "无氧黑水的窒息陷阱", unlocked: ["wrongO2Hemoglobin", "wrongO2Rbc", "wrongO2HeartGill"].some(k => ch.notes.includes(k)), text: "在溶解氧归零的水体中试图仅靠血液或鳃泵水硬扛，最终窒息。" },
-          { title: "海平面骤降 · 搁浅河床", unlocked: ["wrongFoodTail", "wrongFoodBenthic"].some(k => ch.notes.includes(k)), text: "未能突破水域边界，在汉根贝格退水灾变中搁浅干涸。" },
-          { title: "转职肺鱼 · 夏眠四亿年", unlocked: ch.notes.includes("wrongFoodEstivation"), text: "钻泥结茧成功熬过干涸，却因睡得太香彻底告别陆地主线。" }
+          { title: "在水里溺死的鱼", unlocked: ["wrongFoodTail", "wrongFoodBenthic"].some(k => ch.notes.includes(k)), text: "未能突破水域边界，在汉根贝格退水灾变中搁浅干涸。" },
+          { title: "睡美鱼", unlocked: ch.notes.includes("wrongFoodEstivation"), text: "钻泥结茧成功熬过干涸，却因睡得太香彻底告别陆地主线。" }
         ],
-        traitHint: "通关后获得【登陆】，并一次性清空所有水生专属特征。",
-        traits: ch.cleared ? (ledger.unlocked_traits || []).filter(tr => ["efficient_kidney", "primitive_lung", "weight_bearing_limbs", "landing"].includes(tr)) : []
+        traitHint: "通关后获得【登陆】，保留全部陆生通用特征并一次性清空所有水生专属特征。",
+        traits: ch.cleared ? allDevonianClearTraits : []
       };
     }
   });

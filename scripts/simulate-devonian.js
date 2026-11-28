@@ -173,6 +173,7 @@ function playOne(strategy) {
       _refreshLobbyChapters() {},
       _hideCinema() {},
       _showNarrativeModal: () => Promise.resolve(),
+      _showDevScienceModal: () => Promise.resolve(),
       _showFailureScreen(reason, retryMode) {
         if (ended) return;
         ended = true;
