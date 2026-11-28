@@ -1067,6 +1067,34 @@
             this._addLog(`🦈 ${rival.name} 捕食了 ${prey.name}（${prey.name} -1 → ${fmtHp(prey.hp)}，${rival.name} +1 → ${fmtHp(rival.hp)}）`, "info");
             if (prey.hp <= 0) this._devKillPlayer(prey);
           }
+          // 阶段二/三河口棘鱼具备正常食肉竞争意识：血量充裕时会主动与玩家发起标准种间竞争，避免玩家完全无脑挂机
+          if (rival.alive && me.alive && rival.species === "河口棘鱼"
+            && (this.runState.devStage === 2 || this.runState.devStage === 3)
+            && rival.hp >= 4.0 && roundNum % 3 === 0) {
+            const rOp = 1 + Math.floor(Math.random() * 6);
+            const rMe = 1 + Math.floor(Math.random() * 6);
+            if (!rival.competedWith.includes(me.pid)) rival.competedWith.push(me.pid);
+            if (!me.competedWith.includes(rival.pid)) me.competedWith.push(rival.pid);
+            this._emitCompetition(rival.pid, me.pid, `种间竞争 ${rOp}:${rMe}`, rOp, rMe);
+            if (rOp === rMe) {
+              applyHpDelta(rival, -1);
+              applyHpDelta(me, -1);
+              this._addLog(`🎲 ${rival.name} 主动向你发起种间竞争并打平（${rOp} vs ${rMe}）：双方各 -1 血（你 → ${fmtHp(me.hp)}）`, "warn");
+            } else if (rOp > rMe) {
+              applyHpDelta(rival, -0.5);
+              applyHpDelta(me, -1.5);
+              this._addLog(`🎲 ${rival.name} 主动向你发起种间竞争并胜出（${rOp} vs ${rMe}）：你 -1.5 → ${fmtHp(me.hp)}，${rival.name} -0.5 → ${fmtHp(rival.hp)}`, "danger");
+              this._shakeBoard();
+            } else {
+              applyHpDelta(rival, -1.5);
+              applyHpDelta(me, -0.5);
+              this._addLog(`🎲 ${rival.name} 主动向你发起种间竞争却落败（${rOp} vs ${rMe}）：你 -0.5 → ${fmtHp(me.hp)}，${rival.name} -1.5 → ${fmtHp(rival.hp)}`, "heal");
+            }
+            if (rival.hp <= 0) this._devKillPlayer(rival);
+            if (me.hp <= 0) this._devKillPlayer(me);
+            this._pushState(false);
+            if (!this.active || this._devCheckPlayerDead()) return;
+          }
         }
         this._pushState(false);
         await this._sleep(AI_CARNIVORE_MS || 650);
