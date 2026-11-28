@@ -1172,7 +1172,9 @@
 
     _getSilurianRetryButtonsHtml(failureKey = null) {
       const cps = this.silurianCheckpoints || {};
-      const order = ["sil_r4", "sil_r7", "sil_r10"].filter(id => Boolean(cps[id]));
+      const curRound = this.game ? (this.game.roundNum || 1) : 1;
+      const cpRoundMap = { sil_r4: 4, sil_r7: 7, sil_r10: 10 };
+      const order = ["sil_r4", "sil_r7", "sil_r10"].filter(id => Boolean(cps[id]) && cpRoundMap[id] <= curRound);
       if (!order.length) return "";
 
       // 根据失败原因智能推荐最合适的回溯检查点，同时保留其余已抵达节点供自由回溯
@@ -1192,12 +1194,12 @@
         sil_r7: "回到第 7 回合重选演化",
         sil_r10: "回到第 10 回合终极演化"
       };
-      const secondary = order.filter(id => id !== recommended);
-      const secondaryHtml = secondary.map(id =>
-        `<button type="button" data-sil-cp="${id}" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-100 text-xs font-semibold transition">${shortLabels[id]}</button>`
-      ).join("");
-      const primaryHtml = `<button type="button" data-sil-cp="${recommended}" class="sc-lobby-btn-primary px-4 py-2 rounded-xl text-xs sm:text-sm font-bold">${shortLabels[recommended]}（推荐）</button>`;
-      return `${secondaryHtml}${primaryHtml}`;
+      return order.map(id => {
+        if (id === recommended) {
+          return `<button type="button" data-sil-cp="${id}" class="sc-lobby-btn-primary px-4 py-2 rounded-xl text-xs sm:text-sm font-bold">${shortLabels[id]}（推荐）</button>`;
+        }
+        return `<button type="button" data-sil-cp="${id}" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-100 text-xs font-semibold transition">${shortLabels[id]}</button>`;
+      }).join("");
     },
 
     async _resumeSilurianCheckpoint(cpId) {
@@ -1216,11 +1218,15 @@
       this._addLog(`⏪ 已回溯至中盘检查点：${cp.label}，可重新规划演化路线！`, "round");
       this._pushState(true);
 
+      // 回溯到较早节点时，清除所有更靠后的检查点
       if (cpId === "sil_r4") {
+        delete this.silurianCheckpoints.sil_r7;
+        delete this.silurianCheckpoints.sil_r10;
         await this._runSilurianMilestoneR4();
         if (!this.active) return;
         this._runSilurianRound(5);
       } else if (cpId === "sil_r7") {
+        delete this.silurianCheckpoints.sil_r10;
         await this._runSilurianMilestoneR7();
         if (!this.active) return;
         this._runSilurianRound(8);

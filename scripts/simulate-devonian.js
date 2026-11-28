@@ -264,6 +264,22 @@ function playOne(strategy) {
             return Promise.resolve({ actionType: "stealth_ambush", targetId: hasAmbush.validTargets[0] });
           }
 
+          if (run.runState.devOnShore) {
+            const hunted = run.runState.devShoreSpeciesHunted || new Set();
+            if (hasPred && hasPred.validTargets.length) {
+              const unhunted = hasPred.validTargets.find(pid => !hunted.has(run.game.players[pid].species));
+              const pickPid = unhunted != null ? unhunted : hasPred.validTargets[0];
+              return Promise.resolve({ actionType: "animal_prey", targetId: pickPid });
+            }
+            if (hasCompete && hasCompete.validTargets.length && me.hp >= 2.5) {
+              return Promise.resolve({ actionType: "compete", targetId: hasCompete.validTargets[0] });
+            }
+          }
+
+          if (run.runState.devStage === 3 && run.runState.devHasLung && hasCompete && hasCompete.validTargets.length && me.hp >= 3.0) {
+            return Promise.resolve({ actionType: "compete", targetId: hasCompete.validTargets[0] });
+          }
+
           if (hasPred && hasPred.validTargets.length) {
             const sorted = [...hasPred.validTargets].sort((a, b) => run.game.players[b].hp - run.game.players[a].hp);
             return Promise.resolve({ actionType: "animal_prey", targetId: sorted[0] });
