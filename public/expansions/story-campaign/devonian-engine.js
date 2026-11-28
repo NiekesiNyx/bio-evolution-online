@@ -125,7 +125,7 @@
 
   function clearDevFxOverlays() {
     if (typeof document === "undefined" || !document.querySelectorAll) return;
-    document.querySelectorAll(".sc-dev-fx-overlay").forEach(el => el.remove());
+    document.querySelectorAll(".sc-dev-fx-overlay, .sc-oil-fx-layer.sc-dev-oil-fx").forEach(el => el.remove());
   }
 
   function showChoiceModal(engine, cfg, sceneKey) {
@@ -230,74 +230,147 @@
       el.remove();
     },
 
-    // 全屏动画 2：凯尔瓦塞海洋富营养化缺氧黑潮暗涌
+    // 全屏油画动画 1B：邓氏鱼首次霸主压境
+    async _playDevDunkRevealFx() {
+      if (typeof document === "undefined" || !document.body || !document.createElement) return;
+      safeSound("event");
+      this._shakeBoard();
+      clearDevFxOverlays();
+      const imgUrl = devArt.dunkleosteus || "/expansions/story-campaign/scene-dev-dunkleosteus.webp?v=1";
+      const fx = document.createElement("div");
+      fx.className = "sc-oil-fx-layer sc-dev-oil-fx sc-dev-oil-dunk";
+      fx.setAttribute("aria-hidden", "true");
+      fx.innerHTML = `
+        <div class="sc-oil-fx-backdrop"></div>
+        <div class="sc-oil-fx-frame">
+          <img class="sc-oil-fx-img sc-oil-fx-zoom-impact" src="${imgUrl}" alt="" decoding="async">
+          <div class="sc-oil-fx-glint sc-oil-fx-glint-crimson"></div>
+          <div class="sc-oil-fx-vignette"></div>
+        </div>
+        <div class="sc-oil-fx-plaque">
+          <div class="sc-oil-fx-kicker">APEX PREDATOR · INTRAGUILD PREDATION</div>
+          <div class="sc-oil-fx-title">邓氏鱼压境 · 海洋霸主现身</div>
+          <div class="sc-oil-fx-sub">体长六米的泥盆纪重甲巨兽从暗流中猛然压下</div>
+        </div>
+      `;
+      (document.getElementById("landscape-shell") || document.body).appendChild(fx);
+      await this._sleep(2200);
+      fx.remove();
+    },
+
+    // 全屏油画动画 2：凯尔瓦塞海洋富营养化缺氧黑潮
     async _playDevAnoxiaWaveFx() {
       if (typeof document === "undefined" || !document.body || !document.createElement) return;
       safeSound("event");
+      this._shakeBoard();
       clearDevFxOverlays();
-      const el = document.createElement("div");
-      el.className = "sc-dev-fx-overlay sc-dev-anoxia-wave";
-      el.innerHTML = `
-        <div class="sc-dev-anoxia-surge"></div>
-        <div class="sc-dev-fx-banner">
-          <div class="text-[11px] tracking-[0.16em] uppercase text-emerald-300">泥盆纪大灭绝 · 第一幕</div>
-          <div class="text-lg sm:text-xl mt-1 text-[#f7ecd2] font-serif-title">凯尔瓦塞缺氧黑潮正在席卷水域</div>
-          <div class="text-xs text-slate-300 mt-1.5">溶解氧急速抽干，海洋与河口同步滑向窒息边缘</div>
+      const imgUrl = devArt.kellwasserFx || devArt.anoxia;
+      const fx = document.createElement("div");
+      fx.className = "sc-oil-fx-layer sc-dev-oil-fx sc-dev-oil-anoxia";
+      fx.setAttribute("aria-hidden", "true");
+      fx.innerHTML = `
+        <div class="sc-oil-fx-backdrop"></div>
+        <div class="sc-oil-fx-frame">
+          <img class="sc-oil-fx-img sc-oil-fx-zoom-glide" src="${imgUrl}" alt="" decoding="async">
+          <div class="sc-oil-fx-glint sc-oil-fx-glint-anoxia"></div>
+          <div class="sc-oil-fx-vignette"></div>
+        </div>
+        <div class="sc-oil-fx-plaque">
+          <div class="sc-oil-fx-kicker">DEVONIAN MASS EXTINCTION · ACT I</div>
+          <div class="sc-oil-fx-title">凯尔瓦塞缺氧黑潮</div>
+          <div class="sc-oil-fx-sub">藻华腐烂抽干溶解氧 · 海洋与河口同步滑向窒息边缘</div>
         </div>
       `;
-      document.body.appendChild(el);
-      await this._sleep(2100);
-      el.remove();
+      (document.getElementById("landscape-shell") || document.body).appendChild(fx);
+      await this._sleep(2500);
+      fx.remove();
     },
 
-    // 全屏动画 3：汉根贝格事件慢速蓝色地质进度条 + 冰川海退震荡
+    // 全屏油画动画 2B：破水而出 · 第一口大气空气（原始肺觉醒）
+    async _playDevFirstBreathFx() {
+      if (typeof document === "undefined" || !document.body || !document.createElement) return;
+      safeSound("heal");
+      clearDevFxOverlays();
+      const imgUrl = devArt.firstBreathFx || devArt.estuary;
+      const fx = document.createElement("div");
+      fx.className = "sc-oil-fx-layer sc-dev-oil-fx sc-dev-oil-breath";
+      fx.setAttribute("aria-hidden", "true");
+      fx.innerHTML = `
+        <div class="sc-oil-fx-backdrop"></div>
+        <div class="sc-oil-fx-frame">
+          <img class="sc-oil-fx-img sc-oil-fx-zoom-glide" src="${imgUrl}" alt="" decoding="async">
+          <div class="sc-oil-fx-glint sc-oil-fx-glint-aqua"></div>
+          <div class="sc-oil-fx-vignette"></div>
+        </div>
+        <div class="sc-oil-fx-plaque">
+          <div class="sc-oil-fx-kicker">EVOLUTIONARY BREAKTHROUGH · PRIMITIVE LUNGS</div>
+          <div class="sc-oil-fx-title">破水而出 · 第一口大气空气</div>
+          <div class="sc-oil-fx-sub">鱼鳔血管化特化为原始肺 · 从此不再受水体缺氧束缚</div>
+        </div>
+      `;
+      (document.getElementById("landscape-shell") || document.body).appendChild(fx);
+      await this._sleep(2350);
+      fx.remove();
+    },
+
+    // 全屏油画动画 3：汉根贝格事件（全球冰川海退油画过场）
     async _playDevHangenbergSlowFx() {
       if (typeof document === "undefined" || !document.body || !document.createElement) return;
       safeSound("event");
+      this._shakeBoard();
       clearDevFxOverlays();
-      const el = document.createElement("div");
-      el.className = "sc-dev-fx-overlay sc-dev-hangenberg-fx";
-      el.innerHTML = `
-        <div class="sc-dev-fx-banner">
-          <div class="text-[11px] tracking-[0.16em] uppercase text-sky-300">地质事件判定中 · 泥盆纪末终极灾变</div>
-          <div class="text-lg sm:text-xl mt-1 text-[#e0f2fe] font-serif-title">汉根贝格事件 · 全球海平面骤降</div>
-          <div class="text-xs text-sky-200/85 mt-1">突发冰川锁住海量海水，淡水河口正以肉眼可见的速度剧烈退水……</div>
-          <div class="sc-dev-geo-progress-wrap">
-            <div class="sc-dev-geo-progress-bar"></div>
-          </div>
+      const imgUrl = devArt.hangenbergFx || devArt.anoxia;
+      const fx = document.createElement("div");
+      fx.className = "sc-oil-fx-layer sc-dev-oil-fx sc-dev-oil-hangenberg";
+      fx.setAttribute("aria-hidden", "true");
+      fx.innerHTML = `
+        <div class="sc-oil-fx-backdrop"></div>
+        <div class="sc-oil-fx-frame">
+          <img class="sc-oil-fx-img sc-oil-fx-zoom-impact" src="${imgUrl}" alt="" decoding="async">
+          <div class="sc-oil-fx-glint sc-oil-fx-glint-ice"></div>
+          <div class="sc-oil-fx-vignette"></div>
+        </div>
+        <div class="sc-oil-fx-plaque">
+          <div class="sc-oil-fx-kicker">END-DEVONIAN CATACLYSM · 359 Ma</div>
+          <div class="sc-oil-fx-title">汉根贝格事件 · 全球海平面骤降</div>
+          <div class="sc-oil-fx-sub">南半球冰川锁住海量海水 · 淡水河口剧烈退水干涸</div>
         </div>
       `;
-      document.body.appendChild(el);
-      await this._sleep(3800);
-      el.remove();
+      (document.getElementById("landscape-shell") || document.body).appendChild(fx);
+      await this._sleep(3000);
+      fx.remove();
     },
 
-    // 全屏动画 4：终局震撼登陆演出（金色破晓 + 水生特征化光消散 + 铸就【登陆】）
+    // 全屏油画动画 4：终局震撼登陆演出（脊椎动物傲视群雄 + 特征大清洗 + 铸就【登陆】）
     async _playDevLandingEpicFx() {
       if (typeof document === "undefined" || !document.body || !document.createElement) return;
       safeSound("win");
       clearDevFxOverlays();
-      const el = document.createElement("div");
-      el.className = "sc-dev-fx-overlay sc-dev-landing-cinema";
-      el.innerHTML = `
-        <div class="sc-dev-landing-rays"></div>
-        <div class="sc-dev-landing-stage">
-          <div class="text-[11px] tracking-[0.18em] uppercase text-amber-300">历史性跨越 · 3.59 亿年前</div>
-          <div class="text-xl sm:text-2xl mt-1.5 text-[#fff6da] font-serif-title">告别四亿年海洋，脊椎动物迈出第一步</div>
-          <p class="text-xs sm:text-sm text-[#e7efe8] mt-2 leading-relaxed">所有专属于水生时代的旧特征正在化光退场，崭新的陆地纪元就此铸就——</p>
-          <div class="sc-dev-purge-row">
+      const imgUrl = devArt.landingFx || devArt.landing;
+      const fx = document.createElement("div");
+      fx.className = "sc-oil-fx-layer sc-dev-oil-fx sc-dev-oil-landing";
+      fx.setAttribute("aria-hidden", "true");
+      fx.innerHTML = `
+        <div class="sc-oil-fx-backdrop"></div>
+        <div class="sc-oil-fx-frame">
+          <img class="sc-oil-fx-img sc-oil-fx-zoom-glide" src="${imgUrl}" alt="" decoding="async">
+          <div class="sc-oil-fx-glint sc-oil-fx-glint-dawn"></div>
+          <div class="sc-oil-fx-vignette"></div>
+        </div>
+        <div class="sc-oil-fx-plaque sc-dev-oil-landing-plaque">
+          <div class="sc-oil-fx-kicker">HISTORIC CROSSING · 359 Ma</div>
+          <div class="sc-oil-fx-title">告别四亿年海洋，脊椎动物迈出第一步</div>
+          <div class="sc-dev-oil-landing-badges">
             <span class="sc-dev-purge-pill">【侧线】 退场</span>
             <span class="sc-dev-purge-pill">【灵活偶鳍】 退场</span>
             <span class="sc-dev-purge-pill">【鱼鳔】 退场</span>
-          </div>
-          <div>
-            <span class="sc-dev-landing-badge">${LANDING_ICON}<span>全新里程碑进化特征：【登陆】</span></span>
+            <span class="sc-dev-landing-badge">${LANDING_ICON}<span>【原始脊椎】→【脊椎】 · 解锁【登陆】</span></span>
           </div>
         </div>
       `;
-      document.body.appendChild(el);
-      await this._sleep(3200);
-      el.remove();
+      (document.getElementById("landscape-shell") || document.body).appendChild(fx);
+      await this._sleep(3500);
+      fx.remove();
     },
 
     // 单页剧情 + 🔬 科普卡片弹窗（用于围心腔科普、汉根贝格事件等）
@@ -471,6 +544,8 @@
         this.runState.devDunkRevealed = true;
         dunk.talent = devonian.roster[1].revealedTalent;
         this._pushState(false);
+        await this._playDevDunkRevealFx();
+        if (!this.active) return;
         await this._showNarrativeModal(devonian.copy.dunkleosteusReveal);
       }
     },
@@ -600,6 +675,8 @@
       this.game.currentEventDesc = "你凭【原始肺】免疫缺氧，水下其他鱼类每回合受到缺氧消耗；淘汰河口棘鱼！";
       this._addLog("🫁 你演化出【原始肺】，视野重归清明！水下其他生物每回合将受到缺氧波及。", "heal");
       this._pushState(false);
+      await this._playDevFirstBreathFx();
+      if (!this.active) return;
       await this._showDevScienceModal(devonian.copy.lungSuccess);
       if (!this.active) return;
       this._runDevonianRound(roundNum + 1);
@@ -1534,6 +1611,10 @@
       warmArt(devArt.anoxia);
       warmArt(devArt.landing);
       warmArt(devArt.fossil);
+      warmArt(devArt.kellwasserFx);
+      warmArt(devArt.firstBreathFx);
+      warmArt(devArt.hangenbergFx);
+      warmArt(devArt.landingFx);
       engine._addLog("=== 泥盆纪大逃杀 · 3.82 亿年前 · 剧烈动荡的时代 ===", "round");
       engine._addLog("你以早期肉鳍鱼真掌鳍鱼身份启程，本关沿用 K 策略每 4 回合可繁殖一次的限制。", "info");
       engine._emitBanner("era", "泥盆纪大逃杀", "剧烈动荡的时代", "阶段一目标：在泥盆纪海洋中站稳脚跟");

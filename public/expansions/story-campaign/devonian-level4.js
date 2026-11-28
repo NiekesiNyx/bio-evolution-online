@@ -53,7 +53,11 @@
       estuary: artUrl("scene-dev-estuary.webp"),
       anoxia: artUrl("scene-dev-anoxia.webp"),
       landing: artUrl("scene-dev-landing.webp"),
-      fossil: artUrl("scene-dev-fossil.webp")
+      fossil: artUrl("scene-dev-fossil.webp"),
+      landingFx: artUrl("fx-dev-landing-plate.webp"),
+      hangenbergFx: artUrl("fx-dev-hangenberg-plate.webp"),
+      kellwasserFx: artUrl("fx-dev-kellwasser-plate.webp"),
+      firstBreathFx: artUrl("fx-dev-first-breath-plate.webp")
     },
 
     // 阶段一（泥盆纪海洋）9 角色初始配置（0寄生虫 → 1,2食肉 → 3,4,5食草 → 6,7,8植物）

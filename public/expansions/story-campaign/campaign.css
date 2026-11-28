@@ -2786,3 +2786,39 @@ body.sc-dev-landing #view-game {
   from { opacity: 0; transform: scale(0.72) translateY(10px); }
   to { opacity: 1; transform: scale(1) translateY(0); }
 }
+
+
+/* 泥盆纪博物馆油画全屏过场动画主题光效与登陆徽章排布 */
+.sc-oil-fx-layer.sc-dev-oil-anoxia,
+.sc-oil-fx-layer.sc-dev-oil-breath {
+  animation-duration: 2.5s;
+}
+.sc-oil-fx-layer.sc-dev-oil-hangenberg {
+  animation-duration: 3.0s;
+}
+.sc-oil-fx-layer.sc-dev-oil-landing {
+  animation-duration: 3.5s;
+}
+.sc-oil-fx-glint-crimson {
+  background: linear-gradient(112deg, transparent 18%, rgba(239, 68, 68, 0.24) 44%, rgba(251, 191, 36, 0.22) 52%, transparent 78%);
+}
+.sc-oil-fx-glint-anoxia {
+  background: linear-gradient(112deg, transparent 18%, rgba(16, 185, 129, 0.22) 45%, rgba(15, 23, 42, 0.35) 56%, transparent 80%);
+}
+.sc-oil-fx-glint-ice {
+  background: linear-gradient(112deg, transparent 16%, rgba(125, 211, 252, 0.32) 46%, rgba(224, 242, 254, 0.36) 53%, transparent 80%);
+}
+.sc-oil-fx-glint-dawn {
+  background: linear-gradient(112deg, transparent 16%, rgba(251, 191, 36, 0.32) 46%, rgba(254, 243, 199, 0.38) 54%, transparent 82%);
+}
+.sc-dev-oil-landing-plaque {
+  max-width: min(92vw, 720px);
+}
+.sc-dev-oil-landing-badges {
+  margin-top: 0.55rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.4rem;
+}
