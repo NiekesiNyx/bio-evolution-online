@@ -53,11 +53,21 @@
       <ellipse cx="18" cy="12" rx="3.8" ry="4.8" fill="#7dd3fc" fill-opacity="0.45" stroke="#0284c7" stroke-width="1"/>
     </svg>`;
 
-  const SKULL_ICON = `
+  // 单下颞颥孔（合弓纲）：眼眶后方仅有一个下颞颥孔
+  const SYNAPSID_SKULL_ICON = `
     <svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true">
-      <path d="M7 14c1-6 6-9 13-9 6 0 10 3 10 8 0 3-3 4-7 4H10c-2 0-3-1-3-3z" fill="#e7d7b8" stroke="#92400e" stroke-width="1.3"/>
-      <circle cx="14" cy="10" r="2.2" fill="#1c1917"/>
-      <rect x="20" y="9" width="4.5" height="3.2" rx="1" fill="#1c1917"/>
+      <path d="M5 15c1-4 4-8 10-9.5 4.5-1 10-1 14 1.5 2 1.3 2.8 4 2.5 7-.3 2.2-2.2 3-5.5 3H9.5c-2.8 0-4.8-.6-4.5-2z" fill="#e7d7b8" stroke="#92400e" stroke-width="1.2" stroke-linejoin="round"/>
+      <circle cx="14.2" cy="10.2" r="2.6" fill="#1c1917" stroke="#78350f" stroke-width="0.7"/>
+      <ellipse cx="24.2" cy="12.6" rx="3.4" ry="2.2" fill="#1c1917" stroke="#f59e0b" stroke-width="1.05"/>
+    </svg>`;
+
+  // 双颞颥孔（蜥形纲）：眼眶后方具上下两个独立颞颥孔（中间由骨质颞弓分隔）
+  const DIAPSID_SKULL_ICON = `
+    <svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true">
+      <path d="M5 15c1-4 4-8 10-9.5 4.5-1 10-1 14 1.5 2 1.3 2.8 4 2.5 7-.3 2.2-2.2 3-5.5 3H9.5c-2.8 0-4.8-.6-4.5-2z" fill="#e7d7b8" stroke="#92400e" stroke-width="1.2" stroke-linejoin="round"/>
+      <circle cx="14.2" cy="10.4" r="2.5" fill="#1c1917" stroke="#78350f" stroke-width="0.7"/>
+      <ellipse cx="23.8" cy="7.9" rx="3.0" ry="1.45" fill="#1c1917" stroke="#34d399" stroke-width="0.95"/>
+      <ellipse cx="24.4" cy="13.2" rx="3.2" ry="1.8" fill="#1c1917" stroke="#34d399" stroke-width="0.95"/>
     </svg>`;
 
   const CP_ORDER = ["cp_choice1", "cp_choice2", "cp_choice3", "cp_choice4"];
@@ -398,7 +408,7 @@
         <div class="sc-oil-fx-plaque">
           <div class="sc-oil-fx-kicker">生殖革命 摆脱最后的水边枷锁</div>
           <div class="sc-oil-fx-title">【羊膜卵】诞生，基部羊膜动物崛起</div>
-          <div class="sc-oil-fx-sub">解除陆地繁殖锁定，激活爬行类专属被动技孵化</div>
+          <div class="sc-oil-fx-sub">解除陆地繁殖锁定，激活专属被动技孵化</div>
         </div>
       `;
       (document.getElementById("landscape-shell") || document.body).appendChild(fx);
@@ -743,12 +753,15 @@
         me.traits.push({
           id: "amniotic_egg",
           name: "羊膜卵",
-          desc: "内置羊膜、尿囊、绒毛膜与透气保护壳的封闭陆生卵，彻底摆脱对水源的繁殖依赖，并激活爬行类专属被动技孵化（濒死血量 ≤ 2 时回复 +3 血，全场一次）。"
+          desc: "内置羊膜、尿囊、绒毛膜与透气保护壳的封闭陆生卵，彻底摆脱对水源的繁殖依赖，并激活专属被动技孵化（濒死血量 ≤ 2 时回复 +3 血，全场一次）。"
         });
         setCarbBodyTone("sc-carb-amniote");
         await this._playCarbAmnioteFx();
         if (!this.active) return;
+        this.game.currentEvent = "最终目标：旱地繁殖 + 击败大型离片椎类";
+        this.game.currentEventDesc = "完成 2 次旱地繁殖，证明羊膜卵能真正摆脱生殖对水环境的依赖；并击败大型离片椎类";
         this._addLog("🥚 生殖革命完成！你晋升为基部羊膜动物，获得【羊膜卵】，属性转为喜干，解除陆地繁殖锁定并激活孵化！", "heal");
+        this._addLog("🎯 最终胜利目标：完成 2 次旱地繁殖，证明羊膜卵能真正摆脱生殖对水环境的依赖；并击败大型离片椎类！", "heal");
         this._pushState(true);
         await this._showCarbScienceModal(carb.copy.amnioteSuccess);
         if (!this.active) return;
@@ -777,7 +790,7 @@
       await this._runCarboniferousRound(roundNum, true);
     },
 
-    // 检查第三幕终局胜利（完成 2 次旱地独立繁殖 + 淘汰大型离片椎两栖霸主）
+    // 检查第三幕终局胜利（完成 2 次旱地独立繁殖 + 击败大型离片椎类）
     _carbCheckFinalVictory() {
       const rs = this.runState;
       const me = this.game.players[carb.playerPid];
@@ -942,7 +955,8 @@
           if (rs.carbPendingRepro[p.pid] === roundNum) {
             delete rs.carbPendingRepro[p.pid];
             if (p.isSelf && (rs.carbDoomedEffect === "burrow_eggs" || rs.carbDoomedEffect === "parental_care")) {
-              this._addLog("🏜️ 极旱荒原迅速抽干了无壳胶质卵的水分，本次旱地繁殖失败！", "danger");
+              this._addLog("🏜️ 极旱荒原迅速抽干了无壳胶质卵的水分，本次旱地繁殖失败（未回血）！", "danger");
+              this._emitAction(p.pid, p.pid, "attack", "dmg", "繁殖失败 (+0)", "reproduce");
             } else {
               applyHpDelta(p, 2);
               this._addLog(`🐣 ${p.name} 繁殖生效，血量 +2（→ ${fmtHp(p.hp)}）`, "heal");
@@ -1035,7 +1049,7 @@
             : "连绵煤林已碎裂为孤立生态岛屿，大气含氧量回落至 21%";
         }
 
-        // R13：普莫诺蝎撤离 + 大型离片椎两栖霸主入场（用横幅+日志呈现，不弹打断弹窗）
+        // R13：普莫诺蝎撤离 + 大型离片椎类入场（用横幅+日志呈现，不弹打断弹窗）
         if (roundNum === 13 && !rs.carbBossArrived) {
           rs.carbBossArrived = true;
           const slot1 = this.game.players[1];
@@ -1045,8 +1059,8 @@
             slot1.exitLabel = "已撤离";
           }
           cloneSpecIntoSlot(this.game.players[1], carb.stageRosters.temnospondylBoss);
-          this._emitBanner("warn", "生态洗牌", "大型离片椎两栖霸主闯入荒原", "高氧巨虫陆续撤离，旧时代两栖霸主占据最后泥塘");
-          this._addLog("🐊 大型离片椎两栖霸主入场！它死守最后残存泥塘，会主动抢食并发起种间竞争。", "danger");
+          this._emitBanner("warn", "生态洗牌", "大型离片椎类闯入荒原", "高氧巨虫陆续撤离，大型离片椎类占据最后泥塘");
+          this._addLog("🐊 大型离片椎类入场！它死守最后残存泥塘，会主动抢食并发起种间竞争。", "danger");
           this._pushState(true);
           await this._sleep(900);
         }
@@ -1132,8 +1146,8 @@
             doomDmg = rs.carbDoomedTicks === 1 ? -1.0 : (rs.carbDoomedTicks === 2 ? -2.0 : -2.5);
             doomMsg = `裸露皮肤疯狂蒸腾，体内囤积的水分迅速漏干，血量 ${doomDmg}`;
           } else if (rs.carbDoomedEffect === "parental_care" || rs.carbDoomedEffect === "burrow_eggs") {
-            doomDmg = -1.5;
-            doomMsg = "未能打破生殖与干旱枷锁，极旱荒原持续消耗你的生机 -1.5";
+            doomDmg = rs.carbDoomedTicks === 1 ? -1.5 : (rs.carbDoomedTicks === 2 ? -2.0 : (rs.carbDoomedTicks === 3 ? -3.0 : -4.0));
+            doomMsg = `未能打破生殖与干旱枷锁，无壳卵接连干涸、极旱持续消耗你的生机 ${doomDmg}`;
           } else if (rs.carbDoomedEffect === "premature_viviparity") {
             doomDmg = -2.0;
             doomMsg = "滞留体内的胶质卵缺氧腐败，败血症令你血量 -2";
@@ -1179,7 +1193,7 @@
           return;
         }
 
-        // R21 保证触发羊膜卵孵化：大型离片椎两栖霸主见泥塘彻底干涸，发动背水一战的猛扑将玩家压入濒死线（≤ 2），确保玩家必定体验【孵化】逆转！
+        // R21 保证触发羊膜卵孵化：大型离片椎类见泥塘彻底干涸，发动背水一战的猛扑将玩家压入濒死线（≤ 2），确保玩家必定体验【孵化】逆转！
         if (roundNum === 21 && rs.carbHasAmniote && !rs.carbHatchUsed && !rs.carbBossDesperateTriggered) {
           const boss = this.game.players[1];
           if (boss && boss.alive && me.alive) {
@@ -1190,7 +1204,7 @@
               applyHpDelta(boss, -2.0);
               this._shakeBoard();
               this._emitPredation(boss.pid, me.pid, `困兽猛扑 -${fmtHp(drop)}`, "attack");
-              this._addLog(`🐊 泥塘彻底干涸，大型离片椎两栖霸主发动困兽猛扑重创你（你 → ${fmtHp(me.hp)} 血），自身亦力竭 -2 血（→ ${fmtHp(boss.hp)}）！`, "danger");
+              this._addLog(`🐊 泥塘彻底干涸，大型离片椎类发动困兽猛扑重创你（你 → ${fmtHp(me.hp)} 血），自身亦力竭 -2 血（→ ${fmtHp(boss.hp)}）！`, "danger");
               if (boss.hp <= 0) this._carbRemoveTarget(boss, "已淘汰");
               this._pushState(false);
               await this._sleep(700);
@@ -1245,7 +1259,7 @@
       const rival = this.game.players[1];
       if (rival && rival.alive) {
         this.game.activePid = 1;
-        const isBoss = rival.species === "大型离片椎两栖霸主";
+        const isBoss = rival.species === "大型离片椎类";
         // R20 前霸主尚有残存泥塘可每 4 回合繁殖；R21 起泥塘彻底干涸，霸主无法再繁殖
         const canBossBreed = isBoss && roundNum <= 20 && (roundNum - (rs.carbBossLastReproRound || -99)) >= 4 && rival.hp <= 3.0;
 
@@ -1317,7 +1331,7 @@
         const openVal = await this._waitPrompt({
           pid: me.pid,
           kind: "opening",
-          title: (rs.carbHasAmniote && !this.game.players[1]?.alive && (rs.carbLandBreedCount || 0) < 2) ? `第 ${roundNum} 回合 霸主已淘汰！请执行「繁殖」完成旱地繁殖（${rs.carbLandBreedCount || 0}/2）即可通关！` : (rs.carbHasAmniote ? `第 ${roundNum} 回合 目标：旱地繁殖(${rs.carbLandBreedCount || 0}/2) + 淘汰霸主` : `第 ${roundNum} 回合 ${me.name}（开局抉择）`),
+          title: (rs.carbHasAmniote && !this.game.players[1]?.alive && (rs.carbLandBreedCount || 0) < 2) ? `第 ${roundNum} 回合 大型离片椎类已淘汰！请执行「繁殖」完成旱地繁殖（${rs.carbLandBreedCount || 0}/2）即可通关！` : (rs.carbHasAmniote ? `第 ${roundNum} 回合 目标：旱地繁殖(${rs.carbLandBreedCount || 0}/2) + 击败大型离片椎类` : `第 ${roundNum} 回合 ${me.name}（开局抉择）`),
           options: [
             {
               value: "reproduce",
@@ -1446,7 +1460,7 @@
           const res = await this._waitPrompt({
             pid: me.pid,
             kind: "action",
-            title: (rs.carbHasAmniote && !this.game.players[1]?.alive && (rs.carbLandBreedCount || 0) < 2) ? `第 ${roundNum} 回合 霸主已淘汰！下个可繁殖回合点击「繁殖」（${rs.carbLandBreedCount || 0}/2）即可通关` : (rs.carbHasAmniote ? `第 ${roundNum} 回合 目标：旱地繁殖(${rs.carbLandBreedCount || 0}/2) + 淘汰霸主` : `第 ${roundNum} 回合 你的回合（${me.name}）`),
+            title: (rs.carbHasAmniote && !this.game.players[1]?.alive && (rs.carbLandBreedCount || 0) < 2) ? `第 ${roundNum} 回合 大型离片椎类已淘汰！下个可繁殖回合点击「繁殖」（${rs.carbLandBreedCount || 0}/2）即可通关` : (rs.carbHasAmniote ? `第 ${roundNum} 回合 目标：旱地繁殖(${rs.carbLandBreedCount || 0}/2) + 击败大型离片椎类` : `第 ${roundNum} 回合 你的回合（${me.name}）`),
             actionsLeft,
             options
           });
@@ -1475,7 +1489,7 @@
             if (!isPlant(target)) {
               let msg = carb.copy.animalRejectToast.herbivore;
               if (target.species === "普莫诺蝎") msg = carb.copy.animalRejectToast.pulmonoscorpius;
-              else if (target.species === "大型离片椎两栖霸主") msg = carb.copy.animalRejectToast.temnospondyl;
+              else if (target.species === "大型离片椎类") msg = carb.copy.animalRejectToast.temnospondyl;
               showCarbBottomToast(msg);
               this._addLog(`🚫 ${msg}`, "warn");
               this._pushState(false);
@@ -1629,8 +1643,8 @@
             if (!target || !target.alive || !isCarnivore(target)) continue;
             usedComp = true;
             actionsLeft -= 1;
-            // 第三幕完成孵化后，基部羊膜动物状态全面占优，对濒危离片椎霸主启用有利假骰子（玩家 3-6，霸主 1-4）
-            const useAct3AdvantageDice = Boolean(rs.carbHasAmniote && rs.carbHatchUsed && target.species === "大型离片椎两栖霸主");
+            // 第三幕完成孵化后，基部羊膜动物状态全面占优，对濒危大型离片椎类启用有利假骰子（玩家 3-6，霸主 1-4）
+            const useAct3AdvantageDice = Boolean(rs.carbHasAmniote && rs.carbHatchUsed && target.species === "大型离片椎类");
             const rMe = useAct3AdvantageDice ? (3 + Math.floor(Math.random() * 4)) : (1 + Math.floor(Math.random() * 6));
             const rOp = useAct3AdvantageDice ? (1 + Math.floor(Math.random() * 4)) : (1 + Math.floor(Math.random() * 6));
             this._emitCompetition(me.pid, target.pid, `种间竞争 ${rMe}:${rOp}`, rMe, rOp);
@@ -1649,9 +1663,9 @@
               this._shakeBoard();
             }
             if (target.hp <= 0) {
-              if (target.species === "大型离片椎两栖霸主" && roundNum < 21) {
+              if (target.species === "大型离片椎类" && roundNum < 21) {
                 target.hp = 1.5;
-                this._addLog("🐊 大型离片椎两栖霸主嘶吼着退回泥塘边缘，死死撑住最后一口气（1.5 血）！", "warn");
+                this._addLog("🐊 大型离片椎类嘶吼着退回泥塘边缘，死死撑住最后一口气（1.5 血）！", "warn");
               } else {
                 this._carbRemoveTarget(target, "已淘汰");
               }
@@ -1855,10 +1869,10 @@
       double_circulation: HEART_ICON,
       "羊膜卵": EGG_ICON,
       amniotic_egg: EGG_ICON,
-      "单下颞颥孔": SKULL_ICON,
-      synapsid_fenestra: SKULL_ICON,
-      "双颞颥孔": SKULL_ICON,
-      diapsid_fenestra: SKULL_ICON
+      "单下颞颥孔": SYNAPSID_SKULL_ICON,
+      synapsid_fenestra: SYNAPSID_SKULL_ICON,
+      "双颞颥孔": DIAPSID_SKULL_ICON,
+      diapsid_fenestra: DIAPSID_SKULL_ICON
     },
     initialGameConfig: {
       currentEraBuffs: [],
@@ -1973,10 +1987,10 @@
       const r = engine.game?.roundNum || 1;
       if (rs.carbHasAmniote) {
         const bossDown = !engine.game.players[1]?.alive ? "已完成" : "未完成";
-        return `最终目标：旱地繁殖[${rs.carbLandBreedCount || 0}/2] + 淘汰离片椎霸主[${bossDown}]（R${r}/${carb.maxRounds}）`;
+        return `最终目标：旱地繁殖[${rs.carbLandBreedCount || 0}/2] + 击败大型离片椎类[${bossDown}]（R${r}/${carb.maxRounds}）`;
       }
       if (rs.carbWaterBreedLocked) {
-        return `干旱求生：熬过繁殖锁死期并迎战离片椎霸主（R${r}/${carb.maxRounds}）`;
+        return `干旱求生：熬过繁殖锁死期并迎战大型离片椎类（R${r}/${carb.maxRounds}）`;
       }
       if (rs.carbSymbiosisPartnerId != null) {
         const ally = engine.game.players[rs.carbSymbiosisPartnerId];

@@ -401,7 +401,9 @@
     "古窗龙": "Archaeothyris",
     "林蜥": "Hylonomus",
     "油页岩蜥": "Petrolacosaurus",
-    "在肠子里孕育胎儿": "Gestating in the Gut"
+    "在肠子里孕育胎儿": "Gestating in the Gut",
+    "大型离片椎类": "Large Temnospondyl",
+    "繁殖失败 (+0)": "Breeding Failed (+0)"
   },
   "compact": {
     "Myllokunmingia fengjiaoa": "Myllokunmingia",
@@ -15846,6 +15848,142 @@
     [
       "生殖改造已生效 隐患浮现",
       "Reproductive Overhaul Active · Hidden Risk"
+    ],
+    [
+      "捕食受挫，你决定如何改造消化系统？",
+      "Your hunt stalled—how will you overhaul your digestive system?"
+    ],
+    [
+      "干燥带刺的陆生节肢动物卡在干涩的咽喉里，让你空有猎物却难以下咽。面对陆地摄食的燃眉之急，你必须立刻选定一项消化系统改造方向：",
+      "Dry, spiny land arthropods catch in your parched throat, leaving prey right in your jaws that you can barely swallow. Facing an urgent terrestrial feeding crisis, choose your digestive overhaul:"
+    ],
+    [
+      "裸露湿润的两栖皮肤在开阔陆地上根本扛不住持续蒸腾，单靠进食与繁殖根本补不回越来越快的失水。",
+      "Exposed, permeable amphibian skin cannot withstand relentless evaporation on open land; hunting and breeding alone cannot outpace escalating dehydration."
+    ],
+    [
+      "你与煤林植物缔结了不可分割的专性互利共生。当石炭纪雨林崩溃事件摧毁了你的植物伙伴，按照自然法则，你也随之在同一瞬间彻底崩溃。",
+      "You bound yourself to a coal-forest plant in an inseparable obligate mutualism. When the Carboniferous Rainforest Collapse destroyed your partner, nature's rule claimed you in the very same instant."
+    ],
+    [
+      "植物加入互利共生后会放弃光合作用，只能依赖共生回血勉强维生。你未能及时清除围啃盟友的食草节肢动物，导致林冠提前崩溃，失去了唯一遮蔽的你很快被干燥吞噬。",
+      "Once a plant enters mutualism, it forgoes photosynthesis and relies solely on mutualism healing to survive. Failing to clear the herbivorous arthropods chewing on your ally caused the canopy to collapse early, leaving you to dry out."
+    ],
+    [
+      "宽大的齿板把虫壳磨成了干燥细粉，却因缺乏湿润与推送机制糊死了咽喉与气管入口，你在饥饿与窒息中耗尽了生机。",
+      "Broad tooth plates ground insect shells into dry powder, only for the unmoistened dust to clog your throat and airway, leaving you to starve and suffocate."
+    ],
+    [
+      "缺少口腔润湿与灵活引导，强行靠食道平滑肌挤压带刺的干燥虫壳导致严重内出血。",
+      "Without oral lubrication or nimble guidance, forcing spiny dry shells down by muscular squeeze alone caused fatal internal bleeding."
+    ],
+    [
+      "厚重黏液在干热沙风里粘满枯叶与煤尘，在你体表糊成了一层密不透风的硬泥壳，你亲手把自己闷烤在了荒原上。",
+      "Thick mucus trapped dry leaves and coal dust in the scorching wind, sealing you inside an airtight crust of mud that baked you alive."
+    ],
+    [
+      "在滴水难求的石炭纪旱原上主动往体表排液散热，反而把你体内最后一点水分彻底抽干。",
+      "Pumping fluid onto your skin to cool off in a bone-dry Carboniferous wasteland drained your last drops of water."
+    ],
+    [
+      "你把肚皮灌得像水袋一样圆滚滚的，雄赳赳气昂昂踏上了干旱荒原。可惜短短两三个回合，裸露透水的两栖皮肤就把你辛苦囤下的水蒸腾得一干二净，你最终还是在一步步脱水中干涸倒下。",
+      "You marched into the arid wastes proudly with a belly sloshing like a canteen. Within two or three rounds, your permeable amphibian skin had evaporated every drop you hoarded, leaving you parched and collapsed."
+    ],
+    [
+      "亲代耗尽体力盘绕护卵、四处寻水润湿，仍敌不过荒原连绵不断的干热季风。未能打破卵本身对外部水体的依赖，你的支系在无声断代中落幕。",
+      "Exhausting yourself coiling over your clutch and fetching drops of moisture was no match for relentless hot winds. Without breaking the egg's own need for external water, your lineage quietly died out."
+    ],
+    [
+      "连年极旱把地下土层抽干成了硬砖，埋在土穴里的胶质卵无一存活。未能彻底打破对外部水体的依赖，你的支系最终在干旱荒原中无声断代。",
+      "Years of drought baked the subsoil into dry brick, killing every buried jelly egg. Unable to break free of external water, your lineage vanished in silence."
+    ],
+    [
+      "你急着搞体内胎生，却忘了自己连子宫和胎盘的基础都还没有——受精卵无处安放，只好被迫塞进肠道里碰运气！缺乏绒毛膜、尿囊与免疫隔离的胚胎很快在消化道里缺氧腐败，致命感染带走了母体。",
+      "You rushed straight into live birth while forgetting you didn't even have a uterus or placenta yet—leaving nowhere to stash the fertilized eggs except your own gut! Without a chorion, allantois, or immune barrier, the embryos quickly suffocated and rotted in your digestive tract, claiming the mother in fatal sepsis."
+    ],
+    [
+      "连续两回合未成功捕食会触发饥饿扣血。你在荒原的饥饿消耗中耗尽了最后的生机。",
+      "Failing to feed for two consecutive rounds triggers starvation damage. Hunger drained your last spark of life in the wasteland."
+    ],
+    [
+      "食草动物全部退场满三回合后，食肉动物将不可避免地陷入连带淘汰。失去猎物基础的捕食者终究无法独自存活。",
+      "Once all herbivores have been gone for three full rounds, carnivores inevitably suffer cascading collapse. Without prey, a predator cannot survive alone."
+    ],
+    [
+      "石炭纪雨林崩溃事件叠加兼性互利共生伙伴崩溃的连带扣血，会在短短两回合内造成沉重打击。",
+      "The Carboniferous Rainforest Collapse combined with the -2 HP shock of losing a facultative mutualism partner delivered a fatal two-round blow."
+    ],
+    [
+      "你熬到了第 28 回合，却没能同时完成两次旱地独立繁殖并击败大型离片椎类。",
+      "You survived to Round 28, but failed to both complete two independent land reproductions and defeat the Large Temnospondyl."
+    ],
+    [
+      "从高氧煤林到干旱孤岛的跨越危机四伏。你的支系未能挺过石炭纪的生态巨变。",
+      "Crossing from high-oxygen coal swamps to arid oasis islands is fraught with peril. Your lineage could not weather the Carboniferous upheaval."
+    ],
+    [
+      "大型离片椎类死守着残存猎物，视你为生死死敌，拒绝了互利共生。",
+      "The Large Temnospondyl guards its dwindling prey fiercely and refuses Mutualism with a mortal rival."
+    ],
+    [
+      "你在壳内构筑出羊膜、尿囊、绒毛膜与卵黄囊的精妙结构，彻底剪断了拴在水塘边的最后一根脐带！进化特征【羊膜卵】已载入你的身体构型，你正式晋升为基部羊膜动物。\n\n最终胜利目标：\n1. 完成 2 次旱地繁殖，证明羊膜卵能真正摆脱生殖对水环境的依赖。\n2. 击败死守残存泥塘的大型离片椎类。\n\n重大质变：\n1. 你的先天属性已转为喜干，从此彻底免疫石炭纪雨林崩溃事件伤害。\n2. 陆地繁殖锁定已全面解除（恢复每 2 回合可繁殖一次）。\n3. 专属被动技孵化已激活：当你的血量降至 2 及以下时，可随时发动孵化羊膜卵，瞬间回复 +3 血（全场限一次）！",
+      "Inside a breathable shell, you have assembled the amnion, allantois, chorion, and yolk sac—severing the last tether to the pond! [Amniotic Egg] has been added to your body plan, and you have ascended into a Basal Amniote.\n\nFinal Victory Objectives:\n1. Complete 2 dry-land reproductions to prove the amniotic egg can truly free reproduction from water.\n2. Defeat the Large Temnospondyl clinging to the last mudhole.\n\nMajor Breakthroughs:\n1. Your innate trait has shifted to Arid-Adapted, making you completely immune to Carboniferous Rainforest Collapse damage.\n2. Terrestrial reproduction is unlocked (you can breed once every 2 rounds again).\n3. Exclusive Passive Skill [Hatch] is active: whenever your HP drops to 2 or below, you may hatch your amniotic egg to instantly restore +3 HP (once per game)!"
+    ],
+    [
+      "你终于彻底摆脱了水体的束缚，淘汰了固守旧泥塘的大型离片椎类，在干旱荒原上独立繁衍出了新一代羊膜动物。雨林崩溃将连绵的大陆切割成了一座座彼此隔离的生态孤岛，站在这片荒原上的你，正处于羊膜动物演化树的基部类群。",
+      "You have severed your last tie to water, defeated the Large Temnospondyl clinging to its drying mudhole, and raised a new generation of amniotes across the arid plains. The rainforest collapse fractured the continent into isolated ecological islands—and standing here, you are the Basal Group of the amniote tree of life."
+    ],
+    [
+      "解除陆地繁殖锁定，激活专属被动技孵化",
+      "Land reproduction unlocked; Exclusive Passive Skill [Hatch] activated"
+    ],
+    [
+      "内置羊膜、尿囊、绒毛膜与透气保护壳的封闭陆生卵，彻底摆脱对水源的繁殖依赖，并激活专属被动技孵化（濒死血量 ≤ 2 时回复 +3 血，全场一次）。",
+      "A self-contained terrestrial egg with amnion, allantois, chorion, and porous shell—ending aquatic breeding dependence and activating Exclusive Passive Skill [Hatch] (+3 HP at ≤ 2 HP, once per game)."
+    ],
+    [
+      "最终目标：旱地繁殖 + 击败大型离片椎类",
+      "Final Goal: Dry-Land Breeding + Defeat Large Temnospondyl"
+    ],
+    [
+      "完成 2 次旱地繁殖，证明羊膜卵能真正摆脱生殖对水环境的依赖；并击败大型离片椎类",
+      "Complete 2 dry-land reproductions to prove the amniotic egg frees breeding from water, and defeat the Large Temnospondyl"
+    ],
+    [
+      "🎯 最终胜利目标：完成 2 次旱地繁殖，证明羊膜卵能真正摆脱生殖对水环境的依赖；并击败大型离片椎类！",
+      "🎯 Final Victory Objectives: Complete 2 dry-land reproductions to prove the amniotic egg frees breeding from water, and defeat the Large Temnospondyl!"
+    ],
+    [
+      "大型离片椎类闯入荒原",
+      "Large Temnospondyl Enters the Wastes"
+    ],
+    [
+      "高氧巨虫陆续撤离，大型离片椎类占据最后泥塘",
+      "Giant arthropods retreat as the Large Temnospondyl claims the last mudhole"
+    ],
+    [
+      "🐊 大型离片椎类入场！它死守最后残存泥塘，会主动抢食并发起种间竞争。",
+      "🐊 Large Temnospondyl enters! Clinging to the last mudhole, it competes aggressively for prey and initiates Interspecific Competition."
+    ],
+    [
+      "🐊 大型离片椎类嘶吼着退回泥塘边缘，死死撑住最后一口气（1.5 血）！",
+      "🐊 The Large Temnospondyl hisses and retreats to the mudhole's edge, clinging to life (1.5 HP)!"
+    ],
+    [
+      "🏜️ 极旱荒原迅速抽干了无壳胶质卵的水分，本次旱地繁殖失败（未回血）！",
+      "🏜️ The arid wasteland quickly dried out your shell-less jelly eggs—land reproduction failed (+0 HP)!"
+    ],
+    [
+      "你熬到了第 28 回合，却没能同时完成两次旱地独立繁殖并淘汰大型离片椎类。",
+      "You survived to Round 28, but failed to both complete two independent land reproductions and defeat the Large Temnospondyl."
+    ],
+    [
+      "从寒武纪到第四纪 · 从早期脊椎动物到天空主宰或人类始祖",
+      "Cambrian to Quaternary · From Early Vertebrates to Rulers of the Sky or Human Ancestors"
+    ],
+    [
+      "固定地质史诗，亲历 5 亿年演化：在这里，地质事件按照真实地球历史固定演进，你将从寒武纪早期脊椎动物起步，并在后续分叉中自行选择演化为鸟类（天空主宰）或哺乳类（人类始祖），亲历波澜壮阔的演化史诗。",
+      "A fixed geological epic spanning 500 million years: geological events unfold according to Earth history as you begin as an early Cambrian vertebrate and later choose your own evolutionary branch toward birds (rulers of the sky) or mammals (human ancestors)."
     ]
   ],
   "patterns": [
@@ -18380,6 +18518,34 @@
     [
       "虽然你的种群坚持到了第 {v0} 回合，但房角石依然在冰海里虎视眈眈——你没能趁第 4 回合重创邻居、以及第 8 回合大冰期与藻类减产的窗口切断它的食物链。\n\n无颌鱼赢不了正面硬拼：中期主动用种间竞争和似然竞争淘汰正形贝与海百合，后期靠防御逼房角石断粮饥饿，才是这片冰海里唯一的胜机。",
       "Your lineage held out to Round {v0}, yet Cameroceras still prowls the icy sea—you missed the window to cripple neighbors in Round 4 and sever its food chain during the Round 8 Ice Age and algal decline.\n\nA jawless fish cannot win a head-on brawl: eliminate Orthida and Crinoids mid-game through Interspecific and Apparent Competition, then use Defense late-game to starve Cameroceras out."
+    ],
+    [
+      "🐊 泥塘彻底干涸，大型离片椎类发动困兽猛扑重创你（你 → {v0} 血），自身亦力竭 -2 血（→ {v1}）！",
+      "🐊 As the mudhole dries up, the Large Temnospondyl unleashes a Cornered Lunge (you → {v0} HP), exhausting itself for -2 HP (→ {v1})!"
+    ],
+    [
+      "未能打破生殖与干旱枷锁，无壳卵接连干涸、极旱持续消耗你的生机 {v0}",
+      "Still bound by drought and aquatic breeding, your shell-less eggs dry out as the wasteland drains {v0} HP"
+    ],
+    [
+      "最终目标：旱地繁殖[{v0}/2] + 击败大型离片椎类[{v1}]（R{v2}/{v3}）",
+      "Final Goal: Dry-Land Breed [{v0}/2] + Defeat Large Temnospondyl [{v1}] (R{v2}/{v3})"
+    ],
+    [
+      "干旱求生：熬过繁殖锁死期并迎战大型离片椎类（R{v0}/{v1}）",
+      "Arid Survival: Endure the Breeding Lock & Face the Large Temnospondyl (R{v0}/{v1})"
+    ],
+    [
+      "第 {v0} 回合 目标：旱地繁殖({v1}/2) + 击败大型离片椎类",
+      "Round {v0} · Goal: Dry-Land Breed ({v1}/2) + Defeat Large Temnospondyl"
+    ],
+    [
+      "第 {v0} 回合 大型离片椎类已淘汰！请执行「繁殖」完成旱地繁殖（{v1}/2）即可通关！",
+      "Round {v0} · Large Temnospondyl Defeated! Click 'Reproduce' to finish dry-land breeding ({v1}/2) and win!"
+    ],
+    [
+      "第 {v0} 回合 大型离片椎类已淘汰！下个可繁殖回合点击「繁殖」（{v1}/2）即可通关",
+      "Round {v0} · Large Temnospondyl Defeated! Click 'Reproduce' on the next available round ({v1}/2) to win"
     ]
   ]
 };

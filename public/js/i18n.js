@@ -14,7 +14,7 @@
       // ---------- 通用与顶栏 ----------
       "app.title": "竞生岛",
       "app.full_title": "竞生岛：生命编年史",
-      "app.subtitle": "单机演化剧情 1–9 人联机桌游",
+      "app.subtitle": "单机演化剧情 · 1–9 人联机桌游",
       "nav.toggle_action_collapse": "收起操作栏",
       "nav.toggle_action_expand": "展开操作栏",
       "nav.fullscreen_enter": "全屏模式",
@@ -35,7 +35,7 @@
       // ---------- 大厅与等待区 ----------
       "lobby.story_kicker": "单机剧情模式",
       "lobby.story_title": "生命编年史",
-      "lobby.story_desc": "从寒武纪到第四纪 从原始脊索动物到人类始祖",
+      "lobby.story_desc": "从寒武纪到第四纪 · 从早期脊椎动物到天空主宰或人类始祖",
       "lobby.ledger_btn": "演化日志",
       "lobby.online_title": "经典 9 人局（单人 / 联机）",
       "lobby.nickname_placeholder": "输入昵称（例如：达尔文）",
@@ -219,7 +219,7 @@
       // ---------- Lobby & Waiting ----------
       "lobby.story_kicker": "SINGLE-PLAYER CAMPAIGN",
       "lobby.story_title": "Chronicle of Life",
-      "lobby.story_desc": "Cambrian to Quaternary · From Early Chordates to Human Ancestors",
+      "lobby.story_desc": "Cambrian to Quaternary · From Early Vertebrates to Rulers of the Sky or Human Ancestors",
       "lobby.ledger_btn": "Evo Ledger",
       "lobby.online_title": "Classic 9-Player (Solo / Online)",
       "lobby.nickname_placeholder": "Enter nickname (e.g. Darwin)",

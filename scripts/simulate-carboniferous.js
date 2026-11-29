@@ -325,7 +325,7 @@ function playOne(st) {
         // 5. 第三幕主动向离片椎两栖霸主发起种间竞争
         const compOpt = byType("compete");
         const boss = run.game.players[1];
-        if (st.competeBoss && compOpt && boss && boss.alive && boss.species === "大型离片椎两栖霸主") {
+        if (st.competeBoss && compOpt && boss && boss.alive && boss.species === "大型离片椎类") {
           if (r >= 21 && (me.hp >= 3.0 || (!rs.carbHatchUsed && me.hp >= 2.0))) {
             return Promise.resolve({ actionType: "compete", targetId: 1 });
           }
