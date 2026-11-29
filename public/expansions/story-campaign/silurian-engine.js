@@ -1,5 +1,5 @@
 // ============================================================================
-// 《竞生岛》单机剧情战役 · 第三关：志留纪乐园（扬子古海）状态机模块
+// 《竞生岛》单机剧情战役 第三关：志留纪乐园（扬子古海）状态机模块
 // 路径：public/expansions/story-campaign/engine/silurian-engine.js
 // ============================================================================
 
@@ -146,7 +146,7 @@
               saveLedger(this.ledger);
             }
             this._showFailureScreen({
-              kicker: `投胎分支彩蛋 · 选项 ${picked.key}`,
+              kicker: `投胎分支彩蛋 选项 ${picked.key}`,
               title: picked.deathTitle,
               body: picked.deathBody,
               scienceTitle: picked.scienceTitle,
@@ -590,7 +590,7 @@
         ? `潜行伏击已就绪！点击“捕食”并选中 ${armedTarget.name}，即可打出无视防御的致命一击！`
         : (roundNum === 1
           ? this.level.copy.r1Hint
-          : `第 ${roundNum}/${this.level.maxRounds} 回合 · K策略繁殖冷却 4 回合${this.runState.silAmbushUnlocked ? " · 可使用潜行伏击" : ""}`));
+          : `第 ${roundNum}/${this.level.maxRounds} 回合 K策略繁殖冷却 4 回合${this.runState.silAmbushUnlocked ? " 可使用潜行伏击" : ""}`));
 
       // K策略繁殖：每 4 回合冷却一次
       const lastRep = this.runState.silLastReproByPid[me.pid] ?? -99;
@@ -599,9 +599,9 @@
         const openVal = await this._waitPrompt({
           pid: me.pid,
           kind: "opening",
-          title: `第 ${roundNum} 回合 · ${me.name}（K策略开局抉择）`,
+          title: `第 ${roundNum} 回合 ${me.name}（K策略开局抉择）`,
           options: [
-            { value: "reproduce", label: "繁殖 (+2血/下回合 · 冷却4回合)", color: "emerald", tip: "K策略掠食者每 4 回合才能繁殖一次；放弃本回合主动操作，下回合初血量 +2。" },
+            { value: "reproduce", label: "繁殖 (+2血/下回合 冷却4回合)", color: "emerald", tip: "K策略掠食者每 4 回合才能繁殖一次；放弃本回合主动操作，下回合初血量 +2。" },
             { value: "skip", label: "进入主动操作", color: "default", tip: "进入本回合主动操作（捕食 / 潜行伏击 / 种间竞争 / 自我清洁）。" }
           ]
         });
@@ -683,7 +683,7 @@
         const res = await this._waitPrompt({
           pid: me.pid,
           kind: "action",
-          title: `第 ${roundNum} 回合 · 你的回合（${me.name}）`,
+          title: `第 ${roundNum} 回合 你的回合（${me.name}）`,
           actionsLeft: this.runState.playerActionsLeft,
           options
         });
@@ -1060,7 +1060,7 @@
                   <div class="sc-discard-grid">
                     ${me.traits.map(t => `
                       <button type="button" class="sc-discard-card ${selected.has(t.id) ? "sc-discard-selected" : ""}" data-disc-id="${escapeHtml(t.id)}">
-                        <div class="text-xs font-bold text-amber-200">${selected.has(t.id) ? "✖ 拟舍弃 · " : ""}${escapeHtml(t.name)}</div>
+                        <div class="text-xs font-bold text-amber-200">${selected.has(t.id) ? "✖ 拟舍弃 " : ""}${escapeHtml(t.name)}</div>
                         <div class="text-[10.5px] text-slate-300 mt-1 line-clamp-2">${escapeHtml(t.desc)}</div>
                       </button>
                     `).join("")}
@@ -1107,7 +1107,7 @@
 
       const droppedNames = me.traits.filter(t => discardedIds.includes(t.id)).map(t => t.name);
       me.traits = me.traits.filter(t => !discardedIds.includes(t.id));
-      this._addLog(`🧬 你主动舍弃了特征：${droppedNames.map(n => `【${n}】`).join("、")}`, "info");
+      this._addLog(`🧬 你主动舍弃了特征：${droppedNames.map(n => `${n}`).join("、")}`, "info");
 
       this.runState.silR10Done = true;
 
@@ -1439,10 +1439,10 @@
       currentEventDesc: "红皇后军备竞赛开启；生态位灭绝后会有更强新物种替补，K策略食肉每4回合繁殖一次"
     },
     onBeginMatch: async (engine) => {
-      engine._addLog("=== 志留纪乐园 · 4.36 亿年前 · 扬子古海 ===", "round");
+      engine._addLog("=== 志留纪乐园 4.36 亿年前 扬子古海 ===", "round");
       engine._addLog("你投胎为早期有颌鱼奇迹秀山鱼，首次以食肉动物身份加入红皇后军备竞赛！", "info");
       engine._addLog("K 策略限制：食肉动物每 4 回合繁殖一次，食草动物每 2 回合繁殖一次。生物生命 ≤ 1.5 时会被场外新物种通过种间竞争取代。", "info");
-      engine._emitBanner("era", "志留纪乐园 · 扬子古海", "红皇后军备竞赛 · 生态位演替已激活", engine.level.goalShort);
+      engine._emitBanner("era", "志留纪乐园 扬子古海", "红皇后军备竞赛 生态位演替已激活", engine.level.goalShort);
       engine._pushState(true);
       await engine._showSilurianIconNotice();
       if (!engine.active) return;
@@ -1465,8 +1465,8 @@
         iconKey: engine.runState.silAmbushUnlocked ? "sil_ambush" : "sil_jaw",
         iconHtml: engine.runState.silAmbushUnlocked ? FIN_ICON : JAW_ICON,
         text: engine.runState.silAmbushUnlocked
-          ? `潜行已觉醒 · 进化特征(${count})`
-          : `进化特征(${count}) · 点击查看`,
+          ? `潜行已觉醒 进化特征(${count})`
+          : `进化特征(${count}) 点击查看`,
         urgent: false
       };
     },
@@ -1481,7 +1481,7 @@
         : "";
       return {
         scene: "sil_fossil",
-        logSummary: `📜 演化日志已记录：第 ${engine.ledger.silurian_attempts} 次志留纪试错${engine.ledger.silurian_reincarnation_deaths.length ? ` · 已收录投胎错误选项 [${engine.ledger.silurian_reincarnation_deaths.join("/")}]` : ""}`,
+        logSummary: `📜 演化日志已记录：第 ${engine.ledger.silurian_attempts} 次志留纪试错${engine.ledger.silurian_reincarnation_deaths.length ? ` 已收录投胎错误选项 [${engine.ledger.silurian_reincarnation_deaths.join("/")}]` : ""}`,
         restartLabel: retryMode === "reincarnation" ? "重新投胎" : "快速重开（跳过开场）",
         onRestart: retryMode === "reincarnation" ? () => engine._runSilurianReincarnation() : null,
         customRetryHtml,
@@ -1519,7 +1519,7 @@
         allChoices,
         collected,
         totalChoices: allChoices.length,
-        choiceTitle: "志留纪投胎 · 错误选项图鉴",
+        choiceTitle: "志留纪投胎 错误选项图鉴",
         choiceCountLabel: "已解锁错误选项",
         notesTitle: "志留纪死法与结局图鉴",
         notes: [

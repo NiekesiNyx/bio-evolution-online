@@ -1,5 +1,5 @@
 // ============================================================================
-// 《竞生岛》平台适配层（Web / Electron / Steamworks DLC · Cloud · Achievements · API Base）
+// 《竞生岛》平台适配层（Web / Electron / Steamworks DLC Cloud Achievements API Base）
 // 路径：public/js/platform.js
 // ============================================================================
 
@@ -35,7 +35,7 @@
       return Boolean(getBridge());
     },
 
-    // 桌面端（Electron / Steam）可通过 window.API_BASE_URL 指定公网联机服务器，单机剧情则完全离线运行
+    // 桌面端可通过 window.API_BASE_URL 指定公网联机服务器，单机剧情则完全离线运行
     getApiBaseUrl() {
       const base = String(global.API_BASE_URL || "").trim();
       return base ? base.replace(/\/+$/, "") : "";

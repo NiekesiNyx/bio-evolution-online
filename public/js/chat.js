@@ -45,7 +45,7 @@ function renderChats(chats, members, myMemberId) {
         ? "bg-purple-950/80 border border-purple-400/40 text-purple-100"
         : (c.isSelf ? "bg-[#b89252] text-[#0f1614] font-medium" : "bg-white/10 text-[#f2ead9] border border-white/10");
       wrap.innerHTML = `
-        <div class="text-[10px] text-[#8da19a] mb-0.5 px-1">${header} · ${fmtTime(c.ts)}</div>
+        <div class="text-[10px] text-[#8da19a] mb-0.5 px-1">${header} ${fmtTime(c.ts)}</div>
         <div class="max-w-[88%] px-3 py-1.5 rounded-xl break-words ${bubbleCls}" data-l10n-user>${escapeHtml(c.text)}</div>
       `;
       return wrap;

@@ -1,6 +1,6 @@
 window.__SPECIES_PACK_VER__ = "a0164a0d";
 // ============================================================================
-// 《竞生岛》平台适配层（Web / Electron / Steamworks DLC · Cloud · Achievements · API Base）
+// 《竞生岛》平台适配层（Web / Electron / Steamworks DLC Cloud Achievements API Base）
 // 路径：public/js/platform.js
 // ============================================================================
 
@@ -36,7 +36,7 @@ window.__SPECIES_PACK_VER__ = "a0164a0d";
       return Boolean(getBridge());
     },
 
-    // 桌面端（Electron / Steam）可通过 window.API_BASE_URL 指定公网联机服务器，单机剧情则完全离线运行
+    // 桌面端可通过 window.API_BASE_URL 指定公网联机服务器，单机剧情则完全离线运行
     getApiBaseUrl() {
       const base = String(global.API_BASE_URL || "").trim();
       return base ? base.replace(/\/+$/, "") : "";
@@ -403,7 +403,7 @@ window.__SPECIES_PACK_VER__ = "a0164a0d";
       // ---------- 通用与顶栏 ----------
       "app.title": "竞生岛",
       "app.full_title": "竞生岛：生命编年史",
-      "app.subtitle": "单机演化剧情 · 1–9 人联机桌游",
+      "app.subtitle": "单机演化剧情 1–9 人联机桌游",
       "nav.toggle_action_collapse": "收起操作栏",
       "nav.toggle_action_expand": "展开操作栏",
       "nav.fullscreen_enter": "全屏模式",
@@ -424,7 +424,7 @@ window.__SPECIES_PACK_VER__ = "a0164a0d";
       // ---------- 大厅与等待区 ----------
       "lobby.story_kicker": "单机剧情模式",
       "lobby.story_title": "生命编年史",
-      "lobby.story_desc": "从寒武纪到第四纪 · 从原始脊索动物到人类始祖",
+      "lobby.story_desc": "从寒武纪到第四纪 从原始脊索动物到人类始祖",
       "lobby.ledger_btn": "演化日志",
       "lobby.online_title": "经典 9 人局（单人 / 联机）",
       "lobby.nickname_placeholder": "输入昵称（例如：达尔文）",
@@ -461,19 +461,19 @@ window.__SPECIES_PACK_VER__ = "a0164a0d";
       "game.eco_intact": "食物链完整",
       "game.prosperity_off": "生态繁荣：失效",
       "game.prosperity_progress": "生态繁荣：{cur}/3",
-      "game.my_identity": "我的身份：#{num} {species}({role}) · 隐藏属性：{attrs}",
+      "game.my_identity": "我的身份：#{num} {species}({role}) 隐藏属性：{attrs}",
       "game.my_talent": "天赋：{talent}",
       "game.status_extinct": "已灭绝",
       "game.status_withdrawn": "已撤离",
-      "game.shore_north": "北岸 · 寄生虫",
-      "game.shore_west": "西岸 · 食肉动物",
-      "game.shore_east": "东岸 · 食草动物",
-      "game.shore_south": "南岸 · 植物",
+      "game.shore_north": "北岸 寄生虫",
+      "game.shore_west": "西岸 食肉动物",
+      "game.shore_east": "东岸 食草动物",
+      "game.shore_south": "南岸 植物",
 
       // ---------- DLC ----------
       "dlc.badge": "DLC 扩展",
       "dlc.locked_status": "🔒 DLC",
-      "dlc.modal_kicker": "扩展剧情章节 · STEAM DLC",
+      "dlc.modal_kicker": "扩展剧情章节 STEAM DLC",
       "dlc.modal_title": "解锁扩展章节：{name}",
       "dlc.modal_body": "寒武纪、奥陶纪与志留纪为免费本体章节；泥盆纪及后续全新地质年代剧情将作为付费 DLC 推出。购买并安装对应 DLC 后即可立即游玩。",
       "dlc.btn_store": "前往 Steam 商店查看",
@@ -4592,7 +4592,7 @@ function renderChats(chats, members, myMemberId) {
         ? "bg-purple-950/80 border border-purple-400/40 text-purple-100"
         : (c.isSelf ? "bg-[#b89252] text-[#0f1614] font-medium" : "bg-white/10 text-[#f2ead9] border border-white/10");
       wrap.innerHTML = `
-        <div class="text-[10px] text-[#8da19a] mb-0.5 px-1">${header} · ${fmtTime(c.ts)}</div>
+        <div class="text-[10px] text-[#8da19a] mb-0.5 px-1">${header} ${fmtTime(c.ts)}</div>
         <div class="max-w-[88%] px-3 py-1.5 rounded-xl break-words ${bubbleCls}" data-l10n-user>${escapeHtml(c.text)}</div>
       `;
       return wrap;
@@ -4743,7 +4743,7 @@ const ActionPreview = {
       this._applyCardPreview(actor, { delta: 2, badge: "下回合 +2", tone: "gain" });
     } else if (actionType === "migrate") {
       const parasitized = g.players.some(x => x.alive && window.GameIds?.isParasite(x) && (x.finalHostId === actor.pid || (x.intermediateHostIds || []).includes(actor.pid)));
-      if (parasitized) this._applyCardPreview(actor, { delta: 3, badge: "防寄生 · 下回合 +3", tone: "gain" });
+      if (parasitized) this._applyCardPreview(actor, { delta: 3, badge: "防寄生 下回合 +3", tone: "gain" });
       else this._applyCardPreview(actor, { badge: "3回合防寄生", tone: "info" });
     } else if (actionType === "self_clean") {
       this._applyCardPreview(actor, { badge: "下回合免寄生", tone: "info" });
@@ -4874,7 +4874,7 @@ function cancelPendingTargetPick(silent = false) {
   syncSelectedActionButtons();
   if (state && state.game) renderIslandBoard(state.game);
   if (window.Tutorial && window.Tutorial.isActive()) window.Tutorial.syncHighlights();
-  if (!silent && prevLabel) showToast(`已取消【${prevLabel}】`);
+  if (!silent && prevLabel) showToast(`已取消${prevLabel}`);
   return true;
 }
 
@@ -4966,7 +4966,7 @@ function renderCinematicBanner(banner) {
   let cardStyle = "bg-[#0e1923]/92 border-sky-400/55 text-white";
   let iconBg = "bg-sky-500/20 text-sky-300 border border-sky-400/40";
   let affCls = "bg-sky-400/20 text-sky-100 border border-sky-300/30";
-  let kicker = "GEOLOGICAL ERA · 地质年代";
+  let kicker = "GEOLOGICAL ERA 地质年代";
   let svgIcon = `<svg viewBox="0 0 24 24" class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3h14M5 21h14M7 3v4a5 5 0 0 0 10 0V3M7 21v-4a5 5 0 0 1 10 0v4"/></svg>`;
   let quake = false;
 
@@ -4974,10 +4974,10 @@ function renderCinematicBanner(banner) {
     cardStyle = "bg-[#230b10]/92 border-rose-500/65 text-white";
     iconBg = "bg-rose-500/25 text-rose-300 border border-rose-400/50";
     affCls = "bg-rose-500/25 text-rose-100 border border-rose-400/40";
-    kicker = "BIOLOGICAL HAZARD · 瘟疫爆发";
+    kicker = "BIOLOGICAL HAZARD 瘟疫爆发";
     svgIcon = getFxSvgGlyph("parasite", 32);
   } else if (banner.kind === "event") {
-    kicker = "GEOLOGICAL EVENT · 地质事件";
+    kicker = "GEOLOGICAL EVENT 地质事件";
     const mode = theme;
     if (mode === "snow") { cardStyle = "bg-[#0a1d2a]/92 border-cyan-300/55 text-white"; iconBg = "bg-cyan-400/20 text-cyan-200 border border-cyan-300/40"; affCls = "bg-cyan-400/20 text-cyan-100"; }
     else if (mode === "ember") { quake = true; cardStyle = "bg-[#261009]/92 border-orange-400/65 text-white"; iconBg = "bg-orange-500/25 text-orange-300 border border-orange-400/50"; affCls = "bg-orange-500/20 text-orange-100"; }
@@ -5041,7 +5041,7 @@ function renderGame() {
   const ecoAlerts = [];
   if (g.carnivoreCollapseRound != null) ecoAlerts.push(`食肉崩溃R${g.carnivoreCollapseRound}`);
   if (g.herbivoreCollapseRound != null) ecoAlerts.push(`食草崩溃R${g.herbivoreCollapseRound}`);
-  document.getElementById("env-eco").textContent = ecoAlerts.length ? ecoAlerts.join(" · ") : (window.I18n ? I18n.t("game.eco_intact") : "食物链完整");
+  document.getElementById("env-eco").textContent = ecoAlerts.length ? ecoAlerts.join(" ") : (window.I18n ? I18n.t("game.eco_intact") : "食物链完整");
   document.getElementById("env-eco-desc").textContent = window.I18n ? (g.plantProsperityDisabled ? I18n.t("game.prosperity_off") : I18n.t("game.prosperity_progress", { cur: g.prosperityMinStreak })) : (g.plantProsperityDisabled ? "生态繁荣：失效" : `生态繁荣：${g.prosperityMinStreak}/3`);
 
   document.getElementById("env-eco").toggleAttribute("data-alert", ecoAlerts.length > 0);
@@ -5060,7 +5060,7 @@ function renderGame() {
   const secretBar = document.getElementById("human-secret-bar");
   if (me) {
     secretBar.classList.remove("hidden");
-    document.getElementById("human-secret-attrs").textContent = window.I18n ? I18n.t("game.my_identity", { num: me.pid + 1, species: I18n.species(me.speciesId || me.species), role: I18n.role(me.roleId || me.role), attrs: (me.attributes || []).map(a => I18n.attr(a)).join(I18n.isEnglish() ? ", " : "、") }) : `我的身份：#${me.pid + 1} ${me.species}(${me.role}) · 隐藏属性：${me.attributes.join("、")}`;
+    document.getElementById("human-secret-attrs").textContent = window.I18n ? I18n.t("game.my_identity", { num: me.pid + 1, species: I18n.species(me.speciesId || me.species), role: I18n.role(me.roleId || me.role), attrs: (me.attributes || []).map(a => I18n.attr(a)).join(I18n.isEnglish() ? ", " : "、") }) : `我的身份：#${me.pid + 1} ${me.species}(${me.role}) 隐藏属性：${me.attributes.join("、")}`;
     document.getElementById("human-secret-talent").textContent = window.I18n ? I18n.t("game.my_talent", { talent: I18n.talent(me.speciesId || me.species, me.talent) }) : `天赋：${me.talent}`;
   } else secretBar.classList.add("hidden");
 
@@ -5323,7 +5323,7 @@ function renderControlsAndModal(g) {
             if (act.type === "stealth_ambush") Sound.playSkill("stealth_ambush");
             else Sound.play("click");
             pendingTargetPick = { promptId: prompt.id, actionType: act.type, label: cleanLabel, validIds: new Set(act.validTargets) };
-            document.getElementById("target-prompt-text").textContent = `已选中【${cleanLabel}】：点击高亮物种确认（再次点击该按钮或双击空白处可取消）`;
+            document.getElementById("target-prompt-text").textContent = `已选中${cleanLabel}：点击高亮物种确认（再次点击该按钮或双击空白处可取消）`;
             document.getElementById("target-prompt").classList.remove("hidden");
             syncSelectedActionButtons();
             renderIslandBoard(state.game);
@@ -5356,10 +5356,10 @@ function renderControlsAndModal(g) {
     return;
   }
   if (g.waitingForName) {
-    titleEl.textContent = `正在等待【${g.waitingForName}】做出决策...`;
+    titleEl.textContent = `正在等待${g.waitingForName}做出决策...`;
     leftEl.textContent = "等待真人玩家";
   } else if (activeP) {
-    titleEl.textContent = `${activeP.isHuman && !activeP.aiTakeover ? "玩家" : "AI"} 行动中：${activeP.name}（${activeP.species} · ${activeP.role}）`;
+    titleEl.textContent = `${activeP.isHuman && !activeP.aiTakeover ? "玩家" : "AI"} 行动中：${activeP.name}（${activeP.species} ${activeP.role}）`;
     leftEl.textContent = activeP.isHuman && !activeP.aiTakeover ? "他人回合" : "AI 思考中";
   } else {
     titleEl.textContent = "正在演化本回合岛屿环境...";
@@ -5414,78 +5414,78 @@ function specimenStatuses(p, g, parasites) {
   const named = pid => g.players.find(player => player.pid === pid)?.name || "";
   if (p.hasShell) {
     add("贝壳", "shield", "ice", "贝壳（抵御下一次伤害）", true,
-      "软体动物天赋 · 贝壳",
+      "软体动物天赋 贝壳",
       "若本回合未受到任何伤害性操作则制造贝壳；下一回合可抵御任意一次伤害（被潜行伏击时无法抵御，已制造好的贝壳将会保留，用于防御下一次伤害；单次生效后失效，后续可再次制造）。");
   }
   if (p.species === "爬行类" && !p.amnioticEggUsed) {
     add("羊膜卵", "egg", "gold", "羊膜卵（濒死可孵化+3血）", false,
-      "爬行类专属（被动）· 孵化羊膜卵",
+      "爬行类专属（被动）  孵化羊膜卵",
       "开局留存一枚羊膜卵。处于濒死状态（血量 ≤ 2）时可随时选择孵化（不限定在自己回合内），使血量 +3；整局游戏仅限发动一次。");
   }
   if (p.facultativePartnerId != null) {
     const partnerName = named(p.facultativePartnerId);
     add("兼性", "bond", "teal", `兼性共生：${partnerName}`, true,
-      `兼性互利共生 · 伙伴：${partnerName}`,
+      `兼性互利共生 伙伴：${partnerName}`,
       "每回合开始时双方各 +0.5 血；一方死亡另一方 -2 血；互攻即立刻破裂。植物共生期间失去光合作用与寄生特化，解除后恢复。");
   }
   if (p.obligatePartnerId != null) {
     const partnerName = named(p.obligatePartnerId);
     add("专性", "bond", "gold", `专性共生：${partnerName}`, true,
-      `专性互利共生 · 伙伴：${partnerName}`,
+      `专性互利共生 伙伴：${partnerName}`,
       "每回合开始时双方各 +0.5 血，不可互攻且不可取消；同生共死；场上仅剩双方或一方达胜时共赢（≥2对同时达标须待仅剩唯一一对时结算）。植物共生期间失去光合作用与寄生特化，解除后恢复。");
   }
   if (p.rootExpansionUnlocked) {
     add("根系", "sprout", "green", "根系扩张（已解锁）", false,
-      "植物特有 · 根系扩张",
+      "植物特有 根系扩张",
       "连续 2 回合血量始终 ≥ 3 后获得。主动指定另一植物使其血量 -1、自身血量 +1；每回合限指定 1 个目标，发动后冷却 1 回合。");
   }
   if (p.learnedToxins.length) {
     const targets = p.learnedToxins.join("、");
     add("毒素", "toxin", "green", `毒素(${targets})`, true,
-      `植物特有 · 毒素抗性（针对：${targets}）`,
+      `植物特有 毒素抗性（针对：${targets}）`,
       "再次被上述分类物种捕食时：50% 概率自身 -0.5 血且捕食者血量不变，50% 概率自身 -1 血且捕食者 -0.5 血；无论哪种情况，该捕食者下一次捕食均不能以本植物为目标。当某一食草动物累计被同一毒素攻击 2 次后，该毒素失效，植物可随时再次产生针对它的毒素。");
   }
   if (p.learnedRepellentCount) {
     add("驱虫", "toxin", "green", "天然驱虫剂（已习得）", true,
-      "植物特有（被动）· 天然驱虫剂",
+      "植物特有（被动）  天然驱虫剂",
       "被寄生虫捕食后有 25% 概率习得。后续每次被该寄生虫捕食时，自身仅 -0.5 血，寄生虫判定捕食成功但不加血，反而 -0.5 血。");
   }
   if (p.learnedImmuneCount) {
     add("免疫", "shield", "ice", "免疫防御（已习得）", false,
-      "动物特有（被动）· 免疫防御",
+      "动物特有（被动）  免疫防御",
       "被寄生虫累计造成 ≥ 2 点伤害后习得。后续每次被该寄生虫捕食结算后，有 50% 概率将其彻底清除出体内，解除当前寄生。若该寄生虫仍存活，之后可以通过宿主转换再次指定该个体。");
   }
   if (p.selfCleanImmuneRound > 0 && p.selfCleanImmuneRound >= g.roundNum) {
     add("清洁", "clean", "ice", `自我清洁（R${p.selfCleanImmuneRound}免寄生捕食）`, true,
-      "动物特有 · 自我清洁",
+      "动物特有 自我清洁",
       `已发动自我清洁：第 ${p.selfCleanImmuneRound} 回合内寄生虫无法对自己发动捕食。`);
   }
   if (p.migrateImmuneUntilRound > 0 && p.migrateImmuneUntilRound >= g.roundNum) {
     add("迁徙", "shield", "ice", `迁徙护盾（至R${p.migrateImmuneUntilRound}）`, true,
-      "迁徙状态 · 跨海避寄生",
+      "迁徙状态 跨海避寄生",
       `至第 ${p.migrateImmuneUntilRound} 回合前不能被指定为寄生虫的新目标；若发动迁徙时已被寄生，则下回合寄生虫无法捕食自己且自身血量 +3（冷却 2 回合）。`);
   }
   const psychTargets = Object.keys(p.psychWarUnlockByPredator || {}).map(Number);
   if (psychTargets.length > 0) {
     const targetNames = psychTargets.map(id => named(id)).filter(Boolean).join("、");
     add("心理战", "wave", "violet", `心理战（${targetNames || "已解锁"}）`, false,
-      `食草动物特有 · 心理战（针对：${targetNames || "特定食肉动物"}）`,
+      `食草动物特有 心理战（针对：${targetNames || "特定食肉动物"}）`,
       "成功发动一次绝地反击后获得针对该食肉动物的心理战（对其他食肉动物无效）。从下一回合开始，可在自己回合指定该血量 > 2 的食肉动物，使其在下回合不能捕食自己（食肉动物血量 ≤ 2 时不可发动，冷却 1 回合）。");
   }
   if (p.stealthAmbushTargetId != null) {
     const targetName = named(p.stealthAmbushTargetId);
     add("潜行", "ambush", "violet", `潜行伏击：${targetName}（仅自己可见）`, true,
-      `食肉动物特有 · 潜行伏击（目标：${targetName}）`,
+      `食肉动物特有 潜行伏击（目标：${targetName}）`,
       `仅自己可见。第 ${p.stealthAmbushRound} 回合对 ${targetName} 捕食时，造成 3 点伤害、自身血量 +2，且对方无法防御与绝地反击，鸟类不触发飞行，软体动物无法利用贝壳抵御（贝壳保留）。若对方发动心理战导致下回合无法捕食，则潜行伏击失效。`);
   }
   for (const para of parasites) {
     if (para.finalHostId === p.pid) {
       add("终宿主", "parasite", "violet", `终宿主(${para.name})`, true,
-        `寄生关系 · ${para.name} 的终宿主`,
+        `寄生关系 ${para.name} 的终宿主`,
         "寄生虫捕食终宿主时，寄生虫自身 +0.5 血、终宿主 -0.5 血。若终宿主灭绝且存在存活中间宿主，寄生虫下回合需执行宿主继任；若场上仅剩唯一寄生虫及其终宿主且无中间宿主，寄生虫直接获胜。");
     } else if (para.intermediateHostIds.includes(p.pid)) {
       add("中间宿主", "parasite", "violet", `中间宿主(${para.name})`, true,
-        `寄生关系 · ${para.name} 的中间宿主`,
+        `寄生关系 ${para.name} 的中间宿主`,
         "由寄生虫发动宿主转换后的原终宿主转变而来。寄生虫捕食中间宿主时，寄生虫自身 +0.5 血、中间宿主 -1 血；终宿主灭绝后可被指定继任为新终宿主。");
     }
   }
@@ -5495,12 +5495,12 @@ function specimenStatuses(p, g, parasites) {
 function specimenDetails(p, statuses, attrText) {
   const art = SPECIES_ART_URL[p.species] || "/assets/moss.jpg";
   const interHtml = p.isSelf
-    ? `<div class="text-emerald-300">这是你的角色 · 隐藏属性：${escapeHtml(p.attributes.join("、"))}</div>`
+    ? `<div class="text-emerald-300">这是你的角色 隐藏属性：${escapeHtml(p.attributes.join("、"))}</div>`
     : (p.myInteractions?.length
       ? `<div class="mt-1.5 pt-1.5 border-t border-white/15"><div class="text-[#f0c975] font-semibold mb-1">我与 TA 的互动履历：</div>${p.myInteractions.map(it => `<div class="text-[11px] text-[#e6dec9]">• [R${it.round}] ${escapeHtml(it.text)}</div>`).join("")}</div>`
       : `<div class="mt-1.5 pt-1.5 border-t border-white/15 text-[#8ea09a]">暂无我与 TA 的直接互动记录</div>`);
   const statusHtml = statuses.length
-    ? `<div class="popover-status">${statuses.map(tag => escapeHtml(tag.details)).join(" · ")}</div>` : "";
+    ? `<div class="popover-status">${statuses.map(tag => escapeHtml(tag.details)).join(" ")}</div>` : "";
   return `<img class="popover-portrait" src="${art}" alt="${escapeHtml(p.species)}"><div>天赋：${escapeHtml(p.talent)}</div>
     <div class="text-[#becbc2]">${escapeHtml(attrText)}</div>${statusHtml}${interHtml}`;
 }
@@ -5508,7 +5508,7 @@ function specimenDetails(p, statuses, attrText) {
 function identityLabel(p) {
   if (!p.isHuman) return "AI";
   if (p.aiTakeover) return "AI托管";
-  return (p.isSelf ? "我" : "真人") + (p.online ? "" : "·离线");
+  return (p.isSelf ? "我" : "真人") + (p.online ? "" : " 离线");
 }
 
 function renderHealth(p, delta) {
@@ -5692,9 +5692,9 @@ function renderIslandBoard(g, hpDeltas = {}, deferPlague = false) {
     const hasPlague = p.alive && p.taxonomicGroup === g.currentPlague && p.species !== "蕨类植物" && table.hasAttribute("data-outbreak");
     const statuses = specimenStatuses(p, g, parasites);
     const takeover = state.isHost && p.isHuman && !p.isSelf && p.alive && !p.online && !p.aiTakeover;
-    const details = !p.attrsHidden ? (p.attributes.length ? p.attributes.join(" · ") : "无属性") : "隐藏属性";
+    const details = !p.attrsHidden ? (p.attributes.length ? p.attributes.join(" ") : "无属性") : "隐藏属性";
     const identity = identityLabel(p);
-    const title = `#${p.pid + 1} ${p.name}（${p.species} · ${p.role}）`;
+    const title = `#${p.pid + 1} ${p.name}（${p.species} ${p.role}）`;
     const detailBody = specimenDetails(p, statuses, details);
     if (Popover.owner === card && (card.detailTitle !== title || card.detailBody !== detailBody)) {
       document.getElementById("hover-popover-title").textContent = title;
@@ -5872,7 +5872,7 @@ function renderGameOver() {
     <figure class="honor-card ornamented" data-faction="${FACTION_PRESENTATION[p.role].key}">
       <img src="${SPECIES_ART_URL[p.species]}" alt="${escapeHtml(p.species)}">
       <svg class="honor-laurel" viewBox="0 0 92 36" aria-hidden="true"><use href="#honor-laurel"/></svg>
-      <figcaption>${escapeHtml(p.name)}<span>${escapeHtml(p.species)} · ${escapeHtml(p.role)}</span></figcaption>
+      <figcaption>${escapeHtml(p.name)}<span>${escapeHtml(p.species)} ${escapeHtml(p.role)}</span></figcaption>
     </figure>`).join("");
   document.getElementById("gameover-title").textContent = winners.length
     ? `获胜者：${winners.map(w => `${w.name}(${w.species})`).join("、")}`
@@ -5888,7 +5888,7 @@ function renderGameOver() {
     tr.innerHTML = `
       <td class="py-2.5 px-2">#${p.pid + 1} ${escapeHtml(p.name)} <span class="text-[10px] text-[#9cb0a9]">(${p.isHuman ? "真人" : "AI"})</span></td>
       <td class="py-2.5 px-2"><span class="result-specimen" data-faction="${FACTION_PRESENTATION[p.role].key}">
-        <img src="${SPECIES_ART_URL[p.species]}" alt=""><span>${escapeHtml(p.species)} · ${escapeHtml(p.role)}</span>
+        <img src="${SPECIES_ART_URL[p.species]}" alt=""><span>${escapeHtml(p.species)} ${escapeHtml(p.role)}</span>
       </span></td>
       <td class="py-2.5 px-2 text-[#c4d0cb]">${p.attributes.join("、")}</td>
       <td class="py-2.5 px-2">${fmtHp(p.hp)}</td>
@@ -5903,7 +5903,7 @@ function renderGameOver() {
 
 ;
 // ============================================================================
-// 《竞生岛》新手导引系统（4 大板块 · 全假随机确定性教学引擎）
+// 《竞生岛》新手导引系统（4 大板块 全假随机确定性教学引擎）
 // 1. 阵营教学（9人局残局，体验全部4种胜利结算）
 // 2. 技能教学（面对面实战，无地质环境，4阵营各1局 + 哺乳类增伤伏笔）
 // 3. 物种天赋与开局随机属性（代表性天赋实操 + 悬停提示 + 5组互斥属性全览）
@@ -5958,13 +5958,13 @@ function renderGameOver() {
   };
 
   const MODULE_META = [
-    { id: 0, tier: "basic", short: "基础一 · 阵营", full: "基础一：操作方式、阵营组成与四种胜利" },
-    { id: 1, tier: "basic", short: "基础二 · 技能", full: "基础二：核心技能 1v1 实战教学" },
-    { id: 2, tier: "basic", short: "基础三 · 天赋", full: "基础三：代表性物种天赋与开局属性（含r/K策略）" },
-    { id: 3, tier: "basic", short: "基础四 · 环境", full: "基础四：地质年代、地质事件与瘟疫" },
-    { id: 4, tier: "advanced", short: "进阶一 · 习得与蜕变", full: "进阶一：习得型防线与寄生特化（毒素/食肉者/清洁/免疫）" },
-    { id: 5, tier: "advanced", short: "进阶二 · 共生与似然", full: "进阶二：兼性/专性互利共生与似然竞争" },
-    { id: 6, tier: "advanced", short: "进阶三 · 残局研判", full: "进阶三：9人生态残局多回合协同实战剧本" }
+    { id: 0, tier: "basic", short: "基础一 阵营", full: "基础一：操作方式、阵营组成与四种胜利" },
+    { id: 1, tier: "basic", short: "基础二 技能", full: "基础二：核心技能 1v1 实战教学" },
+    { id: 2, tier: "basic", short: "基础三 天赋", full: "基础三：代表性物种天赋与开局属性（含r/K策略）" },
+    { id: 3, tier: "basic", short: "基础四 环境", full: "基础四：地质年代、地质事件与瘟疫" },
+    { id: 4, tier: "advanced", short: "进阶一 习得与蜕变", full: "进阶一：习得型防线与寄生特化（毒素/食肉者/清洁/免疫）" },
+    { id: 5, tier: "advanced", short: "进阶二 共生与似然", full: "进阶二：兼性/专性互利共生与似然竞争" },
+    { id: 6, tier: "advanced", short: "进阶三 残局研判", full: "进阶三：9人生态残局多回合协同实战剧本" }
   ];
 
   function makePlayer(cfg) {
@@ -6154,7 +6154,7 @@ function renderGameOver() {
       if (!this.active) return;
       const meta = MODULE_META[this.moduleIdx] || MODULE_META[0];
       const titleEl = document.getElementById("tutorial-bar-title");
-      if (titleEl) titleEl.textContent = stepTitle ? `${meta.full} · ${stepTitle}` : meta.full;
+      if (titleEl) titleEl.textContent = stepTitle ? `${meta.full} ${stepTitle}` : meta.full;
       bar.querySelectorAll("[data-tut-jump]").forEach(btn => {
         const idx = Number(btn.dataset.tutJump);
         const isCur = idx === this.moduleIdx;
@@ -6361,9 +6361,9 @@ function renderGameOver() {
       if (!this.pendingCampaignGuideAfterRules) return;
       this.pendingCampaignGuideAfterRules = false;
       this._showModal({
-        kicker: "推荐路线 · 单机剧情模式",
+        kicker: "推荐路线 单机剧情模式",
         title: "下一步：优先开启《生命编年史》单机剧情模式！",
-        body: "恭喜你已经掌握了《竞生岛：生命编年史》的核心玩法！在正式进入随机性极强的联机对战之前，强烈建议你先游玩【单机剧情模式 · 生命编年史】：",
+        body: "恭喜你已经掌握了《竞生岛：生命编年史》的核心玩法！在正式进入随机性极强的联机对战之前，强烈建议你先游玩单机剧情模式 生命编年史：",
         bullets: [
           "固定地质史诗，亲历 5 亿年演化：在这里，地质事件按照真实地球历史固定演进，你将亲身体验从寒武纪早期脊椎动物一步步进化到人类始祖的完整历程。",
           "循序渐进的难度曲线：寒武纪与奥陶纪剧本较为简单、机制精简，适合轻松巩固手感；从志留纪开始，将正式进入红皇后军备竞赛与构型抉择的真正进化博弈！",
@@ -6441,13 +6441,13 @@ function renderGameOver() {
       // 先渲染一个标准 9 人残局画面作为背景（残局 1：植物）
       this._setupM1PlantEndgame(false);
       this._showModal({
-        kicker: "启程导览 · 两大核心板块",
+        kicker: "启程导览 两大核心板块",
         title: "欢迎来到《竞生岛：生命编年史》！",
         body: "本游戏分为联机的《竞生岛》与单机的《生命编年史》两大板块，二者的基本规则与操作逻辑完全相通，但侧重点截然不同：",
         bullets: [
-          "【联机模式 · 竞生岛】1–9 人实时生态博弈，侧重玩家之间的合作、背刺与心理拉锯，以及随机地质事件与瘟疫带来的局势剧变。友情提醒：联机房里补位的 AI 智商可不低，懂得合纵连横与精准补刀，千万别掉以轻心！",
-          "【单机剧情 · 生命编年史】从寒武纪一路演化至第四纪的沉浸式篇章，侧重真实的古生物演化历史与丰富的生物学科普，在重历大灭绝与演化分支的同时逐步解锁可继承的特征。",
-          "【推荐上手路线】建议先完成新手教程，再去体验单机《生命编年史》的前几关实战磨合操作与技能节奏，熟练之后再去联机房与真人及高智商 AI 一较高下，体验会顺畅得多。"
+          "联机模式 竞生岛1–9 人实时生态博弈，侧重玩家之间的合作、背刺与心理拉锯，以及随机地质事件与瘟疫带来的局势剧变。友情提醒：联机房里补位的 AI 智商可不低，懂得合纵连横与精准补刀，千万别掉以轻心！",
+          "单机剧情 生命编年史从寒武纪一路演化至第四纪的沉浸式篇章，侧重真实的古生物演化历史与丰富的生物学科普，在重历大灭绝与演化分支的同时逐步解锁可继承的特征。",
+          "推荐上手路线建议先完成新手教程，再去体验单机《生命编年史》的前几关实战磨合操作与技能节奏，熟练之后再去联机房与真人及高智商 AI 一较高下，体验会顺畅得多。"
         ],
         btnText: "总而言之，开始新手教程 →",
         onConfirm: () => this._showM1FoldTipModal()
@@ -6457,12 +6457,12 @@ function renderGameOver() {
     _showM1FoldTipModal() {
       this._updateBar("界面视野与 9 人局流程");
       this._showModal({
-        kicker: "基础教程 · 开篇小贴士 · 界面折叠与视野放大",
+        kicker: "基础教程 开篇小贴士 界面折叠与视野放大",
         title: "先认识顶栏的两个折叠按钮，随时放大生态岛视野",
         body: "无论是在联机房还是单机剧情模式中，顶部导航栏都为你准备了两个实用折叠开关，帮助你充分利用屏幕空间：",
         bullets: [
-          "【收起 / 展开操作栏】点击顶栏（或操作栏右上角）的「收起操作栏」按钮，即可折叠行动控制台，为生态岛腾出更宽敞的纵向视野并放大棋盘。",
-          "【收起 / 展开日志/聊天】电脑端点击顶栏的「收起日志/聊天」（单机剧情模式为「收起生态日志」）即可折叠右侧边栏，对战局面与物种卡牌会自动放大；随时再点即可展开查看。"
+          "收起 / 展开操作栏点击顶栏（或操作栏右上角）的「收起操作栏」按钮，即可折叠行动控制台，为生态岛腾出更宽敞的纵向视野并放大棋盘。",
+          "收起 / 展开日志/聊天电脑端点击顶栏的「收起日志/聊天」（单机剧情模式为「收起生态日志」）即可折叠右侧边栏，对战局面与物种卡牌会自动放大；随时再点即可展开查看。"
         ],
         btnText: "亲自试试折叠界面 →",
         onConfirm: () => this._runM1FoldPractice()
@@ -6494,7 +6494,7 @@ function renderGameOver() {
     },
 
     _runM1FoldPractice() {
-      this._updateBar("实操演练 · 折叠日志与操作栏");
+      this._updateBar("实操演练 折叠日志与操作栏");
       this.foldPracticeActive = false;
       this.expected = null;
       this._showStepHint("");
@@ -6550,14 +6550,14 @@ function renderGameOver() {
     _showM1WelcomeModal() {
       this._updateBar("9人局构成与流程");
       this._showModal({
-        kicker: "基础教程 · 第 1 课 · 操控与 9 人局生态",
+        kicker: "基础教程 第 1 课 操控与 9 人局生态",
         title: "欢迎登上《竞生岛》！先掌握操作手势与 9 人局节奏",
         body: "开始前请先记住本游戏最核心的交互方式（支持直接效果预览与随时取消）：",
         bullets: [
-          "【手机端操作】长按技能按钮或目标卡牌 = 预览直接效果（随机判定以「?」显示）；短按 = 确定执行；再次短按已选按钮（或两次短按空白处）= 取消操作。",
-          "【电脑端操作】鼠标悬停技能按钮或目标卡牌 = 预览直接效果模拟（仅展示直接血量变化，不含灭绝动画）；再次点击已选按钮或按 Esc = 取消操作。",
-          "【9 人局阵营】北岸 寄生虫×1、东崖 食肉动物×2、西谷 食草动物×3、南林 植物×3（初始 4 血，上限 6 血）。",
-          "【行动顺位】① 寄生虫 → ② 食肉动物 → ③ 食草动物 → ④ 植物（每人每回合最多 3 次主动操作）。"
+          "手机端操作长按技能按钮或目标卡牌 = 预览直接效果（随机判定以「?」显示）；短按 = 确定执行；再次短按已选按钮（或两次短按空白处）= 取消操作。",
+          "电脑端操作鼠标悬停技能按钮或目标卡牌 = 预览直接效果模拟（仅展示直接血量变化，不含灭绝动画）；再次点击已选按钮或按 Esc = 取消操作。",
+          "9 人局阵营北岸 寄生虫×1、东崖 食肉动物×2、西谷 食草动物×3、南林 植物×3（初始 4 血，上限 6 血）。",
+          "行动顺位① 寄生虫 → ② 食肉动物 → ③ 食草动物 → ④ 植物（每人每回合最多 3 次主动操作）。"
         ],
         btnText: "知道了，体验残局 1/4：植物阵营",
         onConfirm: () => this._runM1PlantStep()
@@ -6581,14 +6581,14 @@ function renderGameOver() {
         currentEra: "石炭纪", currentEvent: "志留纪生物多样性事件",
         prosperityMinStreak: 2, players
       });
-      this._addLog("=== 板块一 · 残局 1/4：植物阵营（生态繁荣）===", "round");
+      this._addLog("=== 板块一 残局 1/4：植物阵营（生态繁荣）===", "round");
       this._addLog("当前3株植物均存活且已连续 2 回合结束时血量 ≥ 3（生态繁荣 2/3）。", "info");
       if (withPrompt) {
         this.game.myPrompt = {
           id: this.promptSeq++, pid: 6, kind: "action",
           title: "你的回合：蕨类植物（植物）", actionsLeft: 3,
           options: [
-            { type: "end_turn", label: "结束本回合", tip: "结束主动操作，回合末自动触发被动【光合作用】血量 +1。", color: "dark", needsTarget: false, enabled: true }
+            { type: "end_turn", label: "结束本回合", tip: "结束主动操作，回合末自动触发被动光合作用血量 +1。", color: "dark", needsTarget: false, enabled: true }
           ]
         };
       }
@@ -6596,9 +6596,9 @@ function renderGameOver() {
     },
 
     _runM1PlantStep() {
-      this._updateBar("残局 1/4 · 植物胜利");
+      this._updateBar("残局 1/4 植物胜利");
       this._setupM1PlantEndgame(true);
-      this._showStepHint("【植物残局】你的蕨类植物当前 2.5 血，另两株植物均为 4 血。点击高亮的「结束本回合」，在回合末触发【光合作用】回血达标！");
+      this._showStepHint("植物残局你的蕨类植物当前 2.5 血，另两株植物均为 4 血。点击高亮的「结束本回合」，在回合末触发光合作用回血达标！");
       this.expected = {
         kind: "action", actionType: "end_turn",
         wrongTip: "请点击高亮的「结束本回合」按钮",
@@ -6606,19 +6606,19 @@ function renderGameOver() {
           const me = this.game.players[6];
           me.hp = 3.5;
           this.game.prosperityMinStreak = 3;
-          this._addLog("你(蕨类植物) 触发【光合作用】，血量 +1 → 3.5", "heal");
-          this._addLog("🎉 3株植物连续 3 回合血量 ≥ 3，触发【生态繁荣】，植物阵营集体获胜！", "round");
+          this._addLog("你(蕨类植物) 触发光合作用，血量 +1 → 3.5", "heal");
+          this._addLog("🎉 3株植物连续 3 回合血量 ≥ 3，触发生态繁荣，植物阵营集体获胜！", "round");
           this._emitAction(6, 6, "heal", "leaf", "光合作用 +1 → 生态繁荣！", null, "photosynthesis");
           this._pushState(false);
           Sound.play("win");
           this._later(() => {
             this._showModal({
-              kicker: "胜利结算 1/4 · 植物专属胜利（生态繁荣）",
+              kicker: "胜利结算 1/4 植物专属胜利（生态繁荣）",
               title: "恭喜达成「生态繁荣」，植物阵营集体获胜！",
-              body: "回合末【光合作用】让你的血量从 2.5 升至 3.5（≥3），全部 3 株植物连续 3 回合保持 ≥3 血，触发植物专属胜利！",
+              body: "回合末光合作用让你的血量从 2.5 升至 3.5（≥3），全部 3 株植物连续 3 回合保持 ≥3 血，触发植物专属胜利！",
               bullets: [
                 "植物专属胜利条件：场上所有 3 株植物连续 3 回合结束时血量均 ≥ 3，即集体获胜。",
-                "注意：只要有任意 1 株植物灭绝，或任意植物发动「寄生特化」转变为寄生虫，【生态繁荣】将永久失效。"
+                "注意：只要有任意 1 株植物灭绝，或任意植物发动「寄生特化」转变为寄生虫，生态繁荣将永久失效。"
               ],
               bio: "植物是生态系统的初级生产者，通过叶绿体进行光合作用将光能转化为化学能。当植被群落持续茂盛时，整个岛屿便迎来了生态繁荣。",
               btnText: "进入残局 2/4：食草动物",
@@ -6631,7 +6631,7 @@ function renderGameOver() {
     },
 
     _runM1HerbStep() {
-      this._updateBar("残局 2/4 · 食草胜利");
+      this._updateBar("残局 2/4 食草胜利");
       const players = [
         makePlayer({ pid: 0, name: "AI-寄生虫", species: "寄生虫", role: "寄生虫", hp: 0, alive: false, deathRound: 6 }),
         makePlayer({ pid: 1, name: "AI-食肉1", species: "哺乳类", role: "食肉动物", hp: 0, alive: false, deathRound: 7 }),
@@ -6647,8 +6647,8 @@ function renderGameOver() {
         roundNum: 9, activePid: 3, viewerPid: 3,
         plantProsperityDisabled: true, players
       });
-      this._addLog("=== 板块一 · 残局 2/4：食草动物（通用胜利）===", "round");
-      this._addLog("场上其他 7 个物种均已灭绝，仅剩你（环节动物·食草）与最后 1 株 1 血的裸子植物！", "info");
+      this._addLog("=== 板块一 残局 2/4：食草动物（通用胜利）===", "round");
+      this._addLog("场上其他 7 个物种均已灭绝，仅剩你（环节动物 食草）与最后 1 株 1 血的裸子植物！", "info");
       this.game.myPrompt = {
         id: this.promptSeq++, pid: 3, kind: "action",
         title: "你的回合：环节动物（食草动物）", actionsLeft: 3,
@@ -6658,7 +6658,7 @@ function renderGameOver() {
         ]
       };
       this._pushState(true);
-      this._showStepHint("【食草残局】点击高亮的「捕食」按钮，再点击南林高亮的「裸子植物（1血）」卡牌完成最后一击！");
+      this._showStepHint("食草残局点击高亮的「捕食」按钮，再点击南林高亮的「裸子植物（1血）」卡牌完成最后一击！");
       this.expected = {
         kind: "action", actionType: "animal_prey", targetId: 7,
         wrongTip: "请先点击「捕食」，再点击高亮的裸子植物卡牌",
@@ -6668,13 +6668,13 @@ function renderGameOver() {
           prey.hp = 0; prey.alive = false; prey.deathRound = 9;
           me.hp = 5;
           this._addLog("你(环节动物) 捕食 AI-植物2(裸子植物)，对方血量 -1 → 0 灭绝！自身 +1 → 5", "damage");
-          this._addLog("🎉 场上仅剩你独自存活，达成【通用胜利】！", "round");
+          this._addLog("🎉 场上仅剩你独自存活，达成通用胜利！", "round");
           this._emitAction(3, 7, "attack", "sword", "捕食最后一株植物 → 通用胜利！", null, "predation");
           this._pushState(false);
           Sound.play("win");
           this._later(() => {
             this._showModal({
-              kicker: "胜利结算 2/4 · 通用胜利（最后存活者）",
+              kicker: "胜利结算 2/4 通用胜利（最后存活者）",
               title: "恭喜达成「通用胜利」，成为岛屿最后的幸存者！",
               body: "食草动物没有专属捷径，需要凭借稳健生存与精准博弈笑到最后。",
               bullets: [
@@ -6692,7 +6692,7 @@ function renderGameOver() {
     },
 
     _runM1CarnStep() {
-      this._updateBar("残局 3/4 · 食肉胜利");
+      this._updateBar("残局 3/4 食肉胜利");
       const players = [
         makePlayer({ pid: 0, name: "AI-寄生虫", species: "寄生虫", role: "寄生虫", hp: 0, alive: false, deathRound: 5 }),
         makePlayer({ pid: 1, name: "你", isSelf: true, species: "鸟类", role: "食肉动物", hp: 4, attributes: ["耐热", "K策略"] }),
@@ -6708,8 +6708,8 @@ function renderGameOver() {
         roundNum: 8, activePid: 1, viewerPid: 1,
         plantProsperityDisabled: true, players
       });
-      this._addLog("=== 板块一 · 残局 3/4：食肉动物（食肉专属胜利）===", "round");
-      this._addLog("场上仅剩你（鸟类·食肉）、最后 1 名食草动物（节肢动物 1 血）与 2 株存活植物。", "info");
+      this._addLog("=== 板块一 残局 3/4：食肉动物（食肉专属胜利）===", "round");
+      this._addLog("场上仅剩你（鸟类 食肉）、最后 1 名食草动物（节肢动物 1 血）与 2 株存活植物。", "info");
       this.game.myPrompt = {
         id: this.promptSeq++, pid: 1, kind: "action",
         title: "你的回合：鸟类（食肉动物）", actionsLeft: 3,
@@ -6719,7 +6719,7 @@ function renderGameOver() {
         ]
       };
       this._pushState(true);
-      this._showStepHint("【食肉残局】点击「捕食」，再点击西谷高亮的「节肢动物（1血）」，体验食肉动物的专属胜利！");
+      this._showStepHint("食肉残局点击「捕食」，再点击西谷高亮的「节肢动物（1血）」，体验食肉动物的专属胜利！");
       this.expected = {
         kind: "action", actionType: "animal_prey", targetId: 3,
         wrongTip: "请先点击「捕食」，再点击高亮的节肢动物卡牌",
@@ -6729,13 +6729,13 @@ function renderGameOver() {
           prey.hp = 0; prey.alive = false; prey.deathRound = 8;
           me.hp = 5;
           this._addLog("你(鸟类) 捕食 AI-食草1(节肢动物)，对方血量 -1 → 0 灭绝！自身 +1 → 5", "damage");
-          this._addLog("🎉 场上仅剩 1 名食肉动物 + 存活植物，触发【食肉动物专属胜利】，你与存活植物共同获胜！", "round");
+          this._addLog("🎉 场上仅剩 1 名食肉动物 + 存活植物，触发食肉动物专属胜利，你与存活植物共同获胜！", "round");
           this._emitAction(1, 3, "attack", "sword", "捕食最后食草 → 食肉与植物共赢！", null, "predation");
           this._pushState(false);
           Sound.play("win");
           this._later(() => {
             this._showModal({
-              kicker: "胜利结算 3/4 · 食肉动物专属胜利",
+              kicker: "胜利结算 3/4 食肉动物专属胜利",
               title: "恭喜达成「食肉动物专属胜利」，与存活植物共同称霸岛屿！",
               body: "食肉动物无法直接攻击植物，因此在淘汰所有竞争对手与食草动物后，只需留下自己（或自己+植物）即可立刻获胜。",
               bullets: [
@@ -6753,7 +6753,7 @@ function renderGameOver() {
     },
 
     _runM1ParaStep() {
-      this._updateBar("残局 4/4 · 寄生虫胜利");
+      this._updateBar("残局 4/4 寄生虫胜利");
       const players = [
         makePlayer({ pid: 0, name: "你", isSelf: true, species: "寄生虫", role: "寄生虫", hp: 4, attributes: ["耐热", "适应低氧"], finalHostId: 1, intermediateHostIds: [3] }),
         makePlayer({ pid: 1, name: "AI-终宿主", species: "爬行类", role: "食肉动物", hp: 4 }),
@@ -6769,7 +6769,7 @@ function renderGameOver() {
         roundNum: 7, activePid: 0, viewerPid: 0,
         plantProsperityDisabled: true, players
       });
-      this._addLog("=== 板块一 · 残局 4/4：寄生虫（寄生虫专属胜利）===", "round");
+      this._addLog("=== 板块一 残局 4/4：寄生虫（寄生虫专属胜利）===", "round");
       this._addLog("场上仅剩你（寄生虫）、终宿主（爬行类）与 1 血的中间宿主（软体动物）。", "info");
       this.game.myPrompt = {
         id: this.promptSeq++, pid: 0, kind: "action",
@@ -6780,7 +6780,7 @@ function renderGameOver() {
         ]
       };
       this._pushState(true);
-      this._showStepHint("【寄生虫残局】点击「捕食宿主」，再点击西谷高亮的中间宿主「软体动物（1血）」，让场上只剩你与终宿主！");
+      this._showStepHint("寄生虫残局点击「捕食宿主」，再点击西谷高亮的中间宿主「软体动物（1血）」，让场上只剩你与终宿主！");
       this.expected = {
         kind: "action", actionType: "parasite_feed", targetId: 3,
         wrongTip: "请先点击「捕食宿主」，再点击高亮的中间宿主（软体动物）",
@@ -6791,19 +6791,19 @@ function renderGameOver() {
           me.hp = 4.5;
           me.intermediateHostIds = [];
           this._addLog("你(寄生虫) 捕食中间宿主 AI-中间宿主(软体动物)，对方 -1 → 0 灭绝！自身 +0.5 → 4.5", "damage");
-          this._addLog("🎉 场上仅剩唯一寄生虫及其终宿主、中间宿主全灭，达成【寄生虫专属胜利】！", "round");
+          this._addLog("🎉 场上仅剩唯一寄生虫及其终宿主、中间宿主全灭，达成寄生虫专属胜利！", "round");
           this._emitAction(0, 3, "attack", "parasite", "吞噬中间宿主 → 寄生虫专属胜利！", null, "parasite_feed");
           this._pushState(false);
           Sound.play("win");
           this._later(() => {
             this._showModal({
-              kicker: "胜利结算 4/4 · 寄生虫专属胜利（板块一完成！）",
+              kicker: "胜利结算 4/4 寄生虫专属胜利（板块一完成！）",
               title: "恭喜达成「寄生虫专属胜利」，四阵营结算全部掌握！",
               body: "场上只剩唯一寄生虫与它的终宿主，且中间宿主全部死亡时，寄生虫独自获胜！",
               bullets: [
                 "寄生虫专属胜利：场上仅剩 1 名寄生虫 + 其终宿主且无存活中间宿主时直接获胜（双寄生虫时不触发；若全部宿主灭绝则寄生虫立刻出局）。",
                 "补充（最高优先级）：若任意两名角色缔结「专性互利共生」，则同生共死，场上仅剩该对或其中一方达胜时双方共同胜利。",
-                "下一步将进入【板块二：技能教学】，让你在无地质干扰的面对面对战中逐一上手核心技能！"
+                "下一步将进入板块二：技能教学，让你在无地质干扰的面对面对战中逐一上手核心技能！"
               ],
               bio: "许多寄生虫（如吸虫、绦虫）在生活史中会先寄居在软体动物等“中间宿主”体内发育，再转移至脊椎动物“终宿主”体内成熟繁殖。",
               btnText: "进入板块二：技能实战教学",
@@ -6822,14 +6822,14 @@ function renderGameOver() {
       this._updateBar("技能教学导览");
       this._setupM2PlantMatch(false);
       this._showModal({
-        kicker: "板块二 · 技能实战教学",
+        kicker: "板块二 技能实战教学",
         title: "1v1 面对面演练：亲手掌握四大阵营核心技能",
         body: "接下来的 4 场教学对局关闭了所有地质年代、瘟疫和地质事件，只有你与固定模式 AI 的操作会影响局面。请跟随高亮引导依次点击，点完所有教学技能后正好获得胜利！",
         bullets: [
-          "第 1 局（植物）：学习【种间竞争】、【根系扩张】、【光合作用】与【竞争释放】。",
-          "第 2 局（寄生虫）：学习开局【繁殖】、【宿主转换】与【捕食宿主】。",
-          "第 3 局（食草动物）：学习【绝地反击】、【育幼寄生】、【防御】、【心理战】、【自我清洁】与【迁徙】。",
-          "第 4 局（食肉动物）：学习【潜行伏击】与【捕食】，并揭开一个神秘伏笔！"
+          "第 1 局（植物）：学习种间竞争、根系扩张、光合作用与竞争释放。",
+          "第 2 局（寄生虫）：学习开局繁殖、宿主转换与捕食宿主。",
+          "第 3 局（食草动物）：学习绝地反击、育幼寄生、防御、心理战、自我清洁与迁徙。",
+          "第 4 局（食肉动物）：学习潜行伏击与捕食，并揭开一个神秘伏笔！"
         ],
         btnText: "开始第 1 局：植物技能实战",
         onConfirm: () => this._m2PlantStep1()
@@ -6845,8 +6845,8 @@ function renderGameOver() {
         roundNum: 1, activePid: 0, viewerPid: 0,
         plantProsperityDisabled: true, players
       });
-      this._addLog("=== 板块二 · 第 1/4 局：植物技能教学（无地质环境）===", "round");
-      this._addLog("教学设定：你已满足连续 2 回合 ≥ 3 血，【根系扩张】已解锁！", "info");
+      this._addLog("=== 板块二 第 1/4 局：植物技能教学（无地质环境）===", "round");
+      this._addLog("教学设定：你已满足连续 2 回合 ≥ 3 血，根系扩张已解锁！", "info");
       if (withPrompt) {
         this.game.myPrompt = {
           id: this.promptSeq++, pid: 0, kind: "action",
@@ -6862,7 +6862,7 @@ function renderGameOver() {
     },
 
     _m2PlantStep1() {
-      this._updateBar("第 1/4 局 · 植物技能");
+      this._updateBar("第 1/4 局 植物技能");
       this._setupM2PlantMatch(true);
       this._showStepHint("步骤 1/3：点击「种间竞争」，再点击陪练 AI「裸子植物」，体验同阵营掷骰对决！");
       this.expected = {
@@ -6878,9 +6878,9 @@ function renderGameOver() {
           this._pushState(false);
           this._later(() => {
             this._showModal({
-              kicker: "技能解析 · 种间竞争",
+              kicker: "技能解析 种间竞争",
               title: "掷骰胜出！你仅损失 0.5 血，对手重创 -1.5 血",
-              body: "【种间竞争】只能对同阵营角色发动（植物打植物、食草打食草、食肉打食肉）。双方掷骰：平局各 -1；点数大者 -0.5，点数小者 -1.5。",
+              body: "种间竞争只能对同阵营角色发动（植物打植物、食草打食草、食肉打食肉）。双方掷骰：平局各 -1；点数大者 -0.5，点数小者 -1.5。",
               bio: "同生态位的物种需要争夺阳光、领地与食物，竞争往往是两败俱伤的“消耗战”，但优势方能以较小代价压垮对手。",
               btnText: "学习下一个技能：根系扩张",
               onConfirm: () => this._m2PlantStep2()
@@ -6911,14 +6911,14 @@ function renderGameOver() {
           const ai = this.game.players[1];
           me.hp = 4.5;
           ai.hp = 0.5;
-          this._addLog("🌱 你(蕨类植物) 发动【根系扩张】，自身 +1 → 4.5，陪练AI(裸子植物) -1 → 0.5！", "heal");
+          this._addLog("🌱 你(蕨类植物) 发动根系扩张，自身 +1 → 4.5，陪练AI(裸子植物) -1 → 0.5！", "heal");
           this._emitAction(0, 1, "heal", "sprout", "根系扩张：自身+1 / 对方-1", null, "root_expansion");
           this._pushState(false);
           this._later(() => {
             this._showModal({
-              kicker: "技能解析 · 根系扩张",
+              kicker: "技能解析 根系扩张",
               title: "此消彼长！你回复 +1 血，对手仅剩 0.5 血",
-              body: "【根系扩张】是植物特有主动技：连续 2 回合血量 ≥ 3 即可解锁，指定另一植物 -1 血、自己 +1 血（冷却 1 回合）。",
+              body: "根系扩张是植物特有主动技：连续 2 回合血量 ≥ 3 即可解锁，指定另一植物 -1 血、自己 +1 血（冷却 1 回合）。",
               bio: "植物通过向地下延伸庞大的根系网络，直接截流水分与矿物质，从而在竞争中压制邻近植物。",
               btnText: "结束本回合触发光合作用",
               onConfirm: () => this._m2PlantStep3()
@@ -6934,11 +6934,11 @@ function renderGameOver() {
         id: this.promptSeq++, pid: 0, kind: "action",
         title: "你的回合：蕨类植物（植物）", actionsLeft: 1,
         options: [
-          { type: "end_turn", label: "结束本回合", tip: "结束主动操作，回合末自动发动【光合作用】血量 +1。", color: "dark", needsTarget: false, enabled: true }
+          { type: "end_turn", label: "结束本回合", tip: "结束主动操作，回合末自动发动光合作用血量 +1。", color: "dark", needsTarget: false, enabled: true }
         ]
       };
       this._pushState(false);
-      this._showStepHint("步骤 3/3：点击「结束本回合」，触发被动【光合作用】并观察对手反扑！");
+      this._showStepHint("步骤 3/3：点击「结束本回合」，触发被动光合作用并观察对手反扑！");
       this.expected = {
         kind: "action", actionType: "end_turn",
         wrongTip: "请点击高亮的「结束本回合」",
@@ -6946,7 +6946,7 @@ function renderGameOver() {
           const me = this.game.players[0];
           const ai = this.game.players[1];
           me.hp = 5.5;
-          this._addLog("☀️ 回合末触发【光合作用】，你(蕨类植物) 血量 +1 → 5.5", "heal");
+          this._addLog("☀️ 回合末触发光合作用，你(蕨类植物) 血量 +1 → 5.5", "heal");
           this._emitAction(0, 0, "heal", "leaf", "光合作用 +1", null, "photosynthesis");
           this._pushState(false);
 
@@ -6955,23 +6955,23 @@ function renderGameOver() {
             this.game.activePid = 1;
             me.hp = 5.0;
             ai.hp = 0; ai.alive = false; ai.deathRound = 1;
-            this._addLog("🎲 陪练AI(裸子植物) 孤注一掷发动【种间竞争】：你 5 点 vs 对方 2 点！你 -0.5 → 5.0，对方 -1.5 → 0 灭绝！", "death");
+            this._addLog("🎲 陪练AI(裸子植物) 孤注一掷发动种间竞争：你 5 点 vs 对方 2 点！你 -0.5 → 5.0，对方 -1.5 → 0 灭绝！", "death");
             this._emitAction(1, 0, "compete", "dice", "AI 种间竞争失利：5 vs 2 → 灭绝！", { actor: 2, target: 5 }, "compete");
             this._pushState(false);
             this._later(() => {
               me.hp = 6.0;
-              this._addLog("🌿 触发【竞争释放】：因你曾与灭绝的同阵营物种竞争，血量额外 +2 → 6（满血上限）！", "heal");
+              this._addLog("🌿 触发竞争释放：因你曾与灭绝的同阵营物种竞争，血量额外 +2 → 6（满血上限）！", "heal");
               this._emitAction(0, 0, "heal", "sprout", "竞争释放 +2 → 胜利！", null, "competitive_release");
               this._pushState(false);
               Sound.play("win");
               this._later(() => {
                 this._showModal({
-                  kicker: "第 1/4 局胜利 · 植物技能与竞争释放",
+                  kicker: "第 1/4 局胜利 植物技能与竞争释放",
                   title: "对手灭绝，触发「竞争释放」并赢得胜利！",
-                  body: "你不仅体验了【种间竞争】【根系扩张】【光合作用】，还在对手灭绝瞬间触发了重要的被动机制——【竞争释放】！",
+                  body: "你不仅体验了种间竞争根系扩张光合作用，还在对手灭绝瞬间触发了重要的被动机制——竞争释放！",
                   bullets: [
                     "竞争释放（被动）：同阵营有角色灭绝时，其他存活同阵营自动 +1 血；若曾与其进行过种间竞争，则改为 +2 血！",
-                    "植物还拥有【释放毒素】【食肉者】【寄生特化】【迁徙】与【互利共生】等丰富策略，实战中悬停按钮即可随时查看。"
+                    "植物还拥有释放毒素食肉者寄生特化迁徙与互利共生等丰富策略，实战中悬停按钮即可随时查看。"
                   ],
                   bio: "由于生物之间彼此争夺生存资源，当一方灭绝后，竞争对手的生存资源会随之扩张，这就是生态学中的“竞争释放”。",
                   btnText: "开始第 2 局：寄生虫技能实战",
@@ -6987,7 +6987,7 @@ function renderGameOver() {
 
     // --- 板块二 第 2 局：寄生虫（繁殖 + 宿主转换 + 捕食宿主）---
     _m2ParaStep1() {
-      this._updateBar("第 2/4 局 · 寄生虫技能");
+      this._updateBar("第 2/4 局 寄生虫技能");
       const players = [
         makePlayer({ pid: 0, name: "你", isSelf: true, species: "寄生虫", role: "寄生虫", hp: 3, attributes: ["耐热", "喜干"], finalHostId: 1, intermediateHostIds: [] }),
         makePlayer({ pid: 1, name: "陪练宿主A", species: "环节动物", role: "食草动物", hp: 1 }),
@@ -6997,30 +6997,30 @@ function renderGameOver() {
         roundNum: 1, activePid: 0, viewerPid: 0,
         plantProsperityDisabled: true, players
       });
-      this._addLog("=== 板块二 · 第 2/4 局：寄生虫技能教学（无地质环境）===", "round");
+      this._addLog("=== 板块二 第 2/4 局：寄生虫技能教学（无地质环境）===", "round");
       this._addLog("寄生虫需要依托宿主生存，当前陪练宿主A(环节动物) 是你的初始终宿主。", "info");
       this.game.myPrompt = {
         id: this.promptSeq++, pid: 0, kind: "opening",
-        title: "开局选项：是否执行【繁殖】？",
+        title: "开局选项：是否执行繁殖？",
         options: [
           { value: "reproduce", label: "繁殖", color: "emerald", tip: "放弃本回合其他操作，下回合开始时血量 +2（冷却 2 回合）。" },
           { value: "skip", label: "跳过，进入常规行动", color: "default", tip: "进入常规主动操作阶段。" }
         ]
       };
       this._pushState(true);
-      this._showStepHint("步骤 1/3：每回合开始会先弹出【繁殖/迁徙】开局选项。先点击高亮的「繁殖」体验蓄力回血！");
+      this._showStepHint("步骤 1/3：每回合开始会先弹出繁殖/迁徙开局选项。先点击高亮的「繁殖」体验蓄力回血！");
       this.expected = {
         kind: "opening", value: "reproduce",
         wrongTip: "请点击高亮的「繁殖」按钮",
         onMatch: () => {
-          this._addLog("🥚 你(寄生虫) 选择【繁殖】，放弃本回合其余操作，下回合将回复 +2 血！", "heal");
+          this._addLog("🥚 你(寄生虫) 选择繁殖，放弃本回合其余操作，下回合将回复 +2 血！", "heal");
           this._emitAction(0, 0, "heal", "egg", "选择繁殖（下回合+2血）", null, "reproduce");
           this._pushState(false);
           this._later(() => {
             this._showModal({
-              kicker: "技能解析 · 开局选项【繁殖】",
+              kicker: "技能解析 开局选项繁殖",
               title: "繁殖生效！但要留意寄生虫的饥饿机制",
-              body: "除植物外所有角色都可在回合最开始选择【繁殖】（下回合 +2 血，直接结束本回合，冷却 2 回合）。",
+              body: "除植物外所有角色都可在回合最开始选择繁殖（下回合 +2 血，直接结束本回合，冷却 2 回合）。",
               bio: "寄生虫每 1 回合未捕食自身会 -1 血（动物则是连续 2 回合未捕食 -1 血）。本回合因选择繁殖未捕食，下回合先结算繁殖 +2、再抵消饥饿，净赚血量！",
               btnText: "进入第 2 回合：学习宿主转换",
               onConfirm: () => this._m2ParaStep2()
@@ -7054,15 +7054,15 @@ function renderGameOver() {
           const me = this.game.players[0];
           me.finalHostId = 2;
           me.intermediateHostIds = [1];
-          this._addLog("🦠 你(寄生虫) 发动【宿主转换】：节肢动物成为新终宿主，原终宿主环节动物转为中间宿主！", "skill");
+          this._addLog("🦠 你(寄生虫) 发动宿主转换：节肢动物成为新终宿主，原终宿主环节动物转为中间宿主！", "skill");
           this._emitAction(0, 2, "special", "parasite", "宿主转换 → 节肢动物成为终宿主", null, "host_switch");
           this._pushState(false);
           this._later(() => {
             this._showModal({
-              kicker: "技能解析 · 宿主转换",
+              kicker: "技能解析 宿主转换",
               title: "转换成功！现在你同时拥有终宿主与中间宿主",
-              body: "【宿主转换】每 3 回合可使用一次，能帮你把健康的新目标绑定为终宿主，并将原终宿主降级为中间宿主（捕食中间宿主伤害更高，达 -1 血）。",
-              bio: "终宿主是寄生虫得以长久寄生与获胜的依傍，绝不能轻易让终宿主灭绝；而利用【宿主转换】淘汰残血中间宿主，正是寄生虫的致胜之道！",
+              body: "宿主转换每 3 回合可使用一次，能帮你把健康的新目标绑定为终宿主，并将原终宿主降级为中间宿主（捕食中间宿主伤害更高，达 -1 血）。",
+              bio: "终宿主是寄生虫得以长久寄生与获胜的依傍，绝不能轻易让终宿主灭绝；而利用宿主转换淘汰残血中间宿主，正是寄生虫的致胜之道！",
               btnText: "最后一步：捕食中间宿主获胜",
               onConfirm: () => this._m2ParaStep3()
             });
@@ -7093,13 +7093,13 @@ function renderGameOver() {
           mid.hp = 0; mid.alive = false; mid.deathRound = 2;
           me.intermediateHostIds = [];
           this._addLog("🦠 你(寄生虫) 捕食中间宿主(环节动物)：自身 +0.5 → 4.5，对方 -1 → 0 灭绝！", "damage");
-          this._addLog("🎉 场上仅剩你与终宿主且中间宿主全灭，触发【寄生虫专属胜利】！", "round");
+          this._addLog("🎉 场上仅剩你与终宿主且中间宿主全灭，触发寄生虫专属胜利！", "round");
           this._emitAction(0, 1, "attack", "parasite", "捕食中间宿主 → 寄生虫胜利！", null, "parasite_feed");
           this._pushState(false);
           Sound.play("win");
           this._later(() => {
             this._showModal({
-              kicker: "第 2/4 局胜利 · 寄生虫技能掌握",
+              kicker: "第 2/4 局胜利 寄生虫技能掌握",
               title: "完美控场！寄生虫的核心循环已全部学会",
               body: "通过「繁殖续航 → 宿主转换保护终宿主 → 捕食中间宿主清场」，你打出了教科书般的寄生虫致胜节奏。",
               btnText: "开始第 3 局：食草动物技能实战",
@@ -7113,7 +7113,7 @@ function renderGameOver() {
 
     // --- 板块二 第 3 局：食草动物（绝地反击 + 育幼寄生 + 防御 + 心理战 + 自我清洁 + 迁徙）---
     _m2HerbStep1() {
-      this._updateBar("第 3/4 局 · 食草动物技能");
+      this._updateBar("第 3/4 局 食草动物技能");
       const players = [
         makePlayer({ pid: 0, name: "陪练AI", species: "鸟类", role: "食肉动物", hp: 3 }),
         makePlayer({ pid: 1, name: "你", isSelf: true, species: "节肢动物", role: "食草动物", hp: 4, attributes: ["喜湿", "r策略"] })
@@ -7122,12 +7122,12 @@ function renderGameOver() {
         roundNum: 1, activePid: 0, viewerPid: 1,
         plantProsperityDisabled: true, players
       });
-      this._addLog("=== 板块二 · 第 3/4 局：食草动物技能教学（无地质环境）===", "round");
-      this._addLog("食肉动物顺位靠前！陪练AI(鸟类) 对你发动了【捕食】！", "warn");
+      this._addLog("=== 板块二 第 3/4 局：食草动物技能教学（无地质环境）===", "round");
+      this._addLog("食肉动物顺位靠前！陪练AI(鸟类) 对你发动了捕食！", "warn");
       this.game.myPrompt = {
         id: this.promptSeq++, pid: 1, kind: "modal",
         title: "遭到食肉动物捕食！请选择应对方式",
-        desc: "陪练AI(鸟类·食肉) 正在捕食你！食草动物可选择【防御】或放弃防御发动【绝地反击】。",
+        desc: "陪练AI(鸟类 食肉) 正在捕食你！食草动物可选择防御或放弃防御发动绝地反击。",
         options: [
           { value: "defend", label: "防御（25%免伤/50%-1/25%-2）", primary: false },
           { value: "desperate", label: "绝地反击（自身-2，对方不回血，下回合解锁心理战）", primary: true }
@@ -7142,14 +7142,14 @@ function renderGameOver() {
           const me = this.game.players[1];
           me.hp = 2;
           me.psychWarUnlockByPredator = { 0: 2 };
-          this._addLog("⚡ 你发动【绝地反击】：自身 -2 → 2 血，陪练AI(鸟类) 未能回血，并解锁针对它的【心理战】（下回合可用）！", "skill");
+          this._addLog("⚡ 你发动绝地反击：自身 -2 → 2 血，陪练AI(鸟类) 未能回血，并解锁针对它的心理战（下回合可用）！", "skill");
           this._emitAction(1, 0, "attack", "sword", "绝地反击！解锁心理战", null, "desperate_counter");
           this._pushState(false);
           this._later(() => {
             this._showModal({
-              kicker: "技能解析 · 绝地反击",
-              title: "以伤换权！阻止对方回血并解锁【心理战】",
-              body: "食草动物被捕食时，【防御】与【绝地反击】二选一。发动【绝地反击】虽然自己承受 -2 血，但能让捕食者无法回血，并从下回合起解锁针对该食肉动物的【心理战】。",
+              kicker: "技能解析 绝地反击",
+              title: "以伤换权！阻止对方回血并解锁心理战",
+              body: "食草动物被捕食时，防御与绝地反击二选一。发动绝地反击虽然自己承受 -2 血，但能让捕食者无法回血，并从下回合起解锁针对该食肉动物的心理战。",
               bio: "自然界中许多食草动物（如羚羊、豪猪）在绝境下会拼死反抗，虽可能负伤，却能给掠食者留下强烈威慑阴影。",
               btnText: "轮到你行动：学习育幼寄生",
               onConfirm: () => this._m2HerbStep2()
@@ -7176,14 +7176,14 @@ function renderGameOver() {
         kind: "action", actionType: "brood_parasitism", targetId: 0,
         wrongTip: "请先点击「育幼寄生」，再点击鸟类卡牌",
         onMatch: () => {
-          this._addLog("🥚 你对陪练AI(鸟类) 发动【育幼寄生】：若第 2 回合你未受伤，将在第 3 回合开始时自身 +2、对方 -1！", "skill");
+          this._addLog("🥚 你对陪练AI(鸟类) 发动育幼寄生：若第 2 回合你未受伤，将在第 3 回合开始时自身 +2、对方 -1！", "skill");
           this._emitAction(1, 0, "special", "parasite", "埋下育幼寄生（2回合后生效）", null, "brood_parasitism");
           this._pushState(false);
           this._later(() => {
             this._showModal({
-              kicker: "技能解析 · 育幼寄生",
-              title: "已埋下【育幼寄生】！只要下回合不受伤就能大赚",
-              body: "【育幼寄生】可在任意动物之间发动：只要你在下一回合未受到任何伤害（成功防御免伤也算未受伤），2 回合后就会自动生效：自身 +2 血、目标 -1 血。",
+              kicker: "技能解析 育幼寄生",
+              title: "已埋下育幼寄生！只要下回合不受伤就能大赚",
+              body: "育幼寄生可在任意动物之间发动：只要你在下一回合未受到任何伤害（成功防御免伤也算未受伤），2 回合后就会自动生效：自身 +2 血、目标 -1 血。",
               bio: "生物学上称作“巢寄生”或“育幼寄生”，典型代表是杜鹃将蛋产在宿主鸟巢中，由对方代为孵化和哺育，从而节省自身繁殖成本。",
               btnText: "进入第 2 回合：体验防御",
               onConfirm: () => this._m2HerbStep3()
@@ -7198,10 +7198,10 @@ function renderGameOver() {
       this.game.roundNum = 2;
       this.game.activePid = 0;
       this._addLog("=== 第 2 回合开始 ===", "round");
-      this._addLog("陪练AI(鸟类) 再次对你发动【捕食】！", "warn");
+      this._addLog("陪练AI(鸟类) 再次对你发动捕食！", "warn");
       this.game.myPrompt = {
         id: this.promptSeq++, pid: 1, kind: "modal",
-        title: "遭到捕食！这次请选择【防御】",
+        title: "遭到捕食！这次请选择防御",
         desc: "防御概率：25% 免伤且对方捕食失败 / 50% 扣 1 血 / 25% 扣 2 血。（教学假判定将触发 25% 完美防御）",
         options: [
           { value: "defend", label: "防御（25%免伤并令对方捕食失败）", primary: true },
@@ -7219,7 +7219,7 @@ function renderGameOver() {
           this._pushState(false);
           this._later(() => {
             this._showModal({
-              kicker: "技能解析 · 防御",
+              kicker: "技能解析 防御",
               title: "防御成功！你毫发无伤，对方还记了一次捕食失败",
               body: "成功触发 25% 完美防御时，不仅自己 0 伤害（保住了育幼寄生），对方还会被判定为「捕食失败」——动物只要连续 2 回合不捕食或捕食失败，就会因饥饿 -1 血！",
               btnText: "轮到你行动：发动心理战",
@@ -7248,7 +7248,7 @@ function renderGameOver() {
         kind: "action", actionType: "psych_war", targetId: 0,
         wrongTip: "请先点击「心理战」，再点击鸟类卡牌",
         onMatch: () => {
-          this._addLog("🧠 你对陪练AI(鸟类) 发动【心理战】，第 3 回合它无法再捕食你！", "skill");
+          this._addLog("🧠 你对陪练AI(鸟类) 发动心理战，第 3 回合它无法再捕食你！", "skill");
           this._emitAction(1, 0, "special", "wave", "心理战！封锁下回合捕食", null, "psych_war");
           this._pushState(false);
           this._later(() => {
@@ -7260,16 +7260,16 @@ function renderGameOver() {
             me.hp = 4;
             ai.hp = 1; // 3 - 1(育幼寄生) - 1(连续2回合未捕食饥饿) = 1
             this._addLog("=== 第 3 回合开始 ===", "round");
-            this._addLog("🐣 【育幼寄生】生效！你血量 +2 → 4，陪练AI(鸟类) -1 → 2！", "heal");
-            this._addLog("🧠 陪练AI(鸟类) 受【心理战】影响本回合无法捕食，连续 2 回合未觅食触发饥饿 -1 → 1 血！", "damage");
+            this._addLog("🐣 育幼寄生生效！你血量 +2 → 4，陪练AI(鸟类) -1 → 2！", "heal");
+            this._addLog("🧠 陪练AI(鸟类) 受心理战影响本回合无法捕食，连续 2 回合未觅食触发饥饿 -1 → 1 血！", "damage");
             this._emitAction(1, 0, "heal", "parasite", "育幼寄生生效(+2/-1) + 对方饥饿-1", null, "brood_parasitism");
             this._pushState(false);
             this._later(() => {
               this._showModal({
-                kicker: "技能联动 · 心理战 + 育幼寄生 + 饥饿机制",
+                kicker: "技能联动 心理战 + 育幼寄生 + 饥饿机制",
                 title: "连招大成！对手被心理战封锁，饥饿掉至 1 血！",
-                body: "你的【育幼寄生】回复 +2 并打掉对手 1 血，紧接着【心理战】让对手连续 2 回合无法捕食，触发饥饿再扣 1 血（剩 1 血）！另外，所有动物还拥有【自我清洁】（下回合防寄生虫捕食）。",
-                btnText: "最后一步：体验开局【迁徙】并获胜",
+                body: "你的育幼寄生回复 +2 并打掉对手 1 血，紧接着心理战让对手连续 2 回合无法捕食，触发饥饿再扣 1 血（剩 1 血）！另外，所有动物还拥有自我清洁（下回合防寄生虫捕食）。",
+                btnText: "最后一步：体验开局迁徙并获胜",
                 onConfirm: () => this._m2HerbStep5()
               });
             }, 900);
@@ -7282,7 +7282,7 @@ function renderGameOver() {
     _m2HerbStep5() {
       this.game.myPrompt = {
         id: this.promptSeq++, pid: 1, kind: "opening",
-        title: "开局选项：体验【迁徙】",
+        title: "开局选项：体验迁徙",
         options: [
           { value: "migrate", label: "迁徙", color: "sky", tip: "放弃本回合常规操作：未来3回合不能被指定为寄生虫新目标；若已被寄生则下回合免寄生捕食且+3血。" },
           { value: "skip", label: "跳过", color: "default", tip: "进入常规行动" }
@@ -7297,7 +7297,7 @@ function renderGameOver() {
           const me = this.game.players[1];
           const ai = this.game.players[0];
           me.migrateImmuneUntilRound = 6;
-          this._addLog("🌊 你发动【迁徙】，获得 3 回合防寄生护盾！", "heal");
+          this._addLog("🌊 你发动迁徙，获得 3 回合防寄生护盾！", "heal");
           this._emitAction(1, 1, "buff", "shield", "迁徙护盾（3回合防新寄生）", null, "migrate");
           this._pushState(false);
           this._later(() => {
@@ -7307,13 +7307,13 @@ function renderGameOver() {
             ai.hp = 0; ai.alive = false; ai.deathRound = 4;
             this._addLog("=== 第 4 回合开始 ===", "round");
             this._addLog("陪练AI(鸟类) 饥肠辘辘扑空，连续未成功捕食再次触发饥饿 -1 → 0 灭绝！", "death");
-            this._addLog("🎉 你依靠防御与策略拖垮掠食者，获得【通用胜利】！", "round");
+            this._addLog("🎉 你依靠防御与策略拖垮掠食者，获得通用胜利！", "round");
             this._emitAction(0, 0, "attack", "cross", "掠食者饥饿灭绝 → 食草动物胜利！", null, "death");
             this._pushState(false);
             Sound.play("win");
             this._later(() => {
               this._showModal({
-                kicker: "第 3/4 局胜利 · 食草动物技能掌握",
+                kicker: "第 3/4 局胜利 食草动物技能掌握",
                 title: "以柔克刚！食草动物生存套路全部上手",
                 body: "食草动物虽然不能直接反杀食肉动物，但通过【绝地反击 → 心理战 → 防御 → 育幼寄生 → 迁徙/自我清洁】的组合，完全能逼迫掠食者陷入饥饿危机。",
                 btnText: "开始第 4 局：食肉动物（哺乳类）",
@@ -7328,7 +7328,7 @@ function renderGameOver() {
 
     // --- 板块二 第 4 局：食肉动物（哺乳类）—— 潜行伏击 + 捕食 + 埋下伏笔！---
     _m2CarnStep1() {
-      this._updateBar("第 4/4 局 · 食肉动物技能");
+      this._updateBar("第 4/4 局 食肉动物技能");
       const players = [
         makePlayer({ pid: 0, name: "你", isSelf: true, species: "哺乳类", role: "食肉动物", hp: 4, attributes: ["耐寒", "K策略"] }),
         makePlayer({ pid: 1, name: "陪练AI", species: "两栖类", role: "食草动物", hp: 5 })
@@ -7337,8 +7337,8 @@ function renderGameOver() {
         roundNum: 1, activePid: 0, viewerPid: 0,
         plantProsperityDisabled: true, players
       });
-      this._addLog("=== 板块二 · 第 4/4 局：食肉动物技能教学（无地质环境）===", "round");
-      this._addLog("本局你扮演【哺乳类·食肉】，面对 5 血的【两栖类·食草】。", "info");
+      this._addLog("=== 板块二 第 4/4 局：食肉动物技能教学（无地质环境）===", "round");
+      this._addLog("本局你扮演哺乳类 食肉，面对 5 血的两栖类 食草。", "info");
       this.game.myPrompt = {
         id: this.promptSeq++, pid: 0, kind: "action",
         title: "你的回合：哺乳类（食肉动物）", actionsLeft: 3,
@@ -7357,14 +7357,14 @@ function renderGameOver() {
           const me = this.game.players[0];
           me.stealthAmbushTargetId = 1;
           me.stealthAmbushRound = 2;
-          this._addLog("🥷 你暗中对陪练AI(两栖类) 发动了【潜行伏击】（仅自己可见），下回合捕食将造成致命一击！", "skill");
+          this._addLog("🥷 你暗中对陪练AI(两栖类) 发动了潜行伏击（仅自己可见），下回合捕食将造成致命一击！", "skill");
           this._emitAction(0, 1, "special", "ambush", "潜行伏击已暗中锁定目标", null, "stealth_ambush");
           this._pushState(false);
           this._later(() => {
             this._showModal({
-              kicker: "技能解析 · 潜行伏击",
+              kicker: "技能解析 潜行伏击",
               title: "暗中锁定成功！下回合将打出破防重击",
-              body: "【潜行伏击】放弃本回合捕食，换取下回合对目标的强力偷袭：固定造成 -3 血、自身 +2 血，并且完全无视对方的防御、绝地反击、鸟类飞行、环节闪避与软体动物贝壳（仅会被心理战打断）。",
+              body: "潜行伏击放弃本回合捕食，换取下回合对目标的强力偷袭：固定造成 -3 血、自身 +2 血，并且完全无视对方的防御、绝地反击、鸟类飞行、环节闪避与软体动物贝壳（仅会被心理战打断）。",
               btnText: "进入第 2 回合：发动伏击捕食",
               onConfirm: () => this._m2CarnStep2()
             });
@@ -7398,14 +7398,14 @@ function renderGameOver() {
           me.stealthAmbushRound = null;
           me.hp = 6;
           prey.hp = 2;
-          this._addLog("🥷 【潜行伏击】爆发！你对陪练AI(两栖类) 造成 3 点破防伤害（5 → 2），自身回复 +2 → 6！", "damage");
+          this._addLog("🥷 潜行伏击爆发！你对陪练AI(两栖类) 造成 3 点破防伤害（5 → 2），自身回复 +2 → 6！", "damage");
           this._emitAction(0, 1, "attack", "ambush", "潜行伏击爆发！-3血 / 自身+2", null, "stealth_ambush");
           this._pushState(false);
           this._later(() => {
             this._showModal({
-              kicker: "效果解析 · 伏击爆发",
+              kicker: "效果解析 伏击爆发",
               title: "重创对手！现在对手只剩 2 血，进入下回合收尾",
-              body: "潜行伏击直接打掉对手 3 点血量且让你回到满血 6 点。下回合伏击处于冷却中，我们用一次普通【捕食】试试看会发生什么！",
+              body: "潜行伏击直接打掉对手 3 点血量且让你回到满血 6 点。下回合伏击处于冷却中，我们用一次普通捕食试试看会发生什么！",
               btnText: "进入第 3 回合：普通捕食",
               onConfirm: () => this._m2CarnStep3()
             });
@@ -7435,16 +7435,16 @@ function renderGameOver() {
         onMatch: () => {
           const prey = this.game.players[1];
           prey.hp = 0; prey.alive = false; prey.deathRound = 3;
-          this._addLog("🐺 你(哺乳类) 普通捕食陪练AI(两栖类·脊椎动物)，触发哺乳类天赋伤害 +1，共造成 -2 血 → 0 灭绝！", "damage");
+          this._addLog("🐺 你(哺乳类) 普通捕食陪练AI(两栖类 脊椎动物)，触发哺乳类天赋伤害 +1，共造成 -2 血 → 0 灭绝！", "damage");
           this._addLog("🎉 你击败了对手，完成全部技能教学！", "round");
           this._emitAction(0, 1, "attack", "sword", "哺乳类捕食脊椎动物：-2 血！", null, "predation");
           this._pushState(false);
           Sound.play("win");
           this._later(() => {
             this._showModal({
-              kicker: "悬念伏笔 · 板块二完成！",
+              kicker: "悬念伏笔 板块二完成！",
               title: "等等！刚才普通捕食为什么直接扣了对手 2 点血？",
-              body: "此前几次普通捕食操作都是令对方 -1 血，但刚才你扮演的【哺乳类】并没有使用潜行伏击，却通过普通捕食直接让【两栖类（脊椎动物）】掉了 2 血并瞬间灭绝！\n\n为什么哺乳类捕食脊椎动物会导致伤害 +1？这就涉及到各个物种特有的【天赋】与开局随机分配的【属性】了！",
+              body: "此前几次普通捕食操作都是令对方 -1 血，但刚才你扮演的哺乳类并没有使用潜行伏击，却通过普通捕食直接让两栖类（脊椎动物）掉了 2 血并瞬间灭绝！\n\n为什么哺乳类捕食脊椎动物会导致伤害 +1？这就涉及到各个物种特有的天赋与开局随机分配的属性了！",
               btnText: "揭晓答案：进入板块三（天赋与属性）",
               onConfirm: () => this.runModule(2)
             });
@@ -7458,7 +7458,7 @@ function renderGameOver() {
     // 板块三：物种天赋与开局随机属性（典型天赋实操 + 悬停提示 + 全部属性介绍）
     // ========================================================================
     _startModule3() {
-      this._updateBar("典型天赋实操 1/4 · 两栖与哺乳");
+      this._updateBar("典型天赋实操 1/4 两栖与哺乳");
       const players = [
         makePlayer({ pid: 0, name: "你", isSelf: true, species: "两栖类", role: "食肉动物", hp: 4, attributes: ["食肉", "喜湿"] }),
         makePlayer({ pid: 1, name: "陪练AI", species: "节肢动物", role: "食草动物", hp: 2 })
@@ -7467,12 +7467,12 @@ function renderGameOver() {
         roundNum: 1, activePid: 0, viewerPid: 0,
         plantProsperityDisabled: true, players
       });
-      this._addLog("=== 板块三 · 物种天赋与属性：演练 1/4（两栖类 & 哺乳类）===", "round");
+      this._addLog("=== 板块三 物种天赋与属性：演练 1/4（两栖类 & 哺乳类）===", "round");
       this._pushState(true);
       this._showModal({
-        kicker: "板块三 · 物种天赋与属性",
+        kicker: "板块三 物种天赋与属性",
         title: "每个物种都有源自真实生物学的独特天赋！",
-        body: "《竞生岛》共有 12 种生物，你无需死记硬背——随时将鼠标悬停在任意物种卡牌或技能按钮上（手机端点击卡牌/长按技能），就能立刻查看完整天赋与规则！\n\n先揭晓刚才的伏笔：【哺乳类】捕食脊椎动物伤害 +1，而【两栖类】捕食无脊椎动物伤害 +1。现在你扮演两栖类，亲自试试捕食 2 血的无脊椎动物（节肢动物）！",
+        body: "《竞生岛》共有 12 种生物，你无需死记硬背——随时将鼠标悬停在任意物种卡牌或技能按钮上（手机端点击卡牌/长按技能），就能立刻查看完整天赋与规则！\n\n先揭晓刚才的伏笔：哺乳类捕食脊椎动物伤害 +1，而两栖类捕食无脊椎动物伤害 +1。现在你扮演两栖类，亲自试试捕食 2 血的无脊椎动物（节肢动物）！",
         bio: "两栖类是最早登陆的脊椎动物，以昆虫、节肢等无脊椎动物为主要猎物；哺乳类拥有高效恒温代谢与发达神经系统，在捕食脊椎动物时极具统治力。",
         btnText: "实操验证：两栖类捕食无脊椎",
         onConfirm: () => {
@@ -7492,7 +7492,7 @@ function renderGameOver() {
               const prey = this.game.players[1];
               prey.hp = 0; prey.alive = false; prey.deathRound = 1;
               this.game.players[0].hp = 5;
-              this._addLog("🐸 你(两栖类) 触发天赋【捕食无脊椎伤害+1】，对节肢动物造成 -2 血直接淘汰！", "damage");
+              this._addLog("🐸 你(两栖类) 触发天赋捕食无脊椎伤害+1，对节肢动物造成 -2 血直接淘汰！", "damage");
               this._emitAction(0, 1, "attack", "sword", "两栖天赋生效：-2 血！", null, "predation");
               this._pushState(false);
               this._later(() => this._m3ReptileDemo(), 950);
@@ -7504,7 +7504,7 @@ function renderGameOver() {
     },
 
     _m3ReptileDemo() {
-      this._updateBar("典型天赋实操 2/4 · 爬行类羊膜卵");
+      this._updateBar("典型天赋实操 2/4 爬行类羊膜卵");
       const players = [
         makePlayer({ pid: 0, name: "陪练AI", species: "哺乳类", role: "食肉动物", hp: 4 }),
         makePlayer({ pid: 1, name: "你", isSelf: true, species: "爬行类", role: "食草动物", hp: 2, attributes: ["食草", "耐热"], amnioticEggUsed: false })
@@ -7538,11 +7538,11 @@ function renderGameOver() {
           this._pushState(false);
           this._later(() => {
             this._showModal({
-              kicker: "天赋解析 · 爬行类【羊膜卵】",
+              kicker: "天赋解析 爬行类【羊膜卵】",
               title: "瞬间回血 +3！爬行类的保命王牌",
-              body: "只要爬行类血量降到 ≤ 2（无论是否在自己回合内），都会弹出【孵化羊膜卵】选项，一次性回复 +3 血（整局限 1 次）。",
+              body: "只要爬行类血量降到 ≤ 2（无论是否在自己回合内），都会弹出孵化羊膜卵选项，一次性回复 +3 血（整局限 1 次）。",
               bio: "爬行类是地球上最早的羊膜动物，羊膜卵自带羊水与坚韧保护壳，彻底摆脱了繁殖对水环境的限制，因此在演化史上实现了真正的陆地征服。",
-              btnText: "下一个天赋：软体动物【贝壳】",
+              btnText: "下一个天赋：软体动物贝壳",
               onConfirm: () => this._m3MolluskDemo()
             });
           }, 850);
@@ -7552,7 +7552,7 @@ function renderGameOver() {
     },
 
     _m3MolluskDemo() {
-      this._updateBar("典型天赋实操 3/4 · 软体动物贝壳");
+      this._updateBar("典型天赋实操 3/4 软体动物贝壳");
       const players = [
         makePlayer({ pid: 0, name: "陪练AI", species: "鸟类", role: "食肉动物", hp: 4 }),
         makePlayer({ pid: 1, name: "你", isSelf: true, species: "软体动物", role: "食草动物", hp: 4, attributes: ["喜湿", "r策略"], hasShell: true })
@@ -7561,26 +7561,26 @@ function renderGameOver() {
         roundNum: 2, activePid: 0, viewerPid: 1,
         plantProsperityDisabled: true, players
       });
-      this._addLog("=== 天赋演练 3/4：软体动物【贝壳】===", "round");
-      this._addLog("上一回合你未受到任何伤害，软体动物自动制造了【贝壳】护盾（卡牌上可见“贝壳”徽章）。", "info");
+      this._addLog("=== 天赋演练 3/4：软体动物贝壳===", "round");
+      this._addLog("上一回合你未受到任何伤害，软体动物自动制造了贝壳护盾（卡牌上可见“贝壳”徽章）。", "info");
       this._pushState(true);
       this._showModal({
-        kicker: "天赋演练 3/4 · 软体动物【贝壳】",
+        kicker: "天赋演练 3/4 软体动物贝壳",
         title: "先看看你卡牌上的「贝壳」状态徽章！",
-        body: "软体动物只要本回合未受到任何伤害，回合末就会自动造出一枚【贝壳】，在下回合免费抵御任意一次伤害（包括捕食、地质灾害或瘟疫！仅潜行伏击可绕过，且贝壳会保留）。\n\n点击下方按钮，看陪练 AI 攻击你的贝壳会发生什么！",
+        body: "软体动物只要本回合未受到任何伤害，回合末就会自动造出一枚贝壳，在下回合免费抵御任意一次伤害（包括捕食、地质灾害或瘟疫！仅潜行伏击可绕过，且贝壳会保留）。\n\n点击下方按钮，看陪练 AI 攻击你的贝壳会发生什么！",
         bio: "软体动物（如贝类、鹦鹉螺）的外套膜能分泌碳酸钙形成坚硬贝壳，是寒武纪以来最经典的防御演化策略之一。",
         btnText: "让陪练 AI 发动捕食测试贝壳",
         onConfirm: () => {
           const me = this.game.players[1];
           me.hasShell = false;
-          this._addLog("🐚 陪练AI(鸟类) 发动捕食，你的软体动物触发【贝壳】完全抵御了本次伤害！（0 伤害）", "heal");
+          this._addLog("🐚 陪练AI(鸟类) 发动捕食，你的软体动物触发贝壳完全抵御了本次伤害！（0 伤害）", "heal");
           this._emitAction(1, 1, "buff", "shield", "贝壳抵御伤害！（0 伤）", null, "shell_block");
           this._pushState(false);
           this._later(() => {
             this._showModal({
-              kicker: "效果验证 · 贝壳挡伤成功",
+              kicker: "效果验证 贝壳挡伤成功",
               title: "毫发无伤！贝壳帮你挡下了完整一次攻击",
-              body: "只要下一回合你再次保持不受伤，软体动物又会重新造出新贝壳。接下来看看植物界最极端的两位代表：【被子植物】与【苔藓】！",
+              body: "只要下一回合你再次保持不受伤，软体动物又会重新造出新贝壳。接下来看看植物界最极端的两位代表：被子植物与苔藓！",
               btnText: "进入天赋演练 4/4：被子植物 vs 苔藓",
               onConfirm: () => this._m3AngioMossDemo()
             });
@@ -7590,7 +7590,7 @@ function renderGameOver() {
     },
 
     _m3AngioMossDemo() {
-      this._updateBar("典型天赋实操 4/4 · 被子植物与苔藓");
+      this._updateBar("典型天赋实操 4/4 被子植物与苔藓");
       const players = [
         makePlayer({ pid: 0, name: "你", isSelf: true, species: "被子植物", role: "植物", hp: 4, attributes: ["耐热", "喜湿"] }),
         makePlayer({ pid: 1, name: "陪练AI", species: "苔藓", role: "植物", hp: 3 })
@@ -7608,7 +7608,7 @@ function renderGameOver() {
         ]
       };
       this._pushState(true);
-      this._showStepHint("点击「种间竞争」→ 选中「苔藓（3血）」，检验被子植物【种间竞争伤害翻倍】的威力！");
+      this._showStepHint("点击「种间竞争」→ 选中「苔藓（3血）」，检验被子植物种间竞争伤害翻倍的威力！");
       this.expected = {
         kind: "action", actionType: "compete", targetId: 1,
         wrongTip: "请先点击「种间竞争」，再点击苔藓卡牌",
@@ -7622,9 +7622,9 @@ function renderGameOver() {
           this._pushState(false);
           this._later(() => {
             this._showModal({
-              kicker: "天赋解析 · 被子植物 & 苔藓",
+              kicker: "天赋解析 被子植物 & 苔藓",
               title: "一击 -3 血！被子植物的竞争统治力",
-              body: "被子植物【种间竞争伤害翻倍】且【被捕食 25% 免伤】，但代价是【瘟疫伤害翻倍】；而【苔藓】在有其他植物竞争时每回合自动 -0.5 血，却能免疫除西伯利亚火山外几乎所有地质灾害！",
+              body: "被子植物种间竞争伤害翻倍且被捕食 25% 免伤，但代价是瘟疫伤害翻倍；而苔藓在有其他植物竞争时每回合自动 -0.5 血，却能免疫除西伯利亚火山外几乎所有地质灾害！",
               bio: "被子植物（开花植物）拥有高效的导管与双受精机制，迅速占据了现代陆地生态主导权；苔藓结构原始但生命力极强。其他物种（如鸟类50%飞行免伤、节肢免疫所有地质伤害等）均可在实战中悬停卡牌随时查看。",
               btnText: "查看全部开局随机属性",
               onConfirm: () => this._m3ShowAllAttributes()
@@ -7638,16 +7638,16 @@ function renderGameOver() {
     _m3ShowAllAttributes() {
       this._updateBar("开局随机属性总览（含 r/K 策略）");
       this._showModal({
-        kicker: "基础三 · 开局随机属性（共 4 组互斥对）",
+        kicker: "基础三 开局随机属性（共 4 组互斥对）",
         title: "所有角色开局均随机获得 2 项独立隐藏属性",
         body: "每局开始时，包括食肉/食草动物在内的全部 9 名角色，都会从以下 4 组互斥属性对中随机抽选 2 组各得 1 项（「食草/食肉」是阵营身份，不再占用属性位）。这些属性开局仅自己可见，会在对应地质事件中决定你的命运：",
         attrTable: [
-          { pair: "1. 耐热 vs 耐寒", desc: "关联【休伦冰河期】与【古新世始新世极热事件】的免疫或加重伤害。" },
-          { pair: "2. 喜湿 vs 喜干", desc: "关联【卡尼期洪积事件】与【石炭纪雨林崩溃事件】的免疫或加重伤害。" },
-          { pair: "3. 适应高氧 vs 适应低氧", desc: "关联【大氧化事件】与【泥盆纪海洋富营养化事件】的伤害判定。" },
-          { pair: "4. r策略 vs K策略", desc: "关联【早三叠世生物复苏事件】（r策略 +1.5，无此组 +0.5）与【大奥陶纪生物辐射事件】（K策略 +1.5，无此组 +0.5）。" }
+          { pair: "1. 耐热 vs 耐寒", desc: "关联休伦冰河期与古新世始新世极热事件的免疫或加重伤害。" },
+          { pair: "2. 喜湿 vs 喜干", desc: "关联卡尼期洪积事件与石炭纪雨林崩溃事件的免疫或加重伤害。" },
+          { pair: "3. 适应高氧 vs 适应低氧", desc: "关联大氧化事件与泥盆纪海洋富营养化事件的伤害判定。" },
+          { pair: "4. r策略 vs K策略", desc: "关联早三叠世生物复苏事件（r策略 +1.5，无此组 +0.5）与大奥陶纪生物辐射事件（K策略 +1.5，无此组 +0.5）。" }
         ],
-        bio: "生态学核心概念【r/K选择理论】：r策略生物（如蒲公英、蝗虫、鼠类）繁殖极快、世代短，擅长在大灭绝后的空旷环境中迅速扩张；K策略生物（如大象、鲸、大型乔木）繁殖慢但竞争力强、寿命长，擅长在稳定饱和的生态系统中占据优势生态位。",
+        bio: "生态学核心概念r/K选择理论：r策略生物（如蒲公英、蝗虫、鼠类）繁殖极快、世代短，擅长在大灭绝后的空旷环境中迅速扩张；K策略生物（如大象、鲸、大型乔木）繁殖慢但竞争力强、寿命长，擅长在稳定饱和的生态系统中占据优势生态位。",
         btnText: "进入基础四：地质年代、事件与瘟疫",
         onConfirm: () => this.runModule(3)
       });
@@ -7657,7 +7657,7 @@ function renderGameOver() {
     // 板块四：地质年代、地质事件与瘟疫 → 引导点击《规则速查》结束教程
     // ========================================================================
     _startModule4() {
-      this._updateBar("环境演化 1/4 · 地质年代");
+      this._updateBar("环境演化 1/4 地质年代");
       const players = [
         makePlayer({ pid: 0, name: "AI-哺乳类", species: "哺乳类", role: "食肉动物", hp: 4, attributes: ["耐寒", "K策略"], attrsHidden: false }),
         makePlayer({ pid: 1, name: "你", isSelf: true, species: "苔藓", role: "植物", hp: 4, attributes: ["耐寒", "喜干"] }),
@@ -7668,12 +7668,12 @@ function renderGameOver() {
         plantProsperityDisabled: true, players
       });
       this._addLog("=== 板块四：地质年代、地质事件与瘟疫（全假随机演示）===", "round");
-      this._addLog("本局你扮演【苔藓】（隐藏属性：耐寒、喜干），同场展示 AI 哺乳类（耐寒）与 AI 蕨类植物（耐热）。", "info");
+      this._addLog("本局你扮演苔藓（隐藏属性：耐寒、喜干），同场展示 AI 哺乳类（耐寒）与 AI 蕨类植物（耐热）。", "info");
       this._pushState(true);
       this._showModal({
-        kicker: "板块四 · 地质年代、事件与瘟疫",
+        kicker: "板块四 地质年代、事件与瘟疫",
         title: "见证大自然的伟力：属性与天赋如何决定生死",
-        body: "本局你扮演【苔藓】，携带属性「耐寒 + 喜干」。为了方便观察，我们暂时公开了同场 AI 的属性。下面你将依次亲身经历：地质年代、冰河期、西伯利亚火山大爆发与随机瘟疫！",
+        body: "本局你扮演苔藓，携带属性「耐寒 + 喜干」。为了方便观察，我们暂时公开了同场 AI 的属性。下面你将依次亲身经历：地质年代、冰河期、西伯利亚火山大爆发与随机瘟疫！",
         btnText: "第 1 幕：刷新地质年代「白垩纪」",
         onConfirm: () => this._m4EraStep()
       });
@@ -7683,13 +7683,13 @@ function renderGameOver() {
       this.game.currentEra = "白垩纪";
       this.game.currentEraBuffs = ["哺乳类"];
       this.game.players[0].hp = 5;
-      this._addLog("⏳ 地质年代刷新：【白垩纪】！受惠物种【哺乳类】血量 +1 → 5！", "env");
+      this._addLog("⏳ 地质年代刷新：白垩纪！受惠物种哺乳类血量 +1 → 5！", "env");
       this._emitBanner("era", "白垩纪降临", "该地质年代的繁盛物种获得演化红利", "受惠(+1)：哺乳类", { eraName: "白垩纪" });
       this._pushState(false);
       this._later(() => {
         this._showModal({
-          kicker: "环境解析 1/4 · 地质年代",
-          title: "【白垩纪】降临，哺乳类获得 +1 血增益！",
+          kicker: "环境解析 1/4 地质年代",
+          title: "白垩纪降临，哺乳类获得 +1 血增益！",
           body: "每回合开始都会刷新九大地质年代之一（如奥陶纪、泥盆纪、侏罗纪、白垩纪等），对应在历史上繁盛的物种会自动获得 +1 血增益（注意：地质年代与地质事件可以同时叠加生效）。",
           btnText: "第 2 幕：触发「休伦冰河期」（属性判定）",
           onConfirm: () => this._m4IceAgeStep()
@@ -7698,20 +7698,20 @@ function renderGameOver() {
     },
 
     _m4IceAgeStep() {
-      this._updateBar("环境演化 2/4 · 属性与冰河期");
+      this._updateBar("环境演化 2/4 属性与冰河期");
       this.game.roundNum = 2;
       this.game.currentEvent = "休伦冰河期";
       this.game.currentEventDesc = TUT_EVENT_DESC["休伦冰河期"];
-      // 你（苔藓·耐寒）免疫；哺乳类（耐寒）免疫；蕨类（耐热）重创 -1.5 → 2.5
+      // 你（苔藓 耐寒）免疫；哺乳类（耐寒）免疫；蕨类（耐热）重创 -1.5 → 2.5
       this.game.players[2].hp = 2.5;
-      this._addLog("❄️ 地质事件触发：【休伦冰河期】！你(耐寒)与哺乳类(耐寒)免疫；蕨类植物(耐热) 受到 -1.5 血重创 → 2.5！", "damage");
-      this._emitBanner("event", "休伦冰河期", "全球急剧降温冰封，耐寒者免疫，无耐寒 -1，耐热者反受 -1.5 重创", "耐寒免疫 · 耐热 -1.5", { eventName: "休伦冰河期" });
+      this._addLog("❄️ 地质事件触发：休伦冰河期！你(耐寒)与哺乳类(耐寒)免疫；蕨类植物(耐热) 受到 -1.5 血重创 → 2.5！", "damage");
+      this._emitBanner("event", "休伦冰河期", "全球急剧降温冰封，耐寒者免疫，无耐寒 -1，耐热者反受 -1.5 重创", "耐寒免疫 耐热 -1.5", { eventName: "休伦冰河期" });
       this._pushState(false);
       this._later(() => {
         this._showModal({
-          kicker: "环境解析 2/4 · 开局属性 × 地质事件",
+          kicker: "环境解析 2/4 开局属性 × 地质事件",
           title: "耐寒让你毫发无伤，耐热的蕨类却惨遭 -1.5 血！",
-          body: "这就是开局随机属性的核心作用：面对【休伦冰河期】，拥有「耐寒」属性直接免疫，无耐寒者 -1 血，而拥有相反属性「耐热」者会受到更严重的 -1.5 血惩罚！同理，喜湿/喜干对应卡尼期洪积，高氧/低氧对应大氧化与富营养化事件。",
+          body: "这就是开局随机属性的核心作用：面对休伦冰河期，拥有「耐寒」属性直接免疫，无耐寒者 -1 血，而拥有相反属性「耐热」者会受到更严重的 -1.5 血惩罚！同理，喜湿/喜干对应卡尼期洪积，高氧/低氧对应大氧化与富营养化事件。",
           bio: "约 24 亿年前的休伦冰河期是地球历史上最漫长的冰期之一，低温筛选淘汰了大量不耐寒的原始生物。",
           btnText: "第 3 幕：触发「西伯利亚火山大爆发」",
           onConfirm: () => this._m4VolcanoStep()
@@ -7720,19 +7720,19 @@ function renderGameOver() {
     },
 
     _m4VolcanoStep() {
-      this._updateBar("环境演化 3/4 · 苔藓与西伯利亚火山");
+      this._updateBar("环境演化 3/4 苔藓与西伯利亚火山");
       this.game.roundNum = 3;
       this.game.currentEvent = "西伯利亚火山大爆发";
       this.game.currentEventDesc = TUT_EVENT_DESC["西伯利亚火山大爆发"];
       // 哺乳类(食肉) -1 → 4；苔藓 4 → ceil(4*0.25)=1；蕨类不受火山影响
       this.game.players[0].hp = 4;
       this.game.players[1].hp = 1;
-      this._addLog("🌋 地质事件触发：【西伯利亚火山大爆发】！食肉动物(哺乳类) -1 → 4；你的【苔藓】血量骤降至 25% 向上取整（4 → 1）！", "damage");
-      this._emitBanner("event", "西伯利亚火山大爆发", "海量二氧化硫与火山灰遮蔽天日！食肉动物 -1，苔藓血量骤降至 25%（向上取整）", "食肉 -1 · 苔藓 4→1", { eventName: "西伯利亚火山大爆发" });
+      this._addLog("🌋 地质事件触发：西伯利亚火山大爆发！食肉动物(哺乳类) -1 → 4；你的苔藓血量骤降至 25% 向上取整（4 → 1）！", "damage");
+      this._emitBanner("event", "西伯利亚火山大爆发", "海量二氧化硫与火山灰遮蔽天日！食肉动物 -1，苔藓血量骤降至 25%（向上取整）", "食肉 -1 苔藓 4→1", { eventName: "西伯利亚火山大爆发" });
       this._pushState(false);
       this._later(() => {
         this._showModal({
-          kicker: "环境解析 3/4 · 物种天赋 × 地质灾变",
+          kicker: "环境解析 3/4 物种天赋 × 地质灾变",
           title: "惊险！免疫几乎所有灾害的苔藓，唯独在火山中瞬间残血！",
           body: "你的苔藓血量直接从 4 血暴跌至 1 血（4 × 25% 向上取整 = 1），同时所有食肉动物也会 -1 血。",
           bio: "苔藓虽然生命力顽强、可以抵御几乎所有自然灾害，但却因缺乏角质层保护而对二氧化硫极度敏感，因此在“西伯利亚火山大爆发”的酸雨与硫化物毒雾中会遭到毁灭性冲击。",
@@ -7743,14 +7743,14 @@ function renderGameOver() {
     },
 
     _m4PlagueStep() {
-      this._updateBar("环境演化 4/4 · 随机瘟疫");
+      this._updateBar("环境演化 4/4 随机瘟疫");
       // 先模拟苔藓回血至 2，再吃植物瘟疫 -1 剩 1，展示蕨类免疫植物瘟疫
       this.game.players[1].hp = 2;
       this._pushState(false);
       this._later(() => {
         this.game.currentPlague = "植物";
         this.game.players[1].hp = 1;
-        this._addLog("☣️ 第 3 回合随机瘟疫爆发：【植物瘟疫】！你(苔藓) 血量 -1 → 1；AI-蕨类因天赋【免疫植物瘟疫】毫发无伤！", "damage");
+        this._addLog("☣️ 第 3 回合随机瘟疫爆发：植物瘟疫！你(苔藓) 血量 -1 → 1；AI-蕨类因天赋免疫植物瘟疫毫发无伤！", "damage");
         this._emitBanner("plague", "植物瘟疫爆发", "每 3 回合随机席卷一个生物大类（植物/无脊椎/脊椎/寄生虫）", "受感染群体 -1（蕨类免疫）", {
           plagueDamages: [{ pid: 1, delta: 1 }]
         });
@@ -7759,7 +7759,7 @@ function renderGameOver() {
           this._showModal({
             kicker: "基础教程完成！",
             title: "恭喜完成基础教程！你已经可以开局对战了",
-            body: "你已经掌握了四大胜利条件、基础技能、物种天赋、4 组随机属性（含 r/K 策略）与地质灾变。接下来推荐体验【进阶教程】（3 关，与基础篇零重叠）：掌握习得防线、互利共生与连续多回合 9 人残局实战！",
+            body: "你已经掌握了四大胜利条件、基础技能、物种天赋、4 组随机属性（含 r/K 策略）与地质灾变。接下来推荐体验进阶教程（3 关，与基础篇零重叠）：掌握习得防线、互利共生与连续多回合 9 人残局实战！",
             bullets: [
               "进阶一：习得防线与阵营蜕变（释放毒素、食肉者、自我清洁、免疫防御、天然驱虫剂与寄生特化）。",
               "进阶二：互利共生与似然竞争（兼性/专性共生结盟、生态代价与似然竞争反击）。",
@@ -7777,7 +7777,7 @@ function renderGameOver() {
     // 进阶一（idx=4）：习得防线与阵营蜕变（零重叠：释放毒素 / 食肉者 / 自我清洁 / 免疫 / 驱虫 / 寄生特化）
     // ========================================================================
     _startAdvModule1() {
-      this._updateBar("进阶一 1/3 · 释放毒素与食肉者");
+      this._updateBar("进阶一 1/3 释放毒素与食肉者");
       const players = [
         makePlayer({ pid: 0, name: "陪练AI-食草", species: "爬行类", role: "食草动物", hp: 3, attributes: ["耐热", "r策略"] }),
         makePlayer({ pid: 1, name: "你", isSelf: true, species: "蕨类植物", role: "植物", hp: 4, attributes: ["喜湿", "K策略"] })
@@ -7789,34 +7789,34 @@ function renderGameOver() {
       this._addLog("=== 进阶一：习得防线与阵营蜕变（基础篇未涵盖技能）===", "round");
       this._pushState(true);
       this._showModal({
-        kicker: "进阶一 1/3 · 植物习得防线（释放毒素 & 食肉者）",
+        kicker: "进阶一 1/3 植物习得防线（释放毒素 & 食肉者）",
         title: "植物并非只能挨打：以毒攻毒，甚至反客为主！",
-        body: "基础篇已学过核心主动技，进阶篇专攻高阶习得技能与阵营蜕变。现在陪练AI(爬行类)正要捕食你，且此前已对你造成过 1 点伤害——此时你可以主动承受 2 伤来发动【释放毒素】，同时顺势满足「累计受同动物 ≥3 伤」解锁【食肉者】！",
+        body: "基础篇已学过核心主动技，进阶篇专攻高阶习得技能与阵营蜕变。现在陪练AI(爬行类)正要捕食你，且此前已对你造成过 1 点伤害——此时你可以主动承受 2 伤来发动释放毒素，同时顺势满足「累计受同动物 ≥3 伤」解锁食肉者！",
         bio: "自然界中，许多植物会合成次生代谢毒素抵御啃食；而捕蝇草、猪笼草等食虫植物更演化出捕食动物的能力。",
-        btnText: "接受捕食，触发【释放毒素】抉择",
+        btnText: "接受捕食，触发释放毒素抉择",
         onConfirm: () => {
           this.game.myPrompt = {
             id: this.promptSeq++, pid: 1, kind: "modal",
             title: "遭到陪练AI(爬行类) 捕食！",
-            desc: "当前血量：4。是否发动【释放毒素】？（本次承受 2 点伤害，习得针对「爬行类」的毒素，后续再被其捕食可反伤并禁捕 1 次；同时累计伤害达 3 点将解锁【食肉者】！）",
+            desc: "当前血量：4。是否发动释放毒素？（本次承受 2 点伤害，习得针对「爬行类」的毒素，后续再被其捕食可反伤并禁捕 1 次；同时累计伤害达 3 点将解锁食肉者！）",
             options: [
-              { label: "🧪 发动【释放毒素】（受 2 伤并习得）", value: "toxin", primary: true },
+              { label: "🧪 发动释放毒素（受 2 伤并习得）", value: "toxin", primary: true },
               { label: "常规承受 -1 血（教学请选释放毒素）", value: "none" }
             ]
           };
           this._pushState(false);
-          this._showStepHint("在弹窗中选择「发动【释放毒素】」，同时习得毒素并解锁【食肉者】！");
+          this._showStepHint("在弹窗中选择「发动释放毒素」，同时习得毒素并解锁食肉者！");
           this.expected = {
             kind: "modal", value: "toxin",
-            wrongTip: "本步请点击「发动【释放毒素】」体验习得反制",
+            wrongTip: "本步请点击「发动释放毒素」体验习得反制",
             onMatch: () => {
               this.game.players[1].hp = 2;
               this.game.players[1].learnedToxins = ["爬行类"];
               this.game.players[0].hp = 4;
               this.game.roundNum = 3;
               this.game.activePid = 1;
-              this._addLog("🧪 你发动【释放毒素】（4→2），习得针对爬行类的毒素，并累计受其伤害 ≥3 解锁【食肉者】！", "skill");
-              this._emitAction(1, 0, "special", "toxin", "习得【毒素】并解锁【食肉者】", null, "toxin");
+              this._addLog("🧪 你发动释放毒素（4→2），习得针对爬行类的毒素，并累计受其伤害 ≥3 解锁食肉者！", "skill");
+              this._emitAction(1, 0, "special", "toxin", "习得毒素并解锁食肉者", null, "toxin");
               this.game.myPrompt = {
                 id: this.promptSeq++, pid: 1, kind: "action",
                 title: "第 3 回合：蕨类植物（已解锁食肉者）", actionsLeft: 3,
@@ -7832,7 +7832,7 @@ function renderGameOver() {
                 onMatch: () => {
                   this.game.players[0].hp = 3;
                   this.game.players[1].hp = 3;
-                  this._addLog("🪴 你发动【食肉者捕食】反咬爬行类！目标 -1 → 3，自身 +1 → 3（当回合暂停光合）！", "skill");
+                  this._addLog("🪴 你发动食肉者捕食反咬爬行类！目标 -1 → 3，自身 +1 → 3（当回合暂停光合）！", "skill");
                   this._emitAction(1, 0, "attack", "sprout", "食肉者反杀：-1 / +1", null, "carnivore_plant");
                   this._pushState(false);
                   this._later(() => this._adv1AntiParasiteDemo(), 1000);
@@ -7847,7 +7847,7 @@ function renderGameOver() {
     },
 
     _adv1AntiParasiteDemo() {
-      this._updateBar("进阶一 2/3 · 抗寄生防线与寄生特化");
+      this._updateBar("进阶一 2/3 抗寄生防线与寄生特化");
       const players = [
         makePlayer({ pid: 0, name: "AI-寄生虫", species: "寄生虫", role: "寄生虫", hp: 2, finalHostId: 1 }),
         makePlayer({ pid: 1, name: "你", isSelf: true, species: "哺乳类", role: "食草动物", hp: 3, attributes: ["耐寒", "K策略"], learnedImmuneCount: 1 })
@@ -7856,7 +7856,7 @@ function renderGameOver() {
         roundNum: 4, activePid: 1, viewerPid: 1,
         plantProsperityDisabled: true, players
       });
-      this._addLog("面对寄生虫骚扰，你可以通过【自我清洁】卡死对方回血节奏，并依靠【免疫防御】将其彻底驱逐！", "info");
+      this._addLog("面对寄生虫骚扰，你可以通过自我清洁卡死对方回血节奏，并依靠免疫防御将其彻底驱逐！", "info");
       this.game.myPrompt = {
         id: this.promptSeq++, pid: 1, kind: "action",
         title: "你的回合：哺乳类（对抗寄生虫）", actionsLeft: 3,
@@ -7865,25 +7865,25 @@ function renderGameOver() {
         ]
       };
       this._pushState(true);
-      this._showStepHint("点击「自我清洁」，观察自己获得【清洁】护盾，让寄生虫下回合无从下口！");
+      this._showStepHint("点击「自我清洁」，观察自己获得清洁护盾，让寄生虫下回合无从下口！");
       this.expected = {
         kind: "action", actionType: "self_clean",
         wrongTip: "请点击「自我清洁」按钮",
         onMatch: () => {
           this.game.players[1].selfCleanImmuneRound = 5;
-          this._addLog("🧼 你发动【自我清洁】！第 5 回合将完全免疫寄生虫捕食！", "heal");
+          this._addLog("🧼 你发动自我清洁！第 5 回合将完全免疫寄生虫捕食！", "heal");
           this._emitAction(1, 1, "buff", "clean", "自我清洁：下回合免寄生", null, "self_clean");
           this._pushState(false);
           this._later(() => {
             this._showModal({
-              kicker: "进阶一 3/3 · 寄生防线与阵营蜕变速览",
+              kicker: "进阶一 3/3 寄生防线与阵营蜕变速览",
               title: "这 4 项容易被忽略的机制，关键时刻能逆转乾坤",
-              body: "除了刚演练的【释放毒素】【食肉者】【自我清洁】，实战中还有以下关键寄生交互：",
+              body: "除了刚演练的释放毒素食肉者自我清洁，实战中还有以下关键寄生交互：",
               bullets: [
-                "【免疫防御（动物被动）】：被同一寄生虫累计造成 ≥2 伤后习得；此后每次被其捕食后有 50% 概率将其彻底清除。若该寄生虫仍存活，之后仍可再次指定你为宿主。",
-                "【天然驱虫剂（植物被动）】：被寄生虫捕食后 25% 习得；此后被吸时自己仅 -0.5，寄生虫不加血反而 -0.5。",
-                "【寄生特化（植物主动）】：第 3 回合起，若植物生态繁荣无望，可在主动操作前直接蜕变为寄生虫（如菟丝子），立刻选定宿主（全场限 1 次，繁荣永久失效）。",
-                "【宿主继任（寄生虫主动）】：当终宿主灭绝且仍有存活中间宿主时，下回合必须将一名中间宿主扶正为新终宿主。"
+                "免疫防御（动物被动）：被同一寄生虫累计造成 ≥2 伤后习得；此后每次被其捕食后有 50% 概率将其彻底清除。若该寄生虫仍存活，之后仍可再次指定你为宿主。",
+                "天然驱虫剂（植物被动）：被寄生虫捕食后 25% 习得；此后被吸时自己仅 -0.5，寄生虫不加血反而 -0.5。",
+                "寄生特化（植物主动）：第 3 回合起，若植物生态繁荣无望，可在主动操作前直接蜕变为寄生虫（如菟丝子），立刻选定宿主（全场限 1 次，繁荣永久失效）。",
+                "宿主继任（寄生虫主动）：当终宿主灭绝且仍有存活中间宿主时，下回合必须将一名中间宿主扶正为新终宿主。"
               ],
               btnText: "进入进阶二：互利共生与似然竞争",
               onConfirm: () => this.runModule(5)
@@ -7898,7 +7898,7 @@ function renderGameOver() {
     // 进阶二（idx=5）：互利共生（兼性/专性）与似然竞争（零重叠）
     // ========================================================================
     _startAdvModule2() {
-      this._updateBar("进阶二 1/2 · 互利共生结盟");
+      this._updateBar("进阶二 1/2 互利共生结盟");
       const players = [
         makePlayer({ pid: 0, name: "你", isSelf: true, species: "爬行类", role: "食肉动物", hp: 3.5, attributes: ["耐热", "K策略"] }),
         makePlayer({ pid: 1, name: "AI-裸子植物", species: "裸子植物", role: "植物", hp: 3.5, attributes: ["耐寒", "r策略"] })
@@ -7910,12 +7910,12 @@ function renderGameOver() {
       this._addLog("=== 进阶二：互利共生与似然竞争 ===", "round");
       this._pushState(true);
       this._showModal({
-        kicker: "进阶二 1/2 · 兼性 vs 专性互利共生",
+        kicker: "进阶二 1/2 兼性 vs 专性互利共生",
         title: "孤军奋战不如生态结盟：两种共生的收益与风险",
         body: "向任意其他存活物种发起互利共生，对方同意即可建立强力羁绊（食肉+植物是天然强盟友，因为食肉专属胜利本来就带存活植物共赢）：",
         bullets: [
-          "【兼性互利共生】：每回合开始双方各 +0.5 血；一方死亡另一方 -2 血；双方互攻即刻破裂。植物共生期间暂停光合与寄生特化，解除后恢复。",
-          "【专性互利共生】：每回合开始各 +0.5 血，不可互攻也不可主动解除；双方同生共死，且共享胜利判定（场上仅剩双方或任意一方达胜即共赢；若 ≥2 对同时达标须待仅剩唯一一对）。"
+          "兼性互利共生：每回合开始双方各 +0.5 血；一方死亡另一方 -2 血；双方互攻即刻破裂。植物共生期间暂停光合与寄生特化，解除后恢复。",
+          "专性互利共生：每回合开始各 +0.5 血，不可互攻也不可主动解除；双方同生共死，且共享胜利判定（场上仅剩双方或任意一方达胜即共赢；若 ≥2 对同时达标须待仅剩唯一一对）。"
         ],
         bio: "地衣（真菌与藻类）是典型的专性互利共生；鳄鱼与牙签鸟、清洁鱼与大型鱼类则属于可分离的兼性互利共生。",
         btnText: "实操：向 AI-裸子植物 发起专性互利共生",
@@ -7938,7 +7938,7 @@ function renderGameOver() {
               this.game.players[1].hasPhotosynthesis = false;
               this.game.players[0].hp = 4;
               this.game.players[1].hp = 4;
-              this._addLog("🤝 AI-裸子植物同意了你的【专性互利共生】邀约！下回合起双方每回合各 +0.5 血并共享胜利！", "heal");
+              this._addLog("🤝 AI-裸子植物同意了你的专性互利共生邀约！下回合起双方每回合各 +0.5 血并共享胜利！", "heal");
               this._emitAction(0, 1, "symbiosis", "bond", "达成专性互利共生！", null, "symbiosis_obligate");
               this._pushState(false);
               this._later(() => this._adv2ApparentCompDemo(), 1050);
@@ -7950,7 +7950,7 @@ function renderGameOver() {
     },
 
     _adv2ApparentCompDemo() {
-      this._updateBar("进阶二 2/2 · 似然竞争");
+      this._updateBar("进阶二 2/2 似然竞争");
       const players = [
         makePlayer({ pid: 0, name: "AI-食肉", species: "鸟类", role: "食肉动物", hp: 4, attributes: ["耐热", "K策略"] }),
         makePlayer({ pid: 1, name: "你", isSelf: true, species: "软体动物", role: "食草动物", hp: 2.5, attributes: ["喜湿", "r策略"] }),
@@ -7960,18 +7960,18 @@ function renderGameOver() {
         roundNum: 4, activePid: 0, viewerPid: 1,
         plantProsperityDisabled: true, players
       });
-      this._addLog("AI-食肉(鸟类) 刚刚成功捕食了你（你的血量降至 2.5），触发了食草/植物专属的【似然竞争】！", "damage");
+      this._addLog("AI-食肉(鸟类) 刚刚成功捕食了你（你的血量降至 2.5），触发了食草/植物专属的似然竞争！", "damage");
       this._pushState(true);
       this._showModal({
-        kicker: "进阶二 2/2 · 似然竞争（祸水东引）",
+        kicker: "进阶二 2/2 似然竞争（祸水东引）",
         title: "被捕食后，还能顺手拉高血量同行下水！",
-        body: "当植物或食草动物被成功捕食且仍存活时，会立刻触发【似然竞争】：你可以免费指定一名当前血量 ≥ 自己的同阵营角色，使其血量 -1！这是压制高血量同行滚雪球的神技。",
-        bio: "生态学中“似然竞争（Apparent Competition）”指两种猎物共享同一捕食者：捕食者因捕食一方而种群壮大，间接导致另一方也承受更强的捕食压力。",
-        btnText: "触发【似然竞争】打击高血量同行",
+        body: "当植物或食草动物被成功捕食且仍存活时，会立刻触发似然竞争：你可以免费指定一名当前血量 ≥ 自己的同阵营角色，使其血量 -1！这是压制高血量同行滚雪球的神技。",
+        bio: "生态学中“似然竞争”指两种猎物共享同一捕食者：捕食者因捕食一方而种群壮大，间接导致另一方也承受更强的捕食压力。",
+        btnText: "触发似然竞争打击高血量同行",
         onConfirm: () => {
           this.game.myPrompt = {
             id: this.promptSeq++, pid: 1, kind: "modal",
-            title: "触发【似然竞争】！",
+            title: "触发似然竞争！",
             desc: "你刚被成功捕食（当前 2.5 血），可指定一名血量 ≥ 你的同阵营食草动物使其 -1 血：",
             options: [
               { label: "⚡ 指定 AI-同行食草（4血）使其 -1 血", value: "2", primary: true },
@@ -7985,14 +7985,14 @@ function renderGameOver() {
             wrongTip: "请选择打击 AI-同行食草",
             onMatch: () => {
               this.game.players[2].hp = 3;
-              this._addLog("⚡ 你发动【似然竞争】！AI-同行食草(环节动物) 血量 -1 → 3！", "skill");
+              this._addLog("⚡ 你发动似然竞争！AI-同行食草(环节动物) 血量 -1 → 3！", "skill");
               this._emitAction(1, 2, "compete", "wave", "似然竞争：同行 -1 血", null, "apparent_comp");
               this._pushState(false);
               this._later(() => {
                 this._showModal({
                   kicker: "进阶二完成",
                   title: "准备好迎接最终考验了吗？",
-                  body: "接下来进入进阶终章——【9 人残局多回合协同剧本】！讲解窗将停靠在角落不遮挡岛屿，你可以一边随时观察全场 9 名角色的血量与羁绊，一边连续操作 3 个完整回合，与 AI 协同配合逆转夺冠！",
+                  body: "接下来进入进阶终章——9 人残局多回合协同剧本！讲解窗将停靠在角落不遮挡岛屿，你可以一边随时观察全场 9 名角色的血量与羁绊，一边连续操作 3 个完整回合，与 AI 协同配合逆转夺冠！",
                   btnText: "进入进阶三：残局研判剧本",
                   onConfirm: () => this.runModule(6)
                 });
@@ -8008,7 +8008,7 @@ function renderGameOver() {
     // 进阶三（idx=6）：9人残局多回合协同剧本（全程无遮挡 docked 视野 + 连续 3 回合 + AI 协同取胜）
     // ========================================================================
     _startAdvModule3() {
-      this._updateBar("进阶三 · 第6回合：结盟与削弱同行");
+      this._updateBar("进阶三 第6回合：结盟与削弱同行");
       const players = [
         makePlayer({ pid: 0, name: "AI-寄生虫", species: "寄生虫", role: "寄生虫", hp: 2.5, finalHostId: 2, attributes: ["耐热", "r策略"] }),
         makePlayer({ pid: 1, name: "你", isSelf: true, species: "哺乳类", role: "食肉动物", hp: 4, attributes: ["耐寒", "K策略"] }),
@@ -8026,14 +8026,14 @@ function renderGameOver() {
         plantProsperityDisabled: true, players
       });
       this._addLog("=== 进阶三：9人残局 3 回合协同剧本（R6 → R8）===", "round");
-      this._addLog("观察全场：北岸寄生虫唯一宿主是东崖【AI-食肉对手(爬行类)】；西谷仅剩 1 只【AI-独苗食草(两栖类，2血)】。", "info");
+      this._addLog("观察全场：北岸寄生虫唯一宿主是东崖AI-食肉对手(爬行类)；西谷仅剩 1 只AI-独苗食草(两栖类，2血)。", "info");
       this._pushState(true);
 
       this._showModal({
         docked: true,
-        kicker: "进阶三 · 第 6 回合局势研判（全场无遮挡）",
+        kicker: "进阶三 第 6 回合局势研判（全场无遮挡）",
         title: "先看全场 9 人：切忌直接秒杀独苗食草！",
-        body: "你是【哺乳类(食肉，4血)】，捕食脊椎动物伤害+1，现在一口就能吃死西谷【AI-独苗食草(两栖类，2血)】。但场上还有【AI-食肉对手】与【AI-寄生虫】——若此刻杀光食草，无法直接获胜，反而会触发 3 回合食肉生态崩溃！\n\n破局思路：① 先与南林健康植物【AI-蕨类盟友】结成兼性共生（保血量、稳住植物共赢线）；② 用【种间竞争】压低【AI-食肉对手】血量，伺机一石二鸟带走寄生虫！",
+        body: "你是哺乳类(食肉，4血)，捕食脊椎动物伤害+1，现在一口就能吃死西谷AI-独苗食草(两栖类，2血)。但场上还有AI-食肉对手与AI-寄生虫——若此刻杀光食草，无法直接获胜，反而会触发 3 回合食肉生态崩溃！\n\n破局思路：① 先与南林健康植物AI-蕨类盟友结成兼性共生（保血量、稳住植物共赢线）；② 用种间竞争压低AI-食肉对手血量，伺机一石二鸟带走寄生虫！",
         btnText: "开始第 6 回合行动",
         onConfirm: () => this._adv3Round6Step1()
       });
@@ -8058,7 +8058,7 @@ function renderGameOver() {
           this.game.players[1].facultativePartnerId = 6;
           this.game.players[6].facultativePartnerId = 1;
           this.game.players[6].hasPhotosynthesis = false;
-          this._addLog("🤝 AI-蕨类盟友看准了食肉+植物共赢前景，欣然同意与你结成【兼性互利共生】！", "heal");
+          this._addLog("🤝 AI-蕨类盟友看准了食肉+植物共赢前景，欣然同意与你结成兼性互利共生！", "heal");
           this._emitAction(1, 6, "symbiosis", "bond", "与 AI-蕨类盟友结成兼性共生", null, "symbiosis_facultative");
           this._pushState(false);
           this._later(() => this._adv3Round6Step2(), 850);
@@ -8120,7 +8120,7 @@ function renderGameOver() {
             this._later(() => {
               this.game.activePid = 7;
               this.game.players[7].hp = 4;
-              this._addLog("🌲 AI-裸子植物回合末触发【光合作用】回血 +1 → 4。", "heal");
+              this._addLog("🌲 AI-裸子植物回合末触发光合作用回血 +1 → 4。", "heal");
               this._emitAction(7, 7, "heal", "sprout", "裸子植物光合作用 +1", null, "photosynthesis");
               this._pushState(false);
               this._later(() => this._adv3StartRound7(), 1000);
@@ -8132,7 +8132,7 @@ function renderGameOver() {
     },
 
     _adv3StartRound7() {
-      this._updateBar("进阶三 · 第7回合：一石二鸟连锁清场");
+      this._updateBar("进阶三 第7回合：一石二鸟连锁清场");
       this.game.roundNum = 7;
       this.game.activePid = null;
       this.game.currentEra = "三叠纪";
@@ -8146,8 +8146,8 @@ function renderGameOver() {
       this.game.players[2].hp = 1;
       this._addLog("=== 第 7 回合开始：三叠纪 + 西伯利亚火山大爆发 ===", "round");
       this._addLog("🤝 兼性共生生效：你与 AI-蕨类盟友各 +0.5 血！", "heal");
-      this._addLog("🌋 触发【西伯利亚火山大爆发】：所有食肉动物 -1 血（你 4→3，AI-食肉对手 2→1 进入斩杀线）！", "damage");
-      this._emitBanner("event", "西伯利亚火山大爆发", "所有食肉动物 -1 血！兼性共生为你抵消了大半损耗", "你 4→3 · 对手食肉 2→1", { eventName: "西伯利亚火山大爆发" });
+      this._addLog("🌋 触发西伯利亚火山大爆发：所有食肉动物 -1 血（你 4→3，AI-食肉对手 2→1 进入斩杀线）！", "damage");
+      this._emitBanner("event", "西伯利亚火山大爆发", "所有食肉动物 -1 血！兼性共生为你抵消了大半损耗", "你 4→3 对手食肉 2→1", { eventName: "西伯利亚火山大爆发" });
       this._pushState(false);
 
       // AI-寄生虫第 1 顺位行动：吸了终宿主 AI-食肉对手一口，把对手压到 0.5 血！
@@ -8162,9 +8162,9 @@ function renderGameOver() {
           this.game.activePid = 1;
           this._showModal({
             docked: true,
-            kicker: "进阶三 · 第 7 回合战机出现（全场无遮挡）",
+            kicker: "进阶三 第 7 回合战机出现（全场无遮挡）",
             title: "绝佳一石二鸟战机！对手仅剩 0.5 血",
-            body: "看岛屿东崖和北岸：火山爆发 + 寄生虫吸血，把【AI-食肉对手】压到了 0.5 血！\n\n此刻只要对它发动【种间竞争】：无论掷骰输赢，对手至少扣 0.5 血必定灭绝！而且将同时引爆双重连锁：① 同为脊椎动物且曾种间竞争的你触发【竞争释放 +2 血】；② 北岸【AI-寄生虫】失去唯一宿主，立刻连带淘汰！",
+            body: "看岛屿东崖和北岸：火山爆发 + 寄生虫吸血，把AI-食肉对手压到了 0.5 血！\n\n此刻只要对它发动种间竞争：无论掷骰输赢，对手至少扣 0.5 血必定灭绝！而且将同时引爆双重连锁：① 同为脊椎动物且曾种间竞争的你触发竞争释放 +2 血；② 北岸AI-寄生虫失去唯一宿主，立刻连带淘汰！",
             btnText: "立即出手：斩杀 AI-食肉对手",
             onConfirm: () => this._adv3Round7Action()
           });
@@ -8191,7 +8191,7 @@ function renderGameOver() {
           this.game.players[1].hp = 4.5;
           this.game.players[0].hp = 0; this.game.players[0].alive = false; this.game.players[0].deathRound = 7;
           this._addLog("🎲 种间竞争击杀 AI-食肉对手（0.5→0 灭绝）！", "death");
-          this._addLog("✨ 触发【竞争释放】：曾与对手种间竞争的你回复 +2 血 → 4.5！", "heal");
+          this._addLog("✨ 触发竞争释放：曾与对手种间竞争的你回复 +2 血 → 4.5！", "heal");
           this._addLog("💀 连锁淘汰：北岸 AI-寄生虫 的全部宿主均已灭绝，立刻出局！", "death");
           this._emitAction(1, 2, "compete", "dice", "击杀对手 + 竞争释放 + 寄生虫出局！", { actor: 5, target: 3 }, "compete");
           this._pushState(false);
@@ -8202,7 +8202,7 @@ function renderGameOver() {
     },
 
     _adv3Round7EndAndRound8() {
-      this._updateBar("进阶三 · 第8回合：终局收割共赢");
+      this._updateBar("进阶三 第8回合：终局收割共赢");
       // 直接推进至第 8 回合：二叠纪末大灭绝全员 -1，使独苗食草 3→2 进入哺乳类一击斩杀线！
       this.game.roundNum = 8;
       this.game.activePid = null;
@@ -8224,9 +8224,9 @@ function renderGameOver() {
         this.game.activePid = 1;
         this._showModal({
           docked: true,
-          kicker: "进阶三 · 第 8 回合终局时刻（全场无遮挡）",
+          kicker: "进阶三 第 8 回合终局时刻（全场无遮挡）",
           title: "大局已定！一击斩杀独苗食草，与植物盟友共同夺冠",
-          body: "现在看看整个生态岛：东崖只剩你 1 名食肉动物，北岸寄生虫已出局，南林 2 株植物非常健康，西谷【AI-独苗食草(两栖类)】仅剩 2 血。\n\n你的【哺乳类】天赋对脊椎动物造成 2 点伤害！点击「捕食」并悬停/长按独苗食草，可以看到直接血量模拟「2 → 0 (-2)」，点击确认即刻达成【食肉动物专属胜利】！",
+          body: "现在看看整个生态岛：东崖只剩你 1 名食肉动物，北岸寄生虫已出局，南林 2 株植物非常健康，西谷AI-独苗食草(两栖类)仅剩 2 血。\n\n你的哺乳类天赋对脊椎动物造成 2 点伤害！点击「捕食」并悬停/长按独苗食草，可以看到直接血量模拟「2 → 0 (-2)」，点击确认即刻达成食肉动物专属胜利！",
           btnText: "执行最后一击：捕食斩杀",
           onConfirm: () => {
             this.game.myPrompt = {
@@ -8246,7 +8246,7 @@ function renderGameOver() {
                 this.game.players[1].hp = 6;
                 this.game.winType = "食肉动物专属胜利";
                 this.game.winnerIds = [1, 6, 7];
-                this._addLog("🏆 哺乳类一击 -2 斩杀最后一只食草动物！你与南林盟友 AI-蕨类、AI-裸子共同达成【食肉动物专属胜利】！", "heal");
+                this._addLog("🏆 哺乳类一击 -2 斩杀最后一只食草动物！你与南林盟友 AI-蕨类、AI-裸子共同达成食肉动物专属胜利！", "heal");
                 this._emitAction(1, 3, "attack", "claw", "终局斩杀：食肉动物专属胜利！", null, "prey");
                 this._pushState(false);
                 this._later(() => {

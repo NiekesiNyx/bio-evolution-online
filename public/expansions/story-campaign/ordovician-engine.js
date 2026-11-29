@@ -1,5 +1,5 @@
 // ============================================================================
-// 《竞生岛》单机剧情战役 · 第二关：奥陶纪（冈瓦纳浅海）状态机模块
+// 《竞生岛》单机剧情战役 第二关：奥陶纪（冈瓦纳浅海）状态机模块
 // 路径：public/expansions/story-campaign/engine/ordovician-engine.js
 // ============================================================================
 
@@ -38,9 +38,9 @@
           <span class="sc-sub-chamber-glint" aria-hidden="true"></span>
         </div>
         <div class="sc-sub-plate-legend">
-          <span>金色气室 · 充气上浮</span>
-          <span>深蓝水室 · 注水下潜</span>
-          <span>中央体管 · 精准调压</span>
+          <span>金色气室 充气上浮</span>
+          <span>深蓝水室 注水下潜</span>
+          <span>中央体管 精准调压</span>
         </div>
       </div>`;
   }
@@ -60,8 +60,8 @@
             <div class="sc-oil-fx-vignette"></div>
           </div>
           <div class="sc-oil-fx-plaque">
-            <div class="sc-oil-fx-kicker">EVOLUTIONARY TRAIT · DERMAL HEAD SHIELD</div>
-            <div class="sc-oil-fx-title">骨质甲胄 · 硬抗啃咬</div>
+            <div class="sc-oil-fx-kicker">EVOLUTIONARY TRAIT DERMAL HEAD SHIELD</div>
+            <div class="sc-oil-fx-title">骨质甲胄 硬抗啃咬</div>
             <div class="sc-oil-fx-sub">厚重骨质头盾稳稳抵住巨型房角石的角质喙冲击</div>
           </div>
         `;
@@ -85,7 +85,7 @@
           <img class="sc-event-art sc-event-glacier" src="${ordArt.iceage}" alt="">
           <div class="sc-iceage-moss-pulse"></div>
           <div class="sc-iceage-frost-sweep"></div>
-          <div class="sc-iceage-counter">原始苔藓 · 0 ➔ 10000</div>
+          <div class="sc-iceage-counter">原始苔藓 0 ➔ 10000</div>
           <div class="sc-fx-caption sc-fx-caption-ice">晚奥陶世大冰期降临</div>
         `;
         (document.getElementById("landscape-shell") || document.body).appendChild(fx);
@@ -113,9 +113,9 @@
             <div class="sc-oil-fx-vignette"></div>
           </div>
           <div class="sc-oil-fx-plaque">
-            <div class="sc-oil-fx-kicker">EVOLUTIONARY TRAIT · LATERAL LINE SYSTEM</div>
-            <div class="sc-oil-fx-title">侧线觉醒 · 洞察暗流震动</div>
-            <div class="sc-oil-fx-sub">抢先感知 ${escapeHtml(carnName)} 掀起的细微水流压差 · 瞬间无伤脱身</div>
+            <div class="sc-oil-fx-kicker">EVOLUTIONARY TRAIT LATERAL LINE SYSTEM</div>
+            <div class="sc-oil-fx-title">侧线觉醒 洞察暗流震动</div>
+            <div class="sc-oil-fx-sub">抢先感知 ${escapeHtml(carnName)} 掀起的细微水流压差 瞬间无伤脱身</div>
           </div>
         `;
         (document.getElementById("landscape-shell") || document.body).appendChild(fx);
@@ -222,7 +222,7 @@
       const aliveAfterHerbs = await this._runOrdovicianHerbNeighborsTurn(roundNum);
       if (!aliveAfterHerbs || !this.active) return;
 
-      // 顺位 3（末位）：玩家萨卡班甲鱼（pid:5）
+      // 顺位 3（末位）：玩家萨卡班甲鱼
       await this._runOrdovicianPlayerTurn(roundNum);
       if (!this.active || !me.alive) return;
 
@@ -287,12 +287,12 @@
       await this._triggerOrdovicianVictory();
     },
 
-    // ---------- 奥陶纪被动【防御】响应与结算（与原版规则一致：被食肉动物捕食时弹出；底层静默应用骨质甲胄概率） ----------
+    // ---------- 奥陶纪被动防御响应与结算（与原版规则一致：被食肉动物捕食时弹出；底层静默应用骨质甲胄概率） ----------
     async _resolveOrdovicianAttackOnPlayer(carn, baseDmg = 1, isR2MandatoryCheck = false) {
       const me = this.game.players[this.level.playerPid];
       this._breakFacultative(carn, me);
 
-      // 【进化特征 · 侧线】：在捕食者发起捕食后、弹出防御前，按隐藏概率提前感知水流震动直接无伤逃脱（不向玩家披露概率；R2 强制防御检验跳过）
+      // 进化特征 侧线：在捕食者发起捕食后、弹出防御前，按隐藏概率提前感知水流震动直接无伤逃脱（不向玩家披露概率；R2 强制防御检验跳过）
       if (!isR2MandatoryCheck && !this.runState.ordMissedR2Defense && Math.random() < ORD_LATERAL_LINE_CHANCE) {
         if (!this.runState.lateralLineTriggeredOnce) {
           this.runState.lateralLineTriggeredOnce = true;
@@ -300,7 +300,7 @@
           if (!this.active) return false;
         }
         this._addLog(`🌊 【侧线】提前感知到 ${carn.name} 掀起的暗流震动！你在交锋前抢先逃脱，未受伤害，${carn.name} 捕食落空！`, "heal");
-        this._emitAction(me.pid, me.pid, "buff", "shield", "🌊 侧线预警 · 无伤脱身！", null, null, "defend");
+        this._emitAction(me.pid, me.pid, "buff", "shield", "🌊 侧线预警 无伤脱身！", null, null, "defend");
         this._pushState(false);
         await this._sleep(1250);
         return true;
@@ -330,7 +330,7 @@
         me.hp = clampHp(me.hp - 3.5);
         carn.hp = clampHp(carn.hp + 2);
         this._markFed(carn);
-        this._addLog(`⚠ 你放弃了被动【防御】！${carn.name} 迎面重创 你(萨卡班甲鱼)（−3.5 → ${fmtHp(me.hp)}）！`, "dmg");
+        this._addLog(`⚠ 你放弃了被动防御！${carn.name} 迎面重创 你(萨卡班甲鱼)（−3.5 → ${fmtHp(me.hp)}）！`, "dmg");
         this._emitAction(carn.pid, me.pid, "attack", "sword", "未防御重创 -3.5！", "stealth_ambush");
         this._shakeBoard();
         this._pushState(false);
@@ -358,7 +358,7 @@
         if (carn.pid === 1 && this.runState.iceAgeActive && !this.game.players[3].alive && !this.game.players[4].alive) {
           this.runState.ordCamerocerasRecoverThrough = this.game.roundNum + 2;
         }
-        this._addLog(`💥 你(萨卡班甲鱼) 发动【绝地反击】对抗 ${carn.name}！你 -2 → ${fmtHp(me.hp)}，${carn.name} 未能回血！`, "dmg");
+        this._addLog(`💥 你(萨卡班甲鱼) 发动绝地反击对抗 ${carn.name}！你 -2 → ${fmtHp(me.hp)}，${carn.name} 未能回血！`, "dmg");
         this._emitAction(me.pid, carn.pid, "attack", "sword", "💥 绝地反击！", "desperate_counter");
         this._pushState(false);
         await this._sleep(1250);
@@ -391,7 +391,7 @@
       }
 
       if (blockedZero) {
-        this._addLog(`🛡️ 萨卡班甲鱼 【防御】大成功！免受伤害且 ${carn.name} 捕食失败。`, "heal");
+        this._addLog(`🛡️ 萨卡班甲鱼 防御大成功！免受伤害且 ${carn.name} 捕食失败。`, "heal");
         this._emitAction(me.pid, me.pid, "buff", "shield", "🛡️ 防御大成功！", null, null, "defend");
         this._pushState(false);
         await this._sleep(1250);
@@ -465,7 +465,7 @@
         return true;
       }
 
-      // R2：房角石迎面扑向玩家，弹出原版被动【防御】检验！若玩家放弃防御则重创 -3.5 血（不给重选）并被迅速淘汰嘲讽
+      // R2：房角石迎面扑向玩家，弹出原版被动防御检验！若玩家放弃防御则重创 -3.5 血（不给重选）并被迅速淘汰嘲讽
       if (roundNum === 2) {
         this.game.activePid = 1;
         this.game.waitingForName = cam.name;
@@ -524,7 +524,7 @@
         // 食物充足时可以休整；有暴露的猎物或断粮时则继续围猎。
         if (carn.pid === 2 && otherHerbs.length > 0 && !exposedHerbs.length && (carn.hp <= 2.5 || (roundNum >= 5 && roundNum <= 7 && Math.random() < 0.30)) && (carn.roundsSinceFed || 0) < 1) {
           this.runState.carnReproPending[carn.pid] = roundNum + 1;
-          this._addLog(`${carn.name} 暂停巡猎，选择【繁殖】休整。`, "heal");
+          this._addLog(`${carn.name} 暂停巡猎，选择繁殖休整。`, "heal");
           this._emitAction(carn.pid, carn.pid, "heal", "cross", "繁殖", "reproduce");
           this._pushState(false);
           await this._sleep(AI_CARNIVORE_MS);
@@ -556,10 +556,10 @@
           const ok = await this._resolveOrdovicianAttackOnPlayer(carn, 1, false);
           if (!ok) return false;
         } else {
-          // 所有食草动物（正形贝/海百合）同样可以发动【绝地反击】（自身 -2 血，捕食者未进食不回血）
+          // 所有食草动物（正形贝/海百合）同样可以发动绝地反击（自身 -2 血，捕食者未进食不回血）
           if (target.hp >= 3.5 && Math.random() < 0.20) {
             target.hp = clampHp(target.hp - 2);
-            this._addLog(`💥 ${target.name} 发动【绝地反击】对抗 ${carn.name}！（${target.name} -2 → ${fmtHp(target.hp)}，${carn.name} 捕食失败未回血）`, "dmg");
+            this._addLog(`💥 ${target.name} 发动绝地反击对抗 ${carn.name}！（${target.name} -2 → ${fmtHp(target.hp)}，${carn.name} 捕食失败未回血）`, "dmg");
             this._emitAction(target.pid, carn.pid, "attack", "sword", "💥 绝地反击！", "desperate_counter");
             this._checkNpcWithdraw(target);
           } else {
@@ -627,7 +627,7 @@
       safeSound("event");
       this.game.currentEvent = "浅海礁盘危机";
       this.game.currentEventDesc = "房角石与五桨翼鲎合围礁盘；如何应对近在咫尺的撕咬？";
-      this._emitBanner("event", "突发危机 · 礁盘合围", "房角石自上方张口压下", "五桨翼鲎封死了侧翼退路");
+      this._emitBanner("event", "突发危机 礁盘合围", "房角石自上方张口压下", "五桨翼鲎封死了侧翼退路");
       this._pushState(false);
       await this._sleep(1750);
 
@@ -648,7 +648,7 @@
           saveLedger(this.ledger);
         }
         this._showFailureScreen({
-          kicker: `演化支系中断 · 礁盘危机（选项 ${choiceKey}）`,
+          kicker: `演化支系中断 礁盘危机（选项 ${choiceKey}）`,
           title: choiceObj.deathTitle,
           body: choiceObj.deathBody,
           scienceTitle: choiceObj.scienceTitle,
@@ -699,7 +699,7 @@
         const choices = this.level.copy.r4Choices;
         const encounters = intro.encounters.map(({ species, result, body }) => `
           <li class="sc-turbidity-encounter">
-            <div><strong>${escapeHtml(species)}</strong><span>${escapeHtml(result)}</span></div>
+            <div>${escapeHtml(species)}<span>${escapeHtml(result)}</span></div>
             <p>${escapeHtml(body)}</p>
           </li>
         `).join("");
@@ -746,8 +746,8 @@
         if (cta) {
           cta.innerHTML = `
             <div class="sc-notochord-plate" aria-hidden="true">
-              <div class="text-xs font-serif-title text-[#ecd29a] py-1">Sacabambaspis · Dermal Head Shield</div>
-              <span class="sc-notochord-plate-caption">骨质头盾 · 抗压就绪</span>
+              <div class="text-xs font-serif-title text-[#ecd29a] py-1">Sacabambaspis Dermal Head Shield</div>
+              <span class="sc-notochord-plate-caption">骨质头盾 抗压就绪</span>
             </div>
             <div class="text-[11px] font-bold tracking-[0.16em] uppercase text-[#d8b878]">${escapeHtml(info.kicker)}</div>
             <div class="text-base font-bold text-[#f7ebd0] font-serif-title mt-1">${escapeHtml(info.title)}</div>
@@ -783,7 +783,7 @@
 
       this.game.currentEvent = "晚奥陶世大冰期";
       this.game.currentEventDesc = "原始苔藓暴涨至 10000；全员食草 −2 血；房角石 −4 血（享竞争释放 +1）；藻类减产至 +0.5 血";
-      this._emitBanner("event", "大反转 · 晚奥陶世大冰期", "原始苔藓血量 0 ➔ 10000（占领陆地）", "全员食草 −2 · 房角石 −4（竞争释放 +1）· 藻类 +0.5");
+      this._emitBanner("event", "大反转 晚奥陶世大冰期", "原始苔藓血量 0 ➔ 10000（占领陆地）", "全员食草 −2 房角石 −4（竞争释放 +1）  藻类 +0.5");
 
       // 严格遵循规则 5.6：群体地质灾害先统一扣血、统计死亡，再统一结算竞争释放
       const ortWasAlive = ort && ort.alive;
@@ -815,7 +815,7 @@
         return false;
       }
 
-      // 统一结算群体灾变后的【竞争释放】
+      // 统一结算群体灾变后的竞争释放
       for (const herb of [ort, cri]) {
         const wasAlive = herb === ort ? ortWasAlive : criWasAlive;
         if (wasAlive && herb.hp <= 0) {
@@ -824,7 +824,7 @@
       }
       if (eurWasAlive && cam.alive && cam.hp > 0) {
         cam.hp = clampHp(cam.hp + 1.0);
-        this._addLog(`⚡ 五桨翼鲎撤离触发【竞争释放】，房角石独享浅海猎场（+1 → ${fmtHp(cam.hp)}）！`, "dmg");
+        this._addLog(`⚡ 五桨翼鲎撤离触发竞争释放，房角石独享浅海猎场（+1 → ${fmtHp(cam.hp)}）！`, "dmg");
         this._emitAction(cam.pid, cam.pid, "heal", "cross", "竞争释放 +1", "release");
       }
 
@@ -852,7 +852,7 @@
       return true;
     },
 
-    // ---------- 奥陶纪玩家回合（开放【防御】受骨质甲胄强化 + 藻类冰期减产 + 原始苔藓不可选） ----------
+    // ---------- 奥陶纪玩家回合（开放防御受骨质甲胄强化 + 藻类冰期减产 + 原始苔藓不可选） ----------
     async _runOrdovicianPlayerTurn(roundNum) {
       const me = this.game.players[this.level.playerPid];
       if (!me.alive) return;
@@ -868,7 +868,7 @@
       } else if (roundNum === 2) {
         this._setHint(this.level.copy.r2Hint);
       } else if (this.runState.iceAgeActive) {
-        this._setHint(`第 ${roundNum}/${this.level.maxRounds} 回合（大冰期）：善用【侧线】、【防御】与【绝地反击】耗死房角石！`);
+        this._setHint(`第 ${roundNum}/${this.level.maxRounds} 回合（大冰期）：善用【侧线】、防御与绝地反击耗死房角石！`);
       } else {
         this._setHint(`第 ${roundNum}/${this.level.maxRounds} 回合：目标「${this.level.goalShort}」`);
       }
@@ -878,7 +878,7 @@
         const openVal = await this._waitPrompt({
           pid: me.pid,
           kind: "opening",
-          title: `第 ${roundNum} 回合 · 萨卡班甲鱼（开局抉择）`,
+          title: `第 ${roundNum} 回合 萨卡班甲鱼（开局抉择）`,
           options: [
             { value: "reproduce", label: "繁殖 (+2血/下回合)", color: "emerald", tip: "放弃本回合其他主动操作，下回合最开始时血量 +2（冷却 2 回合）。" },
             { value: "skip", label: "进入主动操作", color: "default", tip: "进入本回合主动操作（捕食藻类、种间竞争、兼性互利共生）。" }
@@ -889,7 +889,7 @@
         if (openVal === "reproduce") {
           this.runState.playerReproPendingRound = roundNum + 1;
           this.runState.playerReproCooldownUntil = roundNum + 2;
-          this._addLog(`你(萨卡班甲鱼) 选择了【繁殖】，下回合开始时血量 +2。`, "heal");
+          this._addLog(`你(萨卡班甲鱼) 选择了繁殖，下回合开始时血量 +2。`, "heal");
           this._emitAction(me.pid, me.pid, "heal", "cross", "繁殖 (下回合+2)", "reproduce");
           this.game.myPrompt = null;
           this._pushState(false);
@@ -954,7 +954,7 @@
         const res = await this._waitPrompt({
           pid: me.pid,
           kind: "action",
-          title: `第 ${roundNum} 回合 · 你的回合（萨卡班甲鱼）`,
+          title: `第 ${roundNum} 回合 你的回合（萨卡班甲鱼）`,
           actionsLeft: this.runState.playerActionsLeft,
           options
         });
@@ -970,7 +970,7 @@
           if (roundNum === 2) this.runState.ordR2Defended = true;
           this.runState.playerActedTypes.add("defend");
           this.runState.playerActionsLeft -= 1;
-          this._addLog("🛡 你(萨卡班甲鱼) 开启了【防御】，收拢身躯以骨质甲胄戒备！", "heal");
+          this._addLog("🛡 你(萨卡班甲鱼) 开启了防御，收拢身躯以骨质甲胄戒备！", "heal");
           this._emitAction(me.pid, me.pid, "buff", "shield", "骨甲防御就绪", null, null, "shell_block");
           this._pushState(false);
           await this._sleep(500);
@@ -1043,22 +1043,22 @@
             if (Math.random() < 0.55) {
               me.facultativePartnerId = target.pid;
               target.facultativePartnerId = me.pid;
-              this._addLog(`🤝 【${target.name}】同意了你的【兼性互利共生】邀请！每回合开始双方各 +0.5 血。提示：若后期需要淘汰它以切断房角石粮道，向它发起【种间竞争】即可先解除共生（免受其退场时的 −2 血连坐）。`, "heal");
+              this._addLog(`🤝 ${target.name}同意了你的兼性互利共生邀请！每回合开始双方各 +0.5 血。提示：若后期需要淘汰它以切断房角石粮道，向它发起种间竞争即可先解除共生（免受其退场时的 −2 血连坐）。`, "heal");
               this._emitAction(me.pid, target.pid, "symbiosis", "bond", "兼性互利共生达成！", null, null, "symbiosis_facultative");
               if (typeof showToast === "function") showToast(`已与 ${target.name} 达成兼性互利共生！`);
             } else {
-              const refusal = `【${target.name}】权衡了浅海资源后，拒绝了你的兼性互利共生邀请。`;
+              const refusal = `${target.name}权衡了浅海资源后，拒绝了你的兼性互利共生邀请。`;
               if (typeof showToast === "function") showToast(refusal);
               this._addLog(refusal, "info");
             }
           } else if (global.GameIds ? global.GameIds.isCarnivore(target) : target.role === "食肉动物") {
             // 食肉动物直接拒绝，不触发寒武纪专属即死陷阱
-            const refusal = `【${target.name}】冷冷扫了你一眼，拒绝了你的兼性互利共生邀请。`;
+            const refusal = `${target.name}冷冷扫了你一眼，拒绝了你的兼性互利共生邀请。`;
             if (typeof showToast === "function") showToast(refusal);
             this._addLog(refusal, "info");
           } else {
             // 植物拒绝
-            const refusal = `【${target.name}】无法响应复杂的结盟信号，拒绝了你的兼性互利共生邀请。`;
+            const refusal = `${target.name}无法响应复杂的结盟信号，拒绝了你的兼性互利共生邀请。`;
             if (typeof showToast === "function") showToast(refusal);
             this._addLog(refusal, "info");
           }
@@ -1115,7 +1115,7 @@
                 <p class="text-xs text-[#d6ebe2] mt-1 leading-relaxed">${escapeHtml(v.scienceBody)}</p>
               </div>
               <div class="mt-2.5 p-2 rounded-lg bg-black/30 border border-amber-400/25 text-[11px] text-amber-100/90">
-                📜 <strong>你的奥陶纪演化日志：</strong>历经 ${this.ledger.ordovician_attempts} 次自然选择试错，${deathNote}这条呆萌却倔强的萨卡班甲鱼终于熬走了房角石，带着【原始脊椎】、【骨质甲胄】与崭新的【初生颌】游向了志留纪的碧海。
+                📜 你的奥陶纪演化日志：历经 ${this.ledger.ordovician_attempts} 次自然选择试错，${deathNote}这条呆萌却倔强的萨卡班甲鱼终于熬走了房角石，带着【原始脊椎】、【骨质甲胄】与崭新的【初生颌】游向了志留纪的碧海。
               </div>
               <p class="mt-2.5 text-xs sm:text-sm text-[#f7e7c4] leading-relaxed">${escapeHtml(v.epilogue)}</p>
               ` : `
@@ -1209,10 +1209,10 @@
       ordCamerocerasExtinctShown: false
     }),
     onBeginMatch: (engine) => {
-      engine._addLog("=== 奥陶纪 · 4.6 亿年前 · 冈瓦纳浅海 ===", "round");
-      engine._addLog("你作为披甲无颌鱼【萨卡班甲鱼】登场，携带进化特征【原始脊椎】与【骨质甲胄】。", "info");
-      engine._addLog("浮游微藻与绿藻血量为无穷大（∞）；遭到食肉动物捕食时可触发被动【防御】。", "info");
-      engine._emitBanner("era", "奥陶纪 · 冈瓦纳浅海", "进化特征【骨质甲胄】+【原始脊椎】已载入", `目标：${engine.level.goalShort}`);
+      engine._addLog("=== 奥陶纪 4.6 亿年前 冈瓦纳浅海 ===", "round");
+      engine._addLog("你作为披甲无颌鱼萨卡班甲鱼登场，携带进化特征【原始脊椎】与【骨质甲胄】。", "info");
+      engine._addLog("浮游微藻与绿藻血量为无穷大（∞）；遭到食肉动物捕食时可触发被动防御。", "info");
+      engine._emitBanner("era", "奥陶纪 冈瓦纳浅海", "进化特征【骨质甲胄】+【原始脊椎】已载入", `目标：${engine.level.goalShort}`);
       engine._pushState(true);
       warmArt(ordArt.raid);
       warmArt(ordArt.iceage);
@@ -1224,7 +1224,7 @@
       iconHtml: engine.runState.ordJawUnlocked ? JAW_ICON : ARMOR_ICON,
       text: engine.awaitingNotochordClick
         ? "点击点亮：骨质甲胄硬抗！"
-        : (engine.runState.ordJawUnlocked ? "进化特征：初生颌已解锁" : "进化特征：骨质甲胄 · 侧线 · 原始脊椎"),
+        : (engine.runState.ordJawUnlocked ? "进化特征：初生颌已解锁" : "进化特征：骨质甲胄 侧线 原始脊椎"),
       urgent: Boolean(engine.awaitingNotochordClick)
     }),
     getIntroTraitIcon: () => ARMOR_ICON,
@@ -1293,11 +1293,11 @@
       safeSound("click");
       let trait = "";
       if (traitKey === "lateral_line") {
-        trait = "【进化特征 · 侧线】分布于萨卡班甲鱼头盾与体侧的感觉沟与神经孔（寒武纪昆明鱼尚不具备）。能在掠食者扑来时提前感知水流震动，有一定概率在防御前直接无伤逃脱！";
+        trait = "进化特征 侧线分布于萨卡班甲鱼头盾与体侧的感觉沟与神经孔（寒武纪昆明鱼尚不具备）。能在掠食者扑来时提前感知水流震动，有一定概率在防御前直接无伤逃脱！";
       } else if (engine.runState.ordJawUnlocked) {
-        trait = "【进化特征 · 初生颌】由鳃弓演化而来，将继承至下一地质年代（志留纪）。";
+        trait = "进化特征 初生颌由鳃弓演化而来，将继承至下一地质年代（志留纪）。";
       } else {
-        trait = "【进化特征 · 骨质甲胄 & 侧线】厚重骨质头盾助你在捕食中发动被动【防御】硬扛冲击；【侧线】可提前感知水流压差、有概率在交锋前无伤逃脱；同时常驻继承自寒武纪的【原始脊椎】。";
+        trait = "进化特征 骨质甲胄 & 侧线厚重骨质头盾助你在捕食中发动被动防御硬扛冲击；【侧线】可提前感知水流压差、有概率在交锋前无伤逃脱；同时常驻继承自寒武纪的【原始脊椎】。";
       }
       if (typeof showToast === "function") showToast(trait);
     },
@@ -1319,7 +1319,7 @@
       }
       return {
         scene: "ord_fossil",
-        logSummary: `📜 演化日志已记录：第 ${engine.ledger.ordovician_attempts} 次奥陶纪试错${engine.ledger.ordovician_raid_deaths.length ? ` · 已解锁礁盘危机错误选项 [${engine.ledger.ordovician_raid_deaths.join("/")}]` : ""}`,
+        logSummary: `📜 演化日志已记录：第 ${engine.ledger.ordovician_attempts} 次奥陶纪试错${engine.ledger.ordovician_raid_deaths.length ? ` 已解锁礁盘危机错误选项 [${engine.ledger.ordovician_raid_deaths.join("/")}]` : ""}`,
         retryButtons
       };
     },
@@ -1338,7 +1338,7 @@
         allChoices,
         collected,
         totalChoices: allChoices.length,
-        choiceTitle: "礁盘危机 · 错误选项图鉴",
+        choiceTitle: "礁盘危机 错误选项图鉴",
         choiceCountLabel: "已解锁错误选项",
         notesTitle: "奥陶纪隐藏彩蛋",
         notes: [

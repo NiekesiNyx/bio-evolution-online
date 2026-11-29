@@ -109,7 +109,7 @@ const ActionPreview = {
       this._applyCardPreview(actor, { delta: 2, badge: "下回合 +2", tone: "gain" });
     } else if (actionType === "migrate") {
       const parasitized = g.players.some(x => x.alive && window.GameIds?.isParasite(x) && (x.finalHostId === actor.pid || (x.intermediateHostIds || []).includes(actor.pid)));
-      if (parasitized) this._applyCardPreview(actor, { delta: 3, badge: "防寄生 · 下回合 +3", tone: "gain" });
+      if (parasitized) this._applyCardPreview(actor, { delta: 3, badge: "防寄生 下回合 +3", tone: "gain" });
       else this._applyCardPreview(actor, { badge: "3回合防寄生", tone: "info" });
     } else if (actionType === "self_clean") {
       this._applyCardPreview(actor, { badge: "下回合免寄生", tone: "info" });
@@ -240,7 +240,7 @@ function cancelPendingTargetPick(silent = false) {
   syncSelectedActionButtons();
   if (state && state.game) renderIslandBoard(state.game);
   if (window.Tutorial && window.Tutorial.isActive()) window.Tutorial.syncHighlights();
-  if (!silent && prevLabel) showToast(`已取消【${prevLabel}】`);
+  if (!silent && prevLabel) showToast(`已取消${prevLabel}`);
   return true;
 }
 
@@ -332,7 +332,7 @@ function renderCinematicBanner(banner) {
   let cardStyle = "bg-[#0e1923]/92 border-sky-400/55 text-white";
   let iconBg = "bg-sky-500/20 text-sky-300 border border-sky-400/40";
   let affCls = "bg-sky-400/20 text-sky-100 border border-sky-300/30";
-  let kicker = "GEOLOGICAL ERA · 地质年代";
+  let kicker = "GEOLOGICAL ERA 地质年代";
   let svgIcon = `<svg viewBox="0 0 24 24" class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3h14M5 21h14M7 3v4a5 5 0 0 0 10 0V3M7 21v-4a5 5 0 0 1 10 0v4"/></svg>`;
   let quake = false;
 
@@ -340,10 +340,10 @@ function renderCinematicBanner(banner) {
     cardStyle = "bg-[#230b10]/92 border-rose-500/65 text-white";
     iconBg = "bg-rose-500/25 text-rose-300 border border-rose-400/50";
     affCls = "bg-rose-500/25 text-rose-100 border border-rose-400/40";
-    kicker = "BIOLOGICAL HAZARD · 瘟疫爆发";
+    kicker = "BIOLOGICAL HAZARD 瘟疫爆发";
     svgIcon = getFxSvgGlyph("parasite", 32);
   } else if (banner.kind === "event") {
-    kicker = "GEOLOGICAL EVENT · 地质事件";
+    kicker = "GEOLOGICAL EVENT 地质事件";
     const mode = theme;
     if (mode === "snow") { cardStyle = "bg-[#0a1d2a]/92 border-cyan-300/55 text-white"; iconBg = "bg-cyan-400/20 text-cyan-200 border border-cyan-300/40"; affCls = "bg-cyan-400/20 text-cyan-100"; }
     else if (mode === "ember") { quake = true; cardStyle = "bg-[#261009]/92 border-orange-400/65 text-white"; iconBg = "bg-orange-500/25 text-orange-300 border border-orange-400/50"; affCls = "bg-orange-500/20 text-orange-100"; }
@@ -407,7 +407,7 @@ function renderGame() {
   const ecoAlerts = [];
   if (g.carnivoreCollapseRound != null) ecoAlerts.push(`食肉崩溃R${g.carnivoreCollapseRound}`);
   if (g.herbivoreCollapseRound != null) ecoAlerts.push(`食草崩溃R${g.herbivoreCollapseRound}`);
-  document.getElementById("env-eco").textContent = ecoAlerts.length ? ecoAlerts.join(" · ") : (window.I18n ? I18n.t("game.eco_intact") : "食物链完整");
+  document.getElementById("env-eco").textContent = ecoAlerts.length ? ecoAlerts.join(" ") : (window.I18n ? I18n.t("game.eco_intact") : "食物链完整");
   document.getElementById("env-eco-desc").textContent = window.I18n ? (g.plantProsperityDisabled ? I18n.t("game.prosperity_off") : I18n.t("game.prosperity_progress", { cur: g.prosperityMinStreak })) : (g.plantProsperityDisabled ? "生态繁荣：失效" : `生态繁荣：${g.prosperityMinStreak}/3`);
 
   document.getElementById("env-eco").toggleAttribute("data-alert", ecoAlerts.length > 0);
@@ -426,7 +426,7 @@ function renderGame() {
   const secretBar = document.getElementById("human-secret-bar");
   if (me) {
     secretBar.classList.remove("hidden");
-    document.getElementById("human-secret-attrs").textContent = window.I18n ? I18n.t("game.my_identity", { num: me.pid + 1, species: I18n.species(me.speciesId || me.species), role: I18n.role(me.roleId || me.role), attrs: (me.attributes || []).map(a => I18n.attr(a)).join(I18n.isEnglish() ? ", " : "、") }) : `我的身份：#${me.pid + 1} ${me.species}(${me.role}) · 隐藏属性：${me.attributes.join("、")}`;
+    document.getElementById("human-secret-attrs").textContent = window.I18n ? I18n.t("game.my_identity", { num: me.pid + 1, species: I18n.species(me.speciesId || me.species), role: I18n.role(me.roleId || me.role), attrs: (me.attributes || []).map(a => I18n.attr(a)).join(I18n.isEnglish() ? ", " : "、") }) : `我的身份：#${me.pid + 1} ${me.species}(${me.role}) 隐藏属性：${me.attributes.join("、")}`;
     document.getElementById("human-secret-talent").textContent = window.I18n ? I18n.t("game.my_talent", { talent: I18n.talent(me.speciesId || me.species, me.talent) }) : `天赋：${me.talent}`;
   } else secretBar.classList.add("hidden");
 
@@ -689,7 +689,7 @@ function renderControlsAndModal(g) {
             if (act.type === "stealth_ambush") Sound.playSkill("stealth_ambush");
             else Sound.play("click");
             pendingTargetPick = { promptId: prompt.id, actionType: act.type, label: cleanLabel, validIds: new Set(act.validTargets) };
-            document.getElementById("target-prompt-text").textContent = `已选中【${cleanLabel}】：点击高亮物种确认（再次点击该按钮或双击空白处可取消）`;
+            document.getElementById("target-prompt-text").textContent = `已选中${cleanLabel}：点击高亮物种确认（再次点击该按钮或双击空白处可取消）`;
             document.getElementById("target-prompt").classList.remove("hidden");
             syncSelectedActionButtons();
             renderIslandBoard(state.game);
@@ -722,10 +722,10 @@ function renderControlsAndModal(g) {
     return;
   }
   if (g.waitingForName) {
-    titleEl.textContent = `正在等待【${g.waitingForName}】做出决策...`;
+    titleEl.textContent = `正在等待${g.waitingForName}做出决策...`;
     leftEl.textContent = "等待真人玩家";
   } else if (activeP) {
-    titleEl.textContent = `${activeP.isHuman && !activeP.aiTakeover ? "玩家" : "AI"} 行动中：${activeP.name}（${activeP.species} · ${activeP.role}）`;
+    titleEl.textContent = `${activeP.isHuman && !activeP.aiTakeover ? "玩家" : "AI"} 行动中：${activeP.name}（${activeP.species} ${activeP.role}）`;
     leftEl.textContent = activeP.isHuman && !activeP.aiTakeover ? "他人回合" : "AI 思考中";
   } else {
     titleEl.textContent = "正在演化本回合岛屿环境...";
@@ -780,78 +780,78 @@ function specimenStatuses(p, g, parasites) {
   const named = pid => g.players.find(player => player.pid === pid)?.name || "";
   if (p.hasShell) {
     add("贝壳", "shield", "ice", "贝壳（抵御下一次伤害）", true,
-      "软体动物天赋 · 贝壳",
+      "软体动物天赋 贝壳",
       "若本回合未受到任何伤害性操作则制造贝壳；下一回合可抵御任意一次伤害（被潜行伏击时无法抵御，已制造好的贝壳将会保留，用于防御下一次伤害；单次生效后失效，后续可再次制造）。");
   }
   if (p.species === "爬行类" && !p.amnioticEggUsed) {
     add("羊膜卵", "egg", "gold", "羊膜卵（濒死可孵化+3血）", false,
-      "爬行类专属（被动）· 孵化羊膜卵",
+      "爬行类专属（被动）  孵化羊膜卵",
       "开局留存一枚羊膜卵。处于濒死状态（血量 ≤ 2）时可随时选择孵化（不限定在自己回合内），使血量 +3；整局游戏仅限发动一次。");
   }
   if (p.facultativePartnerId != null) {
     const partnerName = named(p.facultativePartnerId);
     add("兼性", "bond", "teal", `兼性共生：${partnerName}`, true,
-      `兼性互利共生 · 伙伴：${partnerName}`,
+      `兼性互利共生 伙伴：${partnerName}`,
       "每回合开始时双方各 +0.5 血；一方死亡另一方 -2 血；互攻即立刻破裂。植物共生期间失去光合作用与寄生特化，解除后恢复。");
   }
   if (p.obligatePartnerId != null) {
     const partnerName = named(p.obligatePartnerId);
     add("专性", "bond", "gold", `专性共生：${partnerName}`, true,
-      `专性互利共生 · 伙伴：${partnerName}`,
+      `专性互利共生 伙伴：${partnerName}`,
       "每回合开始时双方各 +0.5 血，不可互攻且不可取消；同生共死；场上仅剩双方或一方达胜时共赢（≥2对同时达标须待仅剩唯一一对时结算）。植物共生期间失去光合作用与寄生特化，解除后恢复。");
   }
   if (p.rootExpansionUnlocked) {
     add("根系", "sprout", "green", "根系扩张（已解锁）", false,
-      "植物特有 · 根系扩张",
+      "植物特有 根系扩张",
       "连续 2 回合血量始终 ≥ 3 后获得。主动指定另一植物使其血量 -1、自身血量 +1；每回合限指定 1 个目标，发动后冷却 1 回合。");
   }
   if (p.learnedToxins.length) {
     const targets = p.learnedToxins.join("、");
     add("毒素", "toxin", "green", `毒素(${targets})`, true,
-      `植物特有 · 毒素抗性（针对：${targets}）`,
+      `植物特有 毒素抗性（针对：${targets}）`,
       "再次被上述分类物种捕食时：50% 概率自身 -0.5 血且捕食者血量不变，50% 概率自身 -1 血且捕食者 -0.5 血；无论哪种情况，该捕食者下一次捕食均不能以本植物为目标。当某一食草动物累计被同一毒素攻击 2 次后，该毒素失效，植物可随时再次产生针对它的毒素。");
   }
   if (p.learnedRepellentCount) {
     add("驱虫", "toxin", "green", "天然驱虫剂（已习得）", true,
-      "植物特有（被动）· 天然驱虫剂",
+      "植物特有（被动）  天然驱虫剂",
       "被寄生虫捕食后有 25% 概率习得。后续每次被该寄生虫捕食时，自身仅 -0.5 血，寄生虫判定捕食成功但不加血，反而 -0.5 血。");
   }
   if (p.learnedImmuneCount) {
     add("免疫", "shield", "ice", "免疫防御（已习得）", false,
-      "动物特有（被动）· 免疫防御",
+      "动物特有（被动）  免疫防御",
       "被寄生虫累计造成 ≥ 2 点伤害后习得。后续每次被该寄生虫捕食结算后，有 50% 概率将其彻底清除出体内，解除当前寄生。若该寄生虫仍存活，之后可以通过宿主转换再次指定该个体。");
   }
   if (p.selfCleanImmuneRound > 0 && p.selfCleanImmuneRound >= g.roundNum) {
     add("清洁", "clean", "ice", `自我清洁（R${p.selfCleanImmuneRound}免寄生捕食）`, true,
-      "动物特有 · 自我清洁",
+      "动物特有 自我清洁",
       `已发动自我清洁：第 ${p.selfCleanImmuneRound} 回合内寄生虫无法对自己发动捕食。`);
   }
   if (p.migrateImmuneUntilRound > 0 && p.migrateImmuneUntilRound >= g.roundNum) {
     add("迁徙", "shield", "ice", `迁徙护盾（至R${p.migrateImmuneUntilRound}）`, true,
-      "迁徙状态 · 跨海避寄生",
+      "迁徙状态 跨海避寄生",
       `至第 ${p.migrateImmuneUntilRound} 回合前不能被指定为寄生虫的新目标；若发动迁徙时已被寄生，则下回合寄生虫无法捕食自己且自身血量 +3（冷却 2 回合）。`);
   }
   const psychTargets = Object.keys(p.psychWarUnlockByPredator || {}).map(Number);
   if (psychTargets.length > 0) {
     const targetNames = psychTargets.map(id => named(id)).filter(Boolean).join("、");
     add("心理战", "wave", "violet", `心理战（${targetNames || "已解锁"}）`, false,
-      `食草动物特有 · 心理战（针对：${targetNames || "特定食肉动物"}）`,
+      `食草动物特有 心理战（针对：${targetNames || "特定食肉动物"}）`,
       "成功发动一次绝地反击后获得针对该食肉动物的心理战（对其他食肉动物无效）。从下一回合开始，可在自己回合指定该血量 > 2 的食肉动物，使其在下回合不能捕食自己（食肉动物血量 ≤ 2 时不可发动，冷却 1 回合）。");
   }
   if (p.stealthAmbushTargetId != null) {
     const targetName = named(p.stealthAmbushTargetId);
     add("潜行", "ambush", "violet", `潜行伏击：${targetName}（仅自己可见）`, true,
-      `食肉动物特有 · 潜行伏击（目标：${targetName}）`,
+      `食肉动物特有 潜行伏击（目标：${targetName}）`,
       `仅自己可见。第 ${p.stealthAmbushRound} 回合对 ${targetName} 捕食时，造成 3 点伤害、自身血量 +2，且对方无法防御与绝地反击，鸟类不触发飞行，软体动物无法利用贝壳抵御（贝壳保留）。若对方发动心理战导致下回合无法捕食，则潜行伏击失效。`);
   }
   for (const para of parasites) {
     if (para.finalHostId === p.pid) {
       add("终宿主", "parasite", "violet", `终宿主(${para.name})`, true,
-        `寄生关系 · ${para.name} 的终宿主`,
+        `寄生关系 ${para.name} 的终宿主`,
         "寄生虫捕食终宿主时，寄生虫自身 +0.5 血、终宿主 -0.5 血。若终宿主灭绝且存在存活中间宿主，寄生虫下回合需执行宿主继任；若场上仅剩唯一寄生虫及其终宿主且无中间宿主，寄生虫直接获胜。");
     } else if (para.intermediateHostIds.includes(p.pid)) {
       add("中间宿主", "parasite", "violet", `中间宿主(${para.name})`, true,
-        `寄生关系 · ${para.name} 的中间宿主`,
+        `寄生关系 ${para.name} 的中间宿主`,
         "由寄生虫发动宿主转换后的原终宿主转变而来。寄生虫捕食中间宿主时，寄生虫自身 +0.5 血、中间宿主 -1 血；终宿主灭绝后可被指定继任为新终宿主。");
     }
   }
@@ -861,12 +861,12 @@ function specimenStatuses(p, g, parasites) {
 function specimenDetails(p, statuses, attrText) {
   const art = SPECIES_ART_URL[p.species] || "/assets/moss.jpg";
   const interHtml = p.isSelf
-    ? `<div class="text-emerald-300">这是你的角色 · 隐藏属性：${escapeHtml(p.attributes.join("、"))}</div>`
+    ? `<div class="text-emerald-300">这是你的角色 隐藏属性：${escapeHtml(p.attributes.join("、"))}</div>`
     : (p.myInteractions?.length
       ? `<div class="mt-1.5 pt-1.5 border-t border-white/15"><div class="text-[#f0c975] font-semibold mb-1">我与 TA 的互动履历：</div>${p.myInteractions.map(it => `<div class="text-[11px] text-[#e6dec9]">• [R${it.round}] ${escapeHtml(it.text)}</div>`).join("")}</div>`
       : `<div class="mt-1.5 pt-1.5 border-t border-white/15 text-[#8ea09a]">暂无我与 TA 的直接互动记录</div>`);
   const statusHtml = statuses.length
-    ? `<div class="popover-status">${statuses.map(tag => escapeHtml(tag.details)).join(" · ")}</div>` : "";
+    ? `<div class="popover-status">${statuses.map(tag => escapeHtml(tag.details)).join(" ")}</div>` : "";
   return `<img class="popover-portrait" src="${art}" alt="${escapeHtml(p.species)}"><div>天赋：${escapeHtml(p.talent)}</div>
     <div class="text-[#becbc2]">${escapeHtml(attrText)}</div>${statusHtml}${interHtml}`;
 }
@@ -874,7 +874,7 @@ function specimenDetails(p, statuses, attrText) {
 function identityLabel(p) {
   if (!p.isHuman) return "AI";
   if (p.aiTakeover) return "AI托管";
-  return (p.isSelf ? "我" : "真人") + (p.online ? "" : "·离线");
+  return (p.isSelf ? "我" : "真人") + (p.online ? "" : " 离线");
 }
 
 function renderHealth(p, delta) {
@@ -1058,9 +1058,9 @@ function renderIslandBoard(g, hpDeltas = {}, deferPlague = false) {
     const hasPlague = p.alive && p.taxonomicGroup === g.currentPlague && p.species !== "蕨类植物" && table.hasAttribute("data-outbreak");
     const statuses = specimenStatuses(p, g, parasites);
     const takeover = state.isHost && p.isHuman && !p.isSelf && p.alive && !p.online && !p.aiTakeover;
-    const details = !p.attrsHidden ? (p.attributes.length ? p.attributes.join(" · ") : "无属性") : "隐藏属性";
+    const details = !p.attrsHidden ? (p.attributes.length ? p.attributes.join(" ") : "无属性") : "隐藏属性";
     const identity = identityLabel(p);
-    const title = `#${p.pid + 1} ${p.name}（${p.species} · ${p.role}）`;
+    const title = `#${p.pid + 1} ${p.name}（${p.species} ${p.role}）`;
     const detailBody = specimenDetails(p, statuses, details);
     if (Popover.owner === card && (card.detailTitle !== title || card.detailBody !== detailBody)) {
       document.getElementById("hover-popover-title").textContent = title;
@@ -1238,7 +1238,7 @@ function renderGameOver() {
     <figure class="honor-card ornamented" data-faction="${FACTION_PRESENTATION[p.role].key}">
       <img src="${SPECIES_ART_URL[p.species]}" alt="${escapeHtml(p.species)}">
       <svg class="honor-laurel" viewBox="0 0 92 36" aria-hidden="true"><use href="#honor-laurel"/></svg>
-      <figcaption>${escapeHtml(p.name)}<span>${escapeHtml(p.species)} · ${escapeHtml(p.role)}</span></figcaption>
+      <figcaption>${escapeHtml(p.name)}<span>${escapeHtml(p.species)} ${escapeHtml(p.role)}</span></figcaption>
     </figure>`).join("");
   document.getElementById("gameover-title").textContent = winners.length
     ? `获胜者：${winners.map(w => `${w.name}(${w.species})`).join("、")}`
@@ -1254,7 +1254,7 @@ function renderGameOver() {
     tr.innerHTML = `
       <td class="py-2.5 px-2">#${p.pid + 1} ${escapeHtml(p.name)} <span class="text-[10px] text-[#9cb0a9]">(${p.isHuman ? "真人" : "AI"})</span></td>
       <td class="py-2.5 px-2"><span class="result-specimen" data-faction="${FACTION_PRESENTATION[p.role].key}">
-        <img src="${SPECIES_ART_URL[p.species]}" alt=""><span>${escapeHtml(p.species)} · ${escapeHtml(p.role)}</span>
+        <img src="${SPECIES_ART_URL[p.species]}" alt=""><span>${escapeHtml(p.species)} ${escapeHtml(p.role)}</span>
       </span></td>
       <td class="py-2.5 px-2 text-[#c4d0cb]">${p.attributes.join("、")}</td>
       <td class="py-2.5 px-2">${fmtHp(p.hp)}</td>

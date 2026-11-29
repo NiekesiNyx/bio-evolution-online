@@ -1,5 +1,5 @@
 // ============================================================================
-// 《竞生岛》单机剧情战役 · 第四关：泥盆纪大逃杀 状态机模块
+// 《竞生岛》单机剧情战役 第四关：泥盆纪大逃杀 状态机模块
 // 路径：public/expansions/story-campaign/devonian-engine.js
 // ============================================================================
 
@@ -220,7 +220,7 @@
         <div class="sc-dev-dunk-card">
           <img src="${devArt.dunkleosteus}" alt="邓氏鱼破浪杀出" />
           <div class="sc-dev-dunk-caption">
-            <div class="text-[11px] tracking-[0.14em] uppercase text-amber-300">场外突袭 · 邓氏鱼杀回浅滩</div>
+            <div class="text-[11px] tracking-[0.14em] uppercase text-amber-300">场外突袭 邓氏鱼杀回浅滩</div>
             <div class="text-sm sm:text-base mt-1 text-[#fff4d4] font-serif-title">巨型骨质颌板从浅滩外缘猛然扑下（-1 血）！</div>
           </div>
         </div>
@@ -248,8 +248,8 @@
           <div class="sc-oil-fx-vignette"></div>
         </div>
         <div class="sc-oil-fx-plaque">
-          <div class="sc-oil-fx-kicker">APEX PREDATOR · INTRAGUILD PREDATION</div>
-          <div class="sc-oil-fx-title">邓氏鱼压境 · 海洋霸主现身</div>
+          <div class="sc-oil-fx-kicker">APEX PREDATOR INTRAGUILD PREDATION</div>
+          <div class="sc-oil-fx-title">邓氏鱼压境 海洋霸主现身</div>
           <div class="sc-oil-fx-sub">体长六米的泥盆纪重甲巨兽从暗流中猛然压下</div>
         </div>
       `;
@@ -276,9 +276,9 @@
           <div class="sc-oil-fx-vignette"></div>
         </div>
         <div class="sc-oil-fx-plaque">
-          <div class="sc-oil-fx-kicker">DEVONIAN MASS EXTINCTION · ACT I</div>
+          <div class="sc-oil-fx-kicker">DEVONIAN MASS EXTINCTION ACT I</div>
           <div class="sc-oil-fx-title">凯尔瓦塞缺氧黑潮</div>
-          <div class="sc-oil-fx-sub">藻华腐烂抽干溶解氧 · 海洋与河口同步滑向窒息边缘</div>
+          <div class="sc-oil-fx-sub">藻华腐烂抽干溶解氧 海洋与河口同步滑向窒息边缘</div>
         </div>
       `;
       (document.getElementById("landscape-shell") || document.body).appendChild(fx);
@@ -286,7 +286,7 @@
       fx.remove();
     },
 
-    // 全屏油画动画 2B：破水而出 · 第一口大气空气（原始肺觉醒）
+    // 全屏油画动画 2B：破水而出 第一口大气空气（原始肺觉醒）
     async _playDevFirstBreathFx() {
       if (typeof document === "undefined" || !document.body || !document.createElement) return;
       safeSound("heal");
@@ -303,9 +303,9 @@
           <div class="sc-oil-fx-vignette"></div>
         </div>
         <div class="sc-oil-fx-plaque">
-          <div class="sc-oil-fx-kicker">EVOLUTIONARY BREAKTHROUGH · PRIMITIVE LUNGS</div>
-          <div class="sc-oil-fx-title">破水而出 · 第一口大气空气</div>
-          <div class="sc-oil-fx-sub">鱼鳔血管化特化为原始肺 · 从此不再受水体缺氧束缚</div>
+          <div class="sc-oil-fx-kicker">EVOLUTIONARY BREAKTHROUGH PRIMITIVE LUNGS</div>
+          <div class="sc-oil-fx-title">破水而出 第一口大气空气</div>
+          <div class="sc-oil-fx-sub">鱼鳔血管化特化为原始肺 从此不再受水体缺氧束缚</div>
         </div>
       `;
       (document.getElementById("landscape-shell") || document.body).appendChild(fx);
@@ -331,9 +331,9 @@
           <div class="sc-oil-fx-vignette"></div>
         </div>
         <div class="sc-oil-fx-plaque">
-          <div class="sc-oil-fx-kicker">END-DEVONIAN CATACLYSM · 359 Ma</div>
-          <div class="sc-oil-fx-title">汉根贝格事件 · 全球海平面骤降</div>
-          <div class="sc-oil-fx-sub">南半球冰川锁住海量海水 · 淡水河口剧烈退水干涸</div>
+          <div class="sc-oil-fx-kicker">END-DEVONIAN CATACLYSM 359 Ma</div>
+          <div class="sc-oil-fx-title">汉根贝格事件 全球海平面骤降</div>
+          <div class="sc-oil-fx-sub">南半球冰川锁住海量海水 淡水河口剧烈退水干涸</div>
         </div>
       `;
       (document.getElementById("landscape-shell") || document.body).appendChild(fx);
@@ -358,13 +358,13 @@
           <div class="sc-oil-fx-vignette"></div>
         </div>
         <div class="sc-oil-fx-plaque sc-dev-oil-landing-plaque">
-          <div class="sc-oil-fx-kicker">HISTORIC CROSSING · 359 Ma</div>
+          <div class="sc-oil-fx-kicker">HISTORIC CROSSING 359 Ma</div>
           <div class="sc-oil-fx-title">告别四亿年海洋，脊椎动物迈出第一步</div>
           <div class="sc-dev-oil-landing-badges">
             <span class="sc-dev-purge-pill">【侧线】 退场</span>
             <span class="sc-dev-purge-pill">【灵活偶鳍】 退场</span>
             <span class="sc-dev-purge-pill">【鱼鳔】 退场</span>
-            <span class="sc-dev-landing-badge">${LANDING_ICON}<span>【原始脊椎】→【脊椎】 · 解锁【登陆】</span></span>
+            <span class="sc-dev-landing-badge">${LANDING_ICON}<span>【原始脊椎】→【脊椎】 解锁【登陆】</span></span>
           </div>
         </div>
       `;
@@ -418,7 +418,7 @@
       el.className = "sc-dev-fx-overlay sc-dev-dunk-raid";
       el.innerHTML = `
         <div class="sc-dev-fx-banner">
-          <div class="text-[11px] tracking-[0.16em] uppercase text-amber-300">捕食失败 · 浅泥搁浅</div>
+          <div class="text-[11px] tracking-[0.16em] uppercase text-amber-300">捕食失败 浅泥搁浅</div>
           <div class="text-lg sm:text-xl mt-1 text-[#fff4d4] font-serif-title">海纳鱼扑向 ${escapeHtml(preyName)}，却被浅泥死死拦住！</div>
           <div class="text-xs text-rose-200 mt-1.5">它沉重的身躯无法爬上泥岸——海纳鱼已经彻底失去了所有食物来源！</div>
         </div>
@@ -604,7 +604,7 @@
       this.game.currentEvent = "淡水河口休整期";
       this.game.currentEventDesc = "摆脱海洋巨兽后，尽快在河口恢复血量并站稳脚跟";
       this._addLog("🌿 你溯游进入淡水河口，彻底甩开了海生邓氏鱼！", "heal");
-      this._emitBanner("era", "阶段二 · 淡水河口", "摆脱海生霸主 · 休整回血", "目标：将血量恢复至 5 点及以上");
+      this._emitBanner("era", "阶段二 淡水河口", "摆脱海生霸主 休整回血", "目标：将血量恢复至 5 点及以上");
       this._pushState(true);
       await this._showNarrativeModal(devonian.copy.estuaryEntered);
       if (!this.active) return;
@@ -722,7 +722,7 @@
       await this._playDevHangenbergSlowFx();
       if (!this.active) return;
 
-      this._emitBanner("event", "汉根贝格事件 · 海平面骤降", "突发冰川降临", "河口剧烈退水，水生食物链彻底瓦解");
+      this._emitBanner("event", "汉根贝格事件 海平面骤降", "突发冰川降临", "河口剧烈退水，水生食物链彻底瓦解");
       this._addLog("❄️ 突发汉根贝格事件！全球海平面骤降，淡水河口瞬间剧烈退水干涸！", "danger");
       this._shakeBoard();
       this._pushState(false);
@@ -747,7 +747,7 @@
       this.runState.devOnShore = true;
       this.runState.devHyneriaFailShown = false;
       this.game.carnivoreCollapseRound = null;
-      this.game.currentEvent = "汉根贝格退水 · 泥岸决战";
+      this.game.currentEvent = "汉根贝格退水 泥岸决战";
       this.game.currentEventDesc = "淘汰困在泥潭中的海纳鱼，并向肺马陆与原始蝎子证明你的统治力！";
 
       [3, 4, 5].forEach(pid => {
@@ -859,7 +859,7 @@
             <div class="sc-cinema-stage sc-cinema-settlement">
               ${buildSceneHtml("dev_landing")}
               <div class="sc-cinema-body">
-                <div class="text-[11px] tracking-[0.14em] uppercase text-amber-300">${escapeHtml(v.kicker)} · 特征结算</div>
+                <div class="text-[11px] tracking-[0.14em] uppercase text-amber-300">${escapeHtml(v.kicker)} 特征结算</div>
                 <h2 class="text-lg sm:text-xl text-[#fffbeb] font-serif-title mt-1">${escapeHtml(v.cleanupTitle)}</h2>
                 <div class="mt-3 p-3 rounded-xl bg-amber-950/45 border border-amber-400/35 space-y-1.5">
                   <div class="text-xs sm:text-sm text-rose-200">${escapeHtml(v.cleanupRemoved)}</div>
@@ -932,7 +932,7 @@
           this.game.currentEventDesc = "凯尔瓦塞缺氧浪潮席卷海洋，淡水河口也即将沦陷";
           await this._playDevAnoxiaWaveFx();
           if (!this.active) return;
-          this._emitBanner("event", "凯尔瓦塞事件 · 海洋富营养化", "来自海洋的噩耗", "淡水河口溶解氧急速下跌");
+          this._emitBanner("event", "凯尔瓦塞事件 海洋富营养化", "来自海洋的噩耗", "淡水河口溶解氧急速下跌");
           this._pushState(false);
           await this._showNarrativeModal(devonian.copy.deepSeaHorrorModal);
           if (!this.active) return;
@@ -951,7 +951,7 @@
         }
         this.game.currentEvent = "泥盆纪河口动荡";
         this.game.currentEventDesc = "海纳鱼清扫残血新来食草动物，藻类减产（进食仅 +0.5 血）";
-        this._emitBanner("era", "阶段四 · 食物链告急", "海纳鱼降临 · 残血新难民涌入", "目标：寻找食物来源");
+        this._emitBanner("era", "阶段四 食物链告急", "海纳鱼降临 残血新难民涌入", "目标：寻找食物来源");
         this._pushState(true);
         await this._showNarrativeModal(devonian.copy.stage4Arrival);
         if (!this.active) return;
@@ -992,7 +992,7 @@
           setDevBodyTone("sc-dev-anoxia");
           this.game.currentEvent = "浅滩礁盘崩盘";
           this.game.currentEventDesc = "海平面波动、藻类断崖枯竭，浅滩水体持续缺氧";
-          this._emitBanner("event", "浅海礁盘崩盘", "海平面波动 · 藻类断崖", "浅滩缺氧蔓延，生机持续流失");
+          this._emitBanner("event", "浅海礁盘崩盘", "海平面波动 藻类断崖", "浅滩缺氧蔓延，生机持续流失");
           await this._showNarrativeModal(devonian.copy.shallowsCollapse);
           if (!this.active) return;
         }
@@ -1187,11 +1187,11 @@
         const openVal = await this._waitPrompt({
           pid: me.pid,
           kind: "opening",
-          title: `第 ${roundNum} 回合 · ${me.name}（K策略开局抉择）`,
+          title: `第 ${roundNum} 回合 ${me.name}（K策略开局抉择）`,
           options: [
             {
               value: "reproduce",
-              label: "繁殖 (+2血/下回合 · 冷却4回合)",
+              label: "繁殖 (+2血/下回合 冷却4回合)",
               color: "emerald",
               tip: "K策略掠食者每 4 回合才能繁殖一次；放弃本回合主动操作，下回合初血量 +2。"
             },
@@ -1290,7 +1290,7 @@
           const res = await this._waitPrompt({
             pid: me.pid,
             kind: "action",
-            title: `第 ${roundNum} 回合 · 你的回合（${me.name}）`,
+            title: `第 ${roundNum} 回合 你的回合（${me.name}）`,
             actionsLeft,
             options
           });
@@ -1615,7 +1615,7 @@
       warmArt(devArt.firstBreathFx);
       warmArt(devArt.hangenbergFx);
       warmArt(devArt.landingFx);
-      engine._addLog("=== 泥盆纪大逃杀 · 3.82 亿年前 · 剧烈动荡的时代 ===", "round");
+      engine._addLog("=== 泥盆纪大逃杀 3.82 亿年前 剧烈动荡的时代 ===", "round");
       engine._addLog("你以早期肉鳍鱼真掌鳍鱼身份启程，本关沿用 K 策略每 4 回合可繁殖一次的限制。", "info");
       engine._emitBanner("era", "泥盆纪大逃杀", "剧烈动荡的时代", "阶段一目标：在泥盆纪海洋中站稳脚跟");
       engine._pushState(true);
@@ -1657,7 +1657,7 @@
       return {
         iconKey: rs.devHasLimbs ? "dev_limbs" : (rs.devHasLung ? "dev_lung" : "dev_fin"),
         iconHtml: rs.devHasLimbs ? LIMBS_ICON : (rs.devHasLung ? LUNG_ICON : FIN_ICON),
-        text: `进化特征(${count}) · 点击查看`,
+        text: `进化特征(${count}) 点击查看`,
         urgent: false
       };
     },
@@ -1715,7 +1715,7 @@
 
       return {
         scene: "dev_fossil",
-        logSummary: `📜 演化日志已记录：第 ${ch.attempts} 次泥盆纪试错 · 已解锁死法彩蛋 ${ch.notes.length} 项`,
+        logSummary: `📜 演化日志已记录：第 ${ch.attempts} 次泥盆纪试错 已解锁死法彩蛋 ${ch.notes.length} 项`,
         restartLabel: "快速重开（跳过开场）",
         customRetryHtml,
         bindCustomEvents: (eng) => {
@@ -1768,7 +1768,7 @@
         allChoices,
         collected,
         totalChoices: allChoices.length,
-        choiceTitle: "泥盆纪大逃杀 · 错误选项图鉴",
+        choiceTitle: "泥盆纪大逃杀 错误选项图鉴",
         choiceCountLabel: "已解锁错误选项",
         notesTitle: "泥盆纪分支与死法图鉴",
         notes: [

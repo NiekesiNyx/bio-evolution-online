@@ -1,5 +1,5 @@
 // ============================================================================
-// 《竞生岛》单机剧情战役 · 第一关：寒武纪（澄江浅海）状态机模块
+// 《竞生岛》单机剧情战役 第一关：寒武纪（澄江浅海）状态机模块
 // 路径：public/expansions/story-campaign/engine/cambrian-engine.js
 // ============================================================================
 
@@ -49,7 +49,7 @@
           <div class="sc-fx-ring sc-fx-ring-1"></div>
           <div class="sc-fx-ring sc-fx-ring-2"></div>
           <div class="sc-dodge-fish-dash">${buildFishArt()}</div>
-          <div class="sc-fx-caption">脊索爆发 · 撕裂浊流！</div>
+          <div class="sc-fx-caption">脊索爆发 撕裂浊流！</div>
         `;
         (document.getElementById("landscape-shell") || document.body).appendChild(fx);
         this._shakeBoard();
@@ -130,7 +130,7 @@
         if (!survivedR4 || !this.active) return;
       }
 
-      // 顺位 1：寄生虫（pid: 0）（若为第 9 回合共生重选则跳过已结算部分）
+      // 顺位 1：寄生虫（若为第 9 回合共生重选则跳过已结算部分）
       if (!isR9Retry) {
         await this._runParasiteTurn();
         if (!this.active || !me.alive) return;
@@ -148,7 +148,7 @@
       const aliveAfterHerbs = await this._runHerbNeighborsTurn(roundNum);
       if (!aliveAfterHerbs || !this.active) return;
 
-      // 顺位 3（末位）：玩家昆明鱼（pid: 5）
+      // 顺位 3（末位）：玩家昆明鱼
       await this._runPlayerTurn(roundNum);
       if (!this.active || !this.game.players[this.level.playerPid].alive) return;
 
@@ -227,7 +227,7 @@
         anoma.hp = clampHp(anoma.hp + 2);
         this._markFed(anoma);
         this.runState.r2NoRepro = true;
-        this._addLog(`⚠ 奇虾【潜行伏击】暴起命中 你(昆明鱼)！无硬壳保护，血量 -${fmtHp(r2AmbushDmg)} → ${fmtHp(me.hp)}！`, "dmg");
+        this._addLog(`⚠ 奇虾潜行伏击暴起命中 你(昆明鱼)！无硬壳保护，血量 -${fmtHp(r2AmbushDmg)} → ${fmtHp(me.hp)}！`, "dmg");
         this._emitAction(1, me.pid, "attack", "sword", `潜行伏击 -${fmtHp(r2AmbushDmg)}！`, "stealth_ambush");
         this._pushState(false);
         await this._sleep(1750);
@@ -339,7 +339,7 @@
           this._pushState(false);
           await this._sleep(1100);
           this.runState.carnReproPending[carn.pid] = 5;
-          this._addLog(`${carn.name} 遭浊流重创，选择【繁殖】休整（本回合不再捕食，下回合 +2）`, "heal");
+          this._addLog(`${carn.name} 遭浊流重创，选择繁殖休整（本回合不再捕食，下回合 +2）`, "heal");
           this._emitAction(carn.pid, carn.pid, "heal", "cross", "繁殖休整", "reproduce");
           this._pushState(false);
           await this._sleep(1150);
@@ -372,8 +372,8 @@
           const choice = await this._waitPrompt({
             pid: me.pid,
             kind: "modal",
-            title: "全齿虫发来【兼性互利共生】邀请",
-            desc: "巨型掠食者全齿虫突然放缓游速，向你发出友善的信号：它提议与你达成【兼性互利共生】（每回合双方各 +0.5 血），让你帮它清理身旁的残渣，换取互不侵犯。你要接受吗？",
+            title: "全齿虫发来兼性互利共生邀请",
+            desc: "巨型掠食者全齿虫突然放缓游速，向你发出友善的信号：它提议与你达成兼性互利共生（每回合双方各 +0.5 血），让你帮它清理身旁的残渣，换取互不侵犯。你要接受吗？",
             options: [
               { value: "accept", label: "同意共生（游过去结盟）", primary: true },
               { value: "refuse", label: "果断拒绝，保持距离" }
@@ -382,7 +382,7 @@
           if (!this.active) return false;
 
           if (choice === "accept") {
-            this._addLog("🤝 你接受了全齿虫的【兼性互利共生】邀请，游向这头巨型掠食者……", "heal");
+            this._addLog("🤝 你接受了全齿虫的兼性互利共生邀请，游向这头巨型掠食者……", "heal");
             this._emitAction(me.pid, omni.pid, "symbiosis", "bond", "接受共生邀请！", null, null, "symbiosis_facultative");
             this._pushState(false);
             await this._sleep(950);
@@ -407,7 +407,7 @@
             return false;
           } else {
             this.runState.r9SymbiosisResolved = true;
-            this._addLog("你警惕地甩尾后退，果断拒绝了全齿虫的【兼性互利共生】邀请——全齿虫失望地合上了满口利齿。", "info");
+            this._addLog("你警惕地甩尾后退，果断拒绝了全齿虫的兼性互利共生邀请——全齿虫失望地合上了满口利齿。", "info");
             this._pushState(false);
             await this._sleep(950);
             continue;
@@ -433,7 +433,7 @@
         // 血量偏低则繁殖（若连续未捕食即将挨饿且血量 > 1，则优先捕食防饿死）
         if (carn.hp <= 2 && (carn.roundsSinceFed || 0) < 1) {
           this.runState.carnReproPending[carn.pid] = roundNum + 1;
-          this._addLog(`${carn.name} 血量偏低，选择【繁殖】休整。`, "heal");
+          this._addLog(`${carn.name} 血量偏低，选择繁殖休整。`, "heal");
           this._emitAction(carn.pid, carn.pid, "heal", "cross", "繁殖", "reproduce");
           this._pushState(false);
           await this._sleep(1100);
@@ -489,7 +489,7 @@
       carn.hp = clampHp(carn.hp + (isAmbush ? 2 : 1));
       this._markFed(carn);
       const note = isAmbush ? "（脊索摆尾缓冲了部分冲击）" : "";
-      this._addLog(`${carn.name} ${isAmbush ? "【潜行伏击】命中" : "捕食"} 你(昆明鱼)，血量 -${fmtHp(dmg)} → ${fmtHp(me.hp)}${note}`, "dmg");
+      this._addLog(`${carn.name} ${isAmbush ? "潜行伏击命中" : "捕食"} 你(昆明鱼)，血量 -${fmtHp(dmg)} → ${fmtHp(me.hp)}${note}`, "dmg");
       if (isAmbush) {
         this._emitAction(carn.pid, me.pid, "attack", "sword", `潜行伏击 -${fmtHp(dmg)}`, "stealth_ambush");
       } else {
@@ -537,7 +537,7 @@
           // 第 3 回合剧本：确定性种间竞争压低玩家血线（-1.5）
           me.hp = clampHp(me.hp - 1.5);
           helc.hp = clampHp(helc.hp - 0.5);
-          this._addLog(`🎲 太阳女神螺 为争夺微藻区向 你(昆明鱼) 发动【种间竞争】！对方凭硬壳占优（你 -1.5 → ${fmtHp(me.hp)}，太阳女神螺 -0.5）`, "dmg");
+          this._addLog(`🎲 太阳女神螺 为争夺微藻区向 你(昆明鱼) 发动种间竞争！对方凭硬壳占优（你 -1.5 → ${fmtHp(me.hp)}，太阳女神螺 -0.5）`, "dmg");
           this._emitCompetition(3, me.pid, "种间竞争 -1.5", 5, 2);
           this._pushState(false);
           await this._sleep(1450);
@@ -573,7 +573,7 @@
             const selfDmg = dmg === 1.5 ? 0.5 : 1.0;
             me.hp = clampHp(me.hp - dmg);
             helc.hp = clampHp(helc.hp - selfDmg);
-            this._addLog(`🎲 太阳女神螺 向 你(昆明鱼) 发起【种间竞争】！你 -${fmtHp(dmg)} → ${fmtHp(me.hp)}，太阳女神螺 -${fmtHp(selfDmg)}`, "dmg");
+            this._addLog(`🎲 太阳女神螺 向 你(昆明鱼) 发起种间竞争！你 -${fmtHp(dmg)} → ${fmtHp(me.hp)}，太阳女神螺 -${fmtHp(selfDmg)}`, "dmg");
             const roll = dmg === 1.5 ? [5, 2] : [3, 3];
             this._emitCompetition(3, me.pid, `种间竞争 -${fmtHp(dmg)}`, ...roll);
             this._checkNpcWithdraw(helc);
@@ -616,7 +616,7 @@
           const dmg = 1.0;
           me.hp = clampHp(me.hp - dmg);
           trilo.hp = clampHp(trilo.hp - 1.0);
-          this._addLog(`🎲 三叶虫 向 你(昆明鱼) 发起【种间竞争】！双方僵持各 -1 血（你 → ${fmtHp(me.hp)}）`, "dmg");
+          this._addLog(`🎲 三叶虫 向 你(昆明鱼) 发起种间竞争！双方僵持各 -1 血（你 → ${fmtHp(me.hp)}）`, "dmg");
           this._emitCompetition(4, me.pid, "种间竞争 -1", 3, 3);
           this._checkNpcWithdraw(trilo);
           this._pushState(false);
@@ -650,7 +650,7 @@
 
       this.game.currentEvent = "海底浊流";
       this.game.currentEventDesc = "奇虾和全齿虫各失去 3 点生命；贝壳护住太阳女神螺，三叶虫靠底栖习性与外骨骼避险。";
-      this._emitBanner("event", "突发灾变 · 海底浊流", "泥沙滚滚倾泻而下", "奇虾、全齿虫各 −3 血 · 太阳女神螺、三叶虫幸免");
+      this._emitBanner("event", "突发灾变 海底浊流", "泥沙滚滚倾泻而下", "奇虾、全齿虫各 −3 血 太阳女神螺、三叶虫幸免");
 
       for (const predator of [anoma, omni]) {
         if (!predator.alive) continue;
@@ -687,7 +687,7 @@
         }
 
         this._showFailureScreen({
-          kicker: `演化支系中断 · 海底浊流（选项 ${choiceKey}）`,
+          kicker: `演化支系中断 海底浊流（选项 ${choiceKey}）`,
           title: choiceObj.deathTitle,
           body: choiceObj.deathBody
         }, true);
@@ -724,7 +724,7 @@
         const choices = this.level.copy.r4Choices;
         const encounters = intro.encounters.map(({ species, result, body }) => `
           <li class="sc-turbidity-encounter">
-            <div><strong>${escapeHtml(species)}</strong><span>${escapeHtml(result)}</span></div>
+            <div>${escapeHtml(species)}<span>${escapeHtml(result)}</span></div>
             <p>${escapeHtml(body)}</p>
           </li>
         `).join("");
@@ -772,7 +772,7 @@
           cta.innerHTML = `
             <div class="sc-notochord-plate" aria-hidden="true">
               <div class="sc-notochord-plate-fish">${buildFishArt(false)}</div>
-              <span class="sc-notochord-plate-caption">Myllokunmingia · Notochord Axis</span>
+              <span class="sc-notochord-plate-caption">Myllokunmingia Notochord Axis</span>
             </div>
             <div class="text-[11px] font-bold tracking-[0.16em] uppercase text-[#d8b878]">${escapeHtml(info.kicker)}</div>
             <div class="text-base font-bold text-[#f7ebd0] font-serif-title mt-1">${escapeHtml(info.title)}</div>
@@ -813,7 +813,7 @@
         const openVal = await this._waitPrompt({
           pid: me.pid,
           kind: "opening",
-          title: `第 ${roundNum} 回合 · 昆明鱼（开局抉择）`,
+          title: `第 ${roundNum} 回合 昆明鱼（开局抉择）`,
           options: [
             { value: "reproduce", label: "繁殖 (+2血/下回合)", color: "emerald", tip: "放弃本回合其他主动操作，下回合最开始时血量 +2（冷却 2 回合）。" },
             { value: "skip", label: "进入主动操作", color: "default", tip: "不繁殖，进入本回合主动操作（捕食菌藻、种间竞争、兼性互利共生等）。" }
@@ -825,7 +825,7 @@
           this.runState.playerReproPendingRound = roundNum + 1;
           this.runState.playerReproCooldownUntil = roundNum + 2;
           if (roundNum === 1) this.runState.r1DidHealOrRepro = true;
-          this._addLog(`你(昆明鱼) 选择了【繁殖】，下回合开始时血量 +2。`, "heal");
+          this._addLog(`你(昆明鱼) 选择了繁殖，下回合开始时血量 +2。`, "heal");
           this._emitAction(me.pid, me.pid, "heal", "cross", "繁殖 (下回合+2)", "reproduce");
           this.game.myPrompt = null;
           this._pushState(false);
@@ -884,7 +884,7 @@
         const res = await this._waitPrompt({
           pid: me.pid,
           kind: "action",
-          title: `第 ${roundNum} 回合 · 你的回合（昆明鱼）`,
+          title: `第 ${roundNum} 回合 你的回合（昆明鱼）`,
           actionsLeft: this.runState.playerActionsLeft,
           options
         });
@@ -959,7 +959,7 @@
           const target = this.game.players[targetId];
           // 剧情设定：奇虾、全齿虫一定会“同意”兼性互利共生，随即把主动游近的昆明鱼一口吞掉；食草动物与菌藻则拒绝。
           if (global.GameIds ? global.GameIds.isCarnivore(target) : target.role === "食肉动物") {
-            const acceptLabel = `${target.name} 热情同意了你的【兼性互利共生】邀请……`;
+            const acceptLabel = `${target.name} 热情同意了你的兼性互利共生邀请……`;
             this._addLog(`🤝 ${acceptLabel}`, "heal");
             this._emitAction(me.pid, target.pid, "symbiosis", "bond", "共生邀请已同意！", null, null, "symbiosis_facultative");
             this._pushState(false);
@@ -986,7 +986,7 @@
           } else {
             this.runState.nonCarnSymbiosisAttempts = (this.runState.nonCarnSymbiosisAttempts || 0) + 1;
             const refusal = (global.GameIds ? global.GameIds.isHerbivore(target) : target.role === "食草动物") ? this.level.copy.earlySymbiosisRefuse
-              : `【${target.name}】拒绝了你的兼性互利共生邀请。`;
+              : `${target.name}拒绝了你的兼性互利共生邀请。`;
             if (typeof showToast === "function") showToast(refusal);
             this._addLog(refusal, "info");
             if (this.runState.nonCarnSymbiosisAttempts === 3 && this.level.copy.earlySymbiosisModal) {
@@ -1053,7 +1053,7 @@
               <p class="text-xs text-[#d6ebe2] mt-1 leading-relaxed">${escapeHtml(v.scienceBody)}</p>
             </div>
             <div class="mt-2.5 p-2 rounded-lg bg-black/30 border border-amber-400/25 text-[11px] text-amber-100/90">
-              📜 <strong>你的寒武纪演化日志（已存档至结局科普彩蛋）：</strong>历经 ${this.ledger.cambrian_attempts} 次自然选择试错，${deathNote}这条 3 厘米的小鱼终于带着【原始脊椎】游向了奥陶纪的晨光。
+              📜 你的寒武纪演化日志（已存档至结局科普彩蛋）：历经 ${this.ledger.cambrian_attempts} 次自然选择试错，${deathNote}这条 3 厘米的小鱼终于带着【原始脊椎】游向了奥陶纪的晨光。
             </div>
           </div>
           <div class="sc-cinema-footer flex items-center justify-end gap-2 flex-wrap">
@@ -1126,10 +1126,10 @@
       nonCarnSymbiosisAttempts: 0
     }),
     onBeginMatch: (engine) => {
-      engine._addLog("=== 寒武纪 · 5.18 亿年前 · 澄江浅海 ===", "round");
-      engine._addLog("你作为早期脊索动物【昆明鱼】诞生，初始携带进化特征【脊索】。", "info");
+      engine._addLog("=== 寒武纪 5.18 亿年前 澄江浅海 ===", "round");
+      engine._addLog("你作为早期脊索动物昆明鱼诞生，初始携带进化特征【脊索】。", "info");
       engine._addLog("绿藻、红藻与蓝细菌血量为无穷大（∞），永远无法被灭绝。", "info");
-      engine._emitBanner("era", "寒武纪 · 澄江浅海", "进化特征【脊索】已载入", "目标：存活满 10 个回合");
+      engine._emitBanner("era", "寒武纪 澄江浅海", "进化特征【脊索】已载入", "目标：存活满 10 个回合");
       engine._pushState(true);
       warmArt(art.predators);
       warmArt(art.fossil);
@@ -1185,8 +1185,8 @@
       }
       safeSound("click");
       const trait = engine.runState.notochordUpgraded
-        ? "【进化特征 · 原始脊椎】已由脊索进化升级，将继承至下一地质年代（奥陶纪/志留纪）。"
-        : "【进化特征 · 脊索】昆明鱼体内柔韧的弹性中轴，浊流中可爆发高速摆尾，并在后续回合缓冲潜行伏击冲击（通关后将进化为【原始脊椎】）。";
+        ? "进化特征 原始脊椎已由脊索进化升级，将继承至下一地质年代（奥陶纪/志留纪）。"
+        : "进化特征 脊索昆明鱼体内柔韧的弹性中轴，浊流中可爆发高速摆尾，并在后续回合缓冲潜行伏击冲击（通关后将进化为【原始脊椎】）。";
       if (typeof showToast === "function") showToast(trait);
     },
     getFailureView: (engine, reason, retryMode) => {
@@ -1220,7 +1220,7 @@
       }
       return {
         scene: "fossil",
-        logSummary: `📜 演化日志已记录：第 ${engine.ledger.cambrian_attempts} 次寒武纪试错${engine.ledger.cambrian_turbidity_deaths.length ? ` · 已解锁浊流奇葩死法 [${engine.ledger.cambrian_turbidity_deaths.join("/")}]` : ""}`,
+        logSummary: `📜 演化日志已记录：第 ${engine.ledger.cambrian_attempts} 次寒武纪试错${engine.ledger.cambrian_turbidity_deaths.length ? ` 已解锁浊流奇葩死法 [${engine.ledger.cambrian_turbidity_deaths.join("/")}]` : ""}`,
         retryButtons
       };
     },
@@ -1239,7 +1239,7 @@
         allChoices,
         collected,
         totalChoices: allChoices.length,
-        choiceTitle: "海底浊流 · 错误选项图鉴",
+        choiceTitle: "海底浊流 错误选项图鉴",
         choiceCountLabel: "已解锁错误选项",
         notesTitle: "寒武纪隐藏彩蛋",
         notes: [

@@ -86,7 +86,7 @@
       <div id="reconnect-banner" class="hidden bg-amber-950/80 border border-amber-500/50 rounded-2xl p-4 flex items-center justify-between gap-3 flex-wrap shadow-lg">
         <div class="text-sm text-amber-100">
           <div class="font-bold">检测到之前的联机房间</div>
-          <div id="reconnect-desc" class="text-xs text-amber-200/80 mt-0.5">房间 ------ · 点击可尝试恢复席位</div>
+          <div id="reconnect-desc" class="text-xs text-amber-200/80 mt-0.5">房间 ------ 点击可尝试恢复席位</div>
         </div>
         <div class="flex gap-2">
           <button id="btn-do-reconnect" type="button" class="px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold transition">恢复对局</button>
@@ -101,7 +101,7 @@
           <div class="cover-copy relative z-10 w-full">
             <div class="cover-kicker">ISLE OF SELECTION</div>
             <h2 data-i18n="app.title" class="text-3xl sm:text-4xl font-bold tracking-wider text-[#fbf4e4] font-serif-title drop-shadow">竞生岛</h2>
-            <p data-i18n="app.subtitle" class="text-xs sm:text-sm text-[#ddd2bc] mt-1.5">单机演化剧情 · 1–9 人联机桌游</p>
+            <p data-i18n="app.subtitle" class="text-xs sm:text-sm text-[#ddd2bc] mt-1.5">单机演化剧情 1–9 人联机桌游</p>
           </div>
         </div>
 
@@ -109,8 +109,8 @@
           <div class="lobby-play-modes">
             <section id="sc-lobby-entry" class="sc-lobby-banner" aria-labelledby="sc-lobby-title">
               <div class="sc-lobby-cover">
-                <h3 id="sc-lobby-title" tabindex="-1"><span data-i18n="lobby.story_kicker">单机剧情模式</span><strong class="sc-lobby-main-title" data-i18n="lobby.story_title">生命编年史</strong><small class="sc-lobby-en-sub">CHRONICLE OF LIFE</small></h3>
-                <p data-i18n="lobby.story_desc">从寒武纪到第四纪 · 从早期脊椎动物到人类始祖</p>
+                <h3 id="sc-lobby-title" tabindex="-1"><span data-i18n="lobby.story_kicker">单机剧情模式</span>生命编年史<small class="sc-lobby-en-sub">CHRONICLE OF LIFE</small></h3>
+                <p data-i18n="lobby.story_desc">从寒武纪到第四纪 从早期脊椎动物到人类始祖</p>
               </div>
               <div class="sc-lobby-chapter-panel">
                 <div class="sc-lobby-chapter-heading">
@@ -166,7 +166,7 @@
           <div class="lobby-tutorial-banner mb-5 p-4 rounded-xl border border-emerald-400/40 bg-emerald-950/35 flex flex-col gap-3">
             <div class="flex items-center justify-between gap-3 flex-wrap">
               <div>
-                <div class="text-[10px] font-bold tracking-[0.2em] uppercase text-emerald-300/90">INTERACTIVE FIELD GUIDE · 新手与进阶教学</div>
+                <div class="text-[10px] font-bold tracking-[0.2em] uppercase text-emerald-300/90">INTERACTIVE FIELD GUIDE 新手与进阶教学</div>
                 <p class="text-xs text-[#b9cdc5] mt-0.5">基础篇快速上手操控、胜利、核心技能、天赋与属性；进阶篇演练习得防线、共生与残局研判</p>
               </div>
               <div class="flex items-center gap-2 shrink-0">
@@ -181,16 +181,16 @@
             <div class="space-y-1.5 text-[11px]">
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="text-emerald-300 font-semibold mr-1">基础篇：</span>
-                <button type="button" data-tut-start="0" class="px-2.5 py-1 rounded-lg bg-white/8 hover:bg-white/15 text-[#e6dec9] border border-emerald-400/30 transition">一 · 操控与胜利</button>
-                <button type="button" data-tut-start="1" class="px-2.5 py-1 rounded-lg bg-white/8 hover:bg-white/15 text-[#e6dec9] border border-emerald-400/30 transition">二 · 核心技能</button>
-                <button type="button" data-tut-start="2" class="px-2.5 py-1 rounded-lg bg-white/8 hover:bg-white/15 text-[#e6dec9] border border-emerald-400/30 transition">三 · 天赋与属性</button>
-                <button type="button" data-tut-start="3" class="px-2.5 py-1 rounded-lg bg-white/8 hover:bg-white/15 text-[#e6dec9] border border-emerald-400/30 transition">四 · 年代与灾变</button>
+                <button type="button" data-tut-start="0" class="px-2.5 py-1 rounded-lg bg-white/8 hover:bg-white/15 text-[#e6dec9] border border-emerald-400/30 transition">一 操控与胜利</button>
+                <button type="button" data-tut-start="1" class="px-2.5 py-1 rounded-lg bg-white/8 hover:bg-white/15 text-[#e6dec9] border border-emerald-400/30 transition">二 核心技能</button>
+                <button type="button" data-tut-start="2" class="px-2.5 py-1 rounded-lg bg-white/8 hover:bg-white/15 text-[#e6dec9] border border-emerald-400/30 transition">三 天赋与属性</button>
+                <button type="button" data-tut-start="3" class="px-2.5 py-1 rounded-lg bg-white/8 hover:bg-white/15 text-[#e6dec9] border border-emerald-400/30 transition">四 年代与灾变</button>
               </div>
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="text-amber-300 font-semibold mr-1">进阶篇：</span>
-                <button type="button" data-tut-start="4" class="px-2.5 py-1 rounded-lg bg-white/8 hover:bg-white/15 text-[#f3e4c3] border border-amber-400/30 transition">一 · 习得与蜕变</button>
-                <button type="button" data-tut-start="5" class="px-2.5 py-1 rounded-lg bg-white/8 hover:bg-white/15 text-[#f3e4c3] border border-amber-400/30 transition">二 · 共生与似然</button>
-                <button type="button" data-tut-start="6" class="px-2.5 py-1 rounded-lg bg-white/8 hover:bg-white/15 text-[#f3e4c3] border border-amber-400/30 transition">三 · 残局研判</button>
+                <button type="button" data-tut-start="4" class="px-2.5 py-1 rounded-lg bg-white/8 hover:bg-white/15 text-[#f3e4c3] border border-amber-400/30 transition">一 习得与蜕变</button>
+                <button type="button" data-tut-start="5" class="px-2.5 py-1 rounded-lg bg-white/8 hover:bg-white/15 text-[#f3e4c3] border border-amber-400/30 transition">二 共生与似然</button>
+                <button type="button" data-tut-start="6" class="px-2.5 py-1 rounded-lg bg-white/8 hover:bg-white/15 text-[#f3e4c3] border border-amber-400/30 transition">三 残局研判</button>
               </div>
             </div>
           </div>
@@ -198,22 +198,22 @@
           <div class="faction-totems grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
             <div data-faction="parasite">
               <span data-totem="parasite" aria-hidden="true"></span>
-              <div class="font-bold">北岸 · 寄生虫 ×1</div>
+              <div class="font-bold">北岸 寄生虫 ×1</div>
               <div class="text-[11px] opacity-75 mt-0.5">第1顺位行动</div>
             </div>
             <div data-faction="carnivore">
               <span data-totem="carnivore" aria-hidden="true"></span>
-              <div class="font-bold">东崖 · 食肉动物 ×2</div>
+              <div class="font-bold">东崖 食肉动物 ×2</div>
               <div class="text-[11px] opacity-75 mt-0.5">第2顺位行动</div>
             </div>
             <div data-faction="herbivore">
               <span data-totem="herbivore" aria-hidden="true"></span>
-              <div class="font-bold">西谷 · 食草动物 ×3</div>
+              <div class="font-bold">西谷 食草动物 ×3</div>
               <div class="text-[11px] opacity-75 mt-0.5">第3顺位行动</div>
             </div>
             <div data-faction="plant">
               <span data-totem="plant" aria-hidden="true"></span>
-              <div class="font-bold">南林 · 植物 ×3</div>
+              <div class="font-bold">南林 植物 ×3</div>
               <div class="text-[11px] opacity-75 mt-0.5">第4顺位行动</div>
             </div>
           </div>
@@ -358,7 +358,7 @@
             <!-- 2.5D 双骰子种间竞争物理对决浮层 -->
             <div id="dice-duel-stage" class="hidden pointer-events-none absolute inset-0 z-30 flex items-center justify-center">
               <div class="bg-[#121a18]/92 border-2 border-[#e6c27a] rounded-2xl px-6 py-4 shadow-2xl text-center backdrop-blur-sm">
-                <div class="text-[11px] uppercase tracking-[0.2em] text-[#e6c27a] font-bold mb-2">种间竞争 · 骰子对决</div>
+                <div class="text-[11px] uppercase tracking-[0.2em] text-[#e6c27a] font-bold mb-2">种间竞争 骰子对决</div>
                 <div class="flex items-center justify-center gap-5">
                   <div>
                     <div id="dice-p1-name" class="text-xs text-[#e8dec9] mb-1 font-semibold">玩家A</div>
@@ -398,7 +398,7 @@
             <!-- 岛屿北岸（上方）：寄生虫区 -->
             <div class="island-north-band mb-3 relative z-10">
               <div class="island-shore-head text-center mb-1.5">
-                <span class="shore-title" data-faction="parasite"><span data-totem="parasite" aria-hidden="true"></span>北岸暗礁 · 寄生虫区（第1顺位）</span>
+                <span class="shore-title" data-faction="parasite"><span data-totem="parasite" aria-hidden="true"></span>北岸暗礁 寄生虫区（第1顺位）</span>
               </div>
               <div id="seat-top" class="flex flex-wrap justify-center gap-2.5"></div>
             </div>
@@ -408,7 +408,7 @@
               <!-- 西侧：食草动物 -->
               <div class="island-left-col seat-zone flex flex-col justify-center gap-2">
                 <div class="text-center md:text-left">
-                  <span class="shore-title" data-faction="herbivore"><span data-totem="herbivore" aria-hidden="true"></span>西岸河谷 · 食草动物区（第3顺位）</span>
+                  <span class="shore-title" data-faction="herbivore"><span data-totem="herbivore" aria-hidden="true"></span>西岸河谷 食草动物区（第3顺位）</span>
                 </div>
                 <div id="seat-left" class="grid"></div>
               </div>
@@ -448,7 +448,7 @@
               <!-- 东侧：食肉动物 -->
               <div class="island-right-col seat-zone flex flex-col justify-center gap-2">
                 <div class="text-center md:text-right">
-                  <span class="shore-title" data-faction="carnivore"><span data-totem="carnivore" aria-hidden="true"></span>东岸岩崖 · 食肉动物区（第2顺位）</span>
+                  <span class="shore-title" data-faction="carnivore"><span data-totem="carnivore" aria-hidden="true"></span>东岸岩崖 食肉动物区（第2顺位）</span>
                 </div>
                 <div id="seat-right" class="grid"></div>
               </div>
@@ -457,7 +457,7 @@
             <!-- 岛屿南林（下方）：植物区 -->
             <div class="island-south-band mt-3 relative z-10">
               <div class="island-shore-head text-center mb-1.5">
-                <span class="shore-title" data-faction="plant"><span data-totem="plant" aria-hidden="true"></span>南岸密林 · 植物区（第4顺位）</span>
+                <span class="shore-title" data-faction="plant"><span data-totem="plant" aria-hidden="true"></span>南岸密林 植物区（第4顺位）</span>
               </div>
               <div id="seat-bottom" class="grid"></div>
             </div>
@@ -595,37 +595,37 @@
           <div class="rule-section">
             <h4 class="rule-section-title">1. 操作手势与直接效果预览</h4>
             <ul class="rule-list list-disc pl-5 text-[#e4dccb]">
-              <li><strong>电脑端</strong>：将鼠标悬停在技能按钮或可选目标卡牌上，会实时展示该操作的<strong>直接血量模拟</strong>（例如目标从 1 血降至 0 血，但不提前播放灭绝或连带灭绝动画）；涉及骰子、闪避、毒素等随机判定时，统一以 <strong>「?」</strong> 提示。再次点击已选中的操作按钮，或按 <code>Esc</code> 键即可取消当前操作。</li>
-              <li><strong>移动端</strong>：<strong>长按</strong>技能按钮或目标卡牌可预览直接效果与说明；<strong>短按</strong>确定执行；<strong>再次短按已选按钮</strong>（或在空白区域<strong>两次短按</strong>）即可取消当前操作。</li>
+              <li>电脑端：将鼠标悬停在技能按钮或可选目标卡牌上，会实时展示该操作的直接血量模拟（例如目标从 1 血降至 0 血，但不提前播放灭绝或连带灭绝动画）；涉及骰子、闪避、毒素等随机判定时，统一以 「?」 提示。再次点击已选中的操作按钮，或按 <code>Esc</code> 键即可取消当前操作。</li>
+              <li>移动端：长按技能按钮或目标卡牌可预览直接效果与说明；短按确定执行；再次短按已选按钮（或在空白区域两次短按）即可取消当前操作。</li>
             </ul>
           </div>
 
           <div class="rule-section">
             <h4 class="rule-section-title">2. 胜利条件（严格按以下优先级判定，达成任意一条即立刻结束游戏）</h4>
             <ol class="rule-list list-decimal pl-5 text-[#e4dccb]">
-              <li><strong>专性互利共生胜利</strong>：结成专性互利共生的双方同生共死。当场上仅剩这一对存活，或其中任意一方满足自身阵营胜利条件时，双方共同获胜。注意：若场上同时存在 2 对及以上专性共生且都满足条件，胜利会暂时阻塞，直到仅剩唯一一对达标时才结算。</li>
-              <li><strong>食肉动物专属胜利</strong>：当场上仅剩 1 名食肉动物存活（且无寄生虫、无食草动物存活，可存在任意数量存活植物）时，该食肉动物与场上所有存活植物共同获胜。</li>
-              <li><strong>寄生虫专属胜利</strong>：当场上仅剩 1 名寄生虫及其终宿主存活，且所有中间宿主均已灭绝时，该寄生虫直接获胜（若场上同时存在 2 名寄生虫则不触发）。</li>
-              <li><strong>植物专属胜利（生态繁荣）</strong>：当连续 3 个回合结束时，开局全部 3 株植物均存活且各自血量都 ≥ 3，所有植物集体获胜。只要有任意 1 株植物灭绝，或任意植物发动【寄生特化】，生态繁荣胜利即永久失效。</li>
-              <li><strong>通用胜利</strong>：消灭场上其他所有物种，最后唯一存活者获胜。</li>
+              <li>专性互利共生胜利：结成专性互利共生的双方同生共死。当场上仅剩这一对存活，或其中任意一方满足自身阵营胜利条件时，双方共同获胜。注意：若场上同时存在 2 对及以上专性共生且都满足条件，胜利会暂时阻塞，直到仅剩唯一一对达标时才结算。</li>
+              <li>食肉动物专属胜利：当场上仅剩 1 名食肉动物存活（且无寄生虫、无食草动物存活，可存在任意数量存活植物）时，该食肉动物与场上所有存活植物共同获胜。</li>
+              <li>寄生虫专属胜利：当场上仅剩 1 名寄生虫及其终宿主存活，且所有中间宿主均已灭绝时，该寄生虫直接获胜（若场上同时存在 2 名寄生虫则不触发）。</li>
+              <li>植物专属胜利（生态繁荣）：当连续 3 个回合结束时，开局全部 3 株植物均存活且各自血量都 ≥ 3，所有植物集体获胜。只要有任意 1 株植物灭绝，或任意植物发动寄生特化，生态繁荣胜利即永久失效。</li>
+              <li>通用胜利：消灭场上其他所有物种，最后唯一存活者获胜。</li>
             </ol>
           </div>
 
           <div class="rule-section">
             <h4 class="rule-section-title">3. 生态崩溃（食物链断裂导致的连带灭绝）</h4>
             <ul class="rule-list list-disc pl-5 text-[#e4dccb]">
-              <li><strong>食肉动物生态崩溃</strong>：若场上所有食草动物均已灭绝，从灭绝回合起算，第 3 个回合后的回合最开始，所有仍存活的食肉动物将全体出局。</li>
-              <li><strong>食草动物生态崩溃</strong>：若场上所有植物均已灭绝，从灭绝回合起算，第 3 个回合后的回合最开始，所有仍存活的食草动物将全体出局。</li>
-              <li><strong>寄生虫宿主崩溃</strong>：若寄生虫的全部宿主（终宿主与全部中间宿主）均已灭绝，该寄生虫立刻出局。</li>
+              <li>食肉动物生态崩溃：若场上所有食草动物均已灭绝，从灭绝回合起算，第 3 个回合后的回合最开始，所有仍存活的食肉动物将全体出局。</li>
+              <li>食草动物生态崩溃：若场上所有植物均已灭绝，从灭绝回合起算，第 3 个回合后的回合最开始，所有仍存活的食草动物将全体出局。</li>
+              <li>寄生虫宿主崩溃：若寄生虫的全部宿主（终宿主与全部中间宿主）均已灭绝，该寄生虫立刻出局。</li>
             </ul>
           </div>
 
           <div class="rule-section">
             <h4 class="rule-section-title">4. 生命值、信息可见性与行动顺位</h4>
             <ul class="rule-list list-disc pl-5 text-[#e4dccb]">
-              <li><strong>生命值规则</strong>：全部 9 名角色初始血量均为 <strong>4</strong>，血量上限为 <strong>6</strong>。血量 ≤ 0 时立即死亡，未生效的持续效果随之失效，并优先结算死亡引发的连锁效果（如专性共生同死、竞争释放等）。</li>
-              <li><strong>信息可见性</strong>：所有角色的血量、物种、所属阵营（寄生虫/食肉/食草/植物）与常规操作对全场公开；开局随机分配的 2 项基础属性，以及食肉动物准备的【潜行伏击】目标，仅自己可见。</li>
-              <li><strong>行动顺位与次数</strong>：每回合环境演化结束后，严格按 <strong>① 寄生虫 → ② 食肉动物 → ③ 食草动物 → ④ 植物</strong> 的顺序行动，每人每回合最多可执行 <strong>3 次</strong>主动操作。</li>
+              <li>生命值规则：全部 9 名角色初始血量均为 4，血量上限为 6。血量 ≤ 0 时立即死亡，未生效的持续效果随之失效，并优先结算死亡引发的连锁效果（如专性共生同死、竞争释放等）。</li>
+              <li>信息可见性：所有角色的血量、物种、所属阵营（寄生虫/食肉/食草/植物）与常规操作对全场公开；开局随机分配的 2 项基础属性，以及食肉动物准备的潜行伏击目标，仅自己可见。</li>
+              <li>行动顺位与次数：每回合环境演化结束后，严格按 ① 寄生虫 → ② 食肉动物 → ③ 食草动物 → ④ 植物 的顺序行动，每人每回合最多可执行 3 次主动操作。</li>
             </ul>
           </div>
         </div>
@@ -633,24 +633,24 @@
         <!-- Tab 2: 属性与环境 -->
         <div id="rtab-env" class="rule-tab-panel hidden space-y-4">
           <div class="rule-section">
-            <h4 class="rule-section-title">1. 开局随机属性（4 组互斥属性对 · 全员随机获得 2 项）</h4>
-            <p class="text-[#d6e0dc] mb-3">开局时，<strong>所有角色</strong>都会从以下 4 组互斥属性对中随机抽选 2 组、每组各获得 1 项属性。基础属性开局仅自己可见，灭绝或游戏结束时公开。</p>
+            <h4 class="rule-section-title">1. 开局随机属性（4 组互斥属性对 全员随机获得 2 项）</h4>
+            <p class="text-[#d6e0dc] mb-3">开局时，所有角色都会从以下 4 组互斥属性对中随机抽选 2 组、每组各获得 1 项属性。基础属性开局仅自己可见，灭绝或游戏结束时公开。</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div class="rule-card">
                 <div class="rule-card-title">耐热 vs 耐寒 <span class="rule-tag">温度适应</span></div>
-                <p class="text-[#cfdbd6]">决定在【休伦冰河期】与【古新世始新世极热事件】中是完全免疫，还是承受加重的 -1.5 血伤害。</p>
+                <p class="text-[#cfdbd6]">决定在休伦冰河期与古新世始新世极热事件中是完全免疫，还是承受加重的 -1.5 血伤害。</p>
               </div>
               <div class="rule-card">
                 <div class="rule-card-title">喜湿 vs 喜干 <span class="rule-tag">水分适应</span></div>
-                <p class="text-[#cfdbd6]">决定在【卡尼期洪积事件】（暴雨洪涝）与【石炭纪雨林崩溃事件】（干旱化）中的免疫或加重伤害。</p>
+                <p class="text-[#cfdbd6]">决定在卡尼期洪积事件（暴雨洪涝）与石炭纪雨林崩溃事件（干旱化）中的免疫或加重伤害。</p>
               </div>
               <div class="rule-card">
                 <div class="rule-card-title">适应高氧 vs 适应低氧 <span class="rule-tag">大气溶氧</span></div>
-                <p class="text-[#cfdbd6]">决定在【大氧化事件】与【泥盆纪海洋富营养化事件】中的免疫或加重伤害。</p>
+                <p class="text-[#cfdbd6]">决定在大氧化事件与泥盆纪海洋富营养化事件中的免疫或加重伤害。</p>
               </div>
               <div class="rule-card">
                 <div class="rule-card-title">r策略 vs K策略 <span class="rule-tag">生活史策略</span></div>
-                <p class="text-[#cfdbd6]">r策略代表高繁殖机会主义，在【早三叠世生物复苏事件】中 +1.5 血；K策略代表稳定生态强竞争，在【大奥陶纪生物辐射事件】中 +1.5 血。</p>
+                <p class="text-[#cfdbd6]">r策略代表高繁殖机会主义，在早三叠世生物复苏事件中 +1.5 血；K策略代表稳定生态强竞争，在大奥陶纪生物辐射事件中 +1.5 血。</p>
               </div>
             </div>
           </div>
@@ -658,15 +658,15 @@
           <div class="rule-section">
             <h4 class="rule-section-title">2. 九大地质年代（每回合随机刷新 1 个，受惠物种自动 +1 血）</h4>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-sm">
-              <div class="rule-card"><strong>寒武纪</strong>：节肢动物 +1</div>
-              <div class="rule-card"><strong>奥陶纪</strong>：软体动物 +1</div>
-              <div class="rule-card"><strong>志留纪</strong>：蕨类植物、环节动物 +1</div>
-              <div class="rule-card"><strong>泥盆纪</strong>：蕨类植物、两栖类 +1</div>
-              <div class="rule-card"><strong>石炭纪</strong>：蕨类植物 +1</div>
-              <div class="rule-card"><strong>二叠纪</strong>：裸子植物、爬行类 +1</div>
-              <div class="rule-card"><strong>三叠纪</strong>：裸子植物 +1</div>
-              <div class="rule-card"><strong>侏罗纪</strong>：鸟类 +1</div>
-              <div class="rule-card"><strong>白垩纪</strong>：哺乳类 +1</div>
+              <div class="rule-card">寒武纪：节肢动物 +1</div>
+              <div class="rule-card">奥陶纪：软体动物 +1</div>
+              <div class="rule-card">志留纪：蕨类植物、环节动物 +1</div>
+              <div class="rule-card">泥盆纪：蕨类植物、两栖类 +1</div>
+              <div class="rule-card">石炭纪：蕨类植物 +1</div>
+              <div class="rule-card">二叠纪：裸子植物、爬行类 +1</div>
+              <div class="rule-card">三叠纪：裸子植物 +1</div>
+              <div class="rule-card">侏罗纪：鸟类 +1</div>
+              <div class="rule-card">白垩纪：哺乳类 +1</div>
             </div>
           </div>
 
@@ -698,28 +698,28 @@
         <!-- Tab 3: 12 物种天赋 -->
         <div id="rtab-species" class="rule-tab-panel hidden grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div class="rule-card border-purple-500/35">
-            <div class="rule-card-title">🦠 寄生虫 <span class="rule-tag">北岸 · 寄生阵营</span></div>
-            <p>开局选定 1 名终宿主。每 1 回合未成功捕食自身 -1 血；全部宿主均灭绝时立刻淘汰。每 3 回合可执行【宿主转换】，终宿主灭绝后下回合可执行【宿主继任】。</p>
+            <div class="rule-card-title">🦠 寄生虫 <span class="rule-tag">北岸 寄生阵营</span></div>
+            <p>开局选定 1 名终宿主。每 1 回合未成功捕食自身 -1 血；全部宿主均灭绝时立刻淘汰。每 3 回合可执行宿主转换，终宿主灭绝后下回合可执行宿主继任。</p>
           </div>
           <div class="rule-card border-emerald-500/35">
-            <div class="rule-card-title">🪴 苔藓 <span class="rule-tag">南林 · 植物</span></div>
-            <p>完全免疫除【西伯利亚火山大爆发】外的一切地质事件伤害。但只要场上仍有其他存活植物，每回合开始因竞争劣势自动 -0.5 血；遭遇西伯利亚火山时血量骤降至原有的 25%（向上取整）。</p>
+            <div class="rule-card-title">🪴 苔藓 <span class="rule-tag">南林 植物</span></div>
+            <p>完全免疫除西伯利亚火山大爆发外的一切地质事件伤害。但只要场上仍有其他存活植物，每回合开始因竞争劣势自动 -0.5 血；遭遇西伯利亚火山时血量骤降至原有的 25%（向上取整）。</p>
           </div>
           <div class="rule-card border-emerald-500/35">
-            <div class="rule-card-title">🌿 蕨类植物 <span class="rule-tag">南林 · 植物</span></div>
-            <p>在志留纪、泥盆纪、石炭纪均获得 +1 血年代红利；同时完全免疫【植物瘟疫】伤害。</p>
+            <div class="rule-card-title">🌿 蕨类植物 <span class="rule-tag">南林 植物</span></div>
+            <p>在志留纪、泥盆纪、石炭纪均获得 +1 血年代红利；同时完全免疫植物瘟疫伤害。</p>
           </div>
           <div class="rule-card border-emerald-500/35">
-            <div class="rule-card-title">🌲 裸子植物 <span class="rule-tag">南林 · 植物</span></div>
-            <p>在二叠纪、三叠纪获得 +1 血年代红利；同时完全免疫【休伦冰河期】与【卡尼期洪积事件】的伤害。</p>
+            <div class="rule-card-title">🌲 裸子植物 <span class="rule-tag">南林 植物</span></div>
+            <p>在二叠纪、三叠纪获得 +1 血年代红利；同时完全免疫休伦冰河期与卡尼期洪积事件的伤害。</p>
           </div>
           <div class="rule-card border-emerald-500/35">
-            <div class="rule-card-title">🌸 被子植物 <span class="rule-tag">南林 · 植物</span></div>
-            <p>发动【种间竞争】时双方伤害翻倍；被捕食时有 25% 概率直接免伤；但遭遇【植物瘟疫】时承受双倍伤害（-2 血）。</p>
+            <div class="rule-card-title">🌸 被子植物 <span class="rule-tag">南林 植物</span></div>
+            <p>发动种间竞争时双方伤害翻倍；被捕食时有 25% 概率直接免伤；但遭遇植物瘟疫时承受双倍伤害（-2 血）。</p>
           </div>
           <div class="rule-card border-sky-500/35">
             <div class="rule-card-title">🐚 软体动物 <span class="rule-tag">无脊椎动物</span></div>
-            <p>在奥陶纪获得 +1 血。若本回合未受到任何伤害，回合末自动制造 1 枚【贝壳】，在下回合免费抵御任意一次伤害（被潜行伏击时无法抵御，但已造好的贝壳会保留至下一次伤害）。</p>
+            <p>在奥陶纪获得 +1 血。若本回合未受到任何伤害，回合末自动制造 1 枚贝壳，在下回合免费抵御任意一次伤害（被潜行伏击时无法抵御，但已造好的贝壳会保留至下一次伤害）。</p>
           </div>
           <div class="rule-card border-sky-500/35">
             <div class="rule-card-title">🪱 环节动物 <span class="rule-tag">无脊椎动物</span></div>
@@ -735,11 +735,11 @@
           </div>
           <div class="rule-card border-amber-500/35">
             <div class="rule-card-title">🦎 爬行类 <span class="rule-tag">脊椎动物</span></div>
-            <p>在二叠纪获得 +1 血；开局留存一枚羊膜卵，当血量降至濒死（≤ 2）时可随时选择【孵化羊膜卵】立刻回复 +3 血（整局游戏限用 1 次）。</p>
+            <p>在二叠纪获得 +1 血；开局留存一枚羊膜卵，当血量降至濒死（≤ 2）时可随时选择孵化羊膜卵立刻回复 +3 血（整局游戏限用 1 次）。</p>
           </div>
           <div class="rule-card border-amber-500/35">
             <div class="rule-card-title">🦅 鸟类 <span class="rule-tag">脊椎动物</span></div>
-            <p>在侏罗纪获得 +1 血；被捕食时有 50% 概率触发【飞行】完全免伤（被食肉动物潜行伏击时无法触发飞行）。</p>
+            <p>在侏罗纪获得 +1 血；被捕食时有 50% 概率触发飞行完全免伤（被食肉动物潜行伏击时无法触发飞行）。</p>
           </div>
           <div class="rule-card border-amber-500/35">
             <div class="rule-card-title">🐺 哺乳类 <span class="rule-tag">脊椎动物</span></div>
@@ -752,42 +752,42 @@
           <div class="rule-section">
             <h4 class="rule-section-title">一、通用与生态核心操作</h4>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="rule-card"><div class="rule-card-title">1. 光合作用 <span class="rule-tag">被动 · 植物</span></div><p>植物回合结束时自动回复 +1 血。若当回合发动了【食肉者捕食】则当回合暂停；处于互利共生期间暂停，解除共生后恢复。</p></div>
-              <div class="rule-card"><div class="rule-card-title">2. 捕食 <span class="rule-tag">主动 · 动物/寄生虫</span></div><p>食肉捕食食草、食草捕食植物，成功时猎物 -1 血、自身 +1 血（两栖对无脊椎、哺乳对脊椎伤害 +1）；连续 2 回合未成功捕食则饥饿 -1 血。寄生虫捕食终宿主 +0.5/-0.5，捕食中间宿主 +0.5/-1，每 1 回合未成功捕食自身 -1 血。</p></div>
-              <div class="rule-card"><div class="rule-card-title">4. 种间竞争 <span class="rule-tag">主动 · 同阵营</span></div><p>向同阵营角色发起 6 面骰对决：平局双方各 -1 血；非平局时点数大者 -0.5 血、小者 -1.5 血（被子植物参与时伤害翻倍）。</p></div>
-              <div class="rule-card"><div class="rule-card-title">6. 竞争释放 <span class="rule-tag">被动 · 全局</span></div><p>当某一角色灭绝时，场上存活的同分类角色各 +1 血，曾与该灭绝角色发生过【种间竞争】的同分类角色改为 +2 血（群体灾害会先统一扣血再集中结算）。</p></div>
-              <div class="rule-card"><div class="rule-card-title">8. 兼性互利共生 <span class="rule-tag">主动 · 需同意</span></div><p>双方同意后结盟：每回合开始时双方各 +0.5 血；若一方死亡，另一方承受 -2 血打击；双方任意互攻会立刻打破共生。植物共生期间暂停光合与寄生特化，解除后恢复。</p></div>
-              <div class="rule-card"><div class="rule-card-title">9. 专性互利共生 <span class="rule-tag">主动 · 需同意</span></div><p>双方同意后深度绑定：每回合开始各 +0.5 血，不可互攻且不可主动解除；双方同生共死，并共享胜利判定（仅剩双方或一方达胜即共赢；≥2 对同时达标时须待仅剩唯一一对）。植物共生期间暂停光合与寄生特化。</p></div>
-              <div class="rule-card"><div class="rule-card-title">10. 似然竞争 <span class="rule-tag">被动触发 · 植物/食草</span></div><p>当植物或食草动物被成功捕食且仍存活时，可指定 1 名当前血量 ≥ 自己的同阵营角色，使其血量 -1。</p></div>
-              <div class="rule-card"><div class="rule-card-title">12. 繁殖 <span class="rule-tag">开局抉择 · 非植物</span></div><p>在回合最开始选择放弃本回合其他主动操作（被动防御不受影响），直接结束回合；下一回合开始时自身血量 +2。发动后需间隔 2 回合才能再次使用。</p></div>
-              <div class="rule-card"><div class="rule-card-title">13. 迁徙 <span class="rule-tag">开局抉择 · 非寄生虫</span></div><p>在回合最开始选择放弃本回合其他主动操作并结束回合：未来 3 回合内不能被指定为寄生虫的新目标；若发动时已被寄生，则下回合免疫寄生虫捕食并回复 +3 血（间隔 2 回合可再用）。</p></div>
+              <div class="rule-card"><div class="rule-card-title">1. 光合作用 <span class="rule-tag">被动 植物</span></div><p>植物回合结束时自动回复 +1 血。若当回合发动了食肉者捕食则当回合暂停；处于互利共生期间暂停，解除共生后恢复。</p></div>
+              <div class="rule-card"><div class="rule-card-title">2. 捕食 <span class="rule-tag">主动 动物/寄生虫</span></div><p>食肉捕食食草、食草捕食植物，成功时猎物 -1 血、自身 +1 血（两栖对无脊椎、哺乳对脊椎伤害 +1）；连续 2 回合未成功捕食则饥饿 -1 血。寄生虫捕食终宿主 +0.5/-0.5，捕食中间宿主 +0.5/-1，每 1 回合未成功捕食自身 -1 血。</p></div>
+              <div class="rule-card"><div class="rule-card-title">4. 种间竞争 <span class="rule-tag">主动 同阵营</span></div><p>向同阵营角色发起 6 面骰对决：平局双方各 -1 血；非平局时点数大者 -0.5 血、小者 -1.5 血（被子植物参与时伤害翻倍）。</p></div>
+              <div class="rule-card"><div class="rule-card-title">6. 竞争释放 <span class="rule-tag">被动 全局</span></div><p>当某一角色灭绝时，场上存活的同分类角色各 +1 血，曾与该灭绝角色发生过种间竞争的同分类角色改为 +2 血（群体灾害会先统一扣血再集中结算）。</p></div>
+              <div class="rule-card"><div class="rule-card-title">8. 兼性互利共生 <span class="rule-tag">主动 需同意</span></div><p>双方同意后结盟：每回合开始时双方各 +0.5 血；若一方死亡，另一方承受 -2 血打击；双方任意互攻会立刻打破共生。植物共生期间暂停光合与寄生特化，解除后恢复。</p></div>
+              <div class="rule-card"><div class="rule-card-title">9. 专性互利共生 <span class="rule-tag">主动 需同意</span></div><p>双方同意后深度绑定：每回合开始各 +0.5 血，不可互攻且不可主动解除；双方同生共死，并共享胜利判定（仅剩双方或一方达胜即共赢；≥2 对同时达标时须待仅剩唯一一对）。植物共生期间暂停光合与寄生特化。</p></div>
+              <div class="rule-card"><div class="rule-card-title">10. 似然竞争 <span class="rule-tag">被动触发 植物/食草</span></div><p>当植物或食草动物被成功捕食且仍存活时，可指定 1 名当前血量 ≥ 自己的同阵营角色，使其血量 -1。</p></div>
+              <div class="rule-card"><div class="rule-card-title">12. 繁殖 <span class="rule-tag">开局抉择 非植物</span></div><p>在回合最开始选择放弃本回合其他主动操作（被动防御不受影响），直接结束回合；下一回合开始时自身血量 +2。发动后需间隔 2 回合才能再次使用。</p></div>
+              <div class="rule-card"><div class="rule-card-title">13. 迁徙 <span class="rule-tag">开局抉择 非寄生虫</span></div><p>在回合最开始选择放弃本回合其他主动操作并结束回合：未来 3 回合内不能被指定为寄生虫的新目标；若发动时已被寄生，则下回合免疫寄生虫捕食并回复 +3 血（间隔 2 回合可再用）。</p></div>
             </div>
           </div>
 
           <div class="rule-section">
             <h4 class="rule-section-title">二、动物专属与反制操作</h4>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="rule-card"><div class="rule-card-title">3. 防御 <span class="rule-tag">被动 · 食草动物</span></div><p>被食肉动物常规捕食时可选择防御：25% 概率完全免伤且令对方捕食失败、50% 概率 -1 血、25% 概率 -2 血（面对两栖对无脊椎或哺乳对脊椎增伤时，三档分别变为 -1且对方失败 / -2 / -3）。</p></div>
-              <div class="rule-card"><div class="rule-card-title">5. 育幼寄生 <span class="rule-tag">主动 · 动物</span></div><p>对另一动物发动，若自身在下一回合全程未受到任何伤害，则在 2 回合后结算：自身 +2 血、目标 -1 血。</p></div>
-              <div class="rule-card"><div class="rule-card-title">7. 孵化羊膜卵 <span class="rule-tag">被动 · 爬行类</span></div><p>爬行类血量降至 ≤ 2 的濒死状态时，可随时选择孵化羊膜卵回复 +3 血（不限自己回合），整局游戏限发动 1 次。</p></div>
-              <div class="rule-card"><div class="rule-card-title">11. 飞行 <span class="rule-tag">被动 · 鸟类</span></div><p>鸟类被捕食时自动触发判定，有 50% 概率飞离免伤（遭遇食肉动物【潜行伏击】时不触发）。</p></div>
-              <div class="rule-card"><div class="rule-card-title">18. 绝地反击 <span class="rule-tag">被动 · 食草动物</span></div><p>被食肉动物捕食时，放弃防御方可选择发动：自身固定承受 -2 血，但彻底阻断捕食者回血，并永久解锁针对该食肉动物的【心理战】。</p></div>
-              <div class="rule-card"><div class="rule-card-title">19. 心理战 <span class="rule-tag">习得主动 · 食草动物</span></div><p>成功对某食肉动物发动【绝地反击】后解锁（仅对该食肉动物有效）。从下一回合起，只要该食肉动物血量 > 2，即可指定其下回合无法捕食自己，并能破除其已准备好的【潜行伏击】（冷却 1 回合）。</p></div>
-              <div class="rule-card"><div class="rule-card-title">21. 自我清洁 <span class="rule-tag">主动 · 动物</span></div><p>消耗 1 次主动操作，使自己在下一回合完全免疫寄生虫的捕食。</p></div>
-              <div class="rule-card"><div class="rule-card-title">22. 免疫防御 <span class="rule-tag">习得被动 · 动物</span></div><p>被同一寄生虫累计造成 ≥ 2 点伤害后自动习得。后续每次被该寄生虫捕食结算后，均有 50% 概率将其彻底清除出体内。若该寄生虫仍存活，之后可以通过宿主转换再次指定该个体。</p></div>
-              <div class="rule-card"><div class="rule-card-title">24. 潜行伏击 <span class="rule-tag">主动 · 食肉动物</span></div><p>本回合放弃捕食，暗中锁定 1 名食草动物（其他玩家不可见）。下回合对其捕食时固定造成 3 点伤害、自身 +2 血，无视防御、绝地反击、鸟类飞行、环节闪避与软体贝壳（贝壳保留）。若被对方【心理战】禁捕则伏击失效，冷却 1 回合。</p></div>
+              <div class="rule-card"><div class="rule-card-title">3. 防御 <span class="rule-tag">被动 食草动物</span></div><p>被食肉动物常规捕食时可选择防御：25% 概率完全免伤且令对方捕食失败、50% 概率 -1 血、25% 概率 -2 血（面对两栖对无脊椎或哺乳对脊椎增伤时，三档分别变为 -1且对方失败 / -2 / -3）。</p></div>
+              <div class="rule-card"><div class="rule-card-title">5. 育幼寄生 <span class="rule-tag">主动 动物</span></div><p>对另一动物发动，若自身在下一回合全程未受到任何伤害，则在 2 回合后结算：自身 +2 血、目标 -1 血。</p></div>
+              <div class="rule-card"><div class="rule-card-title">7. 孵化羊膜卵 <span class="rule-tag">被动 爬行类</span></div><p>爬行类血量降至 ≤ 2 的濒死状态时，可随时选择孵化羊膜卵回复 +3 血（不限自己回合），整局游戏限发动 1 次。</p></div>
+              <div class="rule-card"><div class="rule-card-title">11. 飞行 <span class="rule-tag">被动 鸟类</span></div><p>鸟类被捕食时自动触发判定，有 50% 概率飞离免伤（遭遇食肉动物潜行伏击时不触发）。</p></div>
+              <div class="rule-card"><div class="rule-card-title">18. 绝地反击 <span class="rule-tag">被动 食草动物</span></div><p>被食肉动物捕食时，放弃防御方可选择发动：自身固定承受 -2 血，但彻底阻断捕食者回血，并永久解锁针对该食肉动物的心理战。</p></div>
+              <div class="rule-card"><div class="rule-card-title">19. 心理战 <span class="rule-tag">习得主动 食草动物</span></div><p>成功对某食肉动物发动绝地反击后解锁（仅对该食肉动物有效）。从下一回合起，只要该食肉动物血量 > 2，即可指定其下回合无法捕食自己，并能破除其已准备好的潜行伏击（冷却 1 回合）。</p></div>
+              <div class="rule-card"><div class="rule-card-title">21. 自我清洁 <span class="rule-tag">主动 动物</span></div><p>消耗 1 次主动操作，使自己在下一回合完全免疫寄生虫的捕食。</p></div>
+              <div class="rule-card"><div class="rule-card-title">22. 免疫防御 <span class="rule-tag">习得被动 动物</span></div><p>被同一寄生虫累计造成 ≥ 2 点伤害后自动习得。后续每次被该寄生虫捕食结算后，均有 50% 概率将其彻底清除出体内。若该寄生虫仍存活，之后可以通过宿主转换再次指定该个体。</p></div>
+              <div class="rule-card"><div class="rule-card-title">24. 潜行伏击 <span class="rule-tag">主动 食肉动物</span></div><p>本回合放弃捕食，暗中锁定 1 名食草动物（其他玩家不可见）。下回合对其捕食时固定造成 3 点伤害、自身 +2 血，无视防御、绝地反击、鸟类飞行、环节闪避与软体贝壳（贝壳保留）。若被对方心理战禁捕则伏击失效，冷却 1 回合。</p></div>
             </div>
           </div>
 
           <div class="rule-section">
             <h4 class="rule-section-title">三、植物与寄生虫专属操作</h4>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="rule-card"><div class="rule-card-title">14. 根系扩张 <span class="rule-tag">习得主动 · 植物</span></div><p>连续 2 回合结束时血量始终 ≥ 3 后解锁。可指定另一株植物使其 -1 血、自身 +1 血，每回合限 1 个目标，冷却 1 回合。</p></div>
-              <div class="rule-card"><div class="rule-card-title">15. 释放毒素 <span class="rule-tag">被动习得 · 植物</span></div><p>被食草动物捕食时，可选择承受 2 点伤害来习得针对该物种的毒素。后续再被该物种捕食时：50% 概率自身 -0.5 且对方不变，50% 概率自身 -1 且对方 -0.5，且对方下次捕食不能再以自己为目标。同一食草动物累计触发该毒素 2 次后失效，植物可重新习得。</p></div>
-              <div class="rule-card"><div class="rule-card-title">16. 寄生特化 <span class="rule-tag">主动 · 植物</span></div><p>第 3 回合起，植物在执行其他主动操作前可选择转变为寄生虫（全场仅限 1 次），立即选定 1 名宿主；发动后植物【生态繁荣】胜利永久失效（共生期间暂停，解除后恢复）。</p></div>
-              <div class="rule-card"><div class="rule-card-title">17. 食肉者 <span class="rule-tag">习得主动 · 植物</span></div><p>被某一只动物累计造成 ≥ 3 点伤害后解锁。可主动反过来捕食该动物（目标 -1 血、自身 +1 血），发动当回合失去光合作用，冷却 1 回合。</p></div>
-              <div class="rule-card"><div class="rule-card-title">20. 天然驱虫剂 <span class="rule-tag">习得被动 · 植物</span></div><p>被寄生虫捕食后有 25% 概率自动习得。后续每次被该寄生虫捕食时，植物自身仅 -0.5 血，寄生虫虽判定捕食成功但不加血，反而自身 -0.5 血。</p></div>
-              <div class="rule-card"><div class="rule-card-title">23. 宿主转换 / 宿主继任 <span class="rule-tag">主动 · 寄生虫</span></div><p>每间隔 3 回合，寄生虫可执行【宿主转换】更换终宿主，原终宿主自动转为中间宿主（被吸 -1 血）。当终宿主灭绝且仍有存活中间宿主时，下回合需执行【宿主继任】指定新的终宿主。</p></div>
+              <div class="rule-card"><div class="rule-card-title">14. 根系扩张 <span class="rule-tag">习得主动 植物</span></div><p>连续 2 回合结束时血量始终 ≥ 3 后解锁。可指定另一株植物使其 -1 血、自身 +1 血，每回合限 1 个目标，冷却 1 回合。</p></div>
+              <div class="rule-card"><div class="rule-card-title">15. 释放毒素 <span class="rule-tag">被动习得 植物</span></div><p>被食草动物捕食时，可选择承受 2 点伤害来习得针对该物种的毒素。后续再被该物种捕食时：50% 概率自身 -0.5 且对方不变，50% 概率自身 -1 且对方 -0.5，且对方下次捕食不能再以自己为目标。同一食草动物累计触发该毒素 2 次后失效，植物可重新习得。</p></div>
+              <div class="rule-card"><div class="rule-card-title">16. 寄生特化 <span class="rule-tag">主动 植物</span></div><p>第 3 回合起，植物在执行其他主动操作前可选择转变为寄生虫（全场仅限 1 次），立即选定 1 名宿主；发动后植物生态繁荣胜利永久失效（共生期间暂停，解除后恢复）。</p></div>
+              <div class="rule-card"><div class="rule-card-title">17. 食肉者 <span class="rule-tag">习得主动 植物</span></div><p>被某一只动物累计造成 ≥ 3 点伤害后解锁。可主动反过来捕食该动物（目标 -1 血、自身 +1 血），发动当回合失去光合作用，冷却 1 回合。</p></div>
+              <div class="rule-card"><div class="rule-card-title">20. 天然驱虫剂 <span class="rule-tag">习得被动 植物</span></div><p>被寄生虫捕食后有 25% 概率自动习得。后续每次被该寄生虫捕食时，植物自身仅 -0.5 血，寄生虫虽判定捕食成功但不加血，反而自身 -0.5 血。</p></div>
+              <div class="rule-card"><div class="rule-card-title">23. 宿主转换 / 宿主继任 <span class="rule-tag">主动 寄生虫</span></div><p>每间隔 3 回合，寄生虫可执行宿主转换更换终宿主，原终宿主自动转为中间宿主（被吸 -1 血）。当终宿主灭绝且仍有存活中间宿主时，下回合需执行宿主继任指定新的终宿主。</p></div>
             </div>
           </div>
         </div>
@@ -801,7 +801,7 @@
     <div class="bg-[#131d1b] rounded-2xl border border-[#c9a66b]/50 shadow-2xl max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden text-[#e6dec9]">
       <div class="px-5 py-3.5 border-b border-white/10 flex items-center justify-between bg-black/25">
         <div>
-          <h3 class="font-bold text-[#f7eedb] font-serif-title">声音系统控制台 · 音效试听室</h3>
+          <h3 class="font-bold text-[#f7eedb] font-serif-title">声音系统控制台 音效试听室</h3>
         </div>
         <button id="btn-close-audio-studio" type="button" class="text-[#a9b8b2] hover:text-white text-lg font-bold px-2">✕</button>
       </div>
@@ -868,7 +868,7 @@
         电脑端悬停技能或目标卡牌可预览直接效果模拟（随机结果以「?」显示），再次点击已选按钮或按 Esc 可取消。
       </p>
       <p class="text-[11px] text-[#c7d6d0] mt-2 leading-relaxed">
-        手机端：<strong>长按</strong>预览结果与说明 · <strong>短按</strong>确定执行 · <strong>再次短按已选按钮（或两次短按空白处）</strong>取消操作。
+        手机端：长按预览结果与说明 短按确定执行 再次短按已选按钮（或两次短按空白处）取消操作。
       </p>
       <div class="mt-4 flex items-center justify-between gap-2">
         <span id="intro-tip-countdown" class="text-xs text-[#c9a66b]">5 秒后自动关闭</span>
@@ -924,20 +924,22 @@
 
   </div>
   <!-- BUNDLE_JS_START -->
-  <script defer src="/js/app.bundle.js?v=1f1cc84e"></script>
+  <script defer src="/js/app.bundle.js?v=7d9e0fcd"></script>
   <!-- BUNDLE_JS_END -->
   <!-- EXPANSION_STORY_CAMPAIGN_START -->
   <link rel="stylesheet" href="/expansions/story-campaign/campaign.css?v=7547159e" />
-  <script defer src="/expansions/story-campaign/cambrian-level1.js?v=30ba4a43"></script>
-  <script defer src="/expansions/story-campaign/ordovician-level2.js?v=37a357e8"></script>
-  <script defer src="/expansions/story-campaign/silurian-level3.js?v=840dc0b9"></script>
-  <script defer src="/expansions/story-campaign/devonian-level4.js?v=5f4f211b"></script>
+  <script defer src="/expansions/story-campaign/cambrian-level1.js?v=4838f0ab"></script>
+  <script defer src="/expansions/story-campaign/ordovician-level2.js?v=e3edb04e"></script>
+  <script defer src="/expansions/story-campaign/silurian-level3.js?v=fa7fb7f1"></script>
+  <script defer src="/expansions/story-campaign/devonian-level4.js?v=c74e8ba6"></script>
+  <script defer src="/expansions/story-campaign/carboniferous-level5.js?v=94c3b885"></script>
   <script defer src="/expansions/story-campaign/campaign-shared.js?v=b3466778"></script>
   <script defer src="/expansions/story-campaign/campaign-core.js?v=9e3c34ec"></script>
-  <script defer src="/expansions/story-campaign/cambrian-engine.js?v=d74d4d60"></script>
-  <script defer src="/expansions/story-campaign/ordovician-engine.js?v=3802acf9"></script>
-  <script defer src="/expansions/story-campaign/silurian-engine.js?v=b85765ab"></script>
-  <script defer src="/expansions/story-campaign/devonian-engine.js?v=d7e9bf1f"></script>
+  <script defer src="/expansions/story-campaign/cambrian-engine.js?v=42de6c92"></script>
+  <script defer src="/expansions/story-campaign/ordovician-engine.js?v=6b6bf7a1"></script>
+  <script defer src="/expansions/story-campaign/silurian-engine.js?v=51f8b2b7"></script>
+  <script defer src="/expansions/story-campaign/devonian-engine.js?v=bb6c3de2"></script>
+  <script defer src="/expansions/story-campaign/carboniferous-engine.js?v=49e8332d"></script>
   <script defer src="/expansions/story-campaign/campaign-engine.js?v=e337b5ac"></script>
   <!-- EXPANSION_STORY_CAMPAIGN_END -->
 </body>
