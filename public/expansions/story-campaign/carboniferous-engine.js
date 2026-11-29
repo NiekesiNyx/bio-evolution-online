@@ -19,7 +19,6 @@
     copyRunState,
     clampHp,
     safeSound,
-    SPINE_ICON,
     LUNG_ICON,
     warmArt,
     buildSceneHtml
@@ -63,10 +62,10 @@
 
   const CP_ORDER = ["cp_choice1", "cp_choice2", "cp_choice3", "cp_choice4"];
   const CP_LABELS = {
-    cp_choice1: "回到第 1 次抉择（陆地摄食）",
-    cp_choice2: "回到第 2 次抉择（体表失水）",
-    cp_choice3: "回到第 3 次抉择（供血负荷）",
-    cp_choice4: "回到第 4 次抉择（生殖困境）"
+    cp_choice1: "回到第 1 次抉择（消化系统）",
+    cp_choice2: "回到第 2 次抉择（皮肤系统）",
+    cp_choice3: "回到第 3 次抉择（循环系统）",
+    cp_choice4: "回到第 4 次抉择（生殖系统）"
   };
 
   function isPlant(p) {
@@ -102,6 +101,24 @@
   function isInvertebratePrey(p) {
     const g = p?.taxonomicGroup || "";
     return isTaxon(p, global.GameIds ? global.GameIds.TAXON.INVERTEBRATE : "invertebrate") || g === "节肢动物";
+  }
+
+  function ensureCarbBgm() {
+    if (global.Sound && typeof global.Sound.setBgmTrack === "function" && global.Sound.currentTrackKey !== "carboniferous") {
+      global.Sound.setBgmTrack("carboniferous", { fromGesture: true });
+    }
+  }
+
+  function warmCarbAssets() {
+    if (typeof warmArt !== "function") return;
+    Object.values(carbArt).forEach(url => {
+      if (typeof url === "string" && url) warmArt(url);
+    });
+    if (global.CARBONIFEROUS_PORTRAITS) {
+      Object.values(global.CARBONIFEROUS_PORTRAITS).forEach(url => {
+        if (typeof url === "string" && url) warmArt(url);
+      });
+    }
   }
 
   function applyHpDelta(p, delta) {
@@ -204,44 +221,6 @@
       .sc-carb-oil-branch .sc-oil-fx-glint {
         background: linear-gradient(120deg, transparent 20%, rgba(167, 243, 208, 0.3) 50%, transparent 80%);
       }
-      .sc-carb-fullscreen-modal {
-        position: relative;
-        width: 100%;
-        max-width: 780px;
-        border-radius: 18px;
-        overflow: hidden;
-        background: #0d1614;
-        border: 1px solid rgba(245, 198, 108, 0.38);
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-      }
-      .sc-carb-fullscreen-hero {
-        position: relative;
-        width: 100%;
-        aspect-ratio: 16 / 9;
-        overflow: hidden;
-      }
-      .sc-carb-fullscreen-hero img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        display: block;
-        animation: scCarbSlowPan 6s ease-out forwards;
-      }
-      @keyframes scCarbSlowPan {
-        from { transform: scale(1.06); }
-        to { transform: scale(1.0); }
-      }
-      .sc-carb-fullscreen-hero::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(to top, rgba(13, 22, 20, 0.96) 0%, rgba(13, 22, 20, 0.32) 45%, transparent 100%);
-      }
-      .sc-carb-fullscreen-body {
-        position: relative;
-        padding: 16px 22px 20px;
-        margin-top: -28px;
-      }
     `;
     document.head.appendChild(style);
   }
@@ -259,26 +238,24 @@
     }, 3200);
   }
 
-  function showCarbPlantFullscreenModal(engine, cfg, sceneUrl) {
+  // 植物结盟/拒绝专属全屏图文页（复用原生 sc-cinema-stage 铺满整屏，绝不挤在左侧）
+  function showCarbPlantFullscreenModal(engine, cfg) {
     return new Promise(resolve => {
       if (typeof document === "undefined" || !document.getElementById) {
         resolve();
         return;
       }
-      injectCarbStyleOnce();
       safeSound("event");
       engine._showCinemaHtml(`
-        <div class="sc-carb-fullscreen-modal">
-          <div class="sc-carb-fullscreen-hero">
-            <img src="${escapeHtml(sceneUrl)}" alt="${escapeHtml(cfg.title)}" />
-          </div>
-          <div class="sc-carb-fullscreen-body">
+        <div class="sc-cinema-stage">
+          ${buildSceneHtml(cfg.scene || "carb_coalforest")}
+          <div class="sc-cinema-body">
             <div class="text-[11px] tracking-[0.14em] uppercase text-amber-300">${escapeHtml(cfg.kicker)}</div>
             <h2 class="text-lg sm:text-xl text-[#fff5dd] font-serif-title mt-1">${escapeHtml(cfg.title)}</h2>
-            <p class="mt-2 text-xs sm:text-sm text-[#e6f0ed] leading-relaxed whitespace-pre-line">${escapeHtml(cfg.body)}</p>
-            <div class="mt-4 flex justify-end">
-              <button type="button" id="sc-carb-plant-ok" class="sc-lobby-btn-primary px-5 py-2 rounded-xl text-sm">${escapeHtml(cfg.btnText || "继续")}</button>
-            </div>
+            <p class="mt-2.5 text-xs sm:text-sm text-[#e6f0ed] leading-relaxed whitespace-pre-line">${escapeHtml(cfg.body)}</p>
+          </div>
+          <div class="sc-cinema-footer flex items-center justify-end">
+            <button type="button" id="sc-carb-plant-ok" class="sc-lobby-btn-primary px-5 py-2 rounded-xl text-sm">${escapeHtml(cfg.btnText || "继续")}</button>
           </div>
         </div>
       `);
@@ -295,6 +272,7 @@
     });
   }
 
+  // 选择题弹窗：统一采用 1x4 纵向布局，金色标题一行展示，字体大小与泥盆纪完全一致
   function showChoiceModal(engine, cfg, sceneKey) {
     return new Promise(resolve => {
       safeSound("event");
@@ -305,10 +283,10 @@
             <div class="text-[11px] tracking-[0.14em] uppercase text-amber-300">${escapeHtml(cfg.kicker)}</div>
             <h2 class="text-lg sm:text-xl text-[#fff5dd] font-serif-title mt-1">${escapeHtml(cfg.title)}</h2>
             <p class="mt-2 text-xs sm:text-sm text-[#e6f0ed] leading-relaxed whitespace-pre-line">${escapeHtml(cfg.body)}</p>
-            <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="mt-3 grid grid-cols-1 gap-2">
               ${cfg.options.map(opt => `
-                <button type="button" class="sc-milestone-option" data-carb-choice="${escapeHtml(opt.key)}">
-                  <div class="text-xs sm:text-sm text-amber-200">${escapeHtml(opt.label)}</div>
+                <button type="button" class="sc-milestone-option text-left" data-carb-choice="${escapeHtml(opt.key)}">
+                  <div class="text-xs sm:text-sm text-amber-200 whitespace-nowrap overflow-hidden text-ellipsis">${escapeHtml(opt.label)}</div>
                   <div class="text-[11px] text-slate-300 mt-0.5 leading-snug">${escapeHtml(opt.sub)}</div>
                 </button>
               `).join("")}
@@ -353,6 +331,7 @@
     const cp = engine.checkpoints && engine.checkpoints[key];
     if (!cp) return;
     engine._clearTimers();
+    ensureCarbBgm();
     clearCarbFxOverlays();
     pruneLaterCheckpoints(engine, key);
     engine.game = JSON.parse(JSON.stringify(cp.game));
@@ -372,7 +351,7 @@
   }
 
   Object.assign(StoryCampaign, {
-    // 全屏油画特效 1：石炭纪雨林崩溃事件
+    // 全屏油画特效 1：地质事件：石炭纪雨林崩溃事件
     async _playCarbCrcFx() {
       if (typeof document === "undefined" || !document.body || !document.createElement) return;
       injectCarbStyleOnce();
@@ -390,13 +369,13 @@
           <div class="sc-oil-fx-vignette"></div>
         </div>
         <div class="sc-oil-fx-plaque">
-          <div class="sc-oil-fx-kicker">晚石炭世 3.05 亿年前 重大地质事件</div>
-          <div class="sc-oil-fx-title">石炭纪雨林崩溃事件</div>
+          <div class="sc-oil-fx-kicker">晚石炭世 3.05 亿年前</div>
+          <div class="sc-oil-fx-title">地质事件：石炭纪雨林崩溃事件</div>
           <div class="sc-oil-fx-sub">冰期降温与干旱席卷赤道，连绵煤林碎裂为孤立绿洲</div>
         </div>
       `;
       (document.getElementById("landscape-shell") || document.body).appendChild(fx);
-      await this._sleep(2600);
+      await this._sleep(2500);
       fx.remove();
     },
 
@@ -423,7 +402,7 @@
         </div>
       `;
       (document.getElementById("landscape-shell") || document.body).appendChild(fx);
-      await this._sleep(2700);
+      await this._sleep(2600);
       fx.remove();
     },
 
@@ -450,11 +429,11 @@
         </div>
       `;
       (document.getElementById("landscape-shell") || document.body).appendChild(fx);
-      await this._sleep(2700);
+      await this._sleep(2600);
       fx.remove();
     },
 
-    // 单页剧情 + 🔬 科普弹窗
+    // 单页剧情 + 🔬 科普弹窗（复用原生 sc-cinema-stage 全屏布局）
     _showCarbScienceModal(cfg) {
       return new Promise(resolve => {
         if (typeof document === "undefined" || !document.getElementById) {
@@ -475,9 +454,9 @@
                   <p class="text-xs text-[#d6ebe2] mt-1 leading-relaxed whitespace-pre-line">${escapeHtml(cfg.scienceBody)}</p>
                 </div>
               ` : ""}
-              <div class="mt-4 flex justify-end">
-                <button type="button" id="sc-carb-sci-ok" class="sc-lobby-btn-primary px-5 py-2 rounded-xl text-sm">${escapeHtml(cfg.btnText || "继续")}</button>
-              </div>
+            </div>
+            <div class="sc-cinema-footer flex items-center justify-end">
+              <button type="button" id="sc-carb-sci-ok" class="sc-lobby-btn-primary px-5 py-2 rounded-xl text-sm">${escapeHtml(cfg.btnText || "继续")}</button>
             </div>
           </div>
         `);
@@ -501,7 +480,6 @@
       target.deathRound = this.game.roundNum;
       target.exitLabel = exitLabel;
 
-      // 若倒下的是玩家的共生伙伴，严格按本体规则结算
       const me = this.game.players[carb.playerPid];
       if (me && me.alive && target.pid !== me.pid) {
         if (me.obligatePartnerId === target.pid) {
@@ -523,7 +501,6 @@
         }
       }
 
-      // 若全部食草动物退场，启动本体 3 回合生态崩溃倒计时
       const aliveHerbs = this.game.players.filter(p => p.alive && isHerbivore(p));
       if (aliveHerbs.length === 0 && !this.game.carnivoreCollapseRound) {
         this.game.carnivoreCollapseRound = this.game.roundNum + 3;
@@ -531,11 +508,15 @@
       }
     },
 
+    // 核心修复：传入 deathReasons[reasonKey] 对象而非字符串，确保所有失败与彩蛋页均有完整标题与文案！
     _carbFail(reasonKey, noteKey = null, choiceRecordKey = null, choiceLevel = null) {
       if (noteKey) recordCarbNote(this, noteKey);
       if (choiceRecordKey) recordCarbChoice(this, choiceRecordKey);
       const effectiveLevel = typeof choiceLevel === "number" ? choiceLevel : (this.runState.carbMaxChoiceLevel || 0);
-      this._showFailureScreen(reasonKey, { carbChoiceLevel: effectiveLevel });
+      const reasonObj = (typeof reasonKey === "string"
+        ? carb.copy.deathReasons[reasonKey]
+        : reasonKey) || carb.copy.deathReasons.freePlay;
+      this._showFailureScreen(reasonObj, { carbChoiceLevel: effectiveLevel });
     },
 
     _carbCheckPlayerDead(fallbackReasonKey = "freePlay") {
@@ -583,7 +564,7 @@
       return false;
     },
 
-    // 第 1 次选择题（R6 消化系统）
+    // 第 1 次选择题（R6 末 消化系统）
     async _carbRunChoice1(roundNum) {
       const rs = this.runState;
       const me = this.game.players[carb.playerPid];
@@ -605,7 +586,7 @@
         this._pushState(false);
         await this._showCarbScienceModal(carb.copy.salivaSuccess);
         if (!this.active) return;
-        await this._runCarboniferousRound(roundNum, true);
+        await this._runCarboniferousRound(roundNum + 1, false);
         return;
       }
 
@@ -617,17 +598,17 @@
         return;
       }
 
-      // A / C 均进入 2–3 回合渐进灭绝过程，必在下次选择前死亡
+      // A / C 进入 2–3 回合渐进恶化，活不到下次选择
       rs.carbDoomedEffect = pick;
       rs.carbDoomedReason = pick === "grinding_teeth" ? "wrongDigestGrind" : "wrongDigestEsophagus";
       rs.carbDoomedChoiceKey = pick === "grinding_teeth" ? "digest_grind" : "digest_esophagus";
       recordCarbChoice(this, rs.carbDoomedChoiceKey);
       await this._showCarbScienceModal(carb.copy.wrongChoiceMidModals[pick]);
       if (!this.active) return;
-      await this._runCarboniferousRound(roundNum, true);
+      await this._runCarboniferousRound(roundNum + 1, false);
     },
 
-    // 第 2 次选择题（R12 被皮系统）
+    // 第 2 次选择题（R12 皮肤系统：A 为正确，B/C/D 均让玩家苟延残喘至少 2 回合亲历失水灭亡）
     async _carbRunChoice2(roundNum) {
       const rs = this.runState;
       const me = this.game.players[carb.playerPid];
@@ -644,10 +625,10 @@
         me.traits.push({
           id: "keratin_scales",
           name: "角质鳞片",
-          desc: "表皮角蛋白与疏水脂质层彻底封死水分蒸发通道，永久免疫陆地干燥扣血，属性褪去喜湿。"
+          desc: "表皮角蛋白与疏水脂质层彻底封死水分蒸发通道，不再惧怕陆地干燥，同时也失去了喜湿属性。"
         });
         setCarbBodyTone("sc-carb-arid");
-        this._addLog("🛡️ 被皮系统革新完成：获得【角质鳞片】，永久免疫陆地干燥失水，属性褪去喜湿！", "heal");
+        this._addLog("🛡️ 皮肤系统革新完成：获得【角质鳞片】，不再惧怕陆地干燥，同时失去了喜湿属性！", "heal");
         this._pushState(false);
         await this._showCarbScienceModal(carb.copy.keratinSuccess);
         if (!this.active) return;
@@ -655,25 +636,28 @@
         return;
       }
 
-      if (pick === "retreat_pond") {
-        me.alive = false;
-        me.hp = 0;
-        this._pushState(false);
-        this._carbFail("wrongIntegPondEgg", "wrongIntegPondEgg", "integ_pond", 2);
-        return;
-      }
-
-      // A / B 渐进恶化，2 回合内必死（活不到 R14）
+      // B / C / D（含骆驼式储水彩蛋）全部不秒杀，保证至少苟延残喘 2 回合亲历失水一步步灭亡！
       rs.carbDoomedEffect = pick;
-      rs.carbDoomedReason = pick === "mucus_coat" ? "wrongIntegMucus" : "wrongIntegSweat";
-      rs.carbDoomedChoiceKey = pick === "mucus_coat" ? "integ_mucus" : "integ_sweat";
+      rs.carbDoomedTicks = 0;
+      if (pick === "mucus_coat") {
+        rs.carbDoomedReason = "wrongIntegMucus";
+        rs.carbDoomedChoiceKey = "integ_mucus";
+      } else if (pick === "sweat_glands") {
+        rs.carbDoomedReason = "wrongIntegSweat";
+        rs.carbDoomedChoiceKey = "integ_sweat";
+      } else {
+        rs.carbDoomedReason = "wrongIntegCamelEgg";
+        rs.carbDoomedChoiceKey = "integ_camel";
+        // 囤水后先给一点假象安全感（拉回至至少 3.5 血），确保稳定撑过 2 回合再在 R14–R15 干死
+        if (me.hp < 3.5) me.hp = 3.5;
+      }
       recordCarbChoice(this, rs.carbDoomedChoiceKey);
       await this._showCarbScienceModal(carb.copy.wrongChoiceMidModals[pick]);
       if (!this.active) return;
       await this._runCarboniferousRound(roundNum, true);
     },
 
-    // 第 3 次选择题（R14 循环系统）
+    // 第 3 次选择题（R16 循环系统）
     async _carbRunChoice3(roundNum) {
       const rs = this.runState;
       const me = this.game.players[carb.playerPid];
@@ -706,8 +690,8 @@
         return;
       }
 
-      // B / C 渐进恶化，2 回合内必死（活不到 R16）
       rs.carbDoomedEffect = pick;
+      rs.carbDoomedTicks = 0;
       rs.carbDoomedReason = pick === "single_high_pressure" ? "wrongCircHighPress" : "wrongCircDistributed";
       rs.carbDoomedChoiceKey = pick === "single_high_pressure" ? "circ_high_press" : "circ_distributed";
       recordCarbChoice(this, rs.carbDoomedChoiceKey);
@@ -716,7 +700,7 @@
       await this._runCarboniferousRound(roundNum, true);
     },
 
-    // 第 4 次选择题（R16 生殖系统）
+    // 第 4 次选择题（R20 生殖系统，无彩蛋，4 项均为严肃演化方案，D 为正确）
     async _carbRunChoice4(roundNum) {
       const rs = this.runState;
       const me = this.game.players[carb.playerPid];
@@ -749,22 +733,22 @@
         return;
       }
 
-      if (pick === "brood_parasite_boss") {
-        me.alive = false;
-        me.hp = 0;
-        this._pushState(false);
-        this._carbFail("wrongReproParasiteEgg", "wrongReproParasiteEgg", "repro_parasite", 4);
-        return;
-      }
-
-      // A（地下土穴）进入终局必败态；C（无胎盘胎生）2 回合败血症必死
+      // A（亲代抚育）/ B（过早胎生）/ C（地下穴居）全部进入渐进衰竭或终局必败
       rs.carbDoomedEffect = pick;
-      rs.carbDoomedReason = pick === "burrow_eggs" ? "wrongReproBurrow" : "wrongReproVivipary";
-      rs.carbDoomedChoiceKey = pick === "burrow_eggs" ? "repro_burrow" : "repro_vivipary";
-      recordCarbChoice(this, rs.carbDoomedChoiceKey);
-      if (pick === "burrow_eggs") {
-        rs.carbWaterBreedLocked = false; // 允许尝试点击繁殖，但每次都会在旱土中干瘪失败
+      rs.carbDoomedTicks = 0;
+      if (pick === "parental_care") {
+        rs.carbDoomedReason = "wrongReproParental";
+        rs.carbDoomedChoiceKey = "repro_parental";
+        rs.carbWaterBreedLocked = false;
+      } else if (pick === "burrow_eggs") {
+        rs.carbDoomedReason = "wrongReproBurrow";
+        rs.carbDoomedChoiceKey = "repro_burrow";
+        rs.carbWaterBreedLocked = false;
+      } else {
+        rs.carbDoomedReason = "wrongReproVivipary";
+        rs.carbDoomedChoiceKey = "repro_vivipary";
       }
+      recordCarbChoice(this, rs.carbDoomedChoiceKey);
       await this._showCarbScienceModal(carb.copy.wrongChoiceMidModals[pick]);
       if (!this.active) return;
       await this._runCarboniferousRound(roundNum, true);
@@ -817,11 +801,11 @@
                 <p class="text-xs text-[#d6ebe2] mt-1 leading-relaxed whitespace-pre-line">${escapeHtml(b.scienceBody)}</p>
               </div>
               <p class="mt-2.5 text-xs text-amber-200/95 leading-relaxed whitespace-pre-line">${escapeHtml(b.fairnessNote)}</p>
-              <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="mt-3 grid grid-cols-1 gap-2">
                 ${b.options.map(opt => {
                   const visited = chosenBranches.includes(`branch:${opt.key}`);
                   return `
-                    <button type="button" class="sc-milestone-option" data-carb-branch="${escapeHtml(opt.key)}">
+                    <button type="button" class="sc-milestone-option text-left" data-carb-branch="${escapeHtml(opt.key)}">
                       <div class="text-xs sm:text-sm text-amber-200">${escapeHtml(opt.label)}${visited ? "（已体验）" : ""}</div>
                       <div class="text-[11px] text-slate-300 mt-1 leading-snug">${escapeHtml(opt.sub)}</div>
                     </button>
@@ -883,6 +867,7 @@
     // 核心回合循环
     async _runCarboniferousRound(roundNum, resumeAfterChoice = false) {
       if (!this.active || this.level !== carb) return;
+      ensureCarbBgm();
       const rs = this.runState;
       const me = this.game.players[carb.playerPid];
       this.game.roundNum = roundNum;
@@ -897,8 +882,8 @@
           if (!p.alive) continue;
           if (rs.carbPendingRepro[p.pid] === roundNum) {
             delete rs.carbPendingRepro[p.pid];
-            if (p.isSelf && rs.carbDoomedEffect === "burrow_eggs") {
-              this._addLog("🏜️ 地下土穴被极旱抽干，你埋下的胶质卵全部干瘪，繁殖失败！", "danger");
+            if (p.isSelf && (rs.carbDoomedEffect === "burrow_eggs" || rs.carbDoomedEffect === "parental_care")) {
+              this._addLog("🏜️ 极旱荒原迅速抽干了无壳胶质卵的水分，本次旱地繁殖失败！", "danger");
             } else {
               applyHpDelta(p, 2);
               this._addLog(`🐣 ${p.name} 繁殖生效，血量 +2（→ ${fmtHp(p.hp)}）`, "heal");
@@ -915,13 +900,11 @@
           }
         }
 
-        // 检查是否已在回合初达成最终胜利
         if (this._carbCheckFinalVictory()) {
           await this._carbTriggerVictoryAndBranch(false);
           return;
         }
 
-        // 检查本体食草全灭 3 回合生态崩溃倒计时
         if (this.game.carnivoreCollapseRound && roundNum >= this.game.carnivoreCollapseRound) {
           this._addLog("💥 食草动物清空已满 3 回合，食肉动物触发连带淘汰！", "danger");
           me.alive = false;
@@ -931,28 +914,26 @@
           return;
         }
 
-        // 2. 环境与重大地质事件结算
-        const crcActiveRounds = [10, 11, 13, 15, 17, 19, 20, 22, 23, 25, 26, 28];
+        // 2. 环境与地质事件结算（取消蕨类植物地质年代 +1 增益与受惠显示）
+        const crcActiveRounds = [10, 11, 14, 17, 19, 21, 22, 24, 25, 27, 28];
         const isCrcRound = crcActiveRounds.includes(roundNum);
+        this.game.currentEraBuffs = [];
 
         if (roundNum <= 9) {
-          this.game.currentEraBuffs = ["鳞木", "芦木"];
           this.game.currentEvent = "石炭纪高氧煤林";
-          this.game.currentEventDesc = "大气含氧量 35%，煤林植物每回合 +1 血；无林冠遮蔽的两栖类每回合持续失水";
-          // 石炭纪年代增益：煤林蕨类/石松植物每回合 +1 血
-          for (const pid of [6, 7]) {
-            const pl = this.game.players[pid];
-            if (pl && pl.alive) applyHpDelta(pl, 1);
+          this.game.currentEventDesc = "大气含氧量 35%；无林冠遮蔽的两栖类每回合持续失水";
+          if (roundNum === 9 && !rs.carbCrcWarned) {
+            rs.carbCrcWarned = true;
+            this._emitBanner("warn", "气候异象预警", "南半球冰川扩张，煤林树冠大片枯黄", "请提前拉满血量，准备迎接剧变");
+            this._addLog("⚠️ 气候异象预警：干冷季风吹入煤林，鳞木与芦木树冠大片发黄，请提前拉满血线！", "danger");
           }
         } else if (roundNum === 10) {
-          this.game.currentEraBuffs = [];
-          this.game.currentEvent = "石炭纪雨林崩溃事件";
+          this.game.currentEvent = "地质事件：石炭纪雨林崩溃事件";
           this.game.currentEventDesc = "气候骤冷变干，喜湿生物 -1.5 血，不喜干生物 -1 血；煤林植物剧烈枯萎";
           setCarbBodyTone("sc-carb-crc");
           await this._playCarbCrcFx();
           if (!this.active) return;
-          this._emitBanner("event", "石炭纪雨林崩溃事件", "煤林大面积枯黄", "喜湿生物 -1.5 血，鳞木与芦木濒临崩溃");
-          // 鳞木、芦木重创至残血（最多剩 2 血）
+          this._emitBanner("event", "地质事件：石炭纪雨林崩溃事件", "煤林大面积枯黄", "喜湿生物 -1.5 血，鳞木与芦木濒临崩溃");
           for (const pid of [6, 7]) {
             const pl = this.game.players[pid];
             if (pl && pl.alive) {
@@ -961,7 +942,7 @@
             }
           }
         } else if (roundNum === 11) {
-          this.game.currentEvent = "石炭纪雨林崩溃事件";
+          this.game.currentEvent = "地质事件：石炭纪雨林崩溃事件";
           this.game.currentEventDesc = "煤林沼泽彻底崩塌，鳞木与芦木相继崩溃，水塘干涸";
           rs.carbWaterBreedLocked = true;
           const hadObligate = me.obligatePartnerId === 6 || me.obligatePartnerId === 7;
@@ -973,44 +954,48 @@
               this._addLog(`🪵 ${pl.name} 在石炭纪雨林崩溃中彻底倒伏（已崩溃）！`, "danger");
             }
           }
+          // 先刷新界面并停顿 1.6 秒，让玩家清楚看到场上鳞木与芦木崩溃！
+          this._pushState(false);
+          await this._sleep(1600);
+          if (!this.active) return;
+
           if (!me.alive) {
             rs.carbPendingDeathReason = hadObligate ? "obligateCollapse" : "crcBurstDeath";
             rs.carbPendingDeathNote = hadObligate ? "obligateCollapse" : "crcBurstDeath";
-            this._pushState(false);
             this._carbCheckPlayerDead();
             return;
           }
           if (hadFacultative) {
-            this._pushState(false);
             await this._showCarbScienceModal(carb.copy.crcCollapseModal);
             if (!this.active) return;
           }
         } else {
-          this.game.currentEvent = isCrcRound ? "石炭纪雨林崩溃事件" : "干旱荒原季风";
+          this.game.currentEvent = isCrcRound ? "地质事件：石炭纪雨林崩溃事件" : "干旱荒原季风";
           this.game.currentEventDesc = isCrcRound
             ? "干旱冲击：喜湿生物 -1.5 血，不喜干生物 -1 血，喜干生物免疫"
             : "连绵煤林已碎裂为孤立生态岛屿，大气含氧量回落至 21%";
         }
 
-        // R13：普莫诺蝎因含氧量骤降撤离，大型离片椎两栖霸主入场
+        // R13：普莫诺蝎撤离 + 大型离片椎两栖霸主入场（用横幅+日志呈现，不弹打断弹窗）
         if (roundNum === 13 && !rs.carbBossArrived) {
           rs.carbBossArrived = true;
           const slot1 = this.game.players[1];
           if (slot1 && slot1.alive && slot1.species === "普莫诺蝎") {
-            this._addLog("💨 大气含氧量回落至 21%，普莫诺蝎因高氧红利终结被迫撤离！", "info");
+            this._addLog("💨 大气含氧量回落至 21%，普莫诺蝎被迫撤离！", "info");
             slot1.alive = false;
             slot1.exitLabel = "已撤离";
           }
           cloneSpecIntoSlot(this.game.players[1], carb.stageRosters.temnospondylBoss);
+          this._emitBanner("warn", "生态洗牌", "大型离片椎两栖霸主闯入荒原", "高氧巨虫陆续撤离，旧时代两栖霸主占据最后泥塘");
+          this._addLog("🐊 大型离片椎两栖霸主入场！它死守最后残存泥塘，会主动抢食并发起种间竞争。", "danger");
           this._pushState(true);
-          await this._showCarbScienceModal(carb.copy.bossArrivalModal);
-          if (!this.active) return;
+          await this._sleep(900);
         }
 
         // R14：节胸蜈蚣与古网翅目撤离，耐旱昆虫替补入场
         if (roundNum === 14 && !rs.carbAridHerbsEntered) {
           rs.carbAridHerbsEntered = true;
-          this._addLog("💨 高氧巨虫时代落幕：节胸蜈蚣与古网翅目撤离，原始直翅目与原始甲虫进入旱原！", "info");
+          this._addLog("💨 节胸蜈蚣与古网翅目撤离，原始直翅目与原始甲虫进入旱原！", "info");
           cloneSpecIntoSlot(this.game.players[3], carb.stageRosters.aridHerbivore3);
           cloneSpecIntoSlot(this.game.players[5], carb.stageRosters.aridHerbivore5);
           this.game.carnivoreCollapseRound = null;
@@ -1026,16 +1011,15 @@
           this._pushState(true);
         }
 
-        // 结算「石炭纪雨林崩溃事件」对所有非节肢、非喜干角色的伤害（严格遵守本体规则）
+        // 结算「石炭纪雨林崩溃事件」伤害（严格遵守本体规则）
         if (isCrcRound && roundNum !== 11) {
           for (const p of this.game.players) {
             if (!p.alive || isPlant(p)) continue;
-            // 本体规则：节肢动物不受任何地质事件造成伤害
             if (p.taxonomicGroup === "节肢动物") continue;
             if (hasAttr(p, "dry")) continue;
             const dmg = hasAttr(p, "humid") ? -1.5 : -1.0;
             applyHpDelta(p, dmg);
-            this._addLog(`🏜️ 石炭纪雨林崩溃事件：${p.name} ${dmg} 血（→ ${fmtHp(p.hp)}）`, p.isSelf ? "danger" : "warn");
+            this._addLog(`🏜️ 地质事件：石炭纪雨林崩溃事件，${p.name} ${dmg} 血（→ ${fmtHp(p.hp)}）`, p.isSelf ? "danger" : "warn");
             if (p.hp <= 0) {
               if (p.isSelf) {
                 p.alive = false;
@@ -1058,73 +1042,103 @@
           }
         }
 
-        // 渐进恶化（选错题后的真实濒死体验，保证必死于下次选择前或终局前）
+        // 渐进恶化结算（第 2 题选错至少苟延残喘 2 回合，让玩家亲眼看清失水步步灭亡）
         if (rs.carbDoomedEffect) {
-          let doomDmg = -2.5;
+          rs.carbDoomedTicks = (rs.carbDoomedTicks || 0) + 1;
+          let doomDmg = -2.0;
           let doomMsg = "错误演化带来的生理崩溃持续恶化";
           if (rs.carbDoomedEffect === "grinding_teeth") {
-            doomDmg = -1.8;
-            doomMsg = "干燥虫壳细粉死死堵住咽喉，呛咳与窒息令你血量 -1.8";
+            doomDmg = -2.2;
+            doomMsg = "干燥虫壳细粉堵住咽喉，呛咳与窒息令你血量 -2.2";
           } else if (rs.carbDoomedEffect === "thick_esophagus") {
-            doomDmg = -1.8;
-            doomMsg = "干涩食道反复划伤引发剧烈内出血，血量 -1.8";
+            doomDmg = -2.2;
+            doomMsg = "干涩食道反复划伤引发剧烈内出血，血量 -2.2";
           } else if (rs.carbDoomedEffect === "mucus_coat") {
-            doomDmg = -2.5;
-            doomMsg = "泥沙黏壳闷闭体表，热应激与窒息令你血量 -2.5";
+            doomDmg = rs.carbDoomedTicks === 1 ? -1.2 : (rs.carbDoomedTicks === 2 ? -1.8 : -2.6);
+            doomMsg = `泥沙黏壳闷闭体表，持续失水与窒息令你血量 ${doomDmg}`;
           } else if (rs.carbDoomedEffect === "sweat_glands") {
-            doomDmg = -2.5;
-            doomMsg = "旱原排汗加速脱水枯竭，血量 -2.5";
+            doomDmg = rs.carbDoomedTicks === 1 ? -1.2 : (rs.carbDoomedTicks === 2 ? -1.8 : -2.6);
+            doomMsg = `旱原排汗加速脱水枯竭，血量 ${doomDmg}`;
+          } else if (rs.carbDoomedEffect === "camel_water") {
+            doomDmg = rs.carbDoomedTicks === 1 ? -1.0 : (rs.carbDoomedTicks === 2 ? -1.8 : -2.6);
+            doomMsg = `裸露皮肤疯狂蒸腾，体内囤积的水分迅速漏干，血量 ${doomDmg}`;
           } else if (rs.carbDoomedEffect === "single_high_pressure") {
-            doomDmg = -2.5;
-            doomMsg = "超高压血液冲破肺毛细血管，急性肺水肿令你血量 -2.5";
+            doomDmg = -2.2;
+            doomMsg = "超高压血液冲破肺毛细血管，急性肺水肿令你血量 -2.2";
           } else if (rs.carbDoomedEffect === "distributed_hearts") {
-            doomDmg = -2.5;
-            doomMsg = "分散肌泵内耗与混血缺氧持续加剧，血量 -2.5";
-          } else if (rs.carbDoomedEffect === "burrow_eggs") {
+            doomDmg = -2.2;
+            doomMsg = "分散肌泵内耗与混血缺氧持续加剧，血量 -2.2";
+          } else if (rs.carbDoomedEffect === "parental_care" || rs.carbDoomedEffect === "burrow_eggs") {
             doomDmg = -1.5;
-            doomMsg = "未演化羊膜卵且缺乏喜干适应，极旱荒原持续消耗你的生机 -1.5";
+            doomMsg = "未能打破生殖与干旱枷锁，极旱荒原持续消耗你的生机 -1.5";
           } else if (rs.carbDoomedEffect === "premature_viviparity") {
-            doomDmg = -2.5;
-            doomMsg = "滞留体内的胶质卵缺氧腐败，败血症令你血量 -2.5";
+            doomDmg = -2.2;
+            doomMsg = "滞留体内的胶质卵缺氧腐败，败血症令你血量 -2.2";
           }
-          applyHpDelta(me, doomDmg);
-          this._addLog(`☠️ ${doomMsg}（→ ${fmtHp(me.hp)}）`, "danger");
-          if (me.hp <= 0) {
-            me.alive = false;
-            me.deathRound = roundNum;
-            rs.carbPendingDeathReason = rs.carbDoomedReason;
-            rs.carbPendingDeathNote = rs.carbDoomedReason;
-            rs.carbPendingDeathChoice = rs.carbDoomedChoiceKey;
-            this._pushState(false);
-            this._carbCheckPlayerDead();
-            return;
+          // 保证第 2 题选错在第 1 回合苟延残喘时不暴毙，至少活满 2 回合看清失水过程
+          if (["mucus_coat", "sweat_glands", "camel_water"].includes(rs.carbDoomedEffect) && rs.carbDoomedTicks === 1 && me.hp + doomDmg <= 0) {
+            me.hp = 1.0;
+            this._addLog(`☠️ ${doomMsg}（你强撑着剩下一口气 → 1.0 血）`, "danger");
+          } else {
+            applyHpDelta(me, doomDmg);
+            this._addLog(`☠️ ${doomMsg}（→ ${fmtHp(me.hp)}）`, "danger");
+            if (me.hp <= 0) {
+              me.alive = false;
+              me.deathRound = roundNum;
+              rs.carbPendingDeathReason = rs.carbDoomedReason;
+              rs.carbPendingDeathNote = rs.carbDoomedReason;
+              rs.carbPendingDeathChoice = rs.carbDoomedChoiceKey;
+              this._pushState(false);
+              this._carbCheckPlayerDead();
+              return;
+            }
           }
         }
 
-        // 触发 4 次核心选择题
-        if (roundNum === 6 && !rs.carbChoice1Asked) {
-          rs.carbChoice1Asked = true;
-          await this._carbRunChoice1(roundNum);
-          return;
-        }
+        // 触发第 2、3、4 次选择题（间隔拉大：R12 / R16 / R20，给玩家充足连续操作空间）
         if (roundNum === 12 && !rs.carbChoice2Asked) {
           rs.carbChoice2Asked = true;
+          // 停顿 1.4 秒，让玩家看清当前局势后再弹出第 2 次选择题
+          this._pushState(false);
+          await this._sleep(1400);
+          if (!this.active) return;
           await this._carbRunChoice2(roundNum);
           return;
         }
-        if (roundNum === 14 && !rs.carbChoice3Asked) {
+        if (roundNum === 16 && !rs.carbChoice3Asked) {
           rs.carbChoice3Asked = true;
           await this._carbRunChoice3(roundNum);
           return;
         }
-        if (roundNum === 16 && !rs.carbChoice4Asked) {
+        if (roundNum === 20 && !rs.carbChoice4Asked) {
           rs.carbChoice4Asked = true;
           await this._carbRunChoice4(roundNum);
           return;
         }
+
+        // R21 保证触发羊膜卵孵化：大型离片椎两栖霸主见泥塘彻底干涸，发动背水一战的猛扑将玩家压入濒死线（≤ 2），确保玩家必定体验【孵化】逆转！
+        if (roundNum === 21 && rs.carbHasAmniote && !rs.carbHatchUsed && !rs.carbBossDesperateTriggered) {
+          const boss = this.game.players[1];
+          if (boss && boss.alive && me.alive) {
+            rs.carbBossDesperateTriggered = true;
+            if (me.hp > 2) {
+              const drop = Math.round((me.hp - 1.5) * 10) / 10;
+              applyHpDelta(me, -drop);
+              applyHpDelta(boss, -2.0);
+              this._shakeBoard();
+              this._emitPredation(boss.pid, me.pid, `困兽猛扑 -${fmtHp(drop)}`, "attack");
+              this._addLog(`🐊 泥塘彻底干涸，大型离片椎两栖霸主发动困兽猛扑重创你（你 → ${fmtHp(me.hp)} 血），自身亦力竭 -2 血（→ ${fmtHp(boss.hp)}）！`, "danger");
+              if (boss.hp <= 0) this._carbRemoveTarget(boss, "已淘汰");
+              this._pushState(false);
+              await this._sleep(700);
+              await this._carbMaybeOfferHatch();
+              if (!this.active) return;
+            }
+          }
+        }
       }
 
-      // 3. 第 1 顺位：寄生虫行动（无中间宿主，仅单一终宿主，每 3 回合转换一次）
+      // 3. 第 1 顺位：寄生虫行动（无中间宿主，仅单一终宿主，每 3 回合转换）
       const para = this.game.players[0];
       if (para && para.alive) {
         this.game.activePid = 0;
@@ -1133,7 +1147,7 @@
           if (candidates.length) {
             candidates.sort((a, b) => b.hp - a.hp);
             para.finalHostId = candidates[0].pid;
-            this._addLog(`🕷️ ${para.name} 转换了终宿主，锁定了 ${candidates[0].name}（无中间宿主）。`, "warn");
+            this._addLog(`🕷️ ${para.name} 转换了终宿主，锁定了 ${candidates[0].name}。`, "warn");
           }
         }
         const host = this.game.players[para.finalHostId];
@@ -1161,15 +1175,16 @@
         if (this._carbCheckPlayerDead()) return;
         await this._carbMaybeOfferHatch();
         if (!this.active) return;
-        await this._sleep(AI_PARASITE_RESULT_MS ? Math.min(AI_PARASITE_RESULT_MS, 500) : 450);
+        await this._sleep(AI_PARASITE_RESULT_MS ? Math.min(AI_PARASITE_RESULT_MS, 450) : 400);
       }
 
-      // 4. 第 2 顺位（前）：敌方食肉动物行动（pid 1：普莫诺蝎 / 大型离片椎两栖霸主）
+      // 4. 第 2 顺位（前）：敌方食肉动物行动（完全使用标准 1-6 公平骰子，无任何特殊骰子）
       const rival = this.game.players[1];
       if (rival && rival.alive) {
         this.game.activePid = 1;
         const isBoss = rival.species === "大型离片椎两栖霸主";
-        const canBossBreed = isBoss && roundNum <= 19 && (roundNum - (rs.carbBossLastReproRound || -99)) >= 4 && rival.hp <= 3.0;
+        // R20 前霸主尚有残存泥塘可每 4 回合繁殖；R21 起泥塘彻底干涸，霸主无法再繁殖
+        const canBossBreed = isBoss && roundNum <= 20 && (roundNum - (rs.carbBossLastReproRound || -99)) >= 4 && rival.hp <= 3.0;
 
         if (canBossBreed) {
           rs.carbBossLastReproRound = roundNum;
@@ -1177,7 +1192,6 @@
           this._addLog(`🐊 ${rival.name} 退回残存泥塘执行繁殖，下回合初将回复 +2 血！`, "warn");
           this._emitAction(rival.pid, rival.pid, "heal", "cross", "繁殖 (下回合+2)", "reproduce");
         } else {
-          // 捕食食草动物
           const herbs = this.game.players.filter(p => p.alive && isHerbivore(p));
           if (herbs.length) {
             const prey = herbs[roundNum % herbs.length];
@@ -1188,8 +1202,8 @@
             this._addLog(`${rival.emoji} ${rival.name} 捕食了 ${prey.name}（${prey.name} -1 → ${fmtHp(prey.hp)}，${rival.name} +1 → ${fmtHp(rival.hp)}）`, "info");
             if (prey.hp <= 0) this._carbRemoveTarget(prey, "已淘汰");
           }
-          // 大型离片椎两栖霸主在血量 ≥ 3 时，隔回合主动向玩家发起标准种间竞争
-          if (isBoss && rival.alive && me.alive && rival.hp >= 3.0 && roundNum % 3 === 1) {
+          // 霸主在血量 ≥ 3.5 且第 3 幕前偶尔发起标准 1-6 骰子种间竞争（不压死玩家）
+          if (isBoss && rival.alive && me.alive && rival.hp >= 3.5 && roundNum % 3 === 0) {
             const rOp = 1 + Math.floor(Math.random() * 6);
             const rMe = 1 + Math.floor(Math.random() * 6);
             this._emitCompetition(rival.pid, me.pid, `种间竞争 ${rOp}:${rMe}`, rOp, rMe);
@@ -1222,7 +1236,7 @@
           await this._carbTriggerVictoryAndBranch(false);
           return;
         }
-        await this._sleep(AI_CARNIVORE_MS ? Math.min(AI_CARNIVORE_MS, 550) : 500);
+        await this._sleep(AI_CARNIVORE_MS ? Math.min(AI_CARNIVORE_MS, 500) : 450);
       }
 
       // 5. 第 2 顺位（后）：玩家行动回合
@@ -1248,7 +1262,7 @@
               color: rs.carbWaterBreedLocked ? "dark" : "emerald",
               disabled: rs.carbWaterBreedLocked,
               tip: rs.carbWaterBreedLocked
-                ? "水塘已彻底干涸，两栖类的无壳胶质卵无法在干旱陆地存活，当前无法繁殖。"
+                ? "水塘已彻底干涸，无壳胶质卵无法在干旱陆地存活，当前无法繁殖。"
                 : "放弃本回合主动操作，下回合开始时血量 +2（每 2 回合可执行一次）。"
             },
             {
@@ -1269,7 +1283,7 @@
           this._addLog("🐣 你选择了繁殖（冷却 2 回合），下回合开始时血量 +2。", "heal");
           this._emitAction(me.pid, me.pid, "heal", "cross", "繁殖 (下回合+2)", "reproduce");
           this._pushState(false);
-          await this._sleep(450);
+          await this._sleep(400);
         }
       }
 
@@ -1319,7 +1333,7 @@
             {
               type: "compete",
               label: "种间竞争",
-              tip: "向另一位食肉动物发起掷骰对决（平局各 -1；胜者 -0.5，败者 -1.5）。",
+              tip: "向另一位食肉动物发起标准 6 面骰对决（平局各 -1；胜者 -0.5，败者 -1.5）。",
               color: "danger",
               needsTarget: true,
               validTargets: (!usedComp && aliveRival) ? [aliveRival.pid] : [],
@@ -1392,7 +1406,6 @@
             usedSymbiosis = true;
             actionsLeft -= 1;
 
-            // 动物拒绝：底部跳一行小字（同寒武纪风格）
             if (!isPlant(target)) {
               let msg = carb.copy.animalRejectToast.herbivore;
               if (target.species === "普莫诺蝎") msg = carb.copy.animalRejectToast.pulmonoscorpius;
@@ -1403,16 +1416,14 @@
               continue;
             }
 
-            // 植物拒绝或同意：弹出全屏图文页
             if (target.pid === 8) {
-              await showCarbPlantFullscreenModal(this, carb.plantSymbiosisModals.seedfernReject, carbArt.seedfernReject);
+              await showCarbPlantFullscreenModal(this, carb.plantSymbiosisModals.seedfernReject);
               if (!this.active) return;
               this._addLog("🌴 早期种子蕨拒绝了你的结盟邀请。", "warn");
               this._pushState(false);
               continue;
             }
 
-            // 鳞木或芦木同意结盟！
             const isObligate = actType === "obligate_symbiosis";
             if (isObligate) {
               me.obligatePartnerId = target.pid;
@@ -1427,11 +1438,10 @@
             rs.carbDesiccationStreak = 0;
 
             const modalCfg = target.pid === 6 ? carb.plantSymbiosisModals.lepidodendronAccept : carb.plantSymbiosisModals.calamitesAccept;
-            const modalImg = target.pid === 6 ? carbArt.lepidodendronAlly : carbArt.calamitesAlly;
-            await showCarbPlantFullscreenModal(this, modalCfg, modalImg);
+            await showCarbPlantFullscreenModal(this, modalCfg);
             if (!this.active) return;
 
-            this._addLog(`🤝 你与 ${target.name} 建立了${isObligate ? "专性" : "兼性"}互利共生！陆地干燥扣血降为 -0.5（与共生回血抵消），${target.name} 放弃光合作用。`, "heal");
+            this._addLog(`🤝 你与 ${target.name} 建立了${isObligate ? "专性" : "兼性"}互利共生！陆地干燥伤害显著降低，${target.name} 放弃光合作用。`, "heal");
             this._pushState(false);
             continue;
           }
@@ -1455,7 +1465,6 @@
             usedPred = true;
             actionsLeft -= 1;
 
-            // 若选错消化题（磨盘齿板/加粗食道），捕食无法正常回血并伴随反噬
             if (rs.carbDoomedEffect === "grinding_teeth" || rs.carbDoomedEffect === "thick_esophagus") {
               applyHpDelta(me, -0.5);
               this._addLog(`😖 捕食 ${target.name} 失败！干涩卡喉与内壁划伤令你反扣 -0.5 血（→ ${fmtHp(me.hp)}）。`, "danger");
@@ -1484,7 +1493,29 @@
               this._addLog(`🥷 潜行伏击命中 ${target.name}！造成 3 点伤害（→ ${fmtHp(target.hp)}），你回复 +2 血（→ ${fmtHp(me.hp)}）！`, "heal");
               if (target.hp <= 0) this._carbRemoveTarget(target, "已淘汰");
             } else {
-              // 严格按本体规则结算：高氧重甲节胸蜈蚣偶发防御（标准防御概率：25%不扣血失败/50%扣1/25%扣2，启用两栖天赋对无脊椎 +1）
+              // 前 6 回合（获得【唾液腺与肌肉舌】前）：有概率触发“捕食成功但不加血”，且保证 R1-R6 至少触发 1 次
+              const forceDrySwallow = roundNum >= 4 && roundNum <= 6 && !rs.carbHasSaliva && !rs.carbDrySwallowSeen;
+              const triggerDrySwallow = !rs.carbHasSaliva && roundNum <= 6 && (forceDrySwallow || (roundNum >= 2 && Math.random() < 0.35));
+
+              if (triggerDrySwallow) {
+                applyHpDelta(target, -1);
+                this._markFed(me);
+                target.scaredRound = roundNum;
+                this._emitPredation(me.pid, target.pid, "卡喉未回血", "attack");
+                this._addLog(`😮‍💨 你咬中了 ${target.name}（-1 → ${fmtHp(target.hp)}），但干燥虫壳卡在咽喉，本次捕食未能回血！`, "warn");
+                if (target.hp <= 0) this._carbRemoveTarget(target, "已淘汰");
+                this._pushState(false);
+
+                if (!rs.carbDrySwallowSeen) {
+                  rs.carbDrySwallowSeen = true;
+                  await this._showCarbScienceModal(carb.copy.firstDrySwallowModal);
+                  if (!this.active) return;
+                } else {
+                  this._emitBanner("warn", "捕食受挫", "干燥虫壳卡喉", "捕食成功但未能回血");
+                }
+                continue;
+              }
+
               const useAmphTalent = Boolean(rs.carbAmphibianTalentActive && isInvertebratePrey(target));
               const preyDefends = target.species === "节胸蜈蚣" && Math.random() < 0.5;
               if (preyDefends) {
@@ -1514,7 +1545,7 @@
                 applyHpDelta(me, 1);
                 this._markFed(me);
                 target.scaredRound = roundNum;
-                  this._emitPredation(me.pid, target.pid, `捕食 -${totalDmg}`, "attack");
+                this._emitPredation(me.pid, target.pid, `捕食 -${totalDmg}`, "attack");
                 this._addLog(`🎯 你捕食了 ${target.name}（${target.name} -${totalDmg} → ${fmtHp(target.hp)}，你 +1 → ${fmtHp(me.hp)}）。`, "heal");
                 if (target.hp <= 0) this._carbRemoveTarget(target, "已淘汰");
               }
@@ -1563,11 +1594,12 @@
         }
       }
 
-      // 6. 第 3 顺位：食草动物行动（第一幕会啃食植物盟友，迫使玩家主动护林！）
+      // 6. 第 3 顺位：食草动物行动（取消植物年代 +1 后，未被驱赶的食草节肢动物轮流啃食盟友植物，不护林必在 R7-R8 啃死盟友）
+      const alliedPlant = rs.carbSymbiosisPartnerId != null ? this.game.players[rs.carbSymbiosisPartnerId] : null;
+      let alliedGrazedThisRound = 0;
       for (const pid of [3, 4, 5]) {
         const h = this.game.players[pid];
         if (!h || !h.alive) continue;
-        // 残血食草每 2 回合优先繁殖回血，防止生态网过早崩塌
         if (h.hp <= 2.0 && (roundNum - (rs.carbHerbLastRepro[pid] || -99)) >= 2) {
           rs.carbHerbLastRepro[pid] = roundNum;
           rs.carbPendingRepro[pid] = roundNum + 1;
@@ -1577,15 +1609,21 @@
         const alivePlants = this.game.players.filter(p => p.alive && isPlant(p));
         if (!alivePlants.length) continue;
 
-        // 若玩家在第一幕已与鳞木/芦木结盟，未被玩家驱赶的食草节肢动物优先啃食该盟友植物（迫使玩家护林）
         let plantTarget = alivePlants[roundNum % alivePlants.length];
-        const alliedPlant = rs.carbSymbiosisPartnerId != null ? this.game.players[rs.carbSymbiosisPartnerId] : null;
         if (roundNum <= 9 && alliedPlant && alliedPlant.alive) {
+          const others = alivePlants.filter(p => p.pid !== alliedPlant.pid);
           if (h.scaredRound === roundNum) {
-            const others = alivePlants.filter(p => p.pid !== alliedPlant.pid);
+            // 玩家本回合刚捕食驱赶了它，它被迫转向其他植物
             plantTarget = others.length ? others[roundNum % others.length] : alliedPlant;
           } else {
-            plantTarget = alliedPlant;
+            // 若玩家本回合完全没驱赶任何食草动物，所有存活食草都会围啃盟友；若玩家积极驱赶过，其余食草仅部分啃食盟友
+            const playerProtected = this.game.players.some(x => isHerbivore(x) && x.scaredRound === roundNum);
+            if (!playerProtected || alliedGrazedThisRound === 0) {
+              plantTarget = alliedPlant;
+              alliedGrazedThisRound += 1;
+            } else {
+              plantTarget = others.length ? others[(roundNum + pid) % others.length] : alliedPlant;
+            }
           }
         }
         applyHpDelta(plantTarget, -1);
@@ -1605,7 +1643,7 @@
         }
       }
 
-      // 7. 第 4 顺位：植物行动（未加入互利共生的植物执行本体被动光合作用 +1 血；加入共生的植物放弃光合作用！）
+      // 7. 第 4 顺位：植物行动（未加入共生的植物执行光合作用 +1 血；加入共生的植物放弃光合作用）
       for (const pid of [6, 7, 8]) {
         const pl = this.game.players[pid];
         if (!pl || !pl.alive) continue;
@@ -1615,7 +1653,7 @@
         }
       }
 
-      // 8. 回合末结算：互利共生回血（+0.5）与陆地干燥失水 + 饥饿判定
+      // 8. 回合末结算：互利共生（+0.5）与陆地干燥失水 + 饥饿判定
       const partnerId = me.facultativePartnerId !== null ? me.facultativePartnerId : me.obligatePartnerId;
       const partner = partnerId !== null ? this.game.players[partnerId] : null;
       const hasAlivePlantAlly = Boolean(partner && partner.alive && isPlant(partner));
@@ -1626,10 +1664,10 @@
         this._addLog(`🤝 互利共生生效：你与 ${partner.name} 各 +0.5 血（${partner.name} → ${fmtHp(partner.hp)}）`, "heal");
       }
 
-      // 陆地干燥失水结算（获得【角质鳞片】前持续生效）
-      if (!rs.carbHasKeratin && me.alive && roundNum !== 11) {
+      // 陆地干燥失水结算（获得【角质鳞片】前生效；第 2 题选错后由渐进恶化接管失水，不重复叠加秒杀）
+      const inSkinDoom = ["mucus_coat", "sweat_glands", "camel_water"].includes(rs.carbDoomedEffect);
+      if (!rs.carbHasKeratin && !inSkinDoom && me.alive && roundNum !== 11) {
         if (hasAlivePlantAlly) {
-          // 结盟后干燥扣血降为 -0.5，正好与互利共生 +0.5 抵消
           applyHpDelta(me, -0.5);
           this._addLog(`☀️ 林冠遮荫下仍有轻微干燥失水 -0.5 血（与互利共生 +0.5 抵消，当前 ${fmtHp(me.hp)} 血）`, "info");
         } else {
@@ -1682,14 +1720,15 @@
         return;
       }
 
-      // R9 末预警：煤林树冠枯黄
-      if (roundNum === 9 && !rs.carbCrcWarned) {
-        rs.carbCrcWarned = true;
-        await this._showCarbScienceModal(carb.copy.crcWarningModal);
+      // 第 6 回合结束后触发第 1 次抉择（消化系统改造）
+      if (roundNum === 6 && !rs.carbChoice1Asked) {
+        rs.carbChoice1Asked = true;
+        await this._sleep(500);
         if (!this.active) return;
+        await this._carbRunChoice1(roundNum);
+        return;
       }
 
-      // 回合推进或超时结算
       if (roundNum >= carb.maxRounds) {
         me.alive = false;
         this._pushState(false);
@@ -1697,19 +1736,19 @@
         return;
       }
 
-      await this._sleep(350);
+      await this._sleep(320);
       if (!this.active) return;
       await this._runCarboniferousRound(roundNum + 1, false);
     }
   });
 
-  // 向核心引擎注册石炭纪章节插件（零侵入，不改任何核心文件）
+  // 向核心引擎注册石炭纪章节插件
   Shared.registerChapter({
     id: CHAPTER_ID,
     dlcId: null,
     storeUrl: "",
     branch: null,
-    bgmTrack: "silurian",
+    bgmTrack: "carboniferous",
     bodyClasses: ["sc-campaign-ordovician"],
     transientBodyClasses: ["sc-carb-coal", "sc-carb-crc", "sc-carb-arid", "sc-carb-amniote"],
     parasiteHighHpLock: false,
@@ -1736,7 +1775,7 @@
       diapsid_fenestra: SKULL_ICON
     },
     initialGameConfig: {
-      currentEraBuffs: ["鳞木", "芦木"],
+      currentEraBuffs: [],
       currentEvent: "石炭纪高氧煤林",
       currentEventDesc: carb.goalShort
     },
@@ -1745,6 +1784,7 @@
       carbMaxChoiceLevel: 0,
       carbR1HintLogged: false,
       carbDesiccationStreak: 0,
+      carbDrySwallowSeen: false,
       carbSymbiosisPartnerId: null,
       carbSymbiosisType: null,
       carbAmphibianTalentActive: false,
@@ -1755,6 +1795,7 @@
       carbWaterBreedLocked: false,
       carbLandBreedCount: 0,
       carbHatchUsed: false,
+      carbBossDesperateTriggered: false,
       carbChoice1Asked: false,
       carbChoice2Asked: false,
       carbChoice3Asked: false,
@@ -1764,6 +1805,7 @@
       carbAridHerbsEntered: false,
       carbAridPlantsEntered: false,
       carbDoomedEffect: null,
+      carbDoomedTicks: 0,
       carbDoomedReason: null,
       carbDoomedChoiceKey: null,
       carbPendingDeathReason: null,
@@ -1779,10 +1821,12 @@
     }),
 
     start: (engine, skipIntro = false) => {
-      warmArt(Object.values(carbArt));
+      warmCarbAssets();
+      ensureCarbBgm();
       const ch = getChapterLedger(engine.ledger, CHAPTER_ID);
       if (!skipIntro && ch.flags && ch.flags.branchSaveUnlocked && typeof document !== "undefined" && document.getElementById) {
         engine._prepareChapterStart(CHAPTER_ID, { recordGenericAttempt: false });
+        ensureCarbBgm();
         const curLabel = ch.branch === "synapsid" ? "合弓纲" : (ch.branch === "sauropsid" ? "蜥形纲" : "尚未选定");
         engine._showCinemaHtml(`
           <div class="sc-cinema-stage">
@@ -1791,10 +1835,10 @@
               <div class="text-[11px] tracking-[0.14em] uppercase text-amber-300">石炭纪 永久分叉存档点</div>
               <h2 class="text-lg sm:text-xl text-[#fff5dd] font-serif-title mt-1">已检测到基部类群分叉存档点</h2>
               <p class="mt-2 text-xs sm:text-sm text-[#e6f0ed] leading-relaxed">你已通关石炭纪（当前激活路线：${escapeHtml(curLabel)}）。你可以直接跳回基部羊膜类分叉点切换合弓纲或蜥形纲路线，两条线的记录与成就都会分别保存；也可以从第 1 回合重新挑战石炭纪。</p>
-              <div class="mt-4 flex items-center justify-end gap-2 flex-wrap">
-                <button type="button" id="sc-carb-entry-replay" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-100 text-xs transition">从第 1 回合重新游玩</button>
-                <button type="button" id="sc-carb-entry-branch" class="sc-lobby-btn-primary px-5 py-2 rounded-xl text-sm">直达基部类群分叉点</button>
-              </div>
+            </div>
+            <div class="sc-cinema-footer flex items-center justify-end gap-2 flex-wrap">
+              <button type="button" id="sc-carb-entry-replay" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-100 text-xs transition">从第 1 回合重新游玩</button>
+              <button type="button" id="sc-carb-entry-branch" class="sc-lobby-btn-primary px-5 py-2 rounded-xl text-sm">直达基部类群分叉点</button>
             </div>
           </div>
         `);
@@ -1804,6 +1848,7 @@
             safeSound("click");
             engine._hideCinema();
             engine._prepareChapterStart(CHAPTER_ID, { recordGenericAttempt: true });
+            ensureCarbBgm();
             engine._playIntroSlide(0);
           };
         }
@@ -1818,6 +1863,7 @@
       }
 
       engine._prepareChapterStart(CHAPTER_ID, { recordGenericAttempt: true });
+      ensureCarbBgm();
       if (skipIntro) {
         engine._beginMatch();
       } else {
@@ -1826,6 +1872,8 @@
     },
 
     onBeginMatch: (engine) => {
+      warmCarbAssets();
+      ensureCarbBgm();
       setCarbBodyTone("sc-carb-coal");
       engine._addLog(`=== ${carb.era} ${carb.chapterSubtitle} ===`, "round");
       engine._emitBanner("era", carb.chapterName, carb.chapterSubtitle, carb.goalShort);
@@ -1878,7 +1926,6 @@
       };
     },
 
-    // 单机模式永不显示“已灭绝”，统一按实际原因显示 已撤离 / 已淘汰 / 已崩溃 / 不在此区域
     decorateCard: (engine, p, card) => {
       if (!p.alive && !p.isSelf && card._parts) {
         const label = p.exitLabel || "已淘汰";
@@ -1948,22 +1995,22 @@
       if (typeof engine._hideTraitHoverTip === "function") engine._hideTraitHoverTip();
     },
 
-    // 演化日志：严禁任何剧透标题，未解锁前不能让玩家猜出正确选项
+    // 演化日志：严禁剧透标题，第二题 D 彩蛋标题定稿为“骆驼式的生存智慧”
     readArchive: (ledger) => {
       const ch = getChapterLedger(ledger, CHAPTER_ID);
       const wrongChoiceDefs = [
         { id: "digest_grind", key: "1A", label: "第 1 抉择 方案 A", deathTitle: carb.copy.deathReasons.wrongDigestGrind.title },
         { id: "digest_esophagus", key: "1C", label: "第 1 抉择 方案 C", deathTitle: carb.copy.deathReasons.wrongDigestEsophagus.title },
         { id: "digest_soak", key: "1D", label: "第 1 抉择 方案 D", deathTitle: carb.copy.deathReasons.wrongDigestSoakEgg.title },
-        { id: "integ_mucus", key: "2A", label: "第 2 抉择 方案 A", deathTitle: carb.copy.deathReasons.wrongIntegMucus.title },
-        { id: "integ_sweat", key: "2B", label: "第 2 抉择 方案 B", deathTitle: carb.copy.deathReasons.wrongIntegSweat.title },
-        { id: "integ_pond", key: "2D", label: "第 2 抉择 方案 D", deathTitle: carb.copy.deathReasons.wrongIntegPondEgg.title },
+        { id: "integ_mucus", key: "2B", label: "第 2 抉择 方案 B", deathTitle: carb.copy.deathReasons.wrongIntegMucus.title },
+        { id: "integ_sweat", key: "2C", label: "第 2 抉择 方案 C", deathTitle: carb.copy.deathReasons.wrongIntegSweat.title },
+        { id: "integ_camel", key: "2D", label: "第 2 抉择 方案 D", deathTitle: carb.copy.deathReasons.wrongIntegCamelEgg.title },
         { id: "circ_high_press", key: "3B", label: "第 3 抉择 方案 B", deathTitle: carb.copy.deathReasons.wrongCircHighPress.title },
         { id: "circ_distributed", key: "3C", label: "第 3 抉择 方案 C", deathTitle: carb.copy.deathReasons.wrongCircDistributed.title },
         { id: "circ_pause", key: "3D", label: "第 3 抉择 方案 D", deathTitle: carb.copy.deathReasons.wrongCircPauseEgg.title },
-        { id: "repro_burrow", key: "4A", label: "第 4 抉择 方案 A", deathTitle: carb.copy.deathReasons.wrongReproBurrow.title },
-        { id: "repro_vivipary", key: "4C", label: "第 4 抉择 方案 C", deathTitle: carb.copy.deathReasons.wrongReproVivipary.title },
-        { id: "repro_parasite", key: "4D", label: "第 4 抉择 方案 D", deathTitle: carb.copy.deathReasons.wrongReproParasiteEgg.title }
+        { id: "repro_parental", key: "4A", label: "第 4 抉择 方案 A", deathTitle: carb.copy.deathReasons.wrongReproParental.title },
+        { id: "repro_vivipary", key: "4B", label: "第 4 抉择 方案 B", deathTitle: carb.copy.deathReasons.wrongReproVivipary.title },
+        { id: "repro_burrow", key: "4C", label: "第 4 抉择 方案 C", deathTitle: carb.copy.deathReasons.wrongReproBurrow.title }
       ];
       const allChoices = wrongChoiceDefs.map(item => ({
         ...item,
@@ -1988,9 +2035,8 @@
           { title: "煤层葬礼", unlocked: ch.notes.includes("obligateCollapse"), text: "与湿生植物深度绑定，在雨林崩溃中一同退场。" },
           { title: "失守林冠", unlocked: ch.notes.includes("allyEatenEarly"), text: "未能及时清除林下虫害，导致庇护所提前崩溃。" },
           { title: "石炭纪浣熊", unlocked: ch.notes.includes("wrongDigestSoakEgg"), text: "试图把陆地昆虫叼回水塘泡软再吃，结果半路被截胡。" },
-          { title: "现代两栖纲旁支", unlocked: ch.notes.includes("wrongIntegPondEgg"), text: "退守残存泥水塘，成功演化为后世滑体两栖类祖先。" },
-          { title: "省电关机", unlocked: ch.notes.includes("wrongCircPauseEgg"), text: "试图在平时停跳心脏省电，却低估了大脑对缺氧的敏感度。" },
-          { title: "自助餐厅", unlocked: ch.notes.includes("wrongReproParasiteEgg"), text: "把卵偷渡进大型掠食者的水塘，反遭一锅端。" }
+          { title: "骆驼式的生存智慧", unlocked: ch.notes.includes("wrongIntegCamelEgg"), text: "在体表漏水未堵住前提前囤水，结果在荒原一步步干涸。" },
+          { title: "省电关机", unlocked: ch.notes.includes("wrongCircPauseEgg"), text: "试图在平时停跳心脏省电，却低估了大脑对缺氧的敏感度。" }
         ],
         traitHint: "通关石炭纪可解锁永久分叉存档点，分别体验合弓纲与蜥形纲两条平行演化线。",
         traits: ch.cleared ? clearTraits : []

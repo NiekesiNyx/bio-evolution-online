@@ -132,9 +132,9 @@ const strategies = [
     protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
   },
   {
-    name: "【选错2-D】彩蛋：退回泥水塘",
+    name: "【选错2-D】彩蛋：把大量的水提前囤积在体内（须苟延残喘>=2回合后死）",
     allyType: "facultative_symbiosis", allyPid: 6,
-    c1: "saliva_tongue", c2: "retreat_pond", c3: "double_circulation", c4: "amniotic_egg",
+    c1: "saliva_tongue", c2: "camel_water", c3: "double_circulation", c4: "amniotic_egg",
     protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
   },
   {
@@ -168,9 +168,9 @@ const strategies = [
     protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
   },
   {
-    name: "【选错4-D】彩蛋：水塘育幼寄生",
+    name: "【选错4-A】加强亲代抚育（须渐进失败）",
     allyType: "facultative_symbiosis", allyPid: 6,
-    c1: "saliva_tongue", c2: "keratin_scales", c3: "double_circulation", c4: "brood_parasite_boss",
+    c1: "saliva_tongue", c2: "keratin_scales", c3: "double_circulation", c4: "parental_care",
     protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
   }
 ];
@@ -233,7 +233,10 @@ function playOne(st) {
       if (!ended) {
         ended = true;
         run.active = false;
-        resolve({ outcome: "fail", reason, round: run.game?.roundNum || 0, reached });
+        if (!reason || typeof reason !== "object" || !reason.title || !reason.body) {
+          throw new Error("EMPTY FAILURE SCREEN TEXT: " + JSON.stringify(reason));
+        }
+        resolve({ outcome: "fail", reason: reason.title, round: run.game?.roundNum || 0, reached, hatched: Boolean(run.runState.carbHatchUsed), drySeen: Boolean(run.runState.carbDrySwallowSeen) });
       }
     };
 
@@ -241,7 +244,7 @@ function playOne(st) {
       if (!ended) {
         ended = true;
         run.active = false;
-        resolve({ outcome: "win", reason: "victory", round: run.game?.roundNum || 0, reached });
+        resolve({ outcome: "win", reason: "victory", round: run.game?.roundNum || 0, reached, hatched: Boolean(run.runState.carbHatchUsed), drySeen: Boolean(run.runState.carbDrySwallowSeen) });
       }
       return Promise.resolve();
     };
@@ -260,10 +263,10 @@ function playOne(st) {
         if (reproOpt && !reproOpt.disabled) {
           // 策略决定何时繁殖
           if (!st.allyType && me.hp <= 4.0) return Promise.resolve("reproduce");
-          if (rs.carbHasAmniote && (rs.carbLandBreedCount || 0) < 2 && me.hp <= 4.5 && r >= 17) {
+          if (rs.carbHasAmniote && (rs.carbLandBreedCount || 0) < 2 && me.hp <= 5.0 && r >= 21) {
             return Promise.resolve("reproduce");
           }
-          if (rs.carbHasAmniote && (rs.carbLandBreedCount || 0) < 2 && r >= 20) {
+          if (rs.carbHasAmniote && (rs.carbLandBreedCount || 0) < 2 && r >= 23) {
             return Promise.resolve("reproduce");
           }
           if (st.reproBeforeCrc && (r === 8 || r === 9) && me.hp < 5.5) {
@@ -323,7 +326,7 @@ function playOne(st) {
         const compOpt = byType("compete");
         const boss = run.game.players[1];
         if (st.competeBoss && compOpt && boss && boss.alive && boss.species === "大型离片椎两栖霸主") {
-          if (r >= 17 && (me.hp >= 3.5 || (!rs.carbHatchUsed && me.hp >= 2.0))) {
+          if (r >= 21 && (me.hp >= 3.0 || (!rs.carbHatchUsed && me.hp >= 2.0))) {
             return Promise.resolve({ actionType: "compete", targetId: 1 });
           }
         }
@@ -348,7 +351,7 @@ function playOne(st) {
   for (const st of strategies) {
     let wins = 0;
     let c1 = 0, c2 = 0, c3 = 0, c4 = 0;
-    let roundSum = 0;
+    let roundSum = 0, hatchCount = 0, dryCount = 0;
     const reasons = {};
     for (let i = 0; i < trials; i++) {
       const res = await playOne(st);
@@ -358,12 +361,14 @@ function playOne(st) {
       if (res.reached.c3) c3++;
       if (res.reached.c4) c4++;
       roundSum += res.round;
+      if (res.hatched) hatchCount++;
+      if (res.drySeen) dryCount++;
       reasons[res.reason] = (reasons[res.reason] || 0) + 1;
     }
     const pct = (n) => ((n / trials) * 100).toFixed(1) + "%";
     const avgR = (roundSum / trials).toFixed(1);
     console.log(`${st.name}`);
-    console.log(`  胜率: ${pct(wins)} | 平均回合: ${avgR} | 到达率: 选1=${pct(c1)} -> 选2=${pct(c2)} -> 选3=${pct(c3)} -> 选4=${pct(c4)}`);
+    console.log(`  胜率: ${pct(wins)} | 平均回合: ${avgR} | 触发孵化: ${pct(hatchCount)} | 触发卡喉: ${pct(dryCount)} | 到达率: 选1=${pct(c1)} -> 选2=${pct(c2)} -> 选3=${pct(c3)} -> 选4=${pct(c4)}`);
     console.log(`  结局分布: ${Object.entries(reasons).map(([k, v]) => `${k}:${v}`).join(", ")}\n`);
   }
 })();
