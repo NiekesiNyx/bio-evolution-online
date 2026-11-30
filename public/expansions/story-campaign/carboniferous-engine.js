@@ -1174,7 +1174,7 @@
               if (p.isSelf) {
                 p.alive = false;
                 p.deathRound = roundNum;
-                rs.carbPendingDeathReason = roundNum === 10 ? "crcBurstDeath" : (rs.carbDoomedReason || "freePlay");
+                rs.carbPendingDeathReason = (roundNum >= 10 && roundNum <= 12 && !rs.carbDoomedReason) ? "crcBurstDeath" : (rs.carbDoomedReason || "freePlay");
                 rs.carbPendingDeathNote = rs.carbPendingDeathReason;
                 rs.carbPendingDeathChoice = rs.carbDoomedChoiceKey || null;
               } else {
@@ -1793,6 +1793,10 @@
         if (plantTarget.hp <= 0) {
           const wasAllied = plantTarget === alliedPlant;
           this._carbRemoveTarget(plantTarget, "已崩溃");
+          if (wasAllied) {
+            recordCarbNote(this, "allyEatenEarly");
+            rs.carbAllyEatenBeforeCrc = true;
+          }
           if (wasAllied && !me.alive) {
             rs.carbPendingDeathReason = rs.carbSymbiosisType === "obligate" ? "obligateCollapse" : "allyEatenEarly";
             rs.carbPendingDeathNote = rs.carbPendingDeathReason;

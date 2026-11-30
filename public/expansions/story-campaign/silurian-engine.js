@@ -1272,7 +1272,16 @@
         this.runState.silRivalExhausted = true;
       }
       if (!me.alive) {
-        this._triggerSilurianFailure(this.runState.silWrongBuildReason || (me.roundsSinceFed >= 2 ? "starvation" : "freePlay"));
+        if (!Array.isArray(this.ledger.silurian_death_keys)) this.ledger.silurian_death_keys = [];
+        if (this.runState.silBossEnraged && !this.ledger.silurian_death_keys.includes("enragedBossDeath")) {
+          this.ledger.silurian_death_keys.push("enragedBossDeath");
+          saveLedger(this.ledger);
+        }
+        if (me.roundsSinceFed >= 2 && !this.ledger.silurian_death_keys.includes("starvation")) {
+          this.ledger.silurian_death_keys.push("starvation");
+          saveLedger(this.ledger);
+        }
+        this._triggerSilurianFailure(this.runState.silWrongBuildReason || (this.runState.silBossEnraged ? "enragedBossDeath" : (me.roundsSinceFed >= 2 ? "starvation" : "freePlay")));
         return true;
       }
       // 要求 20：必须淘汰全部食肉对手，且用潜行伏击击穿至少 2 种不同的最后登场的超级食草动物
