@@ -8277,8 +8277,9 @@ function renderGameOver() {
         title: "孤军奋战不如生态结盟：两种共生的收益与风险",
         body: "向任意其他存活物种发起互利共生，对方同意即可建立强力羁绊（食肉+植物是天然强盟友，因为食肉专属胜利本来就带存活植物共赢）：",
         bullets: [
-          "兼性互利共生：每回合开始双方各 +0.5 血；一方死亡另一方 -2 血；双方互攻即刻破裂。植物共生期间回合末会触发【光合产物分流】（光合 +1 后分流 -1）并暂停寄生特化，解除后恢复。",
-          "专性互利共生：每回合开始各 +0.5 血，不可互攻也不可主动解除；双方同生共死，且共享胜利判定（场上仅剩双方或任意一方达胜即共赢；若 ≥2 对同时达标须待仅剩唯一一对）。"
+          "兼性互利共生：每回合开始双方各 +0.5 血；一方死亡另一方 -2 血；双方互攻即刻破裂。",
+          "专性互利共生：每回合开始各 +0.5 血，不可互攻也不可主动解除；双方同生共死，且共享胜利判定（场上仅剩双方或任意一方达胜即共赢；若 ≥2 对同时达标须待仅剩唯一一对）。",
+          "植物共生说明（兼性与专性均适用）：无论是兼性互利共生还是专性互利共生，植物在共生期间回合末都会触发【光合产物分流】（光合 +1 后分流 -1）并暂停寄生特化，解除共生后恢复。"
         ],
         bio: "地衣（真菌与藻类）是典型的专性互利共生；鳄鱼与牙签鸟、清洁鱼与大型鱼类则属于可分离的兼性互利共生。",
         btnText: "实操：向 AI-裸子植物 发起专性互利共生",
@@ -27287,6 +27288,15 @@ window.addEventListener("DOMContentLoaded", () => {
     [
       "明白了！进入进阶三 3/3：似然竞争 →",
       "Got it! Next (3/3): Apparent Competition →"
+    ]
+,
+    [
+      "兼性互利共生：每回合开始双方各 +0.5 血；一方死亡另一方 -2 血；双方互攻即刻破裂。",
+      "Facultative Mutualism: +0.5 HP each at round start; -2 HP if your partner dies; breaks immediately on mutual attack."
+    ],
+    [
+      "植物共生说明（兼性与专性均适用）：无论是兼性互利共生还是专性互利共生，植物在共生期间回合末都会触发【光合产物分流】（光合 +1 后分流 -1）并暂停寄生特化，解除共生后恢复。",
+      "Plant Mutualism Rule (Applies to Both): Under either Facultative or Obligate Mutualism, plants trigger Photosynthate Partitioning (+1 Photosynthesis followed by -1 upkeep) at turn end and pause Parasitic Specialization until the pact ends."
     ]
   ],
   "patterns": [

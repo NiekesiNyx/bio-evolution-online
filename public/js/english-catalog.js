@@ -17896,6 +17896,15 @@
       "明白了！进入进阶三 3/3：似然竞争 →",
       "Got it! Next (3/3): Apparent Competition →"
     ]
+,
+    [
+      "兼性互利共生：每回合开始双方各 +0.5 血；一方死亡另一方 -2 血；双方互攻即刻破裂。",
+      "Facultative Mutualism: +0.5 HP each at round start; -2 HP if your partner dies; breaks immediately on mutual attack."
+    ],
+    [
+      "植物共生说明（兼性与专性均适用）：无论是兼性互利共生还是专性互利共生，植物在共生期间回合末都会触发【光合产物分流】（光合 +1 后分流 -1）并暂停寄生特化，解除共生后恢复。",
+      "Plant Mutualism Rule (Applies to Both): Under either Facultative or Obligate Mutualism, plants trigger Photosynthate Partitioning (+1 Photosynthesis followed by -1 upkeep) at turn end and pause Parasitic Specialization until the pact ends."
+    ]
   ],
   "patterns": [
     [
