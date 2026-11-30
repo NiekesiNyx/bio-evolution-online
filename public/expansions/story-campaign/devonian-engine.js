@@ -1460,11 +1460,13 @@
               usedComp = true;
               actionsLeft -= 1;
               if (this.runState.devStage === 1 && this.runState.devBranch === "ocean" && target.pid === 1) {
+                recordDevNote(this, "dunkCompete");
                 this._addLog(devonian.copy.dunkleosteusCompeteTrap, "danger");
                 this.runState.devDunkAmbushReadyRound = roundNum + 1;
                 await this._devDunkleosteusHuntPlayer(true, false);
                 if (!this.active || this._devCheckPlayerDead("dunkleosteusDeath")) return;
               } else {
+                if (target.species === "海纳鱼") recordDevNote(this, "hyneriaCompete");
                 const rMe = 1 + Math.floor(Math.random() * 6);
                 const rOp = 1 + Math.floor(Math.random() * 6);
                 if (!me.competedWith.includes(target.pid)) me.competedWith.push(target.pid);
@@ -1867,7 +1869,14 @@
           { title: "水肿患者", unlocked: ["wrongOsmoregLocomotion", "wrongOsmoregCirculation", "wrongOsmoregRespiration"].some(k => ch.notes.includes(k)), text: "初入淡水未优先解决体液渗透压危机，在低渗水肿中迅速出局。" },
           { title: "无氧黑水的窒息陷阱", unlocked: ["wrongO2Hemoglobin", "wrongO2Rbc", "wrongO2HeartGill"].some(k => ch.notes.includes(k)), text: "在溶解氧归零的水体中试图仅靠血液或鳃泵水硬扛，最终窒息。" },
           { title: "在水里溺死的鱼", unlocked: ["wrongFoodTail", "wrongFoodBenthic"].some(k => ch.notes.includes(k)), text: "未能突破水域边界，在汉根贝格退水灾变中搁浅干涸。" },
-          { title: "睡美鱼", unlocked: ch.notes.includes("wrongFoodEstivation"), text: "钻泥结茧成功熬过干涸，却因睡得太香彻底告别陆地主线。" }
+          { title: "睡美鱼", unlocked: ch.notes.includes("wrongFoodEstivation"), text: "钻泥结茧成功熬过干涸，却因睡得太香彻底告别陆地主线。" },
+          { title: "以卵击石：叫板邓氏鱼", unlocked: ch.notes.includes("dunkCompete"), text: "在泥盆纪海洋主动向十米长的盾皮鱼霸主邓氏鱼发起种间竞争，结果直接被对方当成了开胃点心。" },
+          { title: "铡刀颌板下的亡魂", unlocked: ch.notes.includes("dunkleosteusDeath"), text: "第一阶段未能稳住血线或防住邓氏鱼的猎杀与潜行伏击，提前化作泥盆纪海底的鱼化石。" },
+          { title: "慢了一步的河口休整", unlocked: ch.notes.includes("stageGoalFailed"), text: "逃进淡水河口后迟迟未能将血量恢复至 5 点以上，错失了继续演化的关键窗口期。" },
+          { title: "吃绝户的代价", unlocked: ch.notes.includes("collapseDeath"), text: "场上食草动物被彻底清空且 3 回合内未能恢复，触发食物链断裂与生态崩溃，连带出局。" },
+          { title: "挑食的肉鳍鱼", unlocked: ch.notes.includes("starvation"), text: "在危机四伏的泥盆纪水域里连续两回合未能成功捕食，硬生生把自己饿成了化石。" },
+          { title: "和海纳鱼抢饭碗", unlocked: ch.notes.includes("hyneriaCompete"), text: "在河口退水前夕偏要和巨型肉鳍鱼霸主海纳鱼硬碰硬发起种间竞争，亲身领教了体型压制。" },
+          { title: "站在岸边却忘了捕猎", unlocked: ch.notes.includes("timeout"), text: "好不容易进化出【承重四肢】爬上泥岸，却对着近在咫尺的陆生节肢动物发呆，最终拖到回合上限错失登陆。" }
         ],
         traitHint: "通关后获得【登陆】，保留全部陆生通用特征并一次性清空所有水生专属特征。",
         traits: ch.cleared ? allDevonianClearTraits : []

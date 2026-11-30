@@ -27082,6 +27082,63 @@ window.addEventListener("DOMContentLoaded", () => {
       "从第 3 回合起，植物可在执行其他主动操作前发动【寄生特化】转变为寄生虫（全场限 1 次，生态繁荣永久失效）。\n\n⚠ 关键规则：发动当回合【只能指定另一株存活的植物】作为初始宿主；等到下一次执行【宿主转换】时，才可以选择动物作为新宿主！",
       "From Round 3 onward, a Plant can use Parasitic Specialization before other actions to transform into a Parasite (once per match; permanently disables Plant Ecological Prosperity).\n\n⚠ Key Rule: On the turn you transform, you may ONLY pick another living Plant as your initial host—you can switch to an animal host only on your next Host Switch!"
     ]
+,
+    [
+      "以卵击石：叫板邓氏鱼",
+      "Picking a Fight with Dunkleosteus"
+    ],
+    [
+      "在泥盆纪海洋主动向十米长的盾皮鱼霸主邓氏鱼发起种间竞争，结果直接被对方当成了开胃点心。",
+      "Initiated Interspecific Competition against a ten-meter Dunkleosteus in the Devonian ocean and promptly became an appetizer."
+    ],
+    [
+      "铡刀颌板下的亡魂",
+      "Claimed by Shearing Jaws"
+    ],
+    [
+      "第一阶段未能稳住血线或防住邓氏鱼的猎杀与潜行伏击，提前化作泥盆纪海底的鱼化石。",
+      "Failed to survive Dunkleosteus's hunts and Stealth Ambushes in Stage 1, becoming an early Devonian seafloor fossil."
+    ],
+    [
+      "慢了一步的河口休整",
+      "Too Slow to Recover"
+    ],
+    [
+      "逃进淡水河口后迟迟未能将血量恢复至 5 点以上，错失了继续演化的关键窗口期。",
+      "Reached the freshwater estuary but failed to recover to ≥ 5 HP in time, missing the next evolutionary window."
+    ],
+    [
+      "吃绝户的代价",
+      "Price of Overhunting"
+    ],
+    [
+      "场上食草动物被彻底清空且 3 回合内未能恢复，触发食物链断裂与生态崩溃，连带出局。",
+      "Wiped out every herbivore on the board with no recovery within 3 rounds, triggering a food-chain collapse."
+    ],
+    [
+      "挑食的肉鳍鱼",
+      "The Picky Lobe-Fin"
+    ],
+    [
+      "在危机四伏的泥盆纪水域里连续两回合未能成功捕食，硬生生把自己饿成了化石。",
+      "Went two consecutive rounds without feeding in the perilous Devonian waters and starved into a fossil."
+    ],
+    [
+      "和海纳鱼抢饭碗",
+      "Challenging Hyneria"
+    ],
+    [
+      "在河口退水前夕偏要和巨型肉鳍鱼霸主海纳鱼硬碰硬发起种间竞争，亲身领教了体型压制。",
+      "Insisted on starting Interspecific Competition with the giant freshwater apex predator Hyneria right before the drought."
+    ],
+    [
+      "站在岸边却忘了捕猎",
+      "Stage Fright on the Mudflats"
+    ],
+    [
+      "好不容易进化出【承重四肢】爬上泥岸，却对着近在咫尺的陆生节肢动物发呆，最终拖到回合上限错失登陆。",
+      "Evolved Weight-Bearing Limbs and crawled onto the mudflats, only to stare at the land arthropods until the round limit ran out."
+    ]
   ],
   "patterns": [
     [
