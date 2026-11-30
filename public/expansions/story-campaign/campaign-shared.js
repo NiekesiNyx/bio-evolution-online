@@ -408,6 +408,69 @@
       <path d="M4 14c5-7 11-7 15 0s9 7 13-2" fill="none" stroke="#cbd5e1" stroke-width="2.4" stroke-linecap="round"/>
       <path d="M4 14c5-7 11-7 15 0s9 7 13-2" fill="none" stroke="#7df9ff" stroke-width="0.9" stroke-dasharray="3 3"/>
     </svg>`;
+
+  // 演化观察笔记勋章/徽章图标生成器（每条笔记拥有独特徽章图形，支持已解锁金色/未解锁暗灰态，绝不与文字重叠）
+  const NOTE_BADGE_MAP = {
+    // 寒武纪
+    "异想天开的盟约": { color: "#f59e0b", icon: "M7 12l3 3 7-7" },
+    "绝地反击的代价": { color: "#ef4444", icon: "M12 4l2.5 5 5.5.8-4 3.8.9 5.4L12 16.5 7.1 19l.9-5.4-4-3.8 5.5-.8z" },
+    "过早内卷的悲剧": { color: "#f97316", icon: "M6 6l12 12M18 6L6 18" },
+    // 奥陶纪
+    "激进的战争狂魔": { color: "#ef4444", icon: "M5 17L17 5M14 5h3v3M5 7l4 4M15 17l-4-4" },
+    "铠甲白长了": { color: "#eab308", icon: "M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" },
+    "帮霸主渡过难关": { color: "#38bdf8", icon: "M12 4v16M4 12h16M7 7l10 10M17 7L7 17" },
+    // 志留纪
+    "远视主义进化路线": { color: "#a855f7", icon: "M4 12s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5z" },
+    "高速巡航却难熬饥荒": { color: "#38bdf8", icon: "M4 15l5-5 4 3 7-7" },
+    "脑子够用，就是手慢半拍": { color: "#f59e0b", icon: "M13 3L6 13h5l-1 8 8-11h-5z" },
+    "路径依赖的代价": { color: "#d97706", icon: "M12 5a7 7 0 1 0 7 7M19 5v4h-4" },
+    "寻衅滋事犯": { color: "#dc2626", icon: "M12 4l8 14H4L12 4z" },
+    "神技在手，到死不用": { color: "#10b981", icon: "M12 6v6l4 2" },
+    "K策略掠食者的饥荒": { color: "#f43f5e", icon: "M8 4h8l-2 6 2 6H8l2-6-2-6z" },
+    "平庸地活着": { color: "#94a3b8", icon: "M5 12h14M12 5v14" },
+    "重甲坦克的黄昏": { color: "#b45309", icon: "M5 14h14l-2-5H7l-2 5zm2 0v3h10v-3" },
+    "自废武功：扔掉吃饭家伙": { color: "#fb7185", icon: "M6 8h12l-2 9H8L6 8zm3-3h6" },
+    "抽掉自己的主心骨": { color: "#e11d48", icon: "M12 4v16M8 7h8M8 12h8M8 17h8" },
+    "刚装上的光纤说剪就剪": { color: "#06b6d4", icon: "M5 12h5m4 0h5M10 8l4 8" },
+    "背着沉重鱼刺去潜行": { color: "#84cc16", icon: "M4 16L18 6l-3 10-11 0z" },
+    // 泥盆纪
+    "沸腾的铁锅": { color: "#ef4444", icon: "M12 3c2 3 5 5 5 9a5 5 0 1 1-10 0c0-4 3-6 5-9z" },
+    "深海幽闭": { color: "#3b82f6", icon: "M4 12c3-4 13-4 16 0-3 4-13 4-16 0z" },
+    "浅滩鲨口": { color: "#f97316", icon: "M4 15c4-7 10-9 16-4-4 5-10 7-16 4z" },
+    "淡水渗透崩溃": { color: "#0ea5e9", icon: "M12 4c3 4 5 7 5 10a5 5 0 1 1-10 0c0-3 2-6 5-10z" },
+    "缺氧的河口": { color: "#6366f1", icon: "M7 14a5 5 0 1 1 10 0M9 10v6M15 10v6" },
+    "水中困兽": { color: "#f59e0b", icon: "M5 18l14-12M7 6h10v12H7z" },
+    // 石炭纪
+    "泡汤的晚餐": { color: "#38bdf8", icon: "M5 13h14a6 6 0 0 1-14 0z" },
+    "骆驼式的生存智慧": { color: "#d97706", icon: "M4 16c1-5 4-7 6-4s4-5 6-2 4 6 4 6H4z" },
+    "心脏罢工": { color: "#ef4444", icon: "M12 19s-7-4.2-7-9a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 4.8-7 9-7 9z" }
+  };
+
+  function getNoteBadgeIcon(titleOrKey, unlocked = true) {
+    const key = String(titleOrKey || "").trim();
+    let cfg = NOTE_BADGE_MAP[key];
+    if (!cfg) {
+      // Deterministic unique fallback emblem based on hash of title
+      const icons = [
+        "M12 4l2.2 4.5 5 .7-3.6 3.5.8 5-4.4-2.3-4.4 2.3.8-5L4.8 9.2l5-.7z",
+        "M12 4l7 3.5v4.5c0 4-3 6.8-7 8-4-1.2-7-4-7-8V7.5L12 4z",
+        "M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm0 3v4l3 2",
+        "M6 12l4 4 8-8",
+        "M12 4c3 4 5 7 5 10a5 5 0 1 1-10 0c0-3 2-6 5-10z",
+        "M13 3L6 13h5l-1 8 8-11h-5z"
+      ];
+      const colors = ["#e6c27a", "#f59e0b", "#38bdf8", "#34d399", "#fb7185", "#a78bfa"];
+      let h = 0;
+      for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
+      cfg = { color: colors[h % colors.length], icon: icons[h % icons.length] };
+    }
+    const stroke = unlocked ? cfg.color : "#64748b";
+    const bg = unlocked ? "rgba(26, 36, 33, 0.92)" : "rgba(15, 23, 21, 0.65)";
+    const ring = unlocked ? cfg.color : "rgba(148, 163, 184, 0.35)";
+    const cls = unlocked ? "sc-note-medal" : "sc-note-medal sc-note-medal-locked";
+    return `<span class="${cls}" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none"><circle cx="12" cy="12" r="10.2" fill="${bg}" stroke="${ring}" stroke-width="1.5"/><circle cx="12" cy="12" r="7.8" stroke="${ring}" stroke-width="0.6" stroke-dasharray="2 1.6" opacity="0.65"/><path d="${cfg.icon}" stroke="${stroke}" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+  }
+
   const TRAIT_ICONS = {
     "脊索": NOTOCHORD_ICON,
     "原始脊椎": SPINE_ICON,
@@ -552,6 +615,7 @@
     sceneArt,
     PORTRAIT_REGISTRY,
     TRAIT_ICONS,
+    getNoteBadgeIcon,
     CHAPTERS,
     registerChapter,
     getChapter,

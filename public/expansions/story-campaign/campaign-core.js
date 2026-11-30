@@ -25,6 +25,7 @@
     sceneArt,
     PORTRAIT_REGISTRY,
     TRAIT_ICONS,
+    getNoteBadgeIcon,
     CHAPTERS,
     getChapter,
     getChapterByLevel,
@@ -759,7 +760,8 @@
               p.deathRound = roundNum;
               this._loseFacultativePartner(p);
               this._pushState(false);
-              this._showFailureScreen(this.level.copy.deathReasons.starvation || this.level.copy.deathReasons.freePlay, false);
+              const starveReason = (this.level?.id === "ordovician" && typeof this._resolveOrdFailureReason === "function") ? this._resolveOrdFailureReason(this.level.copy.deathReasons.starvation || this.level.copy.deathReasons.freePlay) : (this.level.copy.deathReasons.starvation || this.level.copy.deathReasons.freePlay);
+              this._showFailureScreen(starveReason, false);
               return false;
             }
           } else {
@@ -850,10 +852,7 @@
       const chapter = this.getActiveChapter();
       if (chapter && typeof chapter.onTraitClick === "function") {
         chapter.onTraitClick(this, traitKey);
-        return;
       }
-      safeSound("click");
-      this._showStandardTraitsModal(traitKey);
     },
 
     // ========================================================================
@@ -979,7 +978,7 @@
       return Promise.resolve({ ok: true });
     },
 
-    _showNarrativeModal({ kicker, title, body, scene, btnText = "继续" }) {
+    _showNarrativeModal({ kicker, title, pageTitles = null, body, scene, btnText = "继续" }) {
       return new Promise(resolve => {
         const rawPages = String(body || "").split(/\n\n+/).map(s => s.trim()).filter(Boolean);
         const pages = rawPages.length ? rawPages : [""];
@@ -987,6 +986,7 @@
 
         const renderPage = () => {
           const isLast = pageIdx >= pages.length - 1;
+          const curTitle = (Array.isArray(pageTitles) && pageTitles[pageIdx]) ? pageTitles[pageIdx] : title;
           const prevBtn = pageIdx > 0
             ? `<button type="button" id="sc-narr-prev" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 text-xs sm:text-sm font-semibold transition">上一页</button>`
             : "";
@@ -998,7 +998,7 @@
               ${scene ? buildSceneHtml(scene) : ""}
               <div class="sc-cinema-body">
                 <div class="text-[11px] font-bold tracking-[0.14em] uppercase text-amber-300">${escapeHtml(kicker || "剧情演出")}</div>
-                <h2 class="text-lg sm:text-xl font-bold text-[#fff5dd] font-serif-title mt-1">${escapeHtml(title)}</h2>
+                <h2 class="text-lg sm:text-xl font-bold text-[#fff5dd] font-serif-title mt-1">${escapeHtml(curTitle)}</h2>
                 <p class="mt-2.5 text-sm sm:text-base text-[#ece4d2] leading-relaxed whitespace-pre-line">${escapeHtml(pages[pageIdx])}</p>
               </div>
               <div class="sc-cinema-footer flex items-center justify-between gap-2">
@@ -1071,8 +1071,9 @@
               <div class="text-xs font-bold text-emerald-300">${escapeHtml(reason.scienceTitle)}</div>
               <p class="text-xs text-[#d6ebe2] mt-1 leading-relaxed whitespace-pre-line">${escapeHtml(reason.scienceBody)}</p>
             </div>` : ""}
-            <div class="mt-2.5 p-2 rounded-lg bg-black/30 border border-white/10 text-[11px] text-slate-300">
-              ${logSummary}
+            <div class="mt-2.5 p-2 rounded-lg bg-black/30 border border-white/10 text-[11px] text-slate-300 sc-fail-log-row">
+              ${getNoteBadgeIcon(failView.noteBadgeTitle || reason.title || logSummary, true)}
+              <span>${logSummary}</span>
             </div>
           </div>
           <div class="sc-cinema-footer flex items-center justify-end gap-2 flex-wrap">
@@ -1126,7 +1127,7 @@
 
     _showCardCalloutQueue(items) {
       const list = (items || []).filter(Boolean);
-      if (!list.length) return Promise.resolve();
+      if (!list.length || typeof document === "undefined" || typeof document.createElement !== "function") return Promise.resolve();
       return new Promise(resolve => {
         let idx = 0;
         const finish = () => {
@@ -1443,6 +1444,215 @@
       };
     },
 
+
+    _getCheatGuideChapters() {
+      return [
+        {
+          id: "cambrian",
+          era: "寒武纪 · 518 Ma",
+          title: "第一关：寒武纪大爆发",
+          choices: [
+            { q: "第 4 回合 · 海底浊流危机", a: "选择【C. 用脊索驱动肌肉全力摆尾向上冲刺】，随后点击亮起的【脊索】徽章完成觉醒。" },
+            { q: "第 9 回合 · 互利共生抉择", a: "切勿与食肉动物（奇虾等）建立互利共生；仅可与同为食草猎物的伙伴结盟或拒绝。" }
+          ],
+          strategy: "核心原则：能繁殖就繁殖，不能繁殖就捕食藻类，绝对避免发动种间竞争。\n前期稳步保持高血线，遭遇掠食者时切勿盲目绝地反击，平稳熬过 12 回合即可稳步通关。",
+          simRate: "模拟胜率参考：遵循“繁殖优先 + 捕食续航 + 零种间竞争”的标准策略，通关胜率稳定在 95% 以上。"
+        },
+        {
+          id: "ordovician",
+          era: "奥陶纪 · 460 Ma",
+          title: "第二关：奥陶纪生物大辐射与大冰期",
+          choices: [
+            { q: "第 4 回合 · 浅海礁盘突袭", a: "选择【B. 呆着不动，让它咬一口】，随后点击亮起的【骨质甲胄】徽章硬扛，迫使房角石转头重创正形贝与海百合（各 -2 血）。" }
+          ],
+          strategy: "前 3 回合：积极繁殖与捕食，鼓励与同为猎物的食草动物建立兼性互利共生，积攒血量（第 2 回合遭房角石扑击必须点防御）；严禁在前 3 回合发动种间竞争。\n第 4 回合起：食草对手受创后，立刻积极发动种间竞争与似然竞争，尽快淘汰正形贝与海百合。\n第 8 回合大冰期后：清空场上其余食草动物，多用【绝地反击】阻断房角石回血，借“连续 2 回合未成功捕食 -1 血”将其活活饿死。",
+          simRate: "2,000 局模拟引擎数据：第 4 回合起竞争 + 尝试共生 + 第 3 回合繁殖，胜率 77.8%（第 2 回合繁殖 75.8%，无共生稳健竞争 72.8%–73.0%）；若在前 1–3 回合提前竞争，胜率暴跌至 3.0%–17.7%。"
+        },
+        {
+          id: "silurian",
+          era: "志留纪 · 436 Ma",
+          title: "第三关：志留纪乐园与红皇后竞赛",
+          choices: [
+            { q: "开场投胎抉择", a: "选择【C. 奇迹秀山鱼】。" },
+            { q: "第 4 回合末 · 第一次演化抉择", a: "选择【A. 演化【颌齿】与【粗大前鳍棘】】。" },
+            { q: "第 7 回合末 · 神经与感官跃迁", a: "选择【A. 演化【髓鞘】与【成对鼻孔】】。" },
+            { q: "第 10 回合末 · 断舍离与终极三选一", a: "主动舍弃【骨质甲胄】与【粗大前鳍棘】，然后选择【A. 【灵活偶鳍】+【三对半规管】+【鱼鳔】+【颈关节雏形】】，觉醒【潜行伏击】。" }
+          ],
+          strategy: "前 10 回合：优先捕食食草猎物并按 4 回合冷却稳步繁殖，严禁连续主动向食肉霸主发起种间竞争（第 2 次会收到警告，第 3 次将彻底激怒霸主导致持续反击）。\n第 11 回合起：觉醒【潜行伏击】后，积极向食肉竞争对手发起种间竞争将其压血淘汰，同时持续用【潜行伏击】击穿至少 2 种不同的超级食草动物。",
+          simRate: "2,000 局模拟引擎数据：标准正确路线 + R11 起积极竞争收割食肉对手，胜率 98.0%（保守仅残血收割对手胜率 48.4%；选错任一演化分支胜率为 0.0%）。"
+        },
+        {
+          id: "devonian",
+          era: "泥盆纪 · 380 Ma",
+          title: "第四关：鱼类时代与迈向陆地",
+          choices: [
+            { q: "第 1 次抉择 · 生境迁徙", a: "选择【C. 淡水河口】。" },
+            { q: "第 2 次抉择 · 淡水适应革新", a: "选择【A. 泌尿系统革新（高效肾脏）】。" },
+            { q: "第 3 次抉择 · 氧气利用革新", a: "选择【A. 呼吸系统革新（原始肺）】。" },
+            { q: "第 4 次抉择 · 寻找食物来源", a: "选择【A. 改造偶鳍为【承重四肢】并向泥岸试探】。" }
+          ],
+          strategy: "阶段一（海洋）：切忌主动对邓氏鱼发动种间竞争，面对扑击稳健使用防御或绝地反击，同时保持捕食续航。\n阶段二（淡水河口）：迅速捕食回血至 ≥ 5 血触发下一阶段。\n阶段三（缺氧河口）：获得【原始肺】免疫缺氧后，趁河口棘鱼持续掉血将其淘汰。\n阶段四（登岸）：获得【承重四肢】上岸后，积极捕食陆生节肢动物（肺马陆、泥盆纪原始蝎子）即可完成登陆。",
+          simRate: "1,000 局模拟引擎数据：稳健防御 + 优先捕食 + 四选全对胜率 99.4%；阶段一善用绝地反击 + 四选全对胜率 99.9%；善用潜行伏击 + 四选全对胜率 95.1%（阶段一对邓氏鱼主动竞争胜率跌至 46.2%）。"
+        },
+        {
+          id: "carboniferous",
+          era: "石炭纪 · 315 Ma",
+          title: "第五关：煤林巨虫与羊膜卵革命",
+          choices: [
+            { q: "第 1 次抉择 · 消化系统", a: "选择【B. 唾液腺与肌肉舌】。" },
+            { q: "第 2 次抉择 · 皮肤系统", a: "选择【C. 角质鳞片】。" },
+            { q: "第 3 次抉择 · 循环系统", a: "选择【B. 双循环心脏】。" },
+            { q: "第 4 次抉择 · 生殖系统", a: "选择【D. 羊膜卵】。" },
+            { q: "终局分支 · 羊膜动物分道扬镳", a: "【合弓纲（单下颞颥孔）】与【蜥形纲（双颞颥孔）】均为正确主线，通关后可通过永久分叉存档点随时切换体验。" }
+          ],
+          strategy: "前期（煤林期）：尽早与【鳞木】或【芦木】建立【兼性互利共生】（绝不可选专性共生，否则 R11 雨林崩溃会连带出局），并积极捕食节肢动物保护盟友植物血线。\n中期（雨林崩溃与生理革新）：依次选对四次生理革新，善用捕食与潜行伏击续航。\n后期（旱原决战）：R20 获得【羊膜卵】后，在旱原完成 2 次旱地繁殖，同时主动与大型离片椎类开展种间竞争压血将其淘汰；血量降至 ≤ 2 时务必活用【孵化】回复 +3 血。",
+          simRate: "1,000 局模拟引擎数据：兼性结盟鳞木 + 积极护林 + 潜行伏击续航 + 主动压血霸主 + 活用孵化，胜率 99.7%；兼性结盟芦木 + 稳健捕食护林，胜率 99.0%（不结盟或选专性共生胜率均为 0.0%）。"
+        }
+      ];
+    },
+
+    openCheatWarning() {
+      const existing = document.getElementById("sc-cheat-warn-backdrop");
+      if (existing) existing.remove();
+      const wrap = document.createElement("div");
+      wrap.id = "sc-cheat-warn-backdrop";
+      wrap.className = "sc-mini-notice-backdrop";
+      wrap.innerHTML = `
+        <div class="sc-mini-notice-card" role="dialog" aria-modal="true" aria-labelledby="sc-cheat-warn-title">
+          <div class="text-[11px] tracking-[0.12em] uppercase text-slate-400">科学声明 · 演化作弊</div>
+          <h3 id="sc-cheat-warn-title" class="text-base text-[#fbf4e4] font-serif-title mt-1">查看标准答案前请三思</h3>
+          <p class="mt-2.5 text-xs sm:text-sm text-[#dfe9e6] leading-relaxed">这里收录了所有关卡的选择题正确选项、每一关的标准正确打法以及引擎模拟胜率数据。提前窥探“标准答案”严重违背真实演化的科学规律——自然选择从不预知未来，也没有任何物种能手握攻略手册前行。</p>
+          <div class="mt-4 flex items-center justify-end gap-2">
+            <button type="button" id="sc-cheat-warn-cancel" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 text-xs sm:text-sm transition">放弃查看</button>
+            <button type="button" id="sc-cheat-warn-ok" disabled class="sc-lobby-btn-primary px-4 py-1.5 rounded-xl text-xs sm:text-sm opacity-45 cursor-not-allowed">我已知晓，继续查看（3s）</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(wrap);
+      let left = 3;
+      const okBtn = document.getElementById("sc-cheat-warn-ok");
+      const timer = setInterval(() => {
+        left -= 1;
+        if (left > 0) {
+          if (okBtn) okBtn.textContent = `我已知晓，继续查看（${left}s）`;
+        } else {
+          clearInterval(timer);
+          if (okBtn) {
+            okBtn.disabled = false;
+            okBtn.classList.remove("opacity-45", "cursor-not-allowed");
+            okBtn.textContent = "我已知晓，继续查看";
+          }
+        }
+      }, 1000);
+      const cleanup = () => {
+        clearInterval(timer);
+        wrap.remove();
+      };
+      document.getElementById("sc-cheat-warn-cancel").onclick = () => {
+        safeSound("click");
+        cleanup();
+      };
+      wrap.onclick = (e) => {
+        if (e.target === wrap) {
+          safeSound("click");
+          cleanup();
+        }
+      };
+      okBtn.onclick = () => {
+        if (okBtn.disabled) return;
+        safeSound("click");
+        cleanup();
+        this.openCheatGuide();
+      };
+    },
+
+    openCheatGuide() {
+      const existing = document.getElementById("sc-cheat-overlay");
+      if (existing) existing.remove();
+      const chapters = this._getCheatGuideChapters();
+      const overlay = document.createElement("div");
+      overlay.id = "sc-cheat-overlay";
+      overlay.className = "sc-cheat-overlay";
+      overlay.innerHTML = `
+        <div class="sc-cheat-shell" role="dialog" aria-modal="true" aria-labelledby="sc-cheat-heading">
+          <header class="sc-cheat-header">
+            <div>
+              <div class="sc-cheat-kicker">EVOLUTION CHEAT SHEET</div>
+              <h2 id="sc-cheat-heading">演化作弊手册</h2>
+            </div>
+            <button type="button" id="sc-cheat-close" class="sc-cheat-close" aria-label="关闭演化作弊手册">✕</button>
+          </header>
+          <div class="sc-cheat-grid">
+            <nav class="sc-cheat-nav" aria-label="按地质年代排列的作弊章节目录">
+              <div class="sc-cheat-nav-title">章节目录</div>
+              ${chapters.map(ch => `
+                <button type="button" class="sc-cheat-tab" data-cheat-ch="${escapeHtml(ch.id)}" aria-selected="false">
+                  <span class="sc-cheat-tab-era">${escapeHtml(ch.era)}</span>
+                  <span class="sc-cheat-tab-title">${escapeHtml(ch.title)}</span>
+                </button>
+              `).join("")}
+            </nav>
+            <div class="sc-cheat-detail">
+              <div id="sc-cheat-content">
+                <div class="sc-cheat-empty-state">
+                  <div class="text-2xl mb-2" aria-hidden="true">🗝️</div>
+                  <div class="text-sm font-semibold text-slate-300">当前未展开任何章节</div>
+                  <p class="text-xs text-slate-400 mt-1.5">为避免误剧透，请单独点击左侧章节目录查看对应地质年代的正确选项与标准打法。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+      const renderChapter = (id) => {
+        const ch = chapters.find(c => c.id === id);
+        if (!ch) return;
+        overlay.querySelectorAll("[data-cheat-ch]").forEach(b => {
+          const active = b.dataset.cheatCh === id;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        const box = document.getElementById("sc-cheat-content");
+        if (!box) return;
+        box.innerHTML = `
+          <article>
+            <header class="sc-collection-chapter">
+              <div class="sc-collection-era">${escapeHtml(ch.era)}</div>
+              <h3 tabindex="-1">${escapeHtml(ch.title)}</h3>
+            </header>
+            <div class="sc-cheat-section">
+              <h4>选择题正确选项</h4>
+              <ol class="sc-cheat-q-list">
+                ${ch.choices.map(c => `<li><strong>${escapeHtml(c.q)}：</strong>${escapeHtml(c.a)}</li>`).join("")}
+              </ol>
+            </div>
+            <div class="sc-cheat-section">
+              <h4>标准正确打法</h4>
+              <p class="sc-cheat-strategy">${escapeHtml(ch.strategy)}</p>
+              <div class="sc-cheat-sim-box"><strong>📊 模拟引擎胜率数据：</strong>${escapeHtml(ch.simRate)}</div>
+            </div>
+          </article>
+        `;
+      };
+      overlay.querySelectorAll("[data-cheat-ch]").forEach(btn => {
+        btn.onclick = () => {
+          safeSound("click");
+          renderChapter(btn.dataset.cheatCh);
+        };
+      });
+      document.getElementById("sc-cheat-close").onclick = () => {
+        safeSound("click");
+        overlay.remove();
+      };
+      overlay.onclick = (e) => {
+        if (e.target === overlay) {
+          safeSound("click");
+          overlay.remove();
+        }
+      };
+    },
+
     openLedger() {
       const back = document.getElementById("sc-collection-back");
       const returnView = this.active ? "game" : "lobby";
@@ -1511,8 +1721,8 @@
             <ol class="sc-collection-specimens">${discoveries}</ol>
             ${archiveNotes.length ? `<h4 class="sc-ledger-notes-heading">${escapeHtml(notesTitle || "隐藏彩蛋")}<span class="sc-ledger-count-badge">${unlockedNotesCount} / ${archiveNotes.length}</span></h4>` : ""}
             ${archiveNotes.map(item => item.unlocked
-              ? `<p class="sc-collection-trap"><strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(item.text)}</span></p>`
-              : `<p class="sc-collection-trap sc-trap-locked"><strong>🔒 ${escapeHtml(item.title)}</strong></p>`
+              ? `<div class="sc-collection-trap"><div class="sc-trap-head">${getNoteBadgeIcon(item.title, true)}<strong>${escapeHtml(item.title)}</strong></div><span>${escapeHtml(item.text)}</span></div>`
+              : `<div class="sc-collection-trap sc-trap-locked"><div class="sc-trap-head">${getNoteBadgeIcon(item.title, false)}<strong>🔒 ${escapeHtml(item.title)}</strong></div></div>`
             ).join("")}
             <div class="sc-collection-traits">
               <h4>继承的进化特征</h4>
@@ -1648,6 +1858,10 @@
       document.getElementById("btn-open-evolution-ledger")?.addEventListener("click", () => {
         safeSound("click");
         this.openLedger();
+      });
+      document.getElementById("btn-open-evo-cheat")?.addEventListener("click", () => {
+        safeSound("click");
+        this.openCheatWarning();
       });
 
     }

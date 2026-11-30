@@ -33,7 +33,7 @@
       "nav.lang_switch": "EN",
 
       // ---------- 大厅与等待区 ----------
-      "lobby.story_kicker": "单机剧情模式",
+      "lobby.story_kicker": "演化闯关模式",
       "lobby.story_title": "生命编年史",
       "lobby.story_desc": "从寒武纪到第四纪 · 从早期脊椎动物到天空主宰或人类始祖",
       "lobby.ledger_btn": "演化日志",
@@ -217,7 +217,7 @@
       "nav.lang_switch": "中文",
 
       // ---------- Lobby & Waiting ----------
-      "lobby.story_kicker": "SINGLE-PLAYER CAMPAIGN",
+      "lobby.story_kicker": "EVOLUTION CAMPAIGN",
       "lobby.story_title": "Chronicle of Life",
       "lobby.story_desc": "Cambrian to Quaternary · From Early Vertebrates to Rulers of the Sky or Human Ancestors",
       "lobby.ledger_btn": "Evo Ledger",

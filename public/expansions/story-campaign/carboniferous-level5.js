@@ -92,17 +92,17 @@
         talent: "早石炭世最原始的有尾两栖类；先天适应高氧、喜湿，r/K 策略不典型，每 2 回合可繁殖一次",
         attributes: ["适应高氧", "喜湿"],
         traits: [
-          { id: "spine", name: "脊椎", desc: "继承自泥盆纪的骨化脊柱结构，脱离水体浮力独立承载陆地重力。" },
-          { id: "primitive_jaw", name: "初生颌", desc: "继承自志留纪的上下颌结构，赋予主动捕猎能力。" },
-          { id: "teeth", name: "颌齿", desc: "锐利的有颌类真齿，提升撕咬穿透力。" },
-          { id: "myelin", name: "髓鞘", desc: "神经轴突脂质绝缘层，保证神经信号高速跳跃传导。" },
-          { id: "paired_nostrils", name: "成对鼻孔", desc: "双侧立体嗅觉定位器官。" },
-          { id: "neck_joint", name: "颈关节雏形", desc: "头骨与肩带间的活动裂隙雏形，提供初步转向能力。" },
-          { id: "semicircular", name: "三对半规管", desc: "内耳三维空间平衡系统。" },
-          { id: "efficient_kidney", name: "高效肾脏", desc: "继承自泥盆纪淡水的肾小球排泄与体液调节结构。" },
-          { id: "primitive_lung", name: "原始肺", desc: "由鱼鳔血管化特化而来的空气呼吸囊，支持在陆地呼吸空气。" },
-          { id: "weight_bearing_limbs", name: "承重四肢", desc: "由偶鳍改造而来的带指趾骨骼四肢，支撑躯干在陆地爬行。" },
-          { id: "landing", name: "登陆", desc: "告别四亿年水生演化阶段，踏上陆地新世界的里程碑。" }
+          { id: "spine", name: "脊椎", desc: "结实的骨质脊柱，离开水也能稳稳撑起体重。" },
+          { id: "primitive_jaw", name: "初生颌", desc: "可以张合的上下巴，让你能主动咬住猎物。" },
+          { id: "teeth", name: "颌齿", desc: "长在嘴里的真正牙齿，咬穿猎物更轻松。" },
+          { id: "myelin", name: "髓鞘", desc: "包在神经外面的绝缘套，让信号传得飞快，反应速度大增。" },
+          { id: "paired_nostrils", name: "成对鼻孔", desc: "左右一对鼻孔，帮你精准闻出猎物在哪边。" },
+          { id: "neck_joint", name: "颈关节雏形", desc: "头和身体之间多了一道活动缝隙，转头更灵活。" },
+          { id: "semicircular", name: "三对半规管", desc: "耳朵里的立体平衡器，让你行动时稳稳保持平衡。" },
+          { id: "efficient_kidney", name: "高效肾脏", desc: "高效过滤水分和盐分的肾脏，维持体内水分平衡。" },
+          { id: "primitive_lung", name: "原始肺", desc: "由鱼鳔变来的简易肺，让你能在陆地上直接呼吸空气。" },
+          { id: "weight_bearing_limbs", name: "承重四肢", desc: "由鱼鳍变成的带脚趾四肢，支撑身体在陆地上爬行。" },
+          { id: "landing", name: "登陆", desc: "告别四亿年的水下生活，正式踏上陆地新世界。" }
         ]
       },
       {

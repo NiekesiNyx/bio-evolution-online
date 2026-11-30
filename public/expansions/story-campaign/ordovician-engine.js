@@ -149,6 +149,15 @@
     // ========================================================================
     // 奥陶纪第二关：完整主状态机（骨质甲胄防御、0→10000 苔藓冰期、淘汰房角石）
     // ========================================================================
+    _resolveOrdFailureReason(fallbackReason) {
+      if (this.runState && this.runState.ordEarlyCompeted && this.level?.copy?.deathReasons?.earlyCompeteWarlord) {
+        this.ledger.ordovician_early_compete_death = true;
+        saveLedger(this.ledger);
+        return this.level.copy.deathReasons.earlyCompeteWarlord;
+      }
+      return fallbackReason;
+    },
+
     async _runOrdovicianRound(roundNum, retryMode = false) {
       if (!this.active || !this.isOrdovician()) return;
       const me = this.game.players[this.level.playerPid];
@@ -210,7 +219,7 @@
         if (!resolved || !this.active) return;
       }
       if (!me.alive) {
-        this._showFailureScreen(this.level.copy.deathReasons.freePlay, false);
+        this._showFailureScreen(this._resolveOrdFailureReason(this.level.copy.deathReasons.freePlay), false);
         return;
       }
       if (this.runState.iceAgeActive && !cam.alive) {
@@ -367,7 +376,7 @@
           me.deathRound = this.game.roundNum;
           this._loseFacultativePartner(me);
           this._pushState(false);
-          this._showFailureScreen(this.level.copy.deathReasons.freePlay, false);
+          this._showFailureScreen(this._resolveOrdFailureReason(this.level.copy.deathReasons.freePlay), false);
           return false;
         }
         return true;
@@ -683,7 +692,7 @@
         me.deathRound = 4;
         this._loseFacultativePartner(me);
         this._pushState(false);
-        this._showFailureScreen(this.level.copy.deathReasons.freePlay, true);
+        this._showFailureScreen(this._resolveOrdFailureReason(this.level.copy.deathReasons.freePlay), true);
         return false;
       }
       this._emitAction(me.pid, me.pid, "buff", "shield", "骨甲硬抗成功！", null, null, "shell_block");
@@ -811,7 +820,7 @@
         this._pushState(false);
         await this._sleep(1100);
         if (!this.active) return false;
-        this._showFailureScreen(this.level.copy.deathReasons.freePlay, false);
+        this._showFailureScreen(this._resolveOrdFailureReason(this.level.copy.deathReasons.freePlay), false);
         return false;
       }
 
@@ -834,7 +843,7 @@
         this._pushState(false);
         await this._sleep(1100);
         if (!this.active) return false;
-        this._showFailureScreen(this.level.copy.deathReasons.freePlay, false);
+        this._showFailureScreen(this._resolveOrdFailureReason(this.level.copy.deathReasons.freePlay), false);
         return false;
       }
 
@@ -1030,7 +1039,7 @@
               me.deathRound = roundNum;
               this._loseFacultativePartner(me);
               this._pushState(false);
-              this._showFailureScreen(this.level.copy.deathReasons.freePlay, false);
+              this._showFailureScreen(this._resolveOrdFailureReason(this.level.copy.deathReasons.freePlay), false);
               return;
             }
           }
@@ -1303,10 +1312,11 @@
     },
     getFailureView: (engine, reason, retryMode) => {
       const retryButtons = [];
-      if ((retryMode === true || retryMode === "r4") && engine.r4CheckpointGame) {
+      const isR4Quiz = (retryMode === true || retryMode === "r4");
+      if (engine.r4CheckpointGame) {
         retryButtons.push({
-          label: "回到危机前重试（第 4 回合）",
-          primary: true,
+          label: isR4Quiz ? "回到第 4 回合重新选择（推荐）" : "回到第 4 回合重新选择",
+          primary: isR4Quiz,
           onClick: () => {
             engine.ledger.ordovician_attempts += 1;
             saveLedger(engine.ledger);
@@ -1343,11 +1353,19 @@
         notesTitle: "奥陶纪演化观察笔记",
         notes: [
           {
+            id: "ord_early_compete",
+            title: "激进的战争狂魔",
+            unlocked: Boolean(ledger.ordovician_early_compete_death),
+            text: "刚刚升级好甲胄就在前 3 回合开始欺负邻居，没意识到种间竞争本质是双输的，在错误时机开始竞争导致自己率先出局。"
+          },
+          {
+            id: "ord_no_armor",
             title: "铠甲白长了",
             unlocked: Boolean(ledger.ordovician_no_armor_mock),
             text: "第 2 回合房角石扑到脑门上了都没点防御，白白浪费了辛苦进化出的骨质甲胄。"
           },
           {
+            id: "ord_cameroceras_survived",
             title: "帮霸主渡过难关",
             unlocked: Boolean(ledger.ordovician_cameroceras_survived_fail),
             text: `撑满 ${ordovician.maxRounds} 回合却没切断房角石的食物链，眼睁睁看着旧霸主活过了大冰期。`

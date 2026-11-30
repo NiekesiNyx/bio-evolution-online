@@ -66,8 +66,8 @@
     <svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true">
       <path d="M5 15c1-4 4-8 10-9.5 4.5-1 10-1 14 1.5 2 1.3 2.8 4 2.5 7-.3 2.2-2.2 3-5.5 3H9.5c-2.8 0-4.8-.6-4.5-2z" fill="#e7d7b8" stroke="#92400e" stroke-width="1.2" stroke-linejoin="round"/>
       <circle cx="14.2" cy="10.4" r="2.5" fill="#1c1917" stroke="#78350f" stroke-width="0.7"/>
-      <ellipse cx="23.8" cy="7.9" rx="3.0" ry="1.45" fill="#1c1917" stroke="#34d399" stroke-width="0.95"/>
-      <ellipse cx="24.4" cy="13.2" rx="3.2" ry="1.8" fill="#1c1917" stroke="#34d399" stroke-width="0.95"/>
+      <ellipse cx="23.8" cy="7.8" rx="2.9" ry="1.35" fill="#1c1917" stroke="#78350f" stroke-width="0.7"/>
+      <ellipse cx="24.4" cy="13.3" rx="3.1" ry="1.65" fill="#1c1917" stroke="#78350f" stroke-width="0.7"/>
     </svg>`;
 
   const CP_ORDER = ["cp_choice1", "cp_choice2", "cp_choice3", "cp_choice4"];
@@ -553,7 +553,8 @@
       const reasonObj = (typeof reasonKey === "string"
         ? carb.copy.deathReasons[reasonKey]
         : reasonKey) || carb.copy.deathReasons.freePlay;
-      this._showFailureScreen(reasonObj, { carbChoiceLevel: effectiveLevel });
+      const rkStr = typeof reasonKey === "string" ? reasonKey : "";
+      this._showFailureScreen(reasonObj, { carbChoiceLevel: effectiveLevel, carbFailureKey: rkStr });
     },
 
     _carbCheckPlayerDead(fallbackReasonKey = "freePlay") {
@@ -617,7 +618,7 @@
         me.traits.push({
           id: "saliva_tongue",
           name: "唾液腺与肌肉舌",
-          desc: "口腔腺体分泌黏液润湿干燥食物，配合灵活肌肉舌推送食团入喉；同时正式启动两栖类天赋（捕食无脊椎动物伤害 +1，回血不变）。"
+          desc: "分泌口水润湿干食物，再用灵活的舌头送进喉咙；同时开启两栖类天赋（捕食无脊椎动物伤害 +1）。"
         });
         this._addLog("👅 消化系统革新完成：获得【唾液腺与肌肉舌】，两栖类天赋（捕食无脊椎伤害 +1）正式启动！", "heal");
         this._pushState(false);
@@ -628,6 +629,7 @@
       }
 
       if (pick === "soak_in_pond") {
+        if (!rs.carbFirstWrongCp) rs.carbFirstWrongCp = "cp_choice1";
         me.alive = false;
         me.hp = 0;
         this._pushState(false);
@@ -636,6 +638,7 @@
       }
 
       // A / C 进入 2–3 回合渐进恶化，活不到下次选择
+      if (!rs.carbFirstWrongCp) rs.carbFirstWrongCp = "cp_choice1";
       rs.carbDoomedEffect = pick;
       rs.carbDoomedReason = pick === "grinding_teeth" ? "wrongDigestGrind" : "wrongDigestEsophagus";
       rs.carbDoomedChoiceKey = pick === "grinding_teeth" ? "digest_grind" : "digest_esophagus";
@@ -662,7 +665,7 @@
         me.traits.push({
           id: "keratin_scales",
           name: "角质鳞片",
-          desc: "表皮角蛋白与疏水脂质层彻底封死水分蒸发通道，不再惧怕陆地干燥，同时也失去了喜湿属性。"
+          desc: "皮肤长出致密的防水鳞片，锁住体内水分，不再怕陆地干燥（同时失去喜湿属性）。"
         });
         setCarbBodyTone("sc-carb-arid");
         this._addLog("🛡️ 皮肤系统革新完成：获得【角质鳞片】，不再惧怕陆地干燥，同时失去了喜湿属性！", "heal");
@@ -674,6 +677,7 @@
       }
 
       // B / C / D（含骆驼式储水彩蛋）全部不秒杀，保证至少苟延残喘 2 回合亲历失水一步步灭亡！
+      if (!rs.carbFirstWrongCp) rs.carbFirstWrongCp = "cp_choice2";
       rs.carbDoomedEffect = pick;
       rs.carbDoomedTicks = 0;
       if (pick === "mucus_coat") {
@@ -709,7 +713,7 @@
         me.traits.push({
           id: "double_circulation",
           name: "双循环心脏",
-          desc: "心室隔膜推动高压体循环与低压肺循环分流，大幅提升陆地奔袭耐力与大脑供氧效率。"
+          desc: "把肺和全身的血液循环分开，供血更有力，在陆地上更有耐力。"
         });
         this._addLog("❤️ 循环系统革新完成：获得【双循环心脏】，陆地高压供血难题迎刃而解！", "heal");
         this._pushState(false);
@@ -720,6 +724,7 @@
       }
 
       // 循环系统选错直接结束比赛，不继续游玩，且结算文案不含提示
+      if (!rs.carbFirstWrongCp) rs.carbFirstWrongCp = "cp_choice3";
       me.alive = false;
       me.hp = 0;
       this._pushState(false);
@@ -753,7 +758,7 @@
         me.traits.push({
           id: "amniotic_egg",
           name: "羊膜卵",
-          desc: "内置羊膜、尿囊、绒毛膜与透气保护壳的封闭陆生卵，彻底摆脱对水源的繁殖依赖，并激活专属被动技孵化（濒死血量 ≤ 2 时回复 +3 血，全场一次）。"
+          desc: "自带“小水袋”和透气保护壳的陆生蛋，产卵不再依赖水源；濒死（血量 ≤ 2）时可孵化回 +3 血（全场一次）。"
         });
         setCarbBodyTone("sc-carb-amniote");
         await this._playCarbAmnioteFx();
@@ -949,6 +954,27 @@
         this.game.players.forEach(p => { p.fedThisRound = false; });
         this._addLog(`━━━━━━━━ 第 ${roundNum} 回合开始 ━━━━━━━━`, "round");
 
+        // R1 开局：仿照志留纪，用非遮挡箭头小弹窗逐个介绍初始在场角色
+        if (roundNum === 1 && !rs.carbIntroCalloutsDone) {
+          rs.carbIntroCalloutsDone = true;
+          this._pushState(true);
+          await this._sleep(450);
+          const orderBadge = (p) => p.isSelf ? "第 2 顺位 你（玩家）" : (p.role === "寄生虫" ? "第 1 顺位 寄生虫" : (p.role === "食肉动物" ? "第 2 顺位 食肉动物" : (p.role === "食草动物" ? "第 3 顺位 食草动物" : "第 4 顺位 植物")));
+          const introQueue = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(pid => {
+            const p = this.game.players[pid];
+            return {
+              pid: p.pid,
+              name: p.name,
+              emoji: p.emoji,
+              badge: orderBadge(p),
+              traits: (p.attributes || []).slice(0, 2),
+              desc: p.talent
+            };
+          });
+          await this._showCardCalloutQueue(introQueue);
+          if (!this.active) return;
+        }
+
         // 1. 回合初结算：待生效的繁殖与迁徙
         for (const p of this.game.players) {
           if (!p.alive) continue;
@@ -1062,7 +1088,13 @@
           this._emitBanner("warn", "生态洗牌", "大型离片椎类闯入荒原", "高氧巨虫陆续撤离，大型离片椎类占据最后泥塘");
           this._addLog("🐊 大型离片椎类入场！它死守最后残存泥塘，会主动抢食并发起种间竞争。", "danger");
           this._pushState(true);
-          await this._sleep(900);
+          await this._sleep(500);
+          const boss = this.game.players[1];
+          await this._showCardCalloutQueue([{
+            pid: boss.pid, name: boss.name, emoji: boss.emoji,
+            badge: "新霸主登场 食肉动物", traits: boss.attributes || [], desc: boss.talent
+          }]);
+          if (!this.active) return;
         }
 
         // R14：节胸蜈蚣与古网翅目撤离，耐旱昆虫替补入场 + 长距离追猎眩晕（-0.5 血，下一回合无法捕食）
@@ -1079,7 +1111,15 @@
             this._addLog("💓 生理警报：在干旱荒原长距离追猎后，你突然一阵眩晕、四肢发软（-0.5 血），下一回合（第 15 回合）将无法执行捕食！", "danger");
           }
           this._pushState(true);
-          await this._sleep(1100);
+          await this._sleep(500);
+          await this._showCardCalloutQueue([3, 5].map(pid => {
+            const p = this.game.players[pid];
+            return {
+              pid: p.pid, name: p.name, emoji: p.emoji,
+              badge: "旱原新角色 食草动物", traits: p.attributes || [], desc: p.talent
+            };
+          }));
+          if (!this.active) return;
         }
 
         // R15：科达树与早期针叶树替补入场
@@ -1092,6 +1132,15 @@
             this._addLog("💫 眩晕余波未消：本回合（第 15 回合）你无法执行捕食操作！", "warn");
           }
           this._pushState(true);
+          await this._sleep(450);
+          await this._showCardCalloutQueue([6, 7].map(pid => {
+            const p = this.game.players[pid];
+            return {
+              pid: p.pid, name: p.name, emoji: p.emoji,
+              badge: "旱原新角色 植物", traits: p.attributes || [], desc: p.talent
+            };
+          }));
+          if (!this.active) return;
         }
 
         // 结算「石炭纪雨林崩溃事件」伤害（严格遵守本体规则）
@@ -2049,9 +2098,8 @@
       return false;
     },
 
-    onTraitClick: (engine, traitKey) => {
-      safeSound("click");
-      engine._showStandardTraitsModal(traitKey);
+    onTraitClick: () => {
+      // 仅保留悬停/移动端轻触提示，不再弹出双页介绍窗
     },
 
     getFailureView: (engine, reason, retryMode) => {
@@ -2060,9 +2108,14 @@
         ? retryMode.carbChoiceLevel
         : (engine.runState.carbMaxChoiceLevel || 0);
 
+      // #6 & #7: 若为选择题错误导致的失败，推荐最早做错的那一次选择；若为常规战斗/饥饿/超时出局，不标“推荐”，所有返回按钮一致
       const eligible = CP_ORDER
         .filter((key, idx) => (idx + 1) <= maxLevel && engine.checkpoints && engine.checkpoints[key]);
-      const recommended = eligible.length ? eligible[eligible.length - 1] : null;
+      const fk = retryMode && typeof retryMode === "object" ? (retryMode.carbFailureKey || "") : "";
+      const isChoiceFail = Boolean(fk.startsWith("wrong") || (engine.runState.carbFirstWrongCp && fk && !["freePlay", "starvation", "timeout", "battleDeath", "crcDesiccation"].includes(fk)));
+      const recommended = isChoiceFail
+        ? ((engine.runState.carbFirstWrongCp && eligible.includes(engine.runState.carbFirstWrongCp)) ? engine.runState.carbFirstWrongCp : (eligible[eligible.length - 1] || null))
+        : null;
 
       const customRetryHtml = eligible.map(key => {
         const label = CP_LABELS[key] || key;

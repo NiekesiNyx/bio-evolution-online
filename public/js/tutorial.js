@@ -358,6 +358,7 @@
     },
 
     _clearSpotlights() {
+      if (typeof this._setZoneSpotlight === "function") this._setZoneSpotlight(null);
       document.querySelectorAll(".tutorial-spotlight").forEach(el => el.classList.remove("tutorial-spotlight"));
     },
 
@@ -457,9 +458,9 @@
       if (!this.pendingCampaignGuideAfterRules) return;
       this.pendingCampaignGuideAfterRules = false;
       this._showModal({
-        kicker: "推荐路线 单机剧情模式",
-        title: "下一步：优先开启《生命编年史》单机剧情模式！",
-        body: "恭喜你已经掌握了《竞生岛：生命编年史》的核心玩法！在正式进入随机性极强的联机对战之前，强烈建议你先游玩单机剧情模式 生命编年史：",
+        kicker: "推荐路线 演化闯关模式",
+        title: "下一步：优先开启《生命编年史》演化闯关模式！",
+        body: "恭喜你已经掌握了《竞生岛：生命编年史》的核心玩法！在正式进入随机性极强的联机对战之前，强烈建议你先游玩演化闯关模式 生命编年史：",
         bullets: [
           "固定地质史诗，亲历 5 亿年演化：在这里，地质事件按照真实地球历史固定演进，你将从寒武纪早期脊椎动物起步，并在后续分叉中自行选择演化为鸟类（天空主宰）或哺乳类（人类始祖），亲历波澜壮阔的演化史诗。",
           "循序渐进的难度曲线：寒武纪与奥陶纪剧本较为简单、机制精简，适合轻松巩固手感；从志留纪开始，将正式进入红皇后军备竞赛与构型抉择的真正进化博弈！",
@@ -555,10 +556,10 @@
       this._showModal({
         kicker: "基础教程 开篇小贴士 界面折叠与视野放大",
         title: "先认识顶栏的两个折叠按钮，随时放大生态岛视野",
-        body: "无论是在联机房还是单机剧情模式中，顶部导航栏都为你准备了两个实用折叠开关，帮助你充分利用屏幕空间：",
+        body: "顶部导航栏有两个折叠开关，可以随时腾出更大的视野：",
         bullets: [
-          "收起 / 展开操作栏点击顶栏（或操作栏右上角）的「收起操作栏」按钮，即可折叠行动控制台，为生态岛腾出更宽敞的纵向视野并放大棋盘。",
-          "收起 / 展开日志/聊天电脑端点击顶栏的「收起日志/聊天」（单机剧情模式为「收起生态日志」）即可折叠右侧边栏，对战局面与物种卡牌会自动放大；随时再点即可展开查看。"
+          "收起 / 展开操作栏：折叠底部按钮，看清整座岛屿。",
+          "收起 / 展开日志/聊天（演化闯关模式为「收起生态日志」）：折叠右侧栏，卡牌自动放大。"
         ],
         btnText: "亲自试试折叠界面 →",
         onConfirm: () => this._runM1FoldPractice()
@@ -643,20 +644,81 @@
       this._syncFoldPracticeStep();
     },
 
+    _setZoneSpotlight(focusSelector = null) {
+      const zones = [".island-north-band", ".island-right-col", ".island-left-col", ".island-south-band"];
+      zones.forEach(sel => {
+        const el = document.querySelector(sel);
+        if (!el) return;
+        el.classList.remove("tut-zone-focus", "tut-zone-dim");
+        if (focusSelector) {
+          if (sel === focusSelector) el.classList.add("tut-zone-focus");
+          else el.classList.add("tut-zone-dim");
+        }
+      });
+    },
+
     _showM1WelcomeModal() {
-      this._updateBar("9人局构成与流程");
+      // 先渲染 9 人岛屿，再分 4 幕逐一高亮东南西北四个阵营区域，让新手一眼看懂棋盘！
+      this._setupM1PlantEndgame(false);
+      this._runM1ZoneTour(0);
+    },
+
+    _runM1ZoneTour(actIdx = 0) {
+      const acts = [
+        {
+          sel: ".island-north-band",
+          bar: "认识棋盘 1/4：北岸（寄生虫）",
+          kicker: "认识岛屿 第 1 / 4 幕 · 北岸暗礁",
+          title: "上方北岸：寄生虫区（1 人 · 第 1 顺位）",
+          body: "看上方金色高亮的区域！这里是寄生虫的地盘，每回合最先行动。它必须寄生在其他生物身上吸血维生。",
+          btnText: "看清了，去东岸（食肉）→"
+        },
+        {
+          sel: ".island-right-col",
+          bar: "认识棋盘 2/4：东岸（食肉动物）",
+          kicker: "认识岛屿 第 2 / 4 幕 · 东岸岩崖",
+          title: "右侧东岸：食肉动物区（2 人 · 第 2 顺位）",
+          body: "看右侧高亮的区域！这里是 2 名食肉动物的地盘，第 2 顺位行动，专门捕食西岸的食草动物。",
+          btnText: "看清了，去西岸（食草）→"
+        },
+        {
+          sel: ".island-left-col",
+          bar: "认识棋盘 3/4：西岸（食草动物）",
+          kicker: "认识岛屿 第 3 / 4 幕 · 西岸河谷",
+          title: "左侧西岸：食草动物区（3 人 · 第 3 顺位）",
+          body: "看左侧高亮的区域！这里是 3 名食草动物的地盘，第 3 顺位行动，专门啃食南岸的植物。",
+          btnText: "看清了，去南岸（植物）→"
+        },
+        {
+          sel: ".island-south-band",
+          bar: "认识棋盘 4/4：南岸（植物）",
+          kicker: "认识岛屿 第 4 / 4 幕 · 南岸密林",
+          title: "下方南岸：植物区（3 人 · 第 4 顺位）",
+          body: "看下方高亮的区域！这里是 3 株植物的地盘，最后行动。植物不用捕食，每回合结束靠光合作用自动回血。",
+          btnText: "四个区域都记住了！开始上手 →"
+        }
+      ];
+      if (actIdx >= acts.length) {
+        this._setZoneSpotlight(null);
+        this._showModal({
+          kicker: "基础操作只需记住一句话",
+          title: "悬停（或长按）看效果，点击就执行",
+          body: "每个人开局都是 4 血（上限 6 血），每回合最多做 3 次主动操作。\n\n电脑鼠标悬停、手机长按技能或卡牌，都能提前预览直接血量变化；点错再点一次就能取消。现在立刻上手体验第一关！",
+          btnText: "上手体验 1/4：植物阵营",
+          onConfirm: () => this._runM1PlantStep()
+        });
+        return;
+      }
+      const act = acts[actIdx];
+      this._updateBar(act.bar);
+      this._setZoneSpotlight(act.sel);
       this._showModal({
-        kicker: "基础教程 第 1 课 操控与 9 人局生态",
-        title: "欢迎登上《竞生岛》！先掌握操作手势与 9 人局节奏",
-        body: "开始前请先记住本游戏最核心的交互方式（支持直接效果预览与随时取消）：",
-        bullets: [
-          "手机端操作长按技能按钮或目标卡牌 = 预览直接效果（随机判定以「?」显示）；短按 = 确定执行；再次短按已选按钮（或两次短按空白处）= 取消操作。",
-          "电脑端操作鼠标悬停技能按钮或目标卡牌 = 预览直接效果模拟（仅展示直接血量变化，不含灭绝动画）；再次点击已选按钮或按 Esc = 取消操作。",
-          "9 人局阵营北岸 寄生虫×1、东崖 食肉动物×2、西谷 食草动物×3、南林 植物×3（初始 4 血，上限 6 血）。",
-          "行动顺位① 寄生虫 → ② 食肉动物 → ③ 食草动物 → ④ 植物（每人每回合最多 3 次主动操作）。"
-        ],
-        btnText: "知道了，体验残局 1/4：植物阵营",
-        onConfirm: () => this._runM1PlantStep()
+        kicker: act.kicker,
+        title: act.title,
+        body: act.body,
+        docked: true,
+        btnText: act.btnText,
+        onConfirm: () => this._runM1ZoneTour(actIdx + 1)
       });
     },
 
@@ -700,27 +762,45 @@
         wrongTip: "请点击高亮的「结束本回合」按钮",
         onMatch: () => {
           const me = this.game.players[6];
+          this.game.myPrompt = null;
           me.hp = 3.5;
-          this.game.prosperityMinStreak = 3;
           this._addLog("你(蕨类植物) 触发光合作用，血量 +1 → 3.5", "heal");
-          this._addLog("🎉 3株植物连续 3 回合血量 ≥ 3，触发生态繁荣，植物阵营集体获胜！", "round");
-          this._emitAction(6, 6, "heal", "leaf", "光合作用 +1 → 生态繁荣！", null, "photosynthesis");
+          this._emitAction(6, 6, "heal", "leaf", "光合作用 +1", null, "photosynthesis");
           this._pushState(false);
-          Sound.play("win");
           this._later(() => {
+            // 第一步：单独讲解「光合作用」
             this._showModal({
-              kicker: "胜利结算 1/4 植物专属胜利（生态繁荣）",
-              title: "恭喜达成「生态繁荣」，植物阵营集体获胜！",
-              body: "回合末光合作用让你的血量从 2.5 升至 3.5（≥3），全部 3 株植物连续 3 回合保持 ≥3 血，触发植物专属胜利！",
-              bullets: [
-                "植物专属胜利条件：场上所有 3 株植物连续 3 回合结束时血量均 ≥ 3，即集体获胜。",
-                "注意：只要有任意 1 株植物灭绝，或任意植物发动「寄生特化」转变为寄生虫，生态繁荣将永久失效。"
-              ],
-              bio: "植物是生态系统的初级生产者，通过叶绿体进行光合作用将光能转化为化学能。当植被群落持续茂盛时，整个岛屿便迎来了生态繁荣。",
-              btnText: "进入残局 2/4：食草动物",
-              onConfirm: () => this._runM1HerbStep()
+              kicker: "知识点 1 · 光合作用",
+              title: "看到血量 +1 了吗？这就是植物的光合作用",
+              body: "刚才你的血量从 2.5 涨到了 3.5！\n\n每当你结束植物回合时，只要本回合没用过特殊技能打断，植物就会自动触发【光合作用】，固定回复 +1 血。",
+              docked: true,
+              btnText: "下一步：看看触发了什么",
+              onConfirm: () => {
+                // 第二步：单独讲解「生态繁荣」（明确只检查整个回合结束时的血量）
+                this.game.prosperityMinStreak = 3;
+                this._addLog("🎉 3株植物连续 3 回合结束时血量均 ≥ 3，达成「生态繁荣」！", "round");
+                this._pushState(false);
+                Sound.play("win");
+                this._showModal({
+                  kicker: "知识点 2 · 生态繁荣机制",
+                  title: "连续 3 回合高血量：触发「生态繁荣」！",
+                  body: "前 2 回合结束时，3 株植物的血量都已经保持在 3 血以上（进度 2/3）。本回合你靠光合作用涨到 3.5 血，刚好凑齐连续 3 回合！\n\n⚠ 重点提醒：生态繁荣【只检查整个回合结束时的血量】——回合中间被啃到 3 血以下没关系，只要整个回合结束时回到 ≥ 3 血就算达标！",
+                  docked: true,
+                  btnText: "查看胜利结算",
+                  onConfirm: () => {
+                    // 第三步：简洁胜利结算
+                    this._showModal({
+                      kicker: "胜利结算 1/4 · 植物阵营获胜",
+                      title: "恭喜！植物阵营集体获胜！",
+                      body: "只要全部 3 株植物连续 3 回合结束时血量 ≥ 3，植物阵营立刻集体获胜（若有植物灭绝或转变为寄生虫，则该胜利条件失效）。",
+                      btnText: "上手体验 2/4：食草动物",
+                      onConfirm: () => this._runM1HerbStep()
+                    });
+                  }
+                });
+              }
             });
-          }, 900);
+          }, 950);
         }
       };
       this.syncHighlights();
@@ -770,16 +850,20 @@
           Sound.play("win");
           this._later(() => {
             this._showModal({
-              kicker: "胜利结算 2/4 通用胜利（最后存活者）",
-              title: "恭喜达成「通用胜利」，成为岛屿最后的幸存者！",
-              body: "食草动物没有专属捷径，需要凭借稳健生存与精准博弈笑到最后。",
-              bullets: [
-                "通用胜利条件：消灭其他所有物种，存活至最后的玩家获得最终胜利。",
-                "生态崩溃提醒：若植物全部灭绝而场上仍有其他动物，食草动物会在 3 回合后因食物链断裂而全体出局！本局因你已成为唯一存活者，优先判定通用胜利。"
-              ],
-              bio: "食草动物是连接植物与掠食者的初级消费者。在真实生态系统中，一旦植被彻底崩溃，依赖植物为生的食草动物也会迅速陷入饥荒与灭绝。",
-              btnText: "进入残局 3/4：食肉动物",
-              onConfirm: () => this._runM1CarnStep()
+              kicker: "知识点 · 捕食与回血",
+              title: "捕食成功：猎物 -1 血，自己 +1 血",
+              body: "刚才你捕食了 1 血的裸子植物：它 -1 血直接灭绝，你的血量 +1 涨到了 5 血！\n\n食草动物吃植物、食肉动物吃食草动物，基础效果都是【对方 -1、自己 +1】。",
+              docked: true,
+              btnText: "下一步：查看胜利条件",
+              onConfirm: () => {
+                this._showModal({
+                  kicker: "胜利结算 2/4 · 通用胜利",
+                  title: "恭喜成为最后存活者，达成「通用胜利」！",
+                  body: "场上只剩你一个活着的物种，立刻获得通用胜利！\n\n小提醒：如果植物全灭时场上还有别的动物，食草动物会在 3 回合后因食物链断裂而集体出局。",
+                  btnText: "上手体验 3/4：食肉动物",
+                  onConfirm: () => this._runM1CarnStep()
+                });
+              }
             });
           }, 900);
         }
@@ -831,16 +915,20 @@
           Sound.play("win");
           this._later(() => {
             this._showModal({
-              kicker: "胜利结算 3/4 食肉动物专属胜利",
-              title: "恭喜达成「食肉动物专属胜利」，与存活植物共同称霸岛屿！",
-              body: "食肉动物无法直接攻击植物，因此在淘汰所有竞争对手与食草动物后，只需留下自己（或自己+植物）即可立刻获胜。",
-              bullets: [
-                "食肉动物专属胜利条件：场上仅剩 1 名食肉动物，或 1 名食肉动物 + 任意植物时，该食肉动物与所有存活植物同时获胜。",
-                "生态崩溃提醒：若食草动物全部灭绝，但场上仍有 ≥2 名食肉动物或寄生虫未决出胜负，则食肉动物将在 3 回合后因食物枯竭而全体出局！"
-              ],
-              bio: "食肉动物位于食物链顶端，捕食行为间接抑制了食草动物对植被的啃食（生态学上的“营养级联效应”），因此游戏中食肉霸主与存活植物共享胜利。",
-              btnText: "进入残局 4/4：寄生虫",
-              onConfirm: () => this._runM1ParaStep()
+              kicker: "知识点 · 食肉动物专属胜利",
+              title: "场上只剩你和植物了——立刻共赢！",
+              body: "食肉动物不能吃植物，所以只要淘汰掉所有食草动物和其他食肉对手，剩下【唯一的你 + 存活的植物】，你和植物就一起获胜！",
+              docked: true,
+              btnText: "下一步：生态崩溃提醒",
+              onConfirm: () => {
+                this._showModal({
+                  kicker: "胜利结算 3/4 · 食肉动物获胜",
+                  title: "小提醒：千万别在还有对手时吃光食草动物",
+                  body: "如果食草动物全灭时，场上还有 2 名以上食肉动物或寄生虫没分出胜负，所有食肉动物会在 3 回合后因为没东西吃而集体出局！",
+                  btnText: "上手体验 4/4：寄生虫",
+                  onConfirm: () => this._runM1ParaStep()
+                });
+              }
             });
           }, 900);
         }
@@ -893,17 +981,20 @@
           Sound.play("win");
           this._later(() => {
             this._showModal({
-              kicker: "胜利结算 4/4 寄生虫专属胜利（板块一完成！）",
-              title: "恭喜达成「寄生虫专属胜利」，四阵营结算全部掌握！",
-              body: "场上只剩唯一寄生虫与它的终宿主，且中间宿主全部死亡时，寄生虫独自获胜！",
-              bullets: [
-                "寄生虫专属胜利：场上仅剩 1 名寄生虫 + 其终宿主且无存活中间宿主时直接获胜（双寄生虫时不触发；若全部宿主灭绝则寄生虫立刻出局）。",
-                "补充（最高优先级）：若任意两名角色缔结「专性互利共生」，则同生共死，场上仅剩该对或其中一方达胜时双方共同胜利。",
-                "下一步将进入板块二：技能教学，让你在无地质干扰的面对面对战中逐一上手核心技能！"
-              ],
-              bio: "许多寄生虫（如吸虫、绦虫）在生活史中会先寄居在软体动物等“中间宿主”体内发育，再转移至脊椎动物“终宿主”体内成熟繁殖。",
-              btnText: "进入板块二：技能实战教学",
-              onConfirm: () => this.runModule(1)
+              kicker: "知识点 · 寄生虫的两种宿主",
+              title: "吸终宿主 -0.5，吸中间宿主 -1",
+              body: "刚才你吸食了中间宿主（软体动物）：它 -1 血直接出局，你回复 +0.5 血！\n\n记住区别：寄生虫吸【终宿主】是对方 -0.5、自己 +0.5；吸【中间宿主】是对方 -1、自己 +0.5。",
+              docked: true,
+              btnText: "下一步：查看寄生虫胜利条件",
+              onConfirm: () => {
+                this._showModal({
+                  kicker: "胜利结算 4/4 · 寄生虫专属胜利",
+                  title: "四阵营胜利条件全部学会啦！",
+                  body: "场上只剩【1 名寄生虫 + 它的终宿主】，且没有其他中间宿主活着时，寄生虫直接获胜！\n\n接下来我们进入板块二，亲手试一遍每个阵营的常用技能。",
+                  btnText: "进入板块二：技能实战教学",
+                  onConfirm: () => this.runModule(1)
+                });
+              }
             });
           }, 900);
         }

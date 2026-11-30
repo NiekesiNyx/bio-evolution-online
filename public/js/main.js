@@ -399,10 +399,6 @@ window.addEventListener("DOMContentLoaded", () => {
   });
 
   const syncAudioButtons = () => {
-    const btnSfx = document.getElementById("btn-sound");
-    const btnBgm = document.getElementById("btn-bgm");
-    if (btnSfx) btnSfx.textContent = Sound.enabled ? "音效: 开" : "音效: 关";
-    if (btnBgm) btnBgm.textContent = Sound.bgmEnabled ? "音乐: 开" : "音乐: 关";
     const sBgmBtn = document.getElementById("studio-toggle-bgm");
     const sSfxBtn = document.getElementById("studio-toggle-sfx");
     if (sBgmBtn) sBgmBtn.textContent = Sound.bgmEnabled ? (Sound._bgmRunning ? "播放中" : (Sound._bgmLoading ? "缓冲中..." : (Sound._activeTrackKey === "echoes" ? "已播完" : "待唤醒"))) : "已关闭";
@@ -511,15 +507,6 @@ window.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  document.getElementById("btn-sound").addEventListener("click", () => {
-    Sound.setSfxEnabled(!Sound.enabled);
-    if (Sound.enabled) Sound.play("click");
-  });
-
-  document.getElementById("btn-bgm").addEventListener("click", () => {
-    Sound.setBgmEnabled(!Sound.bgmEnabled);
-    if (Sound.enabled) Sound.play("click");
-  });
 
   // 音频控制台与 24 技能 / 14 地质事件试听室
   const audioStudioOverlay = document.getElementById("audio-studio-overlay");

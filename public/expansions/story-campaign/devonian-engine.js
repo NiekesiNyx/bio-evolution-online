@@ -557,11 +557,13 @@
       if (!this.active) return;
 
       if (picked === "vent") {
+        if (!this.runState.devFirstWrongCp) this.runState.devFirstWrongCp = "cp_choice1";
         this._devFail("ventEgg", "ventEgg", "migration_vent", 1);
         return;
       }
 
       if (picked === "deep") {
+        if (!this.runState.devFirstWrongCp) this.runState.devFirstWrongCp = "cp_choice1";
         this.runState.devBranch = "deep";
         this.runState.devWrongBranchRounds = 0;
         setDevBodyTone("sc-dev-deep");
@@ -579,6 +581,7 @@
       }
 
       if (picked === "shallows") {
+        if (!this.runState.devFirstWrongCp) this.runState.devFirstWrongCp = "cp_choice1";
         this.runState.devBranch = "shallows";
         this.runState.devWrongBranchRounds = 0;
         cloneSpecIntoSlot(this.game.players[1], devonian.stageRosters.shallowsCarnivore);
@@ -587,6 +590,12 @@
         this._addLog("🌊 你退守至近海浅滩，食肉竞争对手换成了敏捷的裂口鲨。", "round");
         this._pushState(false);
         await this._showNarrativeModal(devonian.copy.shallowsEntered);
+        if (!this.active) return;
+        const shark = this.game.players[1];
+        await this._showCardCalloutQueue([{
+          pid: shark.pid, name: shark.name, emoji: shark.emoji,
+          badge: "新角色登场 食肉动物", traits: shark.attributes || [], desc: shark.talent
+        }]);
         if (!this.active) return;
         this._runDevonianRound(roundNum + 1);
         return;
@@ -608,6 +617,15 @@
       this._pushState(true);
       await this._showNarrativeModal(devonian.copy.estuaryEntered);
       if (!this.active) return;
+      const estuaryNewQueue = [0, 1, 3, 5, 6, 7, 8].map(pid => {
+        const p = this.game.players[pid];
+        return {
+          pid: p.pid, name: p.name, emoji: p.emoji,
+          badge: `河口新角色 ${p.role}`, traits: p.attributes || [], desc: p.talent
+        };
+      });
+      await this._showCardCalloutQueue(estuaryNewQueue);
+      if (!this.active) return;
       this._runDevonianRound(roundNum + 1);
     },
 
@@ -618,6 +636,7 @@
       if (!this.active) return;
 
       if (picked !== "kidney") {
+        if (!this.runState.devFirstWrongCp) this.runState.devFirstWrongCp = "cp_choice2";
         const map = {
           locomotion: "wrongOsmoregLocomotion",
           circulation: "wrongOsmoregCirculation",
@@ -632,7 +651,7 @@
       me.traits.push({
         id: "efficient_kidney",
         name: "高效肾脏",
-        desc: "大幅提升肾小球滤过率并反转鳃部离子泵，在低渗淡水中稳定排出多余水分、保住电解质。"
+        desc: "升级版淡水过滤器，能迅速排掉多余的水分，同时留住体内盐分。"
       });
       this.runState.devHasKidney = true;
       this.runState.devStage = 3;
@@ -651,6 +670,7 @@
       if (!this.active) return;
 
       if (picked !== "lung") {
+        if (!this.runState.devFirstWrongCp) this.runState.devFirstWrongCp = "cp_choice3";
         const map = {
           hemoglobin: "wrongO2Hemoglobin",
           rbc: "wrongO2Rbc",
@@ -665,7 +685,7 @@
       me.traits.push({
         id: "primitive_lung",
         name: "原始肺",
-        desc: "由【鱼鳔】血管化特化而来的空气呼吸囊，可探出水面吞咽空气，免疫水体缺氧伤害。"
+        desc: "由鱼鳔变来的简易肺，可以浮出水面直接呼吸空气，不怕水里缺氧。"
       });
       this.runState.devHasLung = true;
       this.runState.devAmbushArmed = null;
@@ -696,17 +716,20 @@
         me.traits.push({
           id: "weight_bearing_limbs",
           name: "承重四肢",
-          desc: "带内骨骼与指趾的强健肉鳍四肢与强化骨盆，可在浅水烂泥与湿润泥岸撑起体重前行。"
+          desc: "由鱼鳍变成的带脚趾四肢，能在浅水烂泥和湿润岸边撑起身体爬行。"
         });
         this.runState.devHasLimbs = true;
         this._addLog("🦴 你将偶鳍改造为【承重四肢】，开始向水际泥岸试探！", "heal");
         this._pushState(false);
         await this._showNarrativeModal(devonian.copy.limbsReady);
       } else if (picked === "tail_speed") {
+        if (!this.runState.devFirstWrongCp) this.runState.devFirstWrongCp = "cp_choice4";
         this._addLog("💨 你强化了尾鳍与流线型躯干，试图加速在河道里与海纳鱼抢食。", "info");
       } else if (picked === "benthic_crusher") {
+        if (!this.runState.devFirstWrongCp) this.runState.devFirstWrongCp = "cp_choice4";
         this._addLog("🪨 你强化了厚重齿板与底栖构型，贴着河底啃食有机碎屑维生。", "info");
       } else if (picked === "estivation") {
+        if (!this.runState.devFirstWrongCp) this.runState.devFirstWrongCp = "cp_choice4";
         this._addLog("💤 你大幅压低代谢，钻入河底湿泥分泌黏液结茧休眠。", "info");
       }
 
@@ -757,6 +780,16 @@
       });
       cloneSpecIntoSlot(this.game.players[3], devonian.stageRosters.shoreArthropods[3]);
       cloneSpecIntoSlot(this.game.players[4], devonian.stageRosters.shoreArthropods[4]);
+      this._pushState(true);
+      await this._sleep(350);
+      await this._showCardCalloutQueue([3, 4].map(pid => {
+        const p = this.game.players[pid];
+        return {
+          pid: p.pid, name: p.name, emoji: p.emoji,
+          badge: "泥岸新角色 陆生猎物", traits: p.attributes || [], desc: p.talent
+        };
+      }));
+      if (!this.active) return;
 
       const hyneria = this.game.players[1];
       if (hyneria && hyneria.alive) {
@@ -795,7 +828,7 @@
             return {
               id: "spine",
               name: "脊椎",
-              desc: "由【原始脊椎】骨化加固并紧密连接肋骨与骨盆演化而来，能够脱离水体浮力独立承载陆地重力。"
+              desc: "结实的骨质脊柱，离开水也能稳稳撑起体重。"
             };
           }
           return t;
@@ -803,7 +836,7 @@
       me.traits.push({
         id: "landing",
         name: "登陆",
-        desc: "正式告别水生演化阶段，整合渗透压调节、空气呼吸与承重四肢，开启陆生脊椎动物全新纪元。"
+        desc: "告别四亿年的水下生活，正式踏上陆地新世界。"
       });
 
       const ch = getChapterLedger(this.ledger, CHAPTER_ID);
@@ -898,6 +931,27 @@
       this._addLog(`━━━━━━━━ 第 ${roundNum} 回合开始 ━━━━━━━━`, "round");
       const me = this.game.players[devonian.playerPid];
 
+      // R1 开局：仿照志留纪，用非遮挡箭头小弹窗逐个介绍初始在场角色
+      if (roundNum === 1 && !this.runState.devIntroCalloutsDone) {
+        this.runState.devIntroCalloutsDone = true;
+        this._pushState(true);
+        await this._sleep(450);
+        const orderBadge = (p) => p.isSelf ? "第 2 顺位 你（玩家）" : (p.role === "寄生虫" ? "第 1 顺位 寄生虫" : (p.role === "食肉动物" ? "第 2 顺位 食肉动物" : (p.role === "食草动物" ? "第 3 顺位 食草动物" : "第 4 顺位 植物")));
+        const introQueue = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(pid => {
+          const p = this.game.players[pid];
+          return {
+            pid: p.pid,
+            name: p.name,
+            emoji: p.emoji,
+            badge: orderBadge(p),
+            traits: (p.attributes || []).slice(0, 2),
+            desc: p.talent
+          };
+        });
+        await this._showCardCalloutQueue(introQueue);
+        if (!this.active) return;
+      }
+
       // 1. 回合初结算：待生效的繁殖与迁徙回血
       for (const p of this.game.players) {
         if (!p.alive) continue;
@@ -949,6 +1003,14 @@
         for (const [pidStr, spec] of Object.entries(devonian.stageRosters.estuaryStage4)) {
           cloneSpecIntoSlot(this.game.players[Number(pidStr)], spec);
         }
+        this._pushState(true);
+        await this._sleep(350);
+        const hyneria = this.game.players[1];
+        await this._showCardCalloutQueue([{
+          pid: hyneria.pid, name: hyneria.name, emoji: hyneria.emoji,
+          badge: "新霸主登场 食肉动物", traits: hyneria.attributes || [], desc: hyneria.talent
+        }]);
+        if (!this.active) return;
         this.game.currentEvent = "泥盆纪河口动荡";
         this.game.currentEventDesc = "海纳鱼清扫残血新来食草动物，藻类减产（进食仅 +0.5 血）";
         this._emitBanner("era", "阶段四 食物链告急", "海纳鱼降临 残血新难民涌入", "目标：寻找食物来源");
@@ -1689,9 +1751,8 @@
       return false;
     },
 
-    onTraitClick: (engine, traitKey) => {
-      safeSound("click");
-      engine._showStandardTraitsModal(traitKey);
+    onTraitClick: () => {
+      // 仅保留悬停/移动端轻触提示，不再弹出双页介绍窗
     },
 
     getFailureView: (engine, reason, retryMode) => {
@@ -1700,10 +1761,14 @@
         ? retryMode.devChoiceLevel
         : (engine.runState.devMaxChoiceLevel || 0);
 
-      // 严格只保留序号 <= 当前失败所在选择阶梯的检查点，并按第1→第2→第3→第4正序排列，最近一次标为（推荐）
+      // #6 & #7: 若为选择题错误导致的失败，推荐最早做错的那一次选择；若为常规战斗/饥饿/超时出局，不标“推荐”，所有返回按钮一致
       const eligible = CP_ORDER
         .filter((key, idx) => (idx + 1) <= maxLevel && engine.checkpoints && engine.checkpoints[key]);
-      const recommended = eligible.length ? eligible[eligible.length - 1] : null;
+      const fk = retryMode && typeof retryMode === "object" ? retryMode.devFailureKey : null;
+      const isChoiceFail = Boolean(fk && !["freePlay", "starvation", "timeout", "battleDeath", "dunkAmbush", "estuaryDeath"].includes(fk) && (fk.startsWith("wrong") || fk === "ventEgg" || fk.includes("Deep") || fk.includes("Shallows") || fk.includes("Tail") || fk.includes("Benthic") || fk.includes("Estivation") || engine.runState.devFirstWrongCp));
+      const recommended = isChoiceFail
+        ? ((engine.runState.devFirstWrongCp && eligible.includes(engine.runState.devFirstWrongCp)) ? engine.runState.devFirstWrongCp : (eligible[eligible.length - 1] || null))
+        : null;
 
       const customRetryHtml = eligible.map(key => {
         const label = CP_LABELS[key] || key;

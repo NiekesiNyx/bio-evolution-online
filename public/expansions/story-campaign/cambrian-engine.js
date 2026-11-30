@@ -1191,10 +1191,12 @@
     },
     getFailureView: (engine, reason, retryMode) => {
       const retryButtons = [];
-      if ((retryMode === true || retryMode === "r4") && engine.r4CheckpointGame) {
+      const isR4Quiz = (retryMode === true || retryMode === "r4");
+      const isR9Quiz = (retryMode === "r9_symbiosis");
+      if (engine.r4CheckpointGame) {
         retryButtons.push({
-          label: "回到浊流前重试（第 4 回合）",
-          primary: true,
+          label: isR4Quiz ? "回到第 4 回合重新选择（推荐）" : "回到第 4 回合重新选择",
+          primary: isR4Quiz,
           onClick: () => {
             engine.ledger.cambrian_attempts += 1;
             saveLedger(engine.ledger);
@@ -1203,10 +1205,11 @@
             engine._runRound(4, true);
           }
         });
-      } else if (retryMode === "r9_symbiosis" && engine.r9SymbiosisCheckpoint) {
+      }
+      if (!isR4Quiz && engine.r9SymbiosisCheckpoint) {
         retryButtons.push({
-          label: "回到第 9 回合重新选择",
-          primary: true,
+          label: isR9Quiz ? "回到第 9 回合重新选择（推荐）" : "回到第 9 回合重新选择",
+          primary: isR9Quiz,
           onClick: () => {
             engine.ledger.cambrian_attempts += 1;
             saveLedger(engine.ledger);

@@ -2853,3 +2853,239 @@ body.sc-dev-landing #view-game {
     font-size: 12.5px !important;
   }
 }
+
+
+/* 演化观察笔记勋章/徽章图标（与标题横向对齐，绝不重叠） */
+.sc-note-medal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-right: 0.42rem;
+  vertical-align: middle;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
+}
+.sc-note-medal-locked {
+  opacity: 0.55;
+}
+.sc-trap-head {
+  display: flex;
+  align-items: center;
+  gap: 0.1rem;
+  margin-bottom: 0.18rem;
+}
+.sc-fail-log-row {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+
+/* 首页生命编年史左下角：演化作弊（灰色小号字体） */
+.sc-lobby-cheat-row {
+  margin-top: 0.65rem;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+}
+.sc-lobby-cheat-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.22rem 0.55rem;
+  border-radius: 0.45rem;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(148, 163, 184, 0.08);
+  color: #94a3b8;
+  font-size: 11px;
+  line-height: 1.25;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+.sc-lobby-cheat-btn:hover {
+  color: #cbd5e1;
+  border-color: rgba(148, 163, 184, 0.5);
+  background: rgba(148, 163, 184, 0.16);
+}
+.sc-lobby-cheat-icon {
+  font-size: 11px;
+  filter: grayscale(1) opacity(0.8);
+}
+.sc-cheat-empty-state {
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem 1.25rem;
+  color: #94a3b8;
+  border: 1px dashed rgba(148, 163, 184, 0.28);
+  border-radius: 0.75rem;
+  background: rgba(15, 23, 21, 0.45);
+}
+.sc-cheat-section {
+  margin-top: 0.9rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.7rem;
+  background: rgba(12, 22, 20, 0.72);
+  border: 1px solid rgba(201, 166, 107, 0.25);
+}
+.sc-cheat-section h4 {
+  margin: 0 0 0.55rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #f3d494;
+}
+.sc-cheat-q-list {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  color: #e2e8f0;
+  line-height: 1.55;
+}
+.sc-cheat-strategy {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #e2e8f0;
+  line-height: 1.65;
+  white-space: pre-line;
+}
+.sc-cheat-sim-box {
+  margin-top: 0.65rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 0.55rem;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(52, 211, 153, 0.3);
+  font-size: 0.78rem;
+  color: #d1fae5;
+  line-height: 1.55;
+}
+
+.sc-cheat-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: rgba(4, 10, 10, 0.82);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+.sc-cheat-shell {
+  width: min(920px, 100%);
+  max-height: min(86vh, 760px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid rgba(201, 166, 107, 0.5);
+  background: linear-gradient(160deg, #0d1d1c, #0a1514);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  color: #e8e1d1;
+}
+.sc-cheat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.95rem 1.25rem;
+  border-bottom: 1px solid rgba(201, 166, 107, 0.25);
+  background: rgba(0, 0, 0, 0.28);
+}
+.sc-cheat-kicker {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #94a3b8;
+  font-weight: 700;
+}
+.sc-cheat-header h2 {
+  margin: 0.12rem 0 0;
+  font: 700 1.15rem/1.25 var(--serif, serif);
+  color: #f6e4bc;
+}
+.sc-cheat-close {
+  border: 1px solid rgba(201, 166, 107, 0.3);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.55rem;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.sc-cheat-close:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+.sc-cheat-grid {
+  display: grid;
+  grid-template-columns: 230px 1fr;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+@media (max-width: 680px) {
+  .sc-cheat-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+}
+.sc-cheat-nav {
+  padding: 0.9rem;
+  border-right: 1px solid rgba(201, 166, 107, 0.2);
+  background: rgba(0, 0, 0, 0.2);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.sc-cheat-nav-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #c9a66b;
+  margin-bottom: 0.2rem;
+}
+.sc-cheat-tab {
+  width: 100%;
+  text-align: left;
+  padding: 0.6rem 0.72rem;
+  border-radius: 0.6rem;
+  border: 1px solid rgba(201, 166, 107, 0.22);
+  background: rgba(255, 255, 255, 0.04);
+  color: #d6dfd9;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.sc-cheat-tab:hover {
+  background: rgba(201, 166, 107, 0.12);
+  border-color: rgba(201, 166, 107, 0.48);
+}
+.sc-cheat-tab.is-active {
+  background: linear-gradient(135deg, rgba(201, 166, 107, 0.24), rgba(16, 185, 129, 0.12));
+  border-color: #e6c27a;
+  color: #fff6dc;
+}
+.sc-cheat-tab-era {
+  display: block;
+  font-size: 10px;
+  color: #c9a66b;
+  font-weight: 700;
+}
+.sc-cheat-tab-title {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  margin-top: 0.12rem;
+}
+.sc-cheat-detail {
+  padding: 1.1rem 1.25rem;
+  overflow-y: auto;
+}

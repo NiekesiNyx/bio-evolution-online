@@ -422,7 +422,7 @@ window.__SPECIES_PACK_VER__ = "a0164a0d";
       "nav.lang_switch": "EN",
 
       // ---------- 大厅与等待区 ----------
-      "lobby.story_kicker": "单机剧情模式",
+      "lobby.story_kicker": "演化闯关模式",
       "lobby.story_title": "生命编年史",
       "lobby.story_desc": "从寒武纪到第四纪 · 从早期脊椎动物到天空主宰或人类始祖",
       "lobby.ledger_btn": "演化日志",
@@ -606,7 +606,7 @@ window.__SPECIES_PACK_VER__ = "a0164a0d";
       "nav.lang_switch": "中文",
 
       // ---------- Lobby & Waiting ----------
-      "lobby.story_kicker": "SINGLE-PLAYER CAMPAIGN",
+      "lobby.story_kicker": "EVOLUTION CAMPAIGN",
       "lobby.story_title": "Chronicle of Life",
       "lobby.story_desc": "Cambrian to Quaternary · From Early Vertebrates to Rulers of the Sky or Human Ancestors",
       "lobby.ledger_btn": "Evo Ledger",
@@ -6270,6 +6270,7 @@ function renderGameOver() {
     },
 
     _clearSpotlights() {
+      if (typeof this._setZoneSpotlight === "function") this._setZoneSpotlight(null);
       document.querySelectorAll(".tutorial-spotlight").forEach(el => el.classList.remove("tutorial-spotlight"));
     },
 
@@ -6369,9 +6370,9 @@ function renderGameOver() {
       if (!this.pendingCampaignGuideAfterRules) return;
       this.pendingCampaignGuideAfterRules = false;
       this._showModal({
-        kicker: "推荐路线 单机剧情模式",
-        title: "下一步：优先开启《生命编年史》单机剧情模式！",
-        body: "恭喜你已经掌握了《竞生岛：生命编年史》的核心玩法！在正式进入随机性极强的联机对战之前，强烈建议你先游玩单机剧情模式 生命编年史：",
+        kicker: "推荐路线 演化闯关模式",
+        title: "下一步：优先开启《生命编年史》演化闯关模式！",
+        body: "恭喜你已经掌握了《竞生岛：生命编年史》的核心玩法！在正式进入随机性极强的联机对战之前，强烈建议你先游玩演化闯关模式 生命编年史：",
         bullets: [
           "固定地质史诗，亲历 5 亿年演化：在这里，地质事件按照真实地球历史固定演进，你将从寒武纪早期脊椎动物起步，并在后续分叉中自行选择演化为鸟类（天空主宰）或哺乳类（人类始祖），亲历波澜壮阔的演化史诗。",
           "循序渐进的难度曲线：寒武纪与奥陶纪剧本较为简单、机制精简，适合轻松巩固手感；从志留纪开始，将正式进入红皇后军备竞赛与构型抉择的真正进化博弈！",
@@ -6467,10 +6468,10 @@ function renderGameOver() {
       this._showModal({
         kicker: "基础教程 开篇小贴士 界面折叠与视野放大",
         title: "先认识顶栏的两个折叠按钮，随时放大生态岛视野",
-        body: "无论是在联机房还是单机剧情模式中，顶部导航栏都为你准备了两个实用折叠开关，帮助你充分利用屏幕空间：",
+        body: "顶部导航栏有两个折叠开关，可以随时腾出更大的视野：",
         bullets: [
-          "收起 / 展开操作栏点击顶栏（或操作栏右上角）的「收起操作栏」按钮，即可折叠行动控制台，为生态岛腾出更宽敞的纵向视野并放大棋盘。",
-          "收起 / 展开日志/聊天电脑端点击顶栏的「收起日志/聊天」（单机剧情模式为「收起生态日志」）即可折叠右侧边栏，对战局面与物种卡牌会自动放大；随时再点即可展开查看。"
+          "收起 / 展开操作栏：折叠底部按钮，看清整座岛屿。",
+          "收起 / 展开日志/聊天（演化闯关模式为「收起生态日志」）：折叠右侧栏，卡牌自动放大。"
         ],
         btnText: "亲自试试折叠界面 →",
         onConfirm: () => this._runM1FoldPractice()
@@ -6555,20 +6556,81 @@ function renderGameOver() {
       this._syncFoldPracticeStep();
     },
 
+    _setZoneSpotlight(focusSelector = null) {
+      const zones = [".island-north-band", ".island-right-col", ".island-left-col", ".island-south-band"];
+      zones.forEach(sel => {
+        const el = document.querySelector(sel);
+        if (!el) return;
+        el.classList.remove("tut-zone-focus", "tut-zone-dim");
+        if (focusSelector) {
+          if (sel === focusSelector) el.classList.add("tut-zone-focus");
+          else el.classList.add("tut-zone-dim");
+        }
+      });
+    },
+
     _showM1WelcomeModal() {
-      this._updateBar("9人局构成与流程");
+      // 先渲染 9 人岛屿，再分 4 幕逐一高亮东南西北四个阵营区域，让新手一眼看懂棋盘！
+      this._setupM1PlantEndgame(false);
+      this._runM1ZoneTour(0);
+    },
+
+    _runM1ZoneTour(actIdx = 0) {
+      const acts = [
+        {
+          sel: ".island-north-band",
+          bar: "认识棋盘 1/4：北岸（寄生虫）",
+          kicker: "认识岛屿 第 1 / 4 幕 · 北岸暗礁",
+          title: "上方北岸：寄生虫区（1 人 · 第 1 顺位）",
+          body: "看上方金色高亮的区域！这里是寄生虫的地盘，每回合最先行动。它必须寄生在其他生物身上吸血维生。",
+          btnText: "看清了，去东岸（食肉）→"
+        },
+        {
+          sel: ".island-right-col",
+          bar: "认识棋盘 2/4：东岸（食肉动物）",
+          kicker: "认识岛屿 第 2 / 4 幕 · 东岸岩崖",
+          title: "右侧东岸：食肉动物区（2 人 · 第 2 顺位）",
+          body: "看右侧高亮的区域！这里是 2 名食肉动物的地盘，第 2 顺位行动，专门捕食西岸的食草动物。",
+          btnText: "看清了，去西岸（食草）→"
+        },
+        {
+          sel: ".island-left-col",
+          bar: "认识棋盘 3/4：西岸（食草动物）",
+          kicker: "认识岛屿 第 3 / 4 幕 · 西岸河谷",
+          title: "左侧西岸：食草动物区（3 人 · 第 3 顺位）",
+          body: "看左侧高亮的区域！这里是 3 名食草动物的地盘，第 3 顺位行动，专门啃食南岸的植物。",
+          btnText: "看清了，去南岸（植物）→"
+        },
+        {
+          sel: ".island-south-band",
+          bar: "认识棋盘 4/4：南岸（植物）",
+          kicker: "认识岛屿 第 4 / 4 幕 · 南岸密林",
+          title: "下方南岸：植物区（3 人 · 第 4 顺位）",
+          body: "看下方高亮的区域！这里是 3 株植物的地盘，最后行动。植物不用捕食，每回合结束靠光合作用自动回血。",
+          btnText: "四个区域都记住了！开始上手 →"
+        }
+      ];
+      if (actIdx >= acts.length) {
+        this._setZoneSpotlight(null);
+        this._showModal({
+          kicker: "基础操作只需记住一句话",
+          title: "悬停（或长按）看效果，点击就执行",
+          body: "每个人开局都是 4 血（上限 6 血），每回合最多做 3 次主动操作。\n\n电脑鼠标悬停、手机长按技能或卡牌，都能提前预览直接血量变化；点错再点一次就能取消。现在立刻上手体验第一关！",
+          btnText: "上手体验 1/4：植物阵营",
+          onConfirm: () => this._runM1PlantStep()
+        });
+        return;
+      }
+      const act = acts[actIdx];
+      this._updateBar(act.bar);
+      this._setZoneSpotlight(act.sel);
       this._showModal({
-        kicker: "基础教程 第 1 课 操控与 9 人局生态",
-        title: "欢迎登上《竞生岛》！先掌握操作手势与 9 人局节奏",
-        body: "开始前请先记住本游戏最核心的交互方式（支持直接效果预览与随时取消）：",
-        bullets: [
-          "手机端操作长按技能按钮或目标卡牌 = 预览直接效果（随机判定以「?」显示）；短按 = 确定执行；再次短按已选按钮（或两次短按空白处）= 取消操作。",
-          "电脑端操作鼠标悬停技能按钮或目标卡牌 = 预览直接效果模拟（仅展示直接血量变化，不含灭绝动画）；再次点击已选按钮或按 Esc = 取消操作。",
-          "9 人局阵营北岸 寄生虫×1、东崖 食肉动物×2、西谷 食草动物×3、南林 植物×3（初始 4 血，上限 6 血）。",
-          "行动顺位① 寄生虫 → ② 食肉动物 → ③ 食草动物 → ④ 植物（每人每回合最多 3 次主动操作）。"
-        ],
-        btnText: "知道了，体验残局 1/4：植物阵营",
-        onConfirm: () => this._runM1PlantStep()
+        kicker: act.kicker,
+        title: act.title,
+        body: act.body,
+        docked: true,
+        btnText: act.btnText,
+        onConfirm: () => this._runM1ZoneTour(actIdx + 1)
       });
     },
 
@@ -6612,27 +6674,45 @@ function renderGameOver() {
         wrongTip: "请点击高亮的「结束本回合」按钮",
         onMatch: () => {
           const me = this.game.players[6];
+          this.game.myPrompt = null;
           me.hp = 3.5;
-          this.game.prosperityMinStreak = 3;
           this._addLog("你(蕨类植物) 触发光合作用，血量 +1 → 3.5", "heal");
-          this._addLog("🎉 3株植物连续 3 回合血量 ≥ 3，触发生态繁荣，植物阵营集体获胜！", "round");
-          this._emitAction(6, 6, "heal", "leaf", "光合作用 +1 → 生态繁荣！", null, "photosynthesis");
+          this._emitAction(6, 6, "heal", "leaf", "光合作用 +1", null, "photosynthesis");
           this._pushState(false);
-          Sound.play("win");
           this._later(() => {
+            // 第一步：单独讲解「光合作用」
             this._showModal({
-              kicker: "胜利结算 1/4 植物专属胜利（生态繁荣）",
-              title: "恭喜达成「生态繁荣」，植物阵营集体获胜！",
-              body: "回合末光合作用让你的血量从 2.5 升至 3.5（≥3），全部 3 株植物连续 3 回合保持 ≥3 血，触发植物专属胜利！",
-              bullets: [
-                "植物专属胜利条件：场上所有 3 株植物连续 3 回合结束时血量均 ≥ 3，即集体获胜。",
-                "注意：只要有任意 1 株植物灭绝，或任意植物发动「寄生特化」转变为寄生虫，生态繁荣将永久失效。"
-              ],
-              bio: "植物是生态系统的初级生产者，通过叶绿体进行光合作用将光能转化为化学能。当植被群落持续茂盛时，整个岛屿便迎来了生态繁荣。",
-              btnText: "进入残局 2/4：食草动物",
-              onConfirm: () => this._runM1HerbStep()
+              kicker: "知识点 1 · 光合作用",
+              title: "看到血量 +1 了吗？这就是植物的光合作用",
+              body: "刚才你的血量从 2.5 涨到了 3.5！\n\n每当你结束植物回合时，只要本回合没用过特殊技能打断，植物就会自动触发【光合作用】，固定回复 +1 血。",
+              docked: true,
+              btnText: "下一步：看看触发了什么",
+              onConfirm: () => {
+                // 第二步：单独讲解「生态繁荣」（明确只检查整个回合结束时的血量）
+                this.game.prosperityMinStreak = 3;
+                this._addLog("🎉 3株植物连续 3 回合结束时血量均 ≥ 3，达成「生态繁荣」！", "round");
+                this._pushState(false);
+                Sound.play("win");
+                this._showModal({
+                  kicker: "知识点 2 · 生态繁荣机制",
+                  title: "连续 3 回合高血量：触发「生态繁荣」！",
+                  body: "前 2 回合结束时，3 株植物的血量都已经保持在 3 血以上（进度 2/3）。本回合你靠光合作用涨到 3.5 血，刚好凑齐连续 3 回合！\n\n⚠ 重点提醒：生态繁荣【只检查整个回合结束时的血量】——回合中间被啃到 3 血以下没关系，只要整个回合结束时回到 ≥ 3 血就算达标！",
+                  docked: true,
+                  btnText: "查看胜利结算",
+                  onConfirm: () => {
+                    // 第三步：简洁胜利结算
+                    this._showModal({
+                      kicker: "胜利结算 1/4 · 植物阵营获胜",
+                      title: "恭喜！植物阵营集体获胜！",
+                      body: "只要全部 3 株植物连续 3 回合结束时血量 ≥ 3，植物阵营立刻集体获胜（若有植物灭绝或转变为寄生虫，则该胜利条件失效）。",
+                      btnText: "上手体验 2/4：食草动物",
+                      onConfirm: () => this._runM1HerbStep()
+                    });
+                  }
+                });
+              }
             });
-          }, 900);
+          }, 950);
         }
       };
       this.syncHighlights();
@@ -6682,16 +6762,20 @@ function renderGameOver() {
           Sound.play("win");
           this._later(() => {
             this._showModal({
-              kicker: "胜利结算 2/4 通用胜利（最后存活者）",
-              title: "恭喜达成「通用胜利」，成为岛屿最后的幸存者！",
-              body: "食草动物没有专属捷径，需要凭借稳健生存与精准博弈笑到最后。",
-              bullets: [
-                "通用胜利条件：消灭其他所有物种，存活至最后的玩家获得最终胜利。",
-                "生态崩溃提醒：若植物全部灭绝而场上仍有其他动物，食草动物会在 3 回合后因食物链断裂而全体出局！本局因你已成为唯一存活者，优先判定通用胜利。"
-              ],
-              bio: "食草动物是连接植物与掠食者的初级消费者。在真实生态系统中，一旦植被彻底崩溃，依赖植物为生的食草动物也会迅速陷入饥荒与灭绝。",
-              btnText: "进入残局 3/4：食肉动物",
-              onConfirm: () => this._runM1CarnStep()
+              kicker: "知识点 · 捕食与回血",
+              title: "捕食成功：猎物 -1 血，自己 +1 血",
+              body: "刚才你捕食了 1 血的裸子植物：它 -1 血直接灭绝，你的血量 +1 涨到了 5 血！\n\n食草动物吃植物、食肉动物吃食草动物，基础效果都是【对方 -1、自己 +1】。",
+              docked: true,
+              btnText: "下一步：查看胜利条件",
+              onConfirm: () => {
+                this._showModal({
+                  kicker: "胜利结算 2/4 · 通用胜利",
+                  title: "恭喜成为最后存活者，达成「通用胜利」！",
+                  body: "场上只剩你一个活着的物种，立刻获得通用胜利！\n\n小提醒：如果植物全灭时场上还有别的动物，食草动物会在 3 回合后因食物链断裂而集体出局。",
+                  btnText: "上手体验 3/4：食肉动物",
+                  onConfirm: () => this._runM1CarnStep()
+                });
+              }
             });
           }, 900);
         }
@@ -6743,16 +6827,20 @@ function renderGameOver() {
           Sound.play("win");
           this._later(() => {
             this._showModal({
-              kicker: "胜利结算 3/4 食肉动物专属胜利",
-              title: "恭喜达成「食肉动物专属胜利」，与存活植物共同称霸岛屿！",
-              body: "食肉动物无法直接攻击植物，因此在淘汰所有竞争对手与食草动物后，只需留下自己（或自己+植物）即可立刻获胜。",
-              bullets: [
-                "食肉动物专属胜利条件：场上仅剩 1 名食肉动物，或 1 名食肉动物 + 任意植物时，该食肉动物与所有存活植物同时获胜。",
-                "生态崩溃提醒：若食草动物全部灭绝，但场上仍有 ≥2 名食肉动物或寄生虫未决出胜负，则食肉动物将在 3 回合后因食物枯竭而全体出局！"
-              ],
-              bio: "食肉动物位于食物链顶端，捕食行为间接抑制了食草动物对植被的啃食（生态学上的“营养级联效应”），因此游戏中食肉霸主与存活植物共享胜利。",
-              btnText: "进入残局 4/4：寄生虫",
-              onConfirm: () => this._runM1ParaStep()
+              kicker: "知识点 · 食肉动物专属胜利",
+              title: "场上只剩你和植物了——立刻共赢！",
+              body: "食肉动物不能吃植物，所以只要淘汰掉所有食草动物和其他食肉对手，剩下【唯一的你 + 存活的植物】，你和植物就一起获胜！",
+              docked: true,
+              btnText: "下一步：生态崩溃提醒",
+              onConfirm: () => {
+                this._showModal({
+                  kicker: "胜利结算 3/4 · 食肉动物获胜",
+                  title: "小提醒：千万别在还有对手时吃光食草动物",
+                  body: "如果食草动物全灭时，场上还有 2 名以上食肉动物或寄生虫没分出胜负，所有食肉动物会在 3 回合后因为没东西吃而集体出局！",
+                  btnText: "上手体验 4/4：寄生虫",
+                  onConfirm: () => this._runM1ParaStep()
+                });
+              }
             });
           }, 900);
         }
@@ -6805,17 +6893,20 @@ function renderGameOver() {
           Sound.play("win");
           this._later(() => {
             this._showModal({
-              kicker: "胜利结算 4/4 寄生虫专属胜利（板块一完成！）",
-              title: "恭喜达成「寄生虫专属胜利」，四阵营结算全部掌握！",
-              body: "场上只剩唯一寄生虫与它的终宿主，且中间宿主全部死亡时，寄生虫独自获胜！",
-              bullets: [
-                "寄生虫专属胜利：场上仅剩 1 名寄生虫 + 其终宿主且无存活中间宿主时直接获胜（双寄生虫时不触发；若全部宿主灭绝则寄生虫立刻出局）。",
-                "补充（最高优先级）：若任意两名角色缔结「专性互利共生」，则同生共死，场上仅剩该对或其中一方达胜时双方共同胜利。",
-                "下一步将进入板块二：技能教学，让你在无地质干扰的面对面对战中逐一上手核心技能！"
-              ],
-              bio: "许多寄生虫（如吸虫、绦虫）在生活史中会先寄居在软体动物等“中间宿主”体内发育，再转移至脊椎动物“终宿主”体内成熟繁殖。",
-              btnText: "进入板块二：技能实战教学",
-              onConfirm: () => this.runModule(1)
+              kicker: "知识点 · 寄生虫的两种宿主",
+              title: "吸终宿主 -0.5，吸中间宿主 -1",
+              body: "刚才你吸食了中间宿主（软体动物）：它 -1 血直接出局，你回复 +0.5 血！\n\n记住区别：寄生虫吸【终宿主】是对方 -0.5、自己 +0.5；吸【中间宿主】是对方 -1、自己 +0.5。",
+              docked: true,
+              btnText: "下一步：查看寄生虫胜利条件",
+              onConfirm: () => {
+                this._showModal({
+                  kicker: "胜利结算 4/4 · 寄生虫专属胜利",
+                  title: "四阵营胜利条件全部学会啦！",
+                  body: "场上只剩【1 名寄生虫 + 它的终宿主】，且没有其他中间宿主活着时，寄生虫直接获胜！\n\n接下来我们进入板块二，亲手试一遍每个阵营的常用技能。",
+                  btnText: "进入板块二：技能实战教学",
+                  onConfirm: () => this.runModule(1)
+                });
+              }
             });
           }, 900);
         }
@@ -8689,10 +8780,6 @@ window.addEventListener("DOMContentLoaded", () => {
   });
 
   const syncAudioButtons = () => {
-    const btnSfx = document.getElementById("btn-sound");
-    const btnBgm = document.getElementById("btn-bgm");
-    if (btnSfx) btnSfx.textContent = Sound.enabled ? "音效: 开" : "音效: 关";
-    if (btnBgm) btnBgm.textContent = Sound.bgmEnabled ? "音乐: 开" : "音乐: 关";
     const sBgmBtn = document.getElementById("studio-toggle-bgm");
     const sSfxBtn = document.getElementById("studio-toggle-sfx");
     if (sBgmBtn) sBgmBtn.textContent = Sound.bgmEnabled ? (Sound._bgmRunning ? "播放中" : (Sound._bgmLoading ? "缓冲中..." : (Sound._activeTrackKey === "echoes" ? "已播完" : "待唤醒"))) : "已关闭";
@@ -8801,15 +8888,6 @@ window.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  document.getElementById("btn-sound").addEventListener("click", () => {
-    Sound.setSfxEnabled(!Sound.enabled);
-    if (Sound.enabled) Sound.play("click");
-  });
-
-  document.getElementById("btn-bgm").addEventListener("click", () => {
-    Sound.setBgmEnabled(!Sound.bgmEnabled);
-    if (Sound.enabled) Sound.play("click");
-  });
 
   // 音频控制台与 24 技能 / 14 地质事件试听室
   const audioStudioOverlay = document.getElementById("audio-studio-overlay");
@@ -24972,6 +25050,955 @@ window.addEventListener("DOMContentLoaded", () => {
       "固定地质史诗，亲历 5 亿年演化：在这里，地质事件按照真实地球历史固定演进，你将从寒武纪早期脊椎动物起步，并在后续分叉中自行选择演化为鸟类（天空主宰）或哺乳类（人类始祖），亲历波澜壮阔的演化史诗。",
       "A fixed geological epic spanning 500 million years: geological events unfold according to Earth history as you begin as an early Cambrian vertebrate and later choose your own evolutionary branch toward birds (rulers of the sky) or mammals (human ancestors)."
     ]
+,
+    [
+      "让房角石被淘汰",
+      "Eliminate Cameroceras"
+    ],
+    [
+      "本关胜利目标：存活下来，并让房角石被淘汰。\n\n如今你身披骨质甲胄，已不再是寒武纪里那条只能被动挨打的昆明鱼。如果你想赢得最终的胜利，主动发起竞争或许是必不可少的——但请保持耐心，抓住最恰当的时机再出手。在初期，你应尽可能稳住自己的血量，也欢迎与同为猎物的伙伴建立盟约。当然，如果你对盟友实施了伤害性操作，盟约即刻解除。\n\n你已解锁绝地反击技能，但因房角石与五桨翼鲎无法记住你的威慑，本关依然无法发动心理战。一个至关重要的提示：所有食草与食肉动物连续 2 回合未成功捕食都会因饥饿 -1 血。",
+      "Victory Goal: Survive and eliminate Cameroceras.\n\nClad in bony armor, you are no longer the defenseless Myllokunmingia of the Cambrian. To claim final victory, initiating competition may be essential—but stay patient and strike at the right moment. Early on, keep your HP steady and feel free to form a pact with fellow prey. Of course, if you take any harmful action against an ally, the pact breaks immediately.\n\nDesperate Counterattack is now unlocked, though Psychological Warfare remains unavailable because Cameroceras and Pentecopterus cannot remember your deterrence. Crucial tip: all herbivores and carnivores lose 1 HP to starvation after 2 consecutive rounds without feeding."
+    ],
+    [
+      "演化支系中断 激进的战争狂魔",
+      "LINEAGE EXTINCT · RECKLESS WARMONGER"
+    ],
+    [
+      "激进的战争狂魔",
+      "Reckless Warmonger"
+    ],
+    [
+      "刚刚从寒武纪那条任人宰割的小裸鱼升级出一身骨质甲胄，你就迫不及待地在前 3 回合开始欺负同为猎物的邻居了——却没意识到，种间竞争的本质是一场两败俱伤的双输消耗战。在错误的时机率先发起竞争，只会白白耗干自己的血线，让你在强敌环伺的浅海里率先出局。\n\n提示：食草动物受到削弱后便是最好的竞争窗口期。",
+      "Freshly upgraded with bony armor, you couldn't wait to bully your fellow prey in the first 3 rounds—forgetting that Interspecific Competition is a lose-lose war of attrition. Starting a fight at the wrong time only drains your own HP and gets you eliminated first.\n\nTip: Wait until the other herbivores are weakened before opening competition."
+    ],
+    [
+      "刚刚升级好甲胄就在前 3 回合开始欺负邻居，没意识到种间竞争本质是双输的，在错误时机开始竞争导致自己率先出局。",
+      "Bullied neighbors in the first 3 rounds right after gaining armor, ignoring the lose-lose nature of competition and getting knocked out first."
+    ],
+    [
+      "地球史上第一次生物大灭绝",
+      "Earth's First Mass Extinction"
+    ],
+    [
+      "晚奥陶世大冰期",
+      "Late Ordovician Ice Age"
+    ],
+    [
+      "寒潮瞬间席卷浅海，不同的生物也受到了不同程度的冲击。\n所有食草动物因受到严寒冲击，血量-2。\n五桨翼鲎选择离开这片海域前往更温暖的地方，并触发竞争释放使房角石+1血。\n房角石身处食物链顶端，受海洋环境剧变影响最大，遭到-4重击。\n植物的生存虽未受到威胁，但却因寒潮影响而减产，食草动物捕食植物只能获得+0.5血。\n乱世里的决战已然到来。清空场上的食草动物，利用饥饿迫使房角石缴械投降，你的绝地反击将会是实现这一目标的强有力武器。",
+      "A sudden cold snap sweeps the shallow sea, striking each species differently.\nAll herbivores suffer -2 HP from the freezing shock.\nPentecopterus departs for warmer waters, triggering Competitive Release (+1 HP to Cameroceras).\nAt the top of the food chain, Cameroceras takes the heaviest blow: -4 HP.\nPlants survive, but cold waters cut their yield—grazing now restores only +0.5 HP.\nThe decisive showdown has arrived. Clear out the remaining herbivores and starve Cameroceras into submission—your Desperate Counterattack will be a powerful weapon."
+    ],
+    [
+      "第 1 顺位 寄生虫",
+      "1st Turn · Parasite"
+    ],
+    [
+      "第 2 顺位 食肉动物",
+      "2nd Turn · Carnivore"
+    ],
+    [
+      "第 3 顺位 食草动物",
+      "3rd Turn · Herbivore"
+    ],
+    [
+      "第 4 顺位 植物",
+      "4th Turn · Plant"
+    ],
+    [
+      "新角色登场 食肉动物",
+      "New Arrival · Carnivore"
+    ],
+    [
+      "新霸主登场 食肉动物",
+      "New Apex · Carnivore"
+    ],
+    [
+      "泥岸新角色 陆生猎物",
+      "Mudflat Arrival · Land Prey"
+    ],
+    [
+      "旱原新角色 食草动物",
+      "Arid Arrival · Herbivore"
+    ],
+    [
+      "旱原新角色 植物",
+      "Arid Arrival · Plant"
+    ],
+    [
+      "河口新角色 寄生虫",
+      "Estuary Arrival · Parasite"
+    ],
+    [
+      "河口新角色 食肉动物",
+      "Estuary Arrival · Carnivore"
+    ],
+    [
+      "河口新角色 食草动物",
+      "Estuary Arrival · Herbivore"
+    ],
+    [
+      "河口新角色 植物",
+      "Estuary Arrival · Plant"
+    ],
+    [
+      "海洋霸主的警告",
+      "APEX PREDATOR'S WARNING"
+    ],
+    [
+      "“别再不知死活地挑衅我。”",
+      "\"Stop provoking me while you still can.\""
+    ],
+    [
+      "“你这条不过三厘米长的小鱼，竟然一而再地主动撞到我面前叫板。上一次我可以当你是侥幸闯进了我的领地，但这已经是第二次了。\n\n趁我现在还有耐心去追捕那些肥美的猎物，赶紧收起你那点可笑的挑衅，乖乖滚回礁石缝里去。如果还有第三次——我会彻底放下其他猎物，把全部注意力都锁死在你身上，直到把你拍成海底的一块化石。”",
+      "\"A three-centimeter minnow like you dares challenge me twice? I let the first time slide as an accident, but this is your second warning.\n\nWhile I still have patience for fatter prey, crawl back into your reef crevice. If there is a third time—I will drop everything else and hunt you relentlessly until you are nothing but a fossil on the seafloor.\""
+    ],
+    [
+      "暂避锋芒",
+      "Back Off for Now"
+    ],
+    [
+      "⚠️ 海洋霸主向你发出低沉警告：不要再继续挑衅，否则将面临严重后果！",
+      "⚠️ The apex predator issues a stern warning: stop provoking it, or face severe consequences!"
+    ],
+    [
+      "回到第 4 回合重新选择（推荐）",
+      "Return to Round 4 Choice (Recommended)"
+    ],
+    [
+      "回到第 4 回合重新选择",
+      "Return to Round 4 Choice"
+    ],
+    [
+      "回到第 9 回合重新选择（推荐）",
+      "Return to Round 9 Choice (Recommended)"
+    ],
+    [
+      "回到第 9 回合重新选择",
+      "Return to Round 9 Choice"
+    ],
+    [
+      "认识棋盘 1/4：北岸（寄生虫）",
+      "Board Tour 1/4: North (Parasite)"
+    ],
+    [
+      "认识棋盘 2/4：东岸（食肉动物）",
+      "Board Tour 2/4: East (Carnivores)"
+    ],
+    [
+      "认识棋盘 3/4：西岸（食草动物）",
+      "Board Tour 3/4: West (Herbivores)"
+    ],
+    [
+      "认识棋盘 4/4：南岸（植物）",
+      "Board Tour 4/4: South (Plants)"
+    ],
+    [
+      "认识岛屿 第 1 / 4 幕 · 北岸暗礁",
+      "ISLAND TOUR 1/4 · NORTH REEF"
+    ],
+    [
+      "上方北岸：寄生虫区（1 人 · 第 1 顺位）",
+      "North Reef: Parasite Zone (1 Player · 1st Turn)"
+    ],
+    [
+      "看上方金色高亮的区域！这里是寄生虫的地盘，每回合最先行动。它必须寄生在其他生物身上吸血维生。",
+      "Look at the glowing zone at the top! This is the Parasite's territory—it acts first every round and survives by draining hosts."
+    ],
+    [
+      "看清了，去东岸（食肉）→",
+      "Got it, check East (Carnivores) →"
+    ],
+    [
+      "认识岛屿 第 2 / 4 幕 · 东岸岩崖",
+      "ISLAND TOUR 2/4 · EAST CLIFF"
+    ],
+    [
+      "右侧东岸：食肉动物区（2 人 · 第 2 顺位）",
+      "East Cliff: Carnivore Zone (2 Players · 2nd Turn)"
+    ],
+    [
+      "看右侧高亮的区域！这里是 2 名食肉动物的地盘，第 2 顺位行动，专门捕食西岸的食草动物。",
+      "Look at the glowing zone on the right! Two Carnivores act 2nd each round, hunting the Herbivores on the West shore."
+    ],
+    [
+      "看清了，去西岸（食草）→",
+      "Got it, check West (Herbivores) →"
+    ],
+    [
+      "认识岛屿 第 3 / 4 幕 · 西岸河谷",
+      "ISLAND TOUR 3/4 · WEST VALLEY"
+    ],
+    [
+      "左侧西岸：食草动物区（3 人 · 第 3 顺位）",
+      "West Valley: Herbivore Zone (3 Players · 3rd Turn)"
+    ],
+    [
+      "看左侧高亮的区域！这里是 3 名食草动物的地盘，第 3 顺位行动，专门啃食南岸的植物。",
+      "Look at the glowing zone on the left! Three Herbivores act 3rd each round, grazing on the Plants on the South shore."
+    ],
+    [
+      "看清了，去南岸（植物）→",
+      "Got it, check South (Plants) →"
+    ],
+    [
+      "认识岛屿 第 4 / 4 幕 · 南岸密林",
+      "ISLAND TOUR 4/4 · SOUTH FOREST"
+    ],
+    [
+      "下方南岸：植物区（3 人 · 第 4 顺位）",
+      "South Forest: Plant Zone (3 Players · 4th Turn)"
+    ],
+    [
+      "看下方高亮的区域！这里是 3 株植物的地盘，最后行动。植物不用捕食，每回合结束靠光合作用自动回血。",
+      "Look at the glowing zone at the bottom! Three Plants act last each round—they don't hunt, and heal automatically via Photosynthesis at turn end."
+    ],
+    [
+      "四个区域都记住了！开始上手 →",
+      "Got all 4 zones! Let's play →"
+    ],
+    [
+      "基础操作只需记住一句话",
+      "ONE-LINE CONTROLS"
+    ],
+    [
+      "悬停（或长按）看效果，点击就执行",
+      "Hover (or Long-Press) to Preview, Tap to Act"
+    ],
+    [
+      "每个人开局都是 4 血（上限 6 血），每回合最多做 3 次主动操作。\n\n电脑鼠标悬停、手机长按技能或卡牌，都能提前预览直接血量变化；点错再点一次就能取消。现在立刻上手体验第一关！",
+      "Everyone starts at 4 HP (max 6 HP) with up to 3 active actions per turn.\n\nHover on desktop or long-press on mobile to preview direct HP changes; tap again to cancel. Let's try your first hands-on move!"
+    ],
+    [
+      "上手体验 1/4：植物阵营",
+      "Try 1/4: Plant Faction"
+    ],
+    [
+      "光合作用 +1",
+      "Photosynthesis +1"
+    ],
+    [
+      "知识点 1 · 光合作用",
+      "CONCEPT 1 · PHOTOSYNTHESIS"
+    ],
+    [
+      "看到血量 +1 了吗？这就是植物的光合作用",
+      "See that +1 HP? That's Photosynthesis!"
+    ],
+    [
+      "刚才你的血量从 2.5 涨到了 3.5！\n\n每当你结束植物回合时，只要本回合没用过特殊技能打断，植物就会自动触发【光合作用】，固定回复 +1 血。",
+      "Your HP just rose from 2.5 to 3.5!\n\nAt the end of every Plant turn (unless paused by Carnivorous Plant or Symbiosis), Plants automatically trigger Photosynthesis for +1 HP."
+    ],
+    [
+      "下一步：看看触发了什么",
+      "Next: See What Triggered"
+    ],
+    [
+      "知识点 2 · 生态繁荣机制",
+      "CONCEPT 2 · ECOLOGICAL PROSPERITY"
+    ],
+    [
+      "连续 3 回合高血量：触发「生态繁荣」！",
+      "3 Rounds at High HP: Ecological Prosperity!"
+    ],
+    [
+      "前 2 回合结束时，3 株植物的血量都已经保持在 3 血以上（进度 2/3）。本回合你靠光合作用涨到 3.5 血，刚好凑齐连续 3 回合！\n\n⚠ 重点提醒：生态繁荣【只检查整个回合结束时的血量】——回合中间被啃到 3 血以下没关系，只要整个回合结束时回到 ≥ 3 血就算达标！",
+      "All 3 Plants finished the previous 2 rounds at ≥ 3 HP (2/3). With +1 HP from Photosynthesis, you hit 3.5 HP and completed the 3rd round!\n\n⚠ Key Rule: Ecological Prosperity ONLY checks HP at the very end of the full round—dipping below 3 HP mid-round is fine as long as you finish ≥ 3 HP!"
+    ],
+    [
+      "查看胜利结算",
+      "View Victory Result"
+    ],
+    [
+      "胜利结算 1/4 · 植物阵营获胜",
+      "VICTORY 1/4 · PLANT WIN"
+    ],
+    [
+      "恭喜！植物阵营集体获胜！",
+      "Congratulations! Plants Win Together!"
+    ],
+    [
+      "只要全部 3 株植物连续 3 回合结束时血量 ≥ 3，植物阵营立刻集体获胜（若有植物灭绝或转变为寄生虫，则该胜利条件失效）。",
+      "Whenever all 3 Plants finish 3 consecutive rounds at ≥ 3 HP, the Plant faction wins together (disabled if any Plant dies or turns into a Parasite)."
+    ],
+    [
+      "上手体验 2/4：食草动物",
+      "Try 2/4: Herbivore"
+    ],
+    [
+      "知识点 · 捕食与回血",
+      "CONCEPT · PREDATION"
+    ],
+    [
+      "捕食成功：猎物 -1 血，自己 +1 血",
+      "Predation: Prey -1 HP, Self +1 HP"
+    ],
+    [
+      "刚才你捕食了 1 血的裸子植物：它 -1 血直接灭绝，你的血量 +1 涨到了 5 血！\n\n食草动物吃植物、食肉动物吃食草动物，基础效果都是【对方 -1、自己 +1】。",
+      "You just grazed the 1-HP Gymnosperm: it dropped -1 HP (extinct) while you gained +1 HP to 5!\n\nBoth Herbivores eating Plants and Carnivores hunting Herbivores deal -1 HP and heal +1 HP."
+    ],
+    [
+      "下一步：查看胜利条件",
+      "Next: Victory Condition"
+    ],
+    [
+      "胜利结算 2/4 · 通用胜利",
+      "VICTORY 2/4 · LAST SURVIVOR"
+    ],
+    [
+      "恭喜成为最后存活者，达成「通用胜利」！",
+      "Last Survivor Standing — General Victory!"
+    ],
+    [
+      "场上只剩你一个活着的物种，立刻获得通用胜利！\n\n小提醒：如果植物全灭时场上还有别的动物，食草动物会在 3 回合后因食物链断裂而集体出局。",
+      "You're the last living species on the island—instant victory!\n\nReminder: If all Plants go extinct while other animals remain, Herbivores collapse 3 rounds later."
+    ],
+    [
+      "上手体验 3/4：食肉动物",
+      "Try 3/4: Carnivore"
+    ],
+    [
+      "知识点 · 食肉动物专属胜利",
+      "CONCEPT · CARNIVORE VICTORY"
+    ],
+    [
+      "场上只剩你和植物了——立刻共赢！",
+      "Only You and Plants Remain — Shared Win!"
+    ],
+    [
+      "食肉动物不能吃植物，所以只要淘汰掉所有食草动物和其他食肉对手，剩下【唯一的你 + 存活的植物】，你和植物就一起获胜！",
+      "Carnivores can't eat Plants, so once all Herbivores and rival Carnivores are gone, the lone Carnivore and surviving Plants win together!"
+    ],
+    [
+      "下一步：生态崩溃提醒",
+      "Next: Collapse Warning"
+    ],
+    [
+      "胜利结算 3/4 · 食肉动物获胜",
+      "VICTORY 3/4 · CARNIVORE WIN"
+    ],
+    [
+      "小提醒：千万别在还有对手时吃光食草动物",
+      "Tip: Don't Wipe Out Prey While Rivals Live"
+    ],
+    [
+      "如果食草动物全灭时，场上还有 2 名以上食肉动物或寄生虫没分出胜负，所有食肉动物会在 3 回合后因为没东西吃而集体出局！",
+      "If all Herbivores die while 2+ Carnivores or a Parasite remain, all Carnivores starve out 3 rounds later!"
+    ],
+    [
+      "上手体验 4/4：寄生虫",
+      "Try 4/4: Parasite"
+    ],
+    [
+      "知识点 · 寄生虫的两种宿主",
+      "CONCEPT · TWO HOST TYPES"
+    ],
+    [
+      "吸终宿主 -0.5，吸中间宿主 -1",
+      "Final Host -0.5 HP, Intermediate Host -1 HP"
+    ],
+    [
+      "刚才你吸食了中间宿主（软体动物）：它 -1 血直接出局，你回复 +0.5 血！\n\n记住区别：寄生虫吸【终宿主】是对方 -0.5、自己 +0.5；吸【中间宿主】是对方 -1、自己 +0.5。",
+      "You drained the Intermediate Host (Mollusk) for -1 HP while healing +0.5 HP!\n\nRemember: Draining a Final Host deals -0.5/+0.5, while an Intermediate Host deals -1/+0.5."
+    ],
+    [
+      "下一步：查看寄生虫胜利条件",
+      "Next: Parasite Victory"
+    ],
+    [
+      "胜利结算 4/4 · 寄生虫专属胜利",
+      "VICTORY 4/4 · PARASITE WIN"
+    ],
+    [
+      "四阵营胜利条件全部学会啦！",
+      "All 4 Faction Win Conditions Mastered!"
+    ],
+    [
+      "场上只剩【1 名寄生虫 + 它的终宿主】，且没有其他中间宿主活着时，寄生虫直接获胜！\n\n接下来我们进入板块二，亲手试一遍每个阵营的常用技能。",
+      "When only 1 Parasite and its Final Host remain (with no living Intermediate Hosts), the Parasite wins solo!\n\nNext up: Module 2 for hands-on skill practice."
+    ],
+    [
+      "推荐路线 演化闯关模式",
+      "RECOMMENDED · EVOLUTION CAMPAIGN"
+    ],
+    [
+      "下一步：优先开启《生命编年史》演化闯关模式！",
+      "Next Step: Start the Chronicle of Life Evolution Campaign!"
+    ],
+    [
+      "恭喜你已经掌握了《竞生岛：生命编年史》的核心玩法！在正式进入随机性极强的联机对战之前，强烈建议你先游玩演化闯关模式 生命编年史：",
+      "You've mastered the basics of Isle of Selection! Before jumping into chaotic multiplayer matches, we recommend playing the Evolution Campaign — Chronicle of Life:"
+    ],
+    [
+      "顶部导航栏有两个折叠开关，可以随时腾出更大的视野：",
+      "Two top-bar toggles let you expand your board view anytime:"
+    ],
+    [
+      "收起 / 展开操作栏：折叠底部按钮，看清整座岛屿。",
+      "Collapse/Expand Actions: Hide the bottom controls for a wider island view."
+    ],
+    [
+      "收起 / 展开日志/聊天（演化闯关模式为「收起生态日志」）：折叠右侧栏，卡牌自动放大。",
+      "Collapse/Expand Log/Chat (Eco Log in Campaign): Hide the sidebar to enlarge species cards."
+    ],
+    [
+      "支撑身体的柔韧脊梁，让你游动更有力。",
+      "A flexible inner backbone that powers stronger swimming."
+    ],
+    [
+      "结实的骨质脊柱，离开水也能稳稳撑起体重。",
+      "A sturdy bony spine that supports body weight out of water."
+    ],
+    [
+      "身体两侧的水流感应线，能提前察觉水流震动和猎物动向。",
+      "Water-sensing lines along your flanks that detect ripples and nearby prey."
+    ],
+    [
+      "可以张合的上下巴，让你第一次能主动咬住猎物，但还没长出牙齿。",
+      "Hinged upper and lower jaws for biting prey—though still toothless."
+    ],
+    [
+      "可以张合的上下巴，让你能主动咬住猎物。",
+      "Hinged upper and lower jaws for actively biting prey."
+    ],
+    [
+      "包住头和前身的硬骨盔甲，挨打时能帮你挡伤害。",
+      "Hard bony plates shielding your head and torso against attacks."
+    ],
+    [
+      "长在嘴里的真正牙齿，咬穿硬壳猎物更轻松。",
+      "True teeth in your jaws for biting through armored prey."
+    ],
+    [
+      "长在嘴里的真正牙齿，咬穿猎物更轻松。",
+      "True teeth in your jaws for a stronger bite."
+    ],
+    [
+      "胸鳍前缘的粗大硬刺，能辅助破甲，但会让身体变沉。",
+      "Heavy fin spines that help crack armor but add extra weight."
+    ],
+    [
+      "把头和胸部的骨甲加厚，正面硬碰硬更有底气。",
+      "Extra-thick head and chest armor for head-on clashes."
+    ],
+    [
+      "加厚嘴边的硬骨板，正面顶撞对手更占优势。",
+      "Reinforced jaw plates for brute-force contests."
+    ],
+    [
+      "包在神经外面的绝缘套，让信号传得飞快，反应速度大增。",
+      "Insulating sheaths around nerves that supercharge reaction speed."
+    ],
+    [
+      "左右一对鼻孔，像立体声一样帮你精准闻出猎物在哪边。",
+      "Paired nostrils for stereo scent-tracking underwater."
+    ],
+    [
+      "左右一对鼻孔，帮你精准闻出猎物在哪边。",
+      "Paired nostrils that pinpoint prey scents."
+    ],
+    [
+      "嘴尖上的微弱电流探测器，能感知躲在泥沙里的猎物。",
+      "Snout sensors that detect faint electrical signals from hidden prey."
+    ],
+    [
+      "更大的大脑中枢，处理环境信息更灵敏。",
+      "Enlarged brain lobes for sharper situational processing."
+    ],
+    [
+      "像船桨一样灵活的胸鳍和腹鳍，急停、转向和冲刺都更顺手。",
+      "Agile paired fins for quick stops, sharp turns, and sudden bursts."
+    ],
+    [
+      "肚子里能充气放气的气囊，让你不费力就能安静悬浮在水中。",
+      "An adjustable air sac that lets you hover silently in water."
+    ],
+    [
+      "耳朵里的立体平衡器，让你在水里翻滚转向也不头晕。",
+      "A 3D inner-ear balance system for steady maneuvering."
+    ],
+    [
+      "耳朵里的立体平衡器，让你行动时稳稳保持平衡。",
+      "A 3D inner-ear balance system for steady movement."
+    ],
+    [
+      "头和身体之间多了一道活动缝隙，转头咬猎物更灵活。",
+      "A flexible joint between head and torso for quicker strikes."
+    ],
+    [
+      "头和身体之间多了一道活动缝隙，转头更灵活。",
+      "A flexible joint between head and torso for easier turning."
+    ],
+    [
+      "由鱼鳔变来的简易肺，可以浮出水面直接呼吸空气。",
+      "A simple lung evolved from the swim bladder for gulping air."
+    ],
+    [
+      "由鱼鳔变来的简易肺，可以浮出水面直接呼吸空气，不怕水里缺氧。",
+      "A simple lung for breathing air at the surface—immune to low-oxygen water."
+    ],
+    [
+      "由鱼鳔变来的简易肺，让你能在陆地上直接呼吸空气。",
+      "A simple lung that lets you breathe air on land."
+    ],
+    [
+      "长满肌肉的粗壮鱼鳍，为以后撑起身体打基础。",
+      "Muscular lobe fins laying the groundwork for future limbs."
+    ],
+    [
+      "把鼻孔和口腔打通的小通道，闭着嘴也能呼吸空气。",
+      "Internal nasal passages connecting nostrils to mouth for breathing."
+    ],
+    [
+      "更结实的肩膀骨架，能帮前鳍分担更多重量。",
+      "A reinforced shoulder girdle built to bear weight."
+    ],
+    [
+      "把沉重硬骨换成轻便有弹性的软骨，适合长时间高速游动。",
+      "Lightweight flexible cartilage built for nonstop high-speed cruising."
+    ],
+    [
+      "大而有力的尾巴，游起来推力十足。",
+      "A broad, powerful tail fin for strong forward thrust."
+    ],
+    [
+      "像细沙一样顺滑的小鳞片，减少游动时的水流阻力。",
+      "Streamlined tooth-like scales that cut water drag."
+    ],
+    [
+      "像鲨鱼一样掉一颗长一颗的多排尖牙，永远锋利。",
+      "Rows of constantly replacing razor-sharp teeth."
+    ],
+    [
+      "升级版淡水过滤器，能迅速排掉多余的水分，同时留住体内盐分。",
+      "Upgraded kidneys that flush excess freshwater while retaining vital salts."
+    ],
+    [
+      "高效过滤水分和盐分的肾脏，维持体内水分平衡。",
+      "Efficient kidneys that balance water and salts."
+    ],
+    [
+      "由鱼鳍变成的带脚趾四肢，能在浅水烂泥和湿润岸边撑起身体爬行。",
+      "Bony, toed limbs evolved from fins for crawling across mudflats."
+    ],
+    [
+      "由鱼鳍变成的带脚趾四肢，支撑身体在陆地上爬行。",
+      "Bony, toed limbs that support walking on land."
+    ],
+    [
+      "告别四亿年的水下生活，正式踏上陆地新世界。",
+      "Leaving 400 million years of aquatic life behind to step onto land."
+    ],
+    [
+      "分泌口水润湿干食物，再用灵活的舌头送进喉咙；同时开启两栖类天赋（捕食无脊椎动物伤害 +1）。",
+      "Saliva wets dry prey while a muscular tongue swallows it; activates Amphibian talent (+1 damage vs invertebrates)."
+    ],
+    [
+      "皮肤长出致密的防水鳞片，锁住体内水分，不再怕陆地干燥（同时失去喜湿属性）。",
+      "Waterproof keratin scales lock in moisture against dry air (removes Humidity-Loving)."
+    ],
+    [
+      "把肺和全身的血液循环分开，供血更有力，在陆地上更有耐力。",
+      "Separates lung and body blood flow for stronger pressure and land stamina."
+    ],
+    [
+      "自带“小水袋”和透气保护壳的陆生蛋，产卵不再依赖水源；濒死（血量 ≤ 2）时可孵化回 +3 血（全场一次）。",
+      "A self-contained shelled land egg that frees breeding from water; Hatch heals +3 HP when ≤ 2 HP (once per match)."
+    ],
+    [
+      "演化闯关模式",
+      "EVOLUTION CAMPAIGN"
+    ],
+    [
+      "3. 种间竞争",
+      "3. Interspecific Competition"
+    ],
+    [
+      "4. 竞争释放",
+      "4. Competitive Release"
+    ],
+    [
+      "5. 兼性互利共生",
+      "5. Facultative Mutualism"
+    ],
+    [
+      "6. 专性互利共生",
+      "6. Obligate Mutualism"
+    ],
+    [
+      "7. 似然竞争",
+      "7. Apparent Competition"
+    ],
+    [
+      "8. 繁殖",
+      "8. Reproduce"
+    ],
+    [
+      "9. 迁徙",
+      "9. Migrate"
+    ],
+    [
+      "10. 防御",
+      "10. Defend"
+    ],
+    [
+      "11. 育幼寄生",
+      "11. Brood Parasitism"
+    ],
+    [
+      "12. 孵化羊膜卵",
+      "12. Hatch Amniotic Egg"
+    ],
+    [
+      "13. 飞行",
+      "13. Flight"
+    ],
+    [
+      "14. 绝地反击",
+      "14. Desperate Counterattack"
+    ],
+    [
+      "15. 心理战",
+      "15. Psychological Warfare"
+    ],
+    [
+      "16. 自我清洁",
+      "16. Self-Cleaning"
+    ],
+    [
+      "17. 免疫防御",
+      "17. Immune Defense"
+    ],
+    [
+      "18. 潜行伏击",
+      "18. Stealth Ambush"
+    ],
+    [
+      "19. 根系扩张",
+      "19. Root Expansion"
+    ],
+    [
+      "20. 释放毒素",
+      "20. Release Toxin"
+    ],
+    [
+      "21. 寄生特化",
+      "21. Parasitic Specialization"
+    ],
+    [
+      "22. 食肉者",
+      "22. Carnivorous Plant"
+    ],
+    [
+      "23. 天然驱虫剂",
+      "23. Natural Repellent"
+    ],
+    [
+      "24. 宿主转换 / 宿主继任",
+      "24. Host Switch / Succession"
+    ],
+    [
+      "你可以将鼠标悬停在任意图标上查看详情，手机端轻触图标即可查看。",
+      "Hover over any icon on desktop (or tap on mobile) to view its description."
+    ],
+    [
+      "演化作弊",
+      "Evo Cheats"
+    ],
+    [
+      "科学声明 · 演化作弊",
+      "SCIENCE NOTICE · EVO CHEATS"
+    ],
+    [
+      "查看标准答案前请三思",
+      "Think Twice Before Peeking"
+    ],
+    [
+      "这里收录了所有关卡的选择题正确选项、每一关的标准正确打法以及引擎模拟胜率数据。提前窥探“标准答案”严重违背真实演化的科学规律——自然选择从不预知未来，也没有任何物种能手握攻略手册前行。",
+      "This manual contains all correct quiz answers, optimal strategies, and engine-simulated win rates for every chapter. Peeking at the 'right answers' violates real evolutionary science—natural selection never knows the future, and no species ever got a walkthrough."
+    ],
+    [
+      "放弃查看",
+      "Cancel"
+    ],
+    [
+      "我已知晓，继续查看",
+      "I Understand, Continue"
+    ],
+    [
+      "演化作弊手册",
+      "Evolution Cheat Sheet"
+    ],
+    [
+      "章节目录",
+      "Chapters"
+    ],
+    [
+      "当前未展开任何章节",
+      "No Chapter Selected"
+    ],
+    [
+      "为避免误剧透，请单独点击左侧章节目录查看对应地质年代的正确选项与标准打法。",
+      "To prevent accidental spoilers, click a chapter on the left to view its answers and optimal strategy."
+    ],
+    [
+      "选择题正确选项",
+      "Correct Quiz Choices"
+    ],
+    [
+      "标准正确打法",
+      "Optimal Strategy"
+    ],
+    [
+      "📊 模拟引擎胜率数据：",
+      "📊 Simulated Win Rate: "
+    ],
+    [
+      "重甲坦克的黄昏",
+      "Twilight of the Heavy Tank"
+    ],
+    [
+      "第 4 回合选择了【骨甲再加固】与【厚重颌板】，虽在正面推搡中底气十足，却因缺乏真正牙齿而难以高效破甲，最终像盾皮鱼一样被轻盈敏捷的有颌鱼甩在身后。",
+      "Chose Reinforced Armor & Heavy Jaw Plates in Round 4—strong in shoving matches, but lacking true teeth to pierce armor, eventually outpaced by agile jawed fish."
+    ],
+    [
+      "自废武功：扔掉吃饭家伙",
+      "Tossing Away Your Own Jaws"
+    ],
+    [
+      "第 10 回合断舍离时居然舍弃了【初生颌】或【颌齿】，好不容易爬上掠食者生态位，转头又把最核心的咬合武器丢回了海底。",
+      "Discarded Primitive Jaws or Jaw Teeth in Round 10, throwing away your core predatory weapon after fighting so hard to earn it."
+    ],
+    [
+      "抽掉自己的主心骨",
+      "Pulling Out Your Own Spine"
+    ],
+    [
+      "第 10 回合断舍离时竟然把【原始脊椎】舍弃了，从寒武纪一路攒到志留纪的脊梁骨说扔就扔，连游泳发力都成了奢望。",
+      "Discarded Primitive Spine in Round 10—throwing away the backbone you carried all the way from the Cambrian."
+    ],
+    [
+      "刚装上的光纤说剪就剪",
+      "Cutting Your Own Fiber Optics"
+    ],
+    [
+      "第 10 回合断舍离时舍弃了【髓鞘】或【侧线】，让刚刚建立起来的高速神经反射与水流雷达瞬间瘫痪，无缘潜行伏击。",
+      "Discarded Myelin or Lateral Line in Round 10, disabling your brand-new high-speed reflexes and water-current radar."
+    ],
+    [
+      "背着沉重鱼刺去潜行",
+      "Sneaking with Heavy Fin Spines"
+    ],
+    [
+      "第 10 回合舍弃了骨甲却舍不得丢掉【粗大前鳍棘】，拖着沉重的前鳍棘根本无法在水中静默悬停，潜行伏击功亏一篑。",
+      "Dropped Bony Armor in Round 10 but kept Heavy Fin Spines, making silent hovering and Stealth Ambush impossible."
+    ],
+    [
+      "寒武纪 · 518 Ma",
+      "Cambrian · 518 Ma"
+    ],
+    [
+      "第一关：寒武纪大爆发",
+      "Ch. 1: Cambrian Explosion"
+    ],
+    [
+      "奥陶纪 · 460 Ma",
+      "Ordovician · 460 Ma"
+    ],
+    [
+      "第二关：奥陶纪生物大辐射与大冰期",
+      "Ch. 2: Ordovician Radiation & Ice Age"
+    ],
+    [
+      "志留纪 · 436 Ma",
+      "Silurian · 436 Ma"
+    ],
+    [
+      "第三关：志留纪乐园与红皇后竞赛",
+      "Ch. 3: Silurian Paradise & Red Queen"
+    ],
+    [
+      "泥盆纪 · 380 Ma",
+      "Devonian · 380 Ma"
+    ],
+    [
+      "第四关：鱼类时代与迈向陆地",
+      "Ch. 4: Age of Fishes & Landing"
+    ],
+    [
+      "石炭纪 · 315 Ma",
+      "Carboniferous · 315 Ma"
+    ],
+    [
+      "第五关：煤林巨虫与羊膜卵革命",
+      "Ch. 5: Coal Forests & Amniotic Egg"
+    ],
+    [
+      "第 4 回合 · 海底浊流危机：",
+      "Round 4 · Turbidity Current: "
+    ],
+    [
+      "选择【C. 用脊索驱动肌肉全力摆尾向上冲刺】，随后点击亮起的【脊索】徽章完成觉醒。",
+      "Choose C (Sprint upward with Notochord), then click the glowing Notochord badge."
+    ],
+    [
+      "第 9 回合 · 互利共生抉择：",
+      "Round 9 · Mutualism Choice: "
+    ],
+    [
+      "切勿与食肉动物（奇虾等）建立互利共生；仅可与同为食草猎物的伙伴结盟或拒绝。",
+      "Never form Mutualism with carnivores (Anomalocaris); only ally with fellow herbivores or decline."
+    ],
+    [
+      "核心原则：能繁殖就繁殖，不能繁殖就捕食藻类，绝对避免发动种间竞争。\n前期稳步保持高血线，遭遇掠食者时切勿盲目绝地反击，平稳熬过 12 回合即可稳步通关。",
+      "Core rule: Reproduce whenever available, otherwise graze algae, and strictly avoid Interspecific Competition.\nKeep HP high, avoid reckless Desperate Counterattacks, and survive 12 rounds."
+    ],
+    [
+      "模拟胜率参考：遵循“繁殖优先 + 捕食续航 + 零种间竞争”的标准策略，通关胜率稳定在 95% 以上。",
+      "Simulated win rate: >95% following Reproduce-first + steady grazing + zero competition."
+    ],
+    [
+      "第 4 回合 · 浅海礁盘突袭：",
+      "Round 4 · Reef Raid: "
+    ],
+    [
+      "选择【B. 呆着不动，让它咬一口】，随后点击亮起的【骨质甲胄】徽章硬扛，迫使房角石转头重创正形贝与海百合（各 -2 血）。",
+      "Choose B (Stay still and take the bite), then click the glowing Bony Armor badge so Cameroceras turns on Orthida and Crinoids (-2 HP each)."
+    ],
+    [
+      "前 3 回合：积极繁殖与捕食，鼓励与同为猎物的食草动物建立兼性互利共生，积攒血量（第 2 回合遭房角石扑击必须点防御）；严禁在前 3 回合发动种间竞争。\n第 4 回合起：食草对手受创后，立刻积极发动种间竞争与似然竞争，尽快淘汰正形贝与海百合。\n第 8 回合大冰期后：清空场上其余食草动物，多用【绝地反击】阻断房角石回血，借“连续 2 回合未成功捕食 -1 血”将其活活饿死。",
+      "Rounds 1–3: Reproduce, graze, and form Facultative Mutualism with fellow herbivores to bank HP (always Defend in Round 2); never compete early.\nRound 4+: Actively compete and use Apparent Competition to eliminate Orthida and Crinoids.\nRound 8+ Ice Age: Clear remaining herbivores and use Desperate Counterattack to deny Cameroceras healing and starve it out."
+    ],
+    [
+      "2,000 局模拟引擎数据：第 4 回合起竞争 + 尝试共生 + 第 3 回合繁殖，胜率 77.8%（第 2 回合繁殖 75.8%，无共生稳健竞争 72.8%–73.0%）；若在前 1–3 回合提前竞争，胜率暴跌至 3.0%–17.7%。",
+      "2,000-run simulation: Compete from R4 + Mutualism + R3 Reproduce = 77.8% win rate (R2 Reproduce 75.8%, no-mutualism 72.8%–73.0%); competing in R1–3 drops win rate to 3.0%–17.7%."
+    ],
+    [
+      "开场投胎抉择：",
+      "Opening Reincarnation: "
+    ],
+    [
+      "选择【C. 奇迹秀山鱼】。",
+      "Choose C (Xiushanosteus mirabilis)."
+    ],
+    [
+      "第 4 回合末 · 第一次演化抉择：",
+      "End of Round 4 · 1st Evolution Choice: "
+    ],
+    [
+      "选择【A. 演化【颌齿】与【粗大前鳍棘】】。",
+      "Choose A (Jaw Teeth + Heavy Fin Spines)."
+    ],
+    [
+      "第 7 回合末 · 神经与感官跃迁：",
+      "End of Round 7 · Sensory Leap: "
+    ],
+    [
+      "选择【A. 演化【髓鞘】与【成对鼻孔】】。",
+      "Choose A (Myelin + Paired Nostrils)."
+    ],
+    [
+      "第 10 回合末 · 断舍离与终极三选一：",
+      "End of Round 10 · Discard & Final Choice: "
+    ],
+    [
+      "主动舍弃【骨质甲胄】与【粗大前鳍棘】，然后选择【A. 【灵活偶鳍】+【三对半规管】+【鱼鳔】+【颈关节雏形】】，觉醒【潜行伏击】。",
+      "Discard Bony Armor and Heavy Fin Spines, then choose A (Paired Fins + Semicircular Canals + Swim Bladder + Neck Joint) to unlock Stealth Ambush."
+    ],
+    [
+      "前 10 回合：优先捕食食草猎物并按 4 回合冷却稳步繁殖，严禁连续主动向食肉霸主发起种间竞争（第 2 次会收到警告，第 3 次将彻底激怒霸主导致持续反击）。\n第 11 回合起：觉醒【潜行伏击】后，积极向食肉竞争对手发起种间竞争将其压血淘汰，同时持续用【潜行伏击】击穿至少 2 种不同的超级食草动物。",
+      "Rounds 1–10: Hunt herbivores and reproduce every 4 rounds; never repeatedly provoke the apex carnivore (2nd warns, 3rd enrages).\nRound 11+: After unlocking Stealth Ambush, actively compete against the rival carnivore to eliminate it while ambushing at least 2 different apex herbivores."
+    ],
+    [
+      "2,000 局模拟引擎数据：标准正确路线 + R11 起积极竞争收割食肉对手，胜率 98.0%（保守仅残血收割对手胜率 48.4%；选错任一演化分支胜率为 0.0%）。",
+      "2,000-run simulation: Optimal build + active R11+ competition = 98.0% win rate (passive rival finish 48.4%; any wrong branch 0.0%)."
+    ],
+    [
+      "第 1 次抉择 · 生境迁徙：",
+      "Choice 1 · Habitat Migration: "
+    ],
+    [
+      "选择【C. 淡水河口】。",
+      "Choose C (Freshwater Estuary)."
+    ],
+    [
+      "第 2 次抉择 · 淡水适应革新：",
+      "Choice 2 · Osmoregulation: "
+    ],
+    [
+      "选择【A. 泌尿系统革新（高效肾脏）】。",
+      "Choose A (Urinary Upgrade — Efficient Kidneys)."
+    ],
+    [
+      "第 3 次抉择 · 氧气利用革新：",
+      "Choice 3 · Oxygen Innovation: "
+    ],
+    [
+      "选择【A. 呼吸系统革新（原始肺）】。",
+      "Choose A (Respiratory Upgrade — Primitive Lungs)."
+    ],
+    [
+      "第 4 次抉择 · 寻找食物来源：",
+      "Choice 4 · New Food Source: "
+    ],
+    [
+      "选择【A. 改造偶鳍为【承重四肢】并向泥岸试探】。",
+      "Choose A (Weight-Bearing Limbs onto the mudflats)."
+    ],
+    [
+      "阶段一（海洋）：切忌主动对邓氏鱼发动种间竞争，面对扑击稳健使用防御或绝地反击，同时保持捕食续航。\n阶段二（淡水河口）：迅速捕食回血至 ≥ 5 血触发下一阶段。\n阶段三（缺氧河口）：获得【原始肺】免疫缺氧后，趁河口棘鱼持续掉血将其淘汰。\n阶段四（登岸）：获得【承重四肢】上岸后，积极捕食陆生节肢动物（肺马陆、泥盆纪原始蝎子）即可完成登陆。",
+      "Stage 1 (Ocean): Never initiate competition with Dunkleosteus; Defend or Desperate Counterattack while hunting.\nStage 2 (Estuary): Hunt quickly to reach ≥ 5 HP.\nStage 3 (Anoxia): With Primitive Lungs, eliminate the suffocating Estuary Acanthodian.\nStage 4 (Landing): Hunt land arthropods (Pneumodesmus, Devonian Scorpion) to complete landing."
+    ],
+    [
+      "1,000 局模拟引擎数据：稳健防御 + 优先捕食 + 四选全对胜率 99.4%；阶段一善用绝地反击 + 四选全对胜率 99.9%；善用潜行伏击 + 四选全对胜率 95.1%（阶段一对邓氏鱼主动竞争胜率跌至 46.2%）。",
+      "1,000-run simulation: Steady defense + hunting = 99.4% win rate; Stage 1 Desperate Counterattack = 99.9%; Stealth Ambush focus = 95.1% (competing with Dunkleosteus drops to 46.2%)."
+    ],
+    [
+      "第 1 次抉择 · 消化系统：",
+      "Choice 1 · Digestion: "
+    ],
+    [
+      "选择【B. 唾液腺与肌肉舌】。",
+      "Choose B (Salivary Glands & Muscular Tongue)."
+    ],
+    [
+      "第 2 次抉择 · 皮肤系统：",
+      "Choice 2 · Integument: "
+    ],
+    [
+      "选择【C. 角质鳞片】。",
+      "Choose C (Keratin Scales)."
+    ],
+    [
+      "第 3 次抉择 · 循环系统：",
+      "Choice 3 · Circulation: "
+    ],
+    [
+      "选择【B. 双循环心脏】。",
+      "Choose B (Double-Circulation Heart)."
+    ],
+    [
+      "第 4 次抉择 · 生殖系统：",
+      "Choice 4 · Reproduction: "
+    ],
+    [
+      "选择【D. 羊膜卵】。",
+      "Choose D (Amniotic Egg)."
+    ],
+    [
+      "终局分支 · 羊膜动物分道扬镳：",
+      "Final Branch · Amniote Divergence: "
+    ],
+    [
+      "【合弓纲（单下颞颥孔）】与【蜥形纲（双颞颥孔）】均为正确主线，通关后可通过永久分叉存档点随时切换体验。",
+      "Both Synapsida (Synapsid Fenestra) and Sauropsida (Diapsid Fenestrae) are valid mainlines; switch anytime via the permanent branch checkpoint."
+    ],
+    [
+      "前期（煤林期）：尽早与【鳞木】或【芦木】建立【兼性互利共生】（绝不可选专性共生，否则 R11 雨林崩溃会连带出局），并积极捕食节肢动物保护盟友植物血线。\n中期（雨林崩溃与生理革新）：依次选对四次生理革新，善用捕食与潜行伏击续航。\n后期（旱原决战）：R20 获得【羊膜卵】后，在旱原完成 2 次旱地繁殖，同时主动与大型离片椎类开展种间竞争压血将其淘汰；血量降至 ≤ 2 时务必活用【孵化】回 +3 血。",
+      "Early (Coal Forest): Form Facultative Mutualism with Lepidodendron or Calamites (never Obligate, or you die in R11's rainforest collapse) and hunt arthropods to protect your plant ally.\nMid: Pick all 4 correct upgrades and sustain with hunting/ambush.\nLate (Arid Showdown): After gaining Amniotic Egg in R20, complete 2 dry-land reproductions, compete down the Large Temnospondyl, and trigger Hatch (+3 HP) when ≤ 2 HP."
+    ],
+    [
+      "1,000 局模拟引擎数据：兼性结盟鳞木 + 积极护林 + 潜行伏击续航 + 主动压血霸主 + 活用孵化，胜率 99.7%；兼性结盟芦木 + 稳健捕食护林，胜率 99.0%（不结盟或选专性共生胜率均为 0.0%）。",
+      "1,000-run simulation: Facultative Lepidodendron + forest defense + ambush + boss competition + Hatch = 99.7% win rate; Calamites ally = 99.0% (no ally or Obligate = 0.0%)."
+    ]
   ],
   "patterns": [
     [
@@ -27533,6 +28560,10 @@ window.addEventListener("DOMContentLoaded", () => {
     [
       "第 {v0} 回合 大型离片椎类已淘汰！下个可繁殖回合点击「繁殖」（{v1}/2）即可通关",
       "Round {v0} · Large Temnospondyl Defeated! Click 'Reproduce' on the next available round ({v1}/2) to win"
+    ],
+    [
+      "我已知晓，继续查看（{v0}s）",
+      "I Understand, Continue ({v0}s)"
     ]
   ]
 };

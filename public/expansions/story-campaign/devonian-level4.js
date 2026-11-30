@@ -81,16 +81,16 @@
         talent: "泥盆纪早期肉鳍鱼；继承志留纪硬骨鱼黄金蓝图，K策略食肉每 4 回合可繁殖一次",
         attributes: ["耐热", "K策略"],
         traits: [
-          { id: "primitive_spine", name: "原始脊椎", desc: "继承自寒武纪的脊椎内骨骼基底，支撑躯干游动。" },
-          { id: "lateral_line", name: "侧线", desc: "继承自奥陶纪的水流震动感知系统，在水下敏锐捕捉暗流变化。" },
-          { id: "primitive_jaw", name: "初生颌", desc: "继承自志留纪的上下颌结构，赋予食肉捕猎能力。" },
-          { id: "teeth", name: "颌齿", desc: "锐利的有颌类真齿，显著提升撕咬穿透力。" },
-          { id: "myelin", name: "髓鞘", desc: "包裹神经轴突的脂质绝缘层，令神经信号高速跳跃传导。" },
-          { id: "paired_nostrils", name: "成对鼻孔", desc: "双侧立体嗅觉定位器官，精准锁定水下猎物气味。" },
-          { id: "neck_joint", name: "颈关节雏形", desc: "头甲与肩带间的活动裂隙雏形，提升转向灵活性。" },
-          { id: "paired_fins", name: "灵活偶鳍", desc: "高度分化的胸腹偶鳍，提供水下急停与转向推力。" },
-          { id: "semicircular", name: "三对半规管", desc: "内耳三维空间平衡系统，精确掌控身体姿态。" },
-          { id: "swim_bladder", name: "鱼鳔", desc: "水下静水浮力调节囊，支撑潜行伏击时的静默悬停。" }
+          { id: "primitive_spine", name: "原始脊椎", desc: "支撑身体的柔韧脊梁，让你游动更有力。" },
+          { id: "lateral_line", name: "侧线", desc: "身体两侧的水流感应线，能提前察觉水流震动和猎物动向。" },
+          { id: "primitive_jaw", name: "初生颌", desc: "可以张合的上下巴，让你能主动咬住猎物。" },
+          { id: "teeth", name: "颌齿", desc: "长在嘴里的真正牙齿，咬穿硬壳猎物更轻松。" },
+          { id: "myelin", name: "髓鞘", desc: "包在神经外面的绝缘套，让信号传得飞快，反应速度大增。" },
+          { id: "paired_nostrils", name: "成对鼻孔", desc: "左右一对鼻孔，像立体声一样帮你精准闻出猎物在哪边。" },
+          { id: "neck_joint", name: "颈关节雏形", desc: "头和身体之间多了一道活动缝隙，转头咬猎物更灵活。" },
+          { id: "paired_fins", name: "灵活偶鳍", desc: "像船桨一样灵活的胸鳍和腹鳍，急停、转向和冲刺都更顺手。" },
+          { id: "semicircular", name: "三对半规管", desc: "耳朵里的立体平衡器，让你在水里翻滚转向也不头晕。" },
+          { id: "swim_bladder", name: "鱼鳔", desc: "肚子里能充气放气的气囊，让你不费力就能安静悬浮在水中。" }
         ]
       },
       {

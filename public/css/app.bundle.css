@@ -2672,6 +2672,23 @@ body.short-landscape #tutorial-fold-banner {
 }
 
 
+/* 新手教程四区域分幕高亮（突出当前讲解阵营，弱化其余区域） */
+.tut-zone-dim {
+  opacity: 0.28 !important;
+  filter: saturate(0.45);
+  transition: opacity 0.25s ease, filter 0.25s ease;
+}
+.tut-zone-focus {
+  position: relative;
+  z-index: 25 !important;
+  border-radius: 0.9rem;
+  box-shadow: 0 0 0 2.5px #f5d380, 0 0 26px rgba(245, 211, 128, 0.55) !important;
+  background: rgba(245, 211, 128, 0.08);
+  padding: 0.35rem;
+  transition: box-shadow 0.25s ease, background 0.25s ease;
+}
+
+
 /* English typography, wrapping, and layout polish for desktop, mobile, and campaign views. */
 :root[data-lang="en-US"] .sc-lobby-en-sub {
   display: none;

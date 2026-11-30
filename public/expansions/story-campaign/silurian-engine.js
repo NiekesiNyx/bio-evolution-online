@@ -854,6 +854,12 @@
               this.runState.silCompeteFailShown = true;
               await this._showNarrativeModal(this.level.copy.firstCompeteFailModal);
             }
+            // 前 10 回合内第 2 次主动发动种间竞争且未选【骨甲再加固】：海洋霸主第一人称严厉警告
+            if (roundNum <= 10 && !this.runState.silHasThickArmor && !this.runState.silBossWarned && this.runState.silEarlyCompeteCount === 2 && me.alive) {
+              this.runState.silBossWarned = true;
+              this._addLog("⚠️ 海洋霸主向你发出低沉警告：不要再继续挑衅，否则将面临严重后果！", "danger");
+              await this._showNarrativeModal(this.level.copy.bossWarningModal);
+            }
             // 前 10 回合内第 3 次主动发动种间竞争且未选【骨甲再加固】：激怒海洋霸主！
             if (roundNum <= 10 && !this.runState.silHasThickArmor && !this.runState.silBossEnraged && this.runState.silEarlyCompeteCount >= 3 && me.alive) {
               this.runState.silBossEnraged = true;
@@ -1004,15 +1010,16 @@
         this.runState.silHasTeeth = true;
         this.runState.silHasSpine = true;
         me.traits.push(
-          { id: "teeth", name: "颌齿", desc: "志留纪最早的有颌类牙齿，显著强化对硬壳猎物的撕咬穿透力。" },
-          { id: "fin_spine", name: "粗大前鳍棘", desc: "胸鳍前缘的粗大棘刺，辅助中期破甲但增加负重。" }
+          { id: "teeth", name: "颌齿", desc: "长在嘴里的真正牙齿，咬穿硬壳猎物更轻松。" },
+          { id: "fin_spine", name: "粗大前鳍棘", desc: "胸鳍前缘的粗大硬刺，能辅助破甲，但会让身体变沉。" }
         );
         this._addLog("🦷 演化获得【颌齿】与【粗大前鳍棘】！", "heal");
       } else {
         this.runState.silHasThickArmor = true;
+        if (!this.runState.silFirstWrongCp) this.runState.silFirstWrongCp = "sil_r4";
         me.traits.push(
-          { id: "thick_armor", name: "骨甲再加固", desc: "进一步增厚头胸骨板，使你在面对重装对手的种间竞争中不落下风。" },
-          { id: "heavy_jaw_plate", name: "厚重颌板", desc: "强化下颌边缘骨板硬度，提升正面抗衡能力。" }
+          { id: "thick_armor", name: "骨甲再加固", desc: "把头和胸部的骨甲加厚，正面硬碰硬更有底气。" },
+          { id: "heavy_jaw_plate", name: "厚重颌板", desc: "加厚嘴边的硬骨板，正面顶撞对手更占优势。" }
         );
         this._addLog("🛡️ 演化获得【骨甲再加固】与【厚重颌板】！", "info");
       }
@@ -1025,14 +1032,15 @@
       if (pick === "myelin_nostrils") {
         this.runState.silHasMyelin = true;
         me.traits.push(
-          { id: "myelin", name: "髓鞘", desc: "包裹神经轴突实现跳跃式传导，让反应速度提升数十倍。" },
-          { id: "nostrils", name: "成对鼻孔", desc: "立体嗅觉精准追踪水下猎物方位。" }
+          { id: "myelin", name: "髓鞘", desc: "包在神经外面的绝缘套，让信号传得飞快，反应速度大增。" },
+          { id: "nostrils", name: "成对鼻孔", desc: "左右一对鼻孔，像立体声一样帮你精准闻出猎物在哪边。" }
         );
         this._addLog("⚡ 演化获得【髓鞘】与【成对鼻孔】！", "heal");
       } else {
+        if (!this.runState.silFirstWrongCp) this.runState.silFirstWrongCp = "sil_r7";
         me.traits.push(
-          { id: "electro", name: "电感受器", desc: "吻端捕捉微弱生物电流的感官结构。" },
-          { id: "brain_lobe", name: "强化脑叶", desc: "扩大的神经中枢，提升环境信息处理能力。" }
+          { id: "electro", name: "电感受器", desc: "嘴尖上的微弱电流探测器，能感知躲在泥沙里的猎物。" },
+          { id: "brain_lobe", name: "强化脑叶", desc: "更大的大脑中枢，处理环境信息更灵敏。" }
         );
         this._addLog("⚡ 演化获得【电感受器】与【强化脑叶】！", "info");
       }
@@ -1108,6 +1116,18 @@
       const droppedNames = me.traits.filter(t => discardedIds.includes(t.id)).map(t => t.name);
       me.traits = me.traits.filter(t => !discardedIds.includes(t.id));
       this._addLog(`🧬 你主动舍弃了特征：${droppedNames.map(n => `${n}`).join("、")}`, "info");
+      if (!Array.isArray(this.ledger.silurian_death_keys)) this.ledger.silurian_death_keys = [];
+      const recordSilKey = (k) => {
+        if (!this.ledger.silurian_death_keys.includes(k)) {
+          this.ledger.silurian_death_keys.push(k);
+          saveLedger(this.ledger);
+        }
+      };
+      if (discardedIds.includes("primitive_jaw") || discardedIds.includes("teeth")) recordSilKey("discardedJaw");
+      if (discardedIds.includes("primitive_spine")) recordSilKey("discardedSpine");
+      if (discardedIds.includes("myelin") || discardedIds.includes("lateral_line")) recordSilKey("discardedMyelin");
+      if (!me.traits.some(t => t.id === "bony_armor") && me.traits.some(t => t.id === "fin_spine")) recordSilKey("keptSpineFin");
+      if (this.runState.silHasThickArmor) recordSilKey("wrongThickArmor");
 
       this.runState.silR10Done = true;
 
@@ -1116,10 +1136,10 @@
 
       if (finalPick === "fins_bladder_neck") {
         me.traits.push(
-          { id: "paired_fins", name: "灵活偶鳍", desc: "高度分化的胸腹鳍，实现急停与爆发机动。" },
-          { id: "swim_bladder", name: "鱼鳔", desc: "精准调节水下静水浮力，实现静默悬停。" },
-          { id: "semicircular", name: "三对半规管", desc: "三维立体平衡系统。" },
-          { id: "neck_joint", name: "颈关节雏形", desc: "头部可独立抬落，提升捕猎转向效率。" }
+          { id: "paired_fins", name: "灵活偶鳍", desc: "像船桨一样灵活的胸鳍和腹鳍，急停、转向和冲刺都更顺手。" },
+          { id: "swim_bladder", name: "鱼鳔", desc: "肚子里能充气放气的气囊，让你不费力就能安静悬浮在水中。" },
+          { id: "semicircular", name: "三对半规管", desc: "耳朵里的立体平衡器，让你在水里翻滚转向也不头晕。" },
+          { id: "neck_joint", name: "颈关节雏形", desc: "头和身体之间多了一道活动缝隙，转头咬猎物更灵活。" }
         );
         if (!stillHasArmor && keptCore) {
           this.runState.silAmbushUnlocked = true;
@@ -1127,31 +1147,35 @@
           this._pushState(false);
           await this._showNarrativeModal(this.level.copy.ambushUnlockModal);
         } else if (!stillHasArmor && !this.runState.silHasMyelin) {
+          if (!this.runState.silFirstWrongCp) this.runState.silFirstWrongCp = "sil_r7";
           this.runState.silWrongBuildReason = "wrongElectro";
           this._pushState(false);
           await this._showNarrativeModal(this.level.copy.finalPhaseGoalModal);
         } else {
+          if (!this.runState.silFirstWrongCp) this.runState.silFirstWrongCp = "sil_r10";
           this.runState.silWrongBuildReason = "keptArmor";
           this._pushState(false);
           await this._showNarrativeModal(this.level.copy.finalPhaseGoalModal);
         }
       } else if (finalPick === "primitive_lung") {
         me.traits.push(
-          { id: "primitive_lung", name: "原始肺", desc: "前肠特化出的空气呼吸囊。" },
-          { id: "lobe_fin", name: "肌质肉鳍雏形", desc: "强健的肉质偶鳍基底。" },
-          { id: "choana", name: "内鼻孔雏形", desc: "沟通口腔与鼻腔的早期通道。" },
-          { id: "shoulder", name: "强化肩带", desc: "加强前肢支撑的肩带骨骼。" }
+          { id: "primitive_lung", name: "原始肺", desc: "由鱼鳔变来的简易肺，可以浮出水面直接呼吸空气。" },
+          { id: "lobe_fin", name: "肌质肉鳍雏形", desc: "长满肌肉的粗壮鱼鳍，为以后撑起身体打基础。" },
+          { id: "choana", name: "内鼻孔雏形", desc: "把鼻孔和口腔打通的小通道，闭着嘴也能呼吸空气。" },
+          { id: "shoulder", name: "强化肩带", desc: "更结实的肩膀骨架，能帮前鳍分担更多重量。" }
         );
+        if (!this.runState.silFirstWrongCp) this.runState.silFirstWrongCp = "sil_r10";
         this.runState.silWrongBuildReason = "wrongLung";
         this._pushState(false);
         await this._showNarrativeModal(this.level.copy.finalPhaseGoalModal);
       } else {
         me.traits.push(
-          { id: "cartilage", name: "全身软骨化", desc: "柔韧轻盈的软骨内骨骼。" },
-          { id: "tail_fin", name: "宽大尾鳍", desc: "提供持续巡航推力的尾鳍。" },
-          { id: "placoid", name: "楯鳞", desc: "降低水流阻力的细密盾状鳞片。" },
-          { id: "multi_teeth", name: "多排替换齿", desc: "不断向前推移更替的锐利齿列。" }
+          { id: "cartilage", name: "全身软骨化", desc: "把沉重硬骨换成轻便有弹性的软骨，适合长时间高速游动。" },
+          { id: "tail_fin", name: "宽大尾鳍", desc: "大而有力的尾巴，游起来推力十足。" },
+          { id: "placoid", name: "楯鳞", desc: "像细沙一样顺滑的小鳞片，减少游动时的水流阻力。" },
+          { id: "multi_teeth", name: "多排替换齿", desc: "像鲨鱼一样掉一颗长一颗的多排尖牙，永远锋利。" }
         );
+        if (!this.runState.silFirstWrongCp) this.runState.silFirstWrongCp = "sil_r10";
         this.runState.silWrongBuildReason = "wrongCartilage";
         this._pushState(false);
         await this._showNarrativeModal(this.level.copy.finalPhaseGoalModal);
@@ -1177,16 +1201,19 @@
       const order = ["sil_r4", "sil_r7", "sil_r10"].filter(id => Boolean(cps[id]) && cpRoundMap[id] <= curRound);
       if (!order.length) return "";
 
-      // 根据失败原因智能推荐最合适的回溯检查点，同时保留其余已抵达节点供自由回溯
-      let recommended = order[order.length - 1];
-      if ((failureKey === "wrongLung" || failureKey === "wrongCartilage") && cps.sil_r10) {
-        recommended = "sil_r10";
-      } else if (failureKey === "wrongElectro" && cps.sil_r7) {
-        recommended = "sil_r7";
-      } else if (failureKey === "keptArmor") {
-        if (!this.runState.silHasTeeth && cps.sil_r4) recommended = "sil_r4";
-        else if (!this.runState.silHasMyelin && cps.sil_r7) recommended = "sil_r7";
-        else if (cps.sil_r10) recommended = "sil_r10";
+      // #6 & #7: 若为选择题/构型错误导致的失败，推荐最早做错的那一次选择；若为常规战斗/饥饿/超时出局，不标“推荐”，所有返回按钮一致
+      const isChoiceFail = ["wrongLung", "wrongCartilage", "wrongElectro", "keptArmor"].includes(failureKey);
+      let recommended = null;
+      if (isChoiceFail) {
+        if (this.runState.silFirstWrongCp && order.includes(this.runState.silFirstWrongCp)) {
+          recommended = this.runState.silFirstWrongCp;
+        } else if (!this.runState.silHasTeeth && order.includes("sil_r4")) {
+          recommended = "sil_r4";
+        } else if (!this.runState.silHasMyelin && order.includes("sil_r7")) {
+          recommended = "sil_r7";
+        } else {
+          recommended = order[0];
+        }
       }
 
       const shortLabels = {
@@ -1328,7 +1355,10 @@
 
     _hideTraitHoverTip() {
       const tip = document.getElementById("sc-trait-hover-tooltip");
-      if (tip) tip.classList.remove("sc-tip-show");
+      if (tip) {
+        tip.classList.remove("sc-tip-show");
+        tip._anchorEl = null;
+      }
     },
 
     _showTraitHoverTip(anchorEl, titleText, descText) {
@@ -1338,8 +1368,14 @@
         tip.id = "sc-trait-hover-tooltip";
         tip.className = "sc-trait-hover-tooltip";
         document.body.appendChild(tip);
+        document.addEventListener("click", (ev) => {
+          if (!ev.target.closest("[data-sc-trait]") && !ev.target.closest("#sc-trait-hover-tooltip")) {
+            this._hideTraitHoverTip();
+          }
+        });
       }
-      tip.innerHTML = `<div class="sc-trait-hover-tooltip-title">${escapeHtml(titleText)}</div><div class="sc-trait-hover-tooltip-desc">${escapeHtml(descText || "点击查看完整进化特征说明")}</div>`;
+      tip._anchorEl = anchorEl;
+      tip.innerHTML = `<div class="sc-trait-hover-tooltip-title">${escapeHtml(titleText)}</div><div class="sc-trait-hover-tooltip-desc">${escapeHtml(descText || "")}</div>`;
       tip.classList.add("sc-tip-show");
       const rect = anchorEl.getBoundingClientRect();
       const tipRect = tip.getBoundingClientRect();
@@ -1384,8 +1420,12 @@
           btn.addEventListener("blur", () => this._hideTraitHoverTip());
           btn.onclick = (e) => {
             e.stopPropagation();
-            this._hideTraitHoverTip();
-            this._onTraitIconClicked(btn.dataset.scTrait);
+            const tip = document.getElementById("sc-trait-hover-tooltip");
+            if (tip && tip.classList.contains("sc-tip-show") && tip._anchorEl === btn) {
+              this._hideTraitHoverTip();
+            } else {
+              this._showTraitHoverTip(btn, disp, item.desc);
+            }
           };
         });
       }
@@ -1403,7 +1443,7 @@
           <div class="sc-mini-notice-card">
             <div class="text-[11px] tracking-[0.12em] uppercase text-amber-300">界面提示</div>
             <h3 class="text-base text-[#fbf4e4] font-serif-title mt-1">进化特征已简化为图标</h3>
-            <p class="mt-2 text-xs sm:text-sm text-[#dfe9e6] leading-relaxed">从志留纪开始，你携带的进化特征会越来越多。为保持角色卡片清晰整洁，卡面上的进化特征已统一简化为图标表示。你可以将鼠标悬停在任意图标上查看详情，也可以直接点开图标或顶栏特征按钮查阅完整说明。</p>
+            <p class="mt-2 text-xs sm:text-sm text-[#dfe9e6] leading-relaxed">从志留纪开始，你携带的进化特征会越来越多。为保持角色卡片清晰整洁，卡面上的进化特征已统一简化为图标表示。你可以将鼠标悬停在任意图标上查看详情，手机端轻触图标即可查看。</p>
             <div class="mt-4 flex justify-end">
               <button type="button" id="sc-sil-icon-notice-ok" class="sc-lobby-btn-primary px-4 py-1.5 rounded-xl text-xs sm:text-sm">知道了</button>
             </div>
@@ -1470,9 +1510,8 @@
         urgent: false
       };
     },
-    onTraitClick: (engine, traitKey) => {
-      safeSound("click");
-      engine._showStandardTraitsModal(traitKey);
+    onTraitClick: () => {
+      // 仅保留悬停/移动端轻触提示，不再弹出双页介绍窗
     },
     getFailureView: (engine, reason, retryMode) => {
       const silFailureKey = (retryMode && typeof retryMode === "object" && retryMode.silFailureKey) ? retryMode.silFailureKey : null;
@@ -1562,6 +1601,31 @@
             title: "平庸地活着",
             unlocked: (ledger.silurian_death_keys || []).includes("timeout"),
             text: "熬满 22 回合却未能同时淘汰食肉竞争对手并击穿 2 种超级食草动物。"
+          },
+          {
+            title: "重甲坦克的黄昏",
+            unlocked: (ledger.silurian_death_keys || []).includes("wrongThickArmor"),
+            text: "第 4 回合选择了【骨甲再加固】与【厚重颌板】，虽在正面推搡中底气十足，却因缺乏真正牙齿而难以高效破甲，最终像盾皮鱼一样被轻盈敏捷的有颌鱼甩在身后。"
+          },
+          {
+            title: "自废武功：扔掉吃饭家伙",
+            unlocked: (ledger.silurian_death_keys || []).includes("discardedJaw"),
+            text: "第 10 回合断舍离时居然舍弃了【初生颌】或【颌齿】，好不容易爬上掠食者生态位，转头又把最核心的咬合武器丢回了海底。"
+          },
+          {
+            title: "抽掉自己的主心骨",
+            unlocked: (ledger.silurian_death_keys || []).includes("discardedSpine"),
+            text: "第 10 回合断舍离时竟然把【原始脊椎】舍弃了，从寒武纪一路攒到志留纪的脊梁骨说扔就扔，连游泳发力都成了奢望。"
+          },
+          {
+            title: "刚装上的光纤说剪就剪",
+            unlocked: (ledger.silurian_death_keys || []).includes("discardedMyelin"),
+            text: "第 10 回合断舍离时舍弃了【髓鞘】或【侧线】，让刚刚建立起来的高速神经反射与水流雷达瞬间瘫痪，无缘潜行伏击。"
+          },
+          {
+            title: "背着沉重鱼刺去潜行",
+            unlocked: (ledger.silurian_death_keys || []).includes("keptSpineFin"),
+            text: "第 10 回合舍弃了骨甲却舍不得丢掉【粗大前鳍棘】，拖着沉重的前鳍棘根本无法在水中静默悬停，潜行伏击功亏一篑。"
           }
         ],
         traitHint: "通关后收藏硬骨鱼核心蓝图（颌齿、髓鞘、灵活偶鳍、鱼鳔等）。",
