@@ -17400,6 +17400,335 @@
       "抗旱球果",
       "Drought-Hardy Cones"
     ]
+,
+    [
+      "基础篇快速上手操控、胜利、核心技能、天赋与属性；进阶篇（4 关）演练习得防线、寄生反制、共生与残局研判",
+      "Basics cover controls, victory, core skills, talents & traits; Advanced (4 lessons) practices learned defenses, anti-parasite play, mutualism & endgame tactics"
+    ],
+    [
+      "一 防线与清洁",
+      "1. Defense & Clean"
+    ],
+    [
+      "二 寄生与反制",
+      "2. Parasite & Counter"
+    ],
+    [
+      "三 共生与似然",
+      "3. Mutualism & Apparent"
+    ],
+    [
+      "四 残局研判",
+      "4. Endgame Play"
+    ],
+    [
+      "进阶一 防线与清洁",
+      "Adv. 1 · Defense & Clean"
+    ],
+    [
+      "进阶二 寄生与反制",
+      "Adv. 2 · Parasite & Counter"
+    ],
+    [
+      "进阶三 共生与似然",
+      "Adv. 3 · Mutualism & Apparent"
+    ],
+    [
+      "进阶四 残局研判",
+      "Adv. 4 · Endgame Play"
+    ],
+    [
+      "进阶一：植物习得防线与自我清洁（毒素/食肉者/清洁）",
+      "Adv. 1: Plant Defenses & Self-Cleaning"
+    ],
+    [
+      "进阶二：寄生与反制实战（免疫防御/驱虫剂/寄生特化/宿主继任）",
+      "Adv. 2: Parasite & Counterplay Practice"
+    ],
+    [
+      "进阶三：兼性/专性互利共生与似然竞争",
+      "Adv. 3: Mutualism & Apparent Competition"
+    ],
+    [
+      "进阶四：9人生态残局多回合协同实战剧本",
+      "Adv. 4: 9-Player Multi-Round Endgame Scenario"
+    ],
+    [
+      "你已经掌握了四大胜利条件、基础技能、物种天赋、4 组随机属性（含 r/K 策略）与地质灾变。接下来推荐体验进阶教程（4 关，与基础篇零重叠）：掌握习得防线、寄生反制、互利共生与连续多回合 9 人残局实战！",
+      "You've mastered all 4 victory conditions, core skills, species talents, 4 random trait pairs (including r/K), and geological events. Next, try the 4 Advanced Lessons (zero overlap with Basics):"
+    ],
+    [
+      "进阶一：植物习得防线与自我清洁（释放毒素、食肉者与自我清洁）。",
+      "Adv. 1: Learned plant defenses & Self-Cleaning (Toxin, Carnivorous Plant, Self-Cleaning)."
+    ],
+    [
+      "进阶二：寄生与反制实战（亲手体验免疫防御、天然驱虫剂、寄生特化与宿主继任）。",
+      "Adv. 2: Parasite & counterplay practice (Immune Defense, Natural Repellent, Parasitic Specialization, Host Succession)."
+    ],
+    [
+      "进阶三：互利共生与似然竞争（兼性/专性共生结盟、生态代价与似然竞争反击）。",
+      "Adv. 3: Mutualism & Apparent Competition (Facultative/Obligate pacts & counterplay)."
+    ],
+    [
+      "进阶四：9 人残局多回合剧本（全场无遮挡视野，连续 3 回合与 AI 协同配合逆转取胜）。",
+      "Adv. 4: 9-player multi-round endgame (unobstructed board, 3 rounds of AI teamwork)."
+    ],
+    [
+      "继续挑战：进阶教程（4 关）",
+      "Continue: Advanced Tutorial (4 Lessons)"
+    ],
+    [
+      "进阶一完成 · 技能解析：自我清洁",
+      "ADV. 1 COMPLETE · SELF-CLEANING"
+    ],
+    [
+      "清洁护盾生效！下回合完全免疫寄生虫",
+      "Clean Shield Active! Immune to Parasites Next Round"
+    ],
+    [
+      "刚才你消耗了 1 次主动操作发动【自我清洁】，使自己在下一回合完全免疫寄生虫的捕食。\n\n实战妙用：寄生虫只要连续 1 回合没吸到血就会因饥饿 -1 血！当寄生虫只剩下你这个宿主、或者血线危急时，点一次【自我清洁】就能直接把它饿残甚至饿死。",
+      "You spent 1 active action on Self-Cleaning, making you 100% immune to parasite feeding next round.\n\nPro tip: A Parasite loses 1 HP to starvation after just 1 round without feeding! Use Self-Cleaning when you're its only host or when it's low on HP to starve it out."
+    ],
+    [
+      "自然界中的灵长类互相理毛、鸟类沙浴与鱼类前往“清洁站”让清洁鱼啄除体表寄生虫，都是典型的自我清洁行为。",
+      "In nature, primate grooming, bird dust-bathing, and reef fish visiting cleaner wrasses are classic examples of self-cleaning against parasites."
+    ],
+    [
+      "进入进阶二：寄生与反制实战 →",
+      "Enter Adv. 2: Parasite & Counterplay →"
+    ],
+    [
+      "进阶二 1/4：免疫防御实战",
+      "Adv. 2 (1/4): Immune Defense"
+    ],
+    [
+      "进阶二 2/4：天然驱虫剂实战",
+      "Adv. 2 (2/4): Natural Repellent"
+    ],
+    [
+      "进阶二 3/4：寄生特化实战",
+      "Adv. 2 (3/4): Parasitic Specialization"
+    ],
+    [
+      "进阶二 4/4：宿主继任实战",
+      "Adv. 2 (4/4): Host Succession"
+    ],
+    [
+      "进阶二 1/4 · 免疫防御（动物被动）",
+      "ADV. 2 (1/4) · IMMUNE DEFENSE"
+    ],
+    [
+      "被吸满 2 血后，你的免疫系统觉醒了！",
+      "After 2 Damage, Your Immune System Awakens!"
+    ],
+    [
+      "当动物被同一只寄生虫累计造成 ≥ 2 点伤害后，会自动习得【免疫防御】——此后每次被它吸食结算后，都有 50% 概率把它彻底清除出体内！\n\n现在点击下方按钮，亲自看看寄生虫再次来吸血时会发生什么。",
+      "After an animal takes ≥ 2 cumulative damage from the same Parasite, it learns Immune Defense—giving a 50% chance to purge that Parasite after every future feed!\n\nClick below to see what happens when it feeds again."
+    ],
+    [
+      "让寄生虫来吸血，触发免疫防御 →",
+      "Let Parasite Feed & Trigger Immune Defense →"
+    ],
+    [
+      "注意看棋盘：陪练AI-寄生虫正在吸食你的血量……",
+      "Watch the board: the sparring Parasite is draining your HP..."
+    ],
+    [
+      "🛡 免疫防御触发：清除寄生虫！",
+      "🛡 Immune Defense: Parasite Purged!"
+    ],
+    [
+      "效果验证 · 免疫防御成功",
+      "VERIFIED · IMMUNE DEFENSE"
+    ],
+    [
+      "寄生虫被你清出体外了！",
+      "Parasite Purged!"
+    ],
+    [
+      "触发【免疫防御】清除成功后，寄生虫不再寄生在你身上。不过要注意：如果它还活着，之后依然可以通过【宿主转换】再次指定你为宿主。",
+      "Once purged, the Parasite is detached from you—though if it survives, it can still target you again later via Host Switch."
+    ],
+    [
+      "下一步（2/4）：实战体验天然驱虫剂 →",
+      "Next (2/4): Try Natural Repellent →"
+    ],
+    [
+      "进阶二 2/4 · 天然驱虫剂（植物被动）",
+      "ADV. 2 (2/4) · NATURAL REPELLENT"
+    ],
+    [
+      "植物的反击：吸我一口，反倒自己掉血！",
+      "Plant Counter: Drain Me and Hurt Yourself!"
+    ],
+    [
+      "植物被寄生虫捕食后，每次有 25% 概率自动习得【天然驱虫剂】！\n\n习得后，这只寄生虫再来吸你时，你只掉 -0.5 血，而它不仅加不到血，反而倒扣 -0.5 血！点击下方按钮实测看看。",
+      "Whenever a Plant is drained by a Parasite, it has a 25% chance to learn Natural Repellent!\n\nOnce learned, future drains only cost you -0.5 HP while the Parasite heals nothing and loses -0.5 HP instead! Click below to test it."
+    ],
+    [
+      "让寄生虫来吸血，触发驱虫反噬 →",
+      "Let Parasite Feed & Trigger Repellent →"
+    ],
+    [
+      "注意看棋盘：陪练AI-寄生虫正准备吸食你的蕨类植物……",
+      "Watch the board: the sparring Parasite is about to drain your Fern..."
+    ],
+    [
+      "天然驱虫剂：寄生虫反伤 -0.5！",
+      "Natural Repellent: Parasite -0.5 HP!"
+    ],
+    [
+      "效果验证 · 天然驱虫剂生效",
+      "VERIFIED · NATURAL REPELLENT"
+    ],
+    [
+      "寄生虫偷鸡不成蚀把米！",
+      "Backfired on the Parasite!"
+    ],
+    [
+      "看到它反过来掉血了吗？【天然驱虫剂】会让寄生虫在你身上越吸越虚弱，迫使它赶紧换宿主。",
+      "See it lose HP instead? Natural Repellent weakens the Parasite every time it feeds on you, forcing it to switch hosts."
+    ],
+    [
+      "下一步（3/4）：亲手发动寄生特化 →",
+      "Next (3/4): Try Parasitic Specialization →"
+    ],
+    [
+      "动手试试：点击高亮的「🕸 寄生特化」按钮，再点击「陪练AI-宿主（哺乳类）」卡牌，直接转职为寄生虫！",
+      "Try it: Click the glowing '🕸 Parasitic Specialization' button, then click the Mammal card to transform into a Parasite!"
+    ],
+    [
+      "请先点击「🕸 寄生特化」，再点击陪练AI-宿主（哺乳类）卡牌",
+      "Click '🕸 Parasitic Specialization' first, then click the Mammal card"
+    ],
+    [
+      "寄生特化：蜕变为寄生虫！",
+      "Parasitic Specialization: Transformed!"
+    ],
+    [
+      "效果验证 · 寄生特化完成",
+      "VERIFIED · PARASITIC SPECIALIZATION"
+    ],
+    [
+      "阵营蜕变！你从植物转职成了寄生虫",
+      "Faction Shift! You Transformed into a Parasite"
+    ],
+    [
+      "从第 3 回合起，如果植物发现“生态繁荣”已经无望，可在执行其他主动操作前发动【寄生特化】，直接转变阵营为寄生虫并立刻选定 1 名宿主。\n\n注意：整场游戏只允许触发 1 次寄生特化，发动后植物生态繁荣永久失效。",
+      "From Round 3 onward, if Ecological Prosperity looks hopeless, a Plant can use Parasitic Specialization before other actions to transform into a Parasite and pick a host immediately.\n\nNote: Usable once per match, permanently disabling Plant Ecological Prosperity."
+    ],
+    [
+      "下一步（4/4）：亲手执行宿主继任 →",
+      "Next (4/4): Try Host Succession →"
+    ],
+    [
+      "终宿主灭绝！请执行【宿主继任】",
+      "Final Host Extinct! Execute Host Succession"
+    ],
+    [
+      "你的原终宿主已死亡，但场上仍有存活的中间宿主。请立刻选择一名中间宿主扶正为新的终宿主以继续存活：",
+      "Your Final Host has died, but an Intermediate Host still lives. Promote it into your new Final Host to survive:"
+    ],
+    [
+      "🧬 扶正 AI-中间宿主（软体动物）为新终宿主",
+      "🧬 Promote Intermediate Host (Mollusk) to Final Host"
+    ],
+    [
+      "动手试试：在弹窗中点击「扶正 AI-中间宿主（软体动物）为新终宿主」，完成宿主继任保命！",
+      "Try it: Click the button in the popup to promote the Intermediate Host and stay alive!"
+    ],
+    [
+      "请点击弹窗中的按钮扶正中间宿主",
+      "Click the popup button to promote the Intermediate Host"
+    ],
+    [
+      "宿主继任：新终宿主确立！",
+      "Host Succession: New Final Host Set!"
+    ],
+    [
+      "进阶二全部完成！",
+      "ADV. 2 COMPLETE!"
+    ],
+    [
+      "四项寄生与反制机制全部亲手掌握！",
+      "All 4 Parasite & Counterplay Mechanics Mastered!"
+    ],
+    [
+      "只要寄生虫还有存活的中间宿主，原终宿主灭绝后下回合就能靠【宿主继任】扶正新终宿主继续存活（若所有宿主都灭绝，寄生虫才会立刻出局）。\n\n接下来进入进阶三：互利共生与似然竞争！",
+      "As long as any Intermediate Host survives, Host Succession lets a Parasite promote a new Final Host next round (it only dies if ALL hosts go extinct).\n\nNext up: Adv. 3 — Mutualism & Apparent Competition!"
+    ],
+    [
+      "进入进阶三：互利共生与似然竞争 →",
+      "Enter Adv. 3: Mutualism & Apparent Competition →"
+    ],
+    [
+      "进阶三 1/2 互利共生结盟",
+      "Adv. 3 (1/2): Mutualism"
+    ],
+    [
+      "进阶三 1/2 兼性 vs 专性互利共生",
+      "ADV. 3 (1/2) · FACULTATIVE VS OBLIGATE"
+    ],
+    [
+      "进阶三 2/2 似然竞争",
+      "Adv. 3 (2/2): Apparent Competition"
+    ],
+    [
+      "进阶三 2/2 似然竞争（祸水东引）",
+      "ADV. 3 (2/2) · APPARENT COMPETITION"
+    ],
+    [
+      "明白了！进入进阶三总结",
+      "Got it! Finish Adv. 3"
+    ],
+    [
+      "进阶三完成",
+      "ADV. 3 COMPLETE"
+    ],
+    [
+      "进入进阶四：残局研判剧本",
+      "Enter Adv. 4: Endgame Scenario"
+    ],
+    [
+      "进阶四 第6回合：结盟与削弱同行",
+      "Adv. 4 · Round 6: Ally & Weaken Rival"
+    ],
+    [
+      "进阶四 第 6 回合局势研判（全场无遮挡）",
+      "ADV. 4 · ROUND 6 TACTICAL READ"
+    ],
+    [
+      "进阶四 第7回合：一石二鸟连锁清场",
+      "Adv. 4 · Round 7: Chain Elimination"
+    ],
+    [
+      "进阶四 第 7 回合战机出现（全场无遮挡）",
+      "ADV. 4 · ROUND 7 OPPORTUNITY"
+    ],
+    [
+      "进阶四 第8回合：终局收割共赢",
+      "Adv. 4 · Round 8: Shared Victory"
+    ],
+    [
+      "进阶四 第 8 回合终局时刻（全场无遮挡）",
+      "ADV. 4 · ROUND 8 FINALE"
+    ],
+    [
+      "你已完成《竞生岛：生命编年史》基础 4 关 + 进阶 4 关全部教学。",
+      "You have completed all 4 Basic + 4 Advanced lessons of Isle of Selection: Chronicle of Life."
+    ],
+    [
+      "进阶一 1/2 释放毒素与食肉者",
+      "Adv. 1 (1/2): Toxin & Carnivorous Plant"
+    ],
+    [
+      "进阶一 1/2 植物习得防线（释放毒素 & 食肉者）",
+      "ADV. 1 (1/2) · LEARNED PLANT DEFENSES"
+    ],
+    [
+      "进阶一 2/2 自我清洁",
+      "Adv. 1 (2/2): Self-Cleaning"
+    ]
   ],
   "patterns": [
     [

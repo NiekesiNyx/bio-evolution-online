@@ -5970,9 +5970,10 @@ function renderGameOver() {
     { id: 1, tier: "basic", short: "基础二 技能", full: "基础二：核心技能 1v1 实战教学" },
     { id: 2, tier: "basic", short: "基础三 天赋", full: "基础三：代表性物种天赋与开局属性（含r/K策略）" },
     { id: 3, tier: "basic", short: "基础四 环境", full: "基础四：地质年代、地质事件与瘟疫" },
-    { id: 4, tier: "advanced", short: "进阶一 习得与蜕变", full: "进阶一：习得型防线与寄生特化（毒素/食肉者/清洁/免疫）" },
-    { id: 5, tier: "advanced", short: "进阶二 共生与似然", full: "进阶二：兼性/专性互利共生与似然竞争" },
-    { id: 6, tier: "advanced", short: "进阶三 残局研判", full: "进阶三：9人生态残局多回合协同实战剧本" }
+    { id: 4, tier: "advanced", short: "进阶一 防线与清洁", full: "进阶一：植物习得防线与自我清洁（毒素/食肉者/清洁）" },
+    { id: 5, tier: "advanced", short: "进阶二 寄生与反制", full: "进阶二：寄生与反制实战（免疫防御/驱虫剂/寄生特化/宿主继任）" },
+    { id: 6, tier: "advanced", short: "进阶三 共生与似然", full: "进阶三：兼性/专性互利共生与似然竞争" },
+    { id: 7, tier: "advanced", short: "进阶四 残局研判", full: "进阶四：9人生态残局多回合协同实战剧本" }
   ];
 
   function makePlayer(cfg) {
@@ -6438,8 +6439,9 @@ function renderGameOver() {
       else if (idx === 2) this._startModule3();
       else if (idx === 3) this._startModule4();
       else if (idx === 4) this._startAdvModule1();
-      else if (idx === 5) this._startAdvModule2();
-      else if (idx === 6) this._startAdvModule3();
+      else if (idx === 5) this._startAdvModule2Parasite();
+      else if (idx === 6) this._startAdvModule2();
+      else if (idx === 7) this._startAdvModule3();
     },
 
     // ========================================================================
@@ -7926,13 +7928,14 @@ function renderGameOver() {
           this._showModal({
             kicker: "基础教程完成！",
             title: "恭喜完成基础教程！你已经可以开局对战了",
-            body: "你已经掌握了四大胜利条件、基础技能、物种天赋、4 组随机属性（含 r/K 策略）与地质灾变。接下来推荐体验进阶教程（3 关，与基础篇零重叠）：掌握习得防线、互利共生与连续多回合 9 人残局实战！",
+            body: "你已经掌握了四大胜利条件、基础技能、物种天赋、4 组随机属性（含 r/K 策略）与地质灾变。接下来推荐体验进阶教程（4 关，与基础篇零重叠）：掌握习得防线、寄生反制、互利共生与连续多回合 9 人残局实战！",
             bullets: [
-              "进阶一：习得防线与阵营蜕变（释放毒素、食肉者、自我清洁、免疫防御、天然驱虫剂与寄生特化）。",
-              "进阶二：互利共生与似然竞争（兼性/专性共生结盟、生态代价与似然竞争反击）。",
-              "进阶三：9 人残局多回合剧本（全场无遮挡视野，连续 3 回合与 AI 协同配合逆转取胜）。"
+              "进阶一：植物习得防线与自我清洁（释放毒素、食肉者与自我清洁）。",
+              "进阶二：寄生与反制实战（亲手体验免疫防御、天然驱虫剂、寄生特化与宿主继任）。",
+              "进阶三：互利共生与似然竞争（兼性/专性共生结盟、生态代价与似然竞争反击）。",
+              "进阶四：9 人残局多回合剧本（全场无遮挡视野，连续 3 回合与 AI 协同配合逆转取胜）。"
             ],
-            btnText: "继续挑战：进阶教程（3 关）",
+            btnText: "继续挑战：进阶教程（4 关）",
             onConfirm: () => this.runModule(4)
           });
         }, 1700);
@@ -7944,7 +7947,7 @@ function renderGameOver() {
     // 进阶一（idx=4）：习得防线与阵营蜕变（零重叠：释放毒素 / 食肉者 / 自我清洁 / 免疫 / 驱虫 / 寄生特化）
     // ========================================================================
     _startAdvModule1() {
-      this._updateBar("进阶一 1/3 释放毒素与食肉者");
+      this._updateBar("进阶一 1/2 释放毒素与食肉者");
       const players = [
         makePlayer({ pid: 0, name: "陪练AI-食草", species: "爬行类", role: "食草动物", hp: 3, attributes: ["耐热", "r策略"] }),
         makePlayer({ pid: 1, name: "你", isSelf: true, species: "蕨类植物", role: "植物", hp: 4, attributes: ["喜湿", "K策略"] })
@@ -7956,7 +7959,7 @@ function renderGameOver() {
       this._addLog("=== 进阶一：习得防线与阵营蜕变（基础篇未涵盖技能）===", "round");
       this._pushState(true);
       this._showModal({
-        kicker: "进阶一 1/3 植物习得防线（释放毒素 & 食肉者）",
+        kicker: "进阶一 1/2 植物习得防线（释放毒素 & 食肉者）",
         title: "植物并非只能挨打：以毒攻毒，甚至反客为主！",
         body: "基础篇已学过核心主动技，进阶篇专攻高阶习得技能与阵营蜕变。现在陪练AI(爬行类)正要捕食你，且此前已对你造成过 1 点伤害——此时你可以主动承受 2 伤来发动释放毒素，同时顺势满足「累计受同动物 ≥3 伤」解锁食肉者！",
         bio: "自然界中，许多植物会合成次生代谢毒素抵御啃食；而捕蝇草、猪笼草等食虫植物更演化出捕食动物的能力。",
@@ -8014,7 +8017,7 @@ function renderGameOver() {
     },
 
     _adv1AntiParasiteDemo() {
-      this._updateBar("进阶一 2/3 抗寄生防线与寄生特化");
+      this._updateBar("进阶一 2/2 自我清洁");
       const players = [
         makePlayer({ pid: 0, name: "AI-寄生虫", species: "寄生虫", role: "寄生虫", hp: 2, finalHostId: 1 }),
         makePlayer({ pid: 1, name: "你", isSelf: true, species: "哺乳类", role: "食草动物", hp: 3, attributes: ["耐寒", "K策略"], learnedImmuneCount: 1 })
@@ -8042,69 +8045,220 @@ function renderGameOver() {
           this._emitAction(1, 1, "buff", "clean", "自我清洁：下回合免寄生", null, "self_clean");
           this._pushState(false);
           this._later(() => {
-            this._adv1ShowFourParasiteActs(0);
+            this._showModal({
+              kicker: "进阶一完成 · 技能解析：自我清洁",
+              title: "清洁护盾生效！下回合完全免疫寄生虫",
+              body: "刚才你消耗了 1 次主动操作发动【自我清洁】，使自己在下一回合完全免疫寄生虫的捕食。\n\n实战妙用：寄生虫只要连续 1 回合没吸到血就会因饥饿 -1 血！当寄生虫只剩下你这个宿主、或者血线危急时，点一次【自我清洁】就能直接把它饿残甚至饿死。",
+              bio: "自然界中的灵长类互相理毛、鸟类沙浴与鱼类前往“清洁站”让清洁鱼啄除体表寄生虫，都是典型的自我清洁行为。",
+              btnText: "进入进阶二：寄生与反制实战 →",
+              onConfirm: () => this.runModule(5)
+            });
           }, 950);
         }
       };
       this.syncHighlights();
     },
 
-    _adv1ShowFourParasiteActs(actIdx = 0) {
-      const acts = [
-        {
-          bar: "进阶一 补充 1/4：免疫防御",
-          kicker: "寄生与反制机制 · 第 1 / 4 幕",
-          title: "免疫防御（动物被动习得）",
-          body: "当动物被同一只寄生虫累计吸走 ≥ 2 点血量后，身体会自动产生抗体，习得【免疫防御】！\n\n此后每次再被这只寄生虫吸食结算后，都有 50% 概率把它彻底清除出体外（如果它没死，之后仍可通过宿主转换再次选中你）。",
-          bio: "动物的适应性免疫系统在反复接触寄生虫抗原后会产生记忆细胞与抗体，大幅提高清除病原体的成功率。",
-          btnText: "下一幕（2/4）：天然驱虫剂 →"
-        },
-        {
-          bar: "进阶一 补充 2/4：天然驱虫剂",
-          kicker: "寄生与反制机制 · 第 2 / 4 幕",
-          title: "天然驱虫剂（植物被动习得）",
-          body: "植物被寄生虫吸食后，每次都有 25% 概率自动习得【天然驱虫剂】！\n\n习得后，以后再被这只寄生虫吸食时，植物自己只扣 -0.5 血，而寄生虫不仅加不到血，反而会倒扣 -0.5 血！",
-          bio: "许多植物会分泌生物碱、单宁或挥发性萜类物质来毒杀或驱赶附着在体表的寄生者。",
-          btnText: "下一幕（3/4）：寄生特化 →"
-        },
-        {
-          bar: "进阶一 补充 3/4：寄生特化",
-          kicker: "寄生与反制机制 · 第 3 / 4 幕",
-          title: "寄生特化（植物主动转职）",
-          body: "从第 3 回合开始，如果植物发现“生态繁荣”已经无望，可以在执行其他主动操作前发动【寄生特化】，直接转变阵营成为寄生虫并立刻选定 1 名宿主！\n\n注意：整场游戏只允许触发 1 次寄生特化，且发动后植物阵营的“生态繁荣”胜利将永久失效。",
-          bio: "自然界中的菟丝子、列当等植物彻底放弃了叶绿素与光合作用，演化为专门吸取其他植物养分的寄生植物。",
-          btnText: "下一幕（4/4）：宿主继任 →"
-        },
-        {
-          bar: "进阶一 补充 4/4：宿主继任",
-          kicker: "寄生与反制机制 · 第 4 / 4 幕",
-          title: "宿主继任（寄生虫保底续命）",
-          body: "寄生虫通常同时拥有 1 名“终宿主”和若干“中间宿主”。\n\n一旦终宿主意外灭绝、但场上还有活着的中间宿主时，寄生虫不会立刻出局——下回合必须发动【宿主继任】，挑选 1 名存活的中间宿主扶正为新的终宿主，继续存活！",
-          bio: "复杂生活史寄生虫在原生终宿主缺失时，往往会借助替代宿主或中间宿主维持种群延续。",
-          btnText: "全部记住了！进入进阶二：互利共生与似然竞争"
-        }
+    // ========================================================================
+    // 进阶二（idx=5）：寄生与反制实战（免疫防御 / 天然驱虫剂 / 寄生特化 / 宿主继任）
+    // ========================================================================
+    _startAdvModule2Parasite() {
+      this._adv2pImmuneDemo();
+    },
+
+    _adv2pImmuneDemo() {
+      this._updateBar("进阶二 1/4：免疫防御实战");
+      const players = [
+        makePlayer({ pid: 0, name: "陪练AI-寄生虫", species: "寄生虫", role: "寄生虫", hp: 3, finalHostId: 1 }),
+        makePlayer({ pid: 1, name: "你", isSelf: true, species: "哺乳类", role: "食肉动物", hp: 3.5, attributes: ["耐寒", "K策略"] })
       ];
-      if (actIdx >= acts.length) {
-        this.runModule(5);
-        return;
-      }
-      const act = acts[actIdx];
-      this._updateBar(act.bar);
+      this.game = makeBaseGame({
+        roundNum: 4, activePid: 0, viewerPid: 1,
+        plantProsperityDisabled: true, players
+      });
+      this._addLog("=== 进阶二（1/4）：动物被动【免疫防御】===", "round");
+      this._addLog("你已被这只寄生虫累计吸走 2 点血量，自动习得了【免疫防御】！", "info");
+      this._pushState(true);
       this._showModal({
-        kicker: act.kicker,
-        title: act.title,
-        body: act.body,
-        bio: act.bio,
-        btnText: act.btnText,
-        onConfirm: () => this._adv1ShowFourParasiteActs(actIdx + 1)
+        kicker: "进阶二 1/4 · 免疫防御（动物被动）",
+        title: "被吸满 2 血后，你的免疫系统觉醒了！",
+        body: "当动物被同一只寄生虫累计造成 ≥ 2 点伤害后，会自动习得【免疫防御】——此后每次被它吸食结算后，都有 50% 概率把它彻底清除出体内！\n\n现在点击下方按钮，亲自看看寄生虫再次来吸血时会发生什么。",
+        docked: true,
+        btnText: "让寄生虫来吸血，触发免疫防御 →",
+        onConfirm: () => {
+          this._showStepHint("注意看棋盘：陪练AI-寄生虫正在吸食你的血量……");
+          this._later(() => {
+            const para = this.game.players[0];
+            const me = this.game.players[1];
+            me.hp = 3.0;
+            para.hp = 3.5;
+            para.finalHostId = null;
+            this._addLog("🪱 寄生虫吸食了你（你 -0.5 → 3.0），但你的【免疫防御】触发成功，将寄生虫彻底清除出体内！", "heal");
+            this._emitAction(1, 0, "buff", "shield", "🛡 免疫防御触发：清除寄生虫！", null, "self_clean");
+            this._pushState(false);
+            this._later(() => {
+              this._showModal({
+                kicker: "效果验证 · 免疫防御成功",
+                title: "寄生虫被你清出体外了！",
+                body: "触发【免疫防御】清除成功后，寄生虫不再寄生在你身上。不过要注意：如果它还活着，之后依然可以通过【宿主转换】再次指定你为宿主。",
+                bio: "动物的适应性免疫系统在反复接触寄生虫抗原后会产生记忆细胞与抗体，大幅提高清除病原体的成功率。",
+                btnText: "下一步（2/4）：实战体验天然驱虫剂 →",
+                onConfirm: () => this._adv2pRepellentDemo()
+              });
+            }, 1050);
+          }, 850);
+        }
       });
     },
 
+    _adv2pRepellentDemo() {
+      this._updateBar("进阶二 2/4：天然驱虫剂实战");
+      const players = [
+        makePlayer({ pid: 0, name: "陪练AI-寄生虫", species: "寄生虫", role: "寄生虫", hp: 2.5, finalHostId: 1 }),
+        makePlayer({ pid: 1, name: "你", isSelf: true, species: "蕨类植物", role: "植物", hp: 4, attributes: ["喜湿", "r策略"] })
+      ];
+      this.game = makeBaseGame({
+        roundNum: 4, activePid: 0, viewerPid: 1,
+        plantProsperityDisabled: true, players
+      });
+      this._addLog("=== 进阶二（2/4）：植物被动【天然驱虫剂】===", "round");
+      this._addLog("你（蕨类植物）此前被寄生虫吸食后，已以 25% 概率自动习得【天然驱虫剂】！", "info");
+      this._pushState(true);
+      this._showModal({
+        kicker: "进阶二 2/4 · 天然驱虫剂（植物被动）",
+        title: "植物的反击：吸我一口，反倒自己掉血！",
+        body: "植物被寄生虫捕食后，每次有 25% 概率自动习得【天然驱虫剂】！\n\n习得后，这只寄生虫再来吸你时，你只掉 -0.5 血，而它不仅加不到血，反而倒扣 -0.5 血！点击下方按钮实测看看。",
+        docked: true,
+        btnText: "让寄生虫来吸血，触发驱虫反噬 →",
+        onConfirm: () => {
+          this._showStepHint("注意看棋盘：陪练AI-寄生虫正准备吸食你的蕨类植物……");
+          this._later(() => {
+            const para = this.game.players[0];
+            const me = this.game.players[1];
+            me.hp = 3.5;
+            para.hp = 2.0;
+            this._addLog("🌿 寄生虫吸食你（你 -0.5 → 3.5），触发【天然驱虫剂】！寄生虫不回血反而 -0.5 → 2.0！", "skill");
+            this._emitAction(1, 0, "attack", "toxin", "天然驱虫剂：寄生虫反伤 -0.5！", null, "toxin");
+            this._pushState(false);
+            this._later(() => {
+              this._showModal({
+                kicker: "效果验证 · 天然驱虫剂生效",
+                title: "寄生虫偷鸡不成蚀把米！",
+                body: "看到它反过来掉血了吗？【天然驱虫剂】会让寄生虫在你身上越吸越虚弱，迫使它赶紧换宿主。",
+                bio: "许多植物会分泌生物碱、单宁或挥发性萜类物质来毒杀或驱赶附着在体表的寄生者。",
+                btnText: "下一步（3/4）：亲手发动寄生特化 →",
+                onConfirm: () => this._adv2pSpecDemo()
+              });
+            }, 1050);
+          }, 850);
+        }
+      });
+    },
+
+    _adv2pSpecDemo() {
+      this._updateBar("进阶二 3/4：寄生特化实战");
+      const players = [
+        makePlayer({ pid: 0, name: "陪练AI-宿主", species: "哺乳类", role: "食肉动物", hp: 4 }),
+        makePlayer({ pid: 1, name: "你", isSelf: true, species: "苔藓", role: "植物", hp: 3, attributes: ["耐寒", "r策略"] }),
+        makePlayer({ pid: 2, name: "AI-阵亡植物", species: "蕨类植物", role: "植物", hp: 0, alive: false, deathRound: 2 })
+      ];
+      this.game = makeBaseGame({
+        roundNum: 3, activePid: 1, viewerPid: 1,
+        plantProsperityDisabled: true, players
+      });
+      this._addLog("=== 进阶二（3/4）：植物主动【寄生特化】===", "round");
+      this._addLog("第 3 回合，同伴植物已阵亡，生态繁荣无望——你可以主动蜕变为寄生虫！", "info");
+      this.game.myPrompt = {
+        id: this.promptSeq++, pid: 1, kind: "action",
+        title: "你的回合：苔藓（可发动寄生特化）", actionsLeft: 3,
+        options: [
+          { type: "parasite_spec", label: "🕸 寄生特化", tip: "第 3 回合起，在执行其他主动操作前转变为寄生虫，立刻选定 1 名宿主（全场限 1 次，生态繁荣永久失效）。", color: "purple", needsTarget: true, validTargets: [0], enabled: true },
+          { type: "end_turn", label: "结束本回合", tip: "结束行动", color: "dark", needsTarget: false, enabled: true }
+        ]
+      };
+      this._pushState(true);
+      this._showStepHint("动手试试：点击高亮的「🕸 寄生特化」按钮，再点击「陪练AI-宿主（哺乳类）」卡牌，直接转职为寄生虫！");
+      this.expected = {
+        kind: "action", actionType: "parasite_spec", targetId: 0,
+        wrongTip: "请先点击「🕸 寄生特化」，再点击陪练AI-宿主（哺乳类）卡牌",
+        onMatch: () => {
+          const me = this.game.players[1];
+          me.role = "寄生虫";
+          me.species = "寄生虫";
+          me.taxonomicGroup = "寄生虫";
+          me.finalHostId = 0;
+          this.game.plantProsperityDisabled = true;
+          this._addLog("🕸 你发动了【寄生特化】！成功转变为寄生虫，并锁定陪练AI-宿主为你的终宿主！", "skill");
+          this._emitAction(1, 0, "attack", "parasite", "寄生特化：蜕变为寄生虫！", null, "parasite_feed");
+          this._pushState(false);
+          this._later(() => {
+            this._showModal({
+              kicker: "效果验证 · 寄生特化完成",
+              title: "阵营蜕变！你从植物转职成了寄生虫",
+              body: "从第 3 回合起，如果植物发现“生态繁荣”已经无望，可在执行其他主动操作前发动【寄生特化】，直接转变阵营为寄生虫并立刻选定 1 名宿主。\n\n注意：整场游戏只允许触发 1 次寄生特化，发动后植物生态繁荣永久失效。",
+              bio: "自然界中的菟丝子、列当等植物彻底放弃了叶绿素与光合作用，演化为专门吸取其他植物养分的寄生植物。",
+              btnText: "下一步（4/4）：亲手执行宿主继任 →",
+              onConfirm: () => this._adv2pSuccessionDemo()
+            });
+          }, 950);
+        }
+      };
+      this.syncHighlights();
+    },
+
+    _adv2pSuccessionDemo() {
+      this._updateBar("进阶二 4/4：宿主继任实战");
+      const players = [
+        makePlayer({ pid: 0, name: "你", isSelf: true, species: "寄生虫", role: "寄生虫", hp: 3.5, attributes: ["耐热", "r策略"], finalHostId: 1, intermediateHostIds: [2] }),
+        makePlayer({ pid: 1, name: "AI-原终宿主", species: "爬行类", role: "食肉动物", hp: 0, alive: false, deathRound: 5 }),
+        makePlayer({ pid: 2, name: "AI-中间宿主", species: "软体动物", role: "食草动物", hp: 3 })
+      ];
+      this.game = makeBaseGame({
+        roundNum: 6, activePid: 0, viewerPid: 0,
+        plantProsperityDisabled: true, players
+      });
+      this._addLog("=== 进阶二（4/4）：寄生虫主动【宿主继任】===", "round");
+      this._addLog("你的终宿主（爬行类）刚刚灭绝！但你还有一名存活的中间宿主（软体动物）。", "warn");
+      this.game.myPrompt = {
+        id: this.promptSeq++, pid: 0, kind: "modal",
+        title: "终宿主灭绝！请执行【宿主继任】",
+        desc: "你的原终宿主已死亡，但场上仍有存活的中间宿主。请立刻选择一名中间宿主扶正为新的终宿主以继续存活：",
+        options: [
+          { value: "2", label: "🧬 扶正 AI-中间宿主（软体动物）为新终宿主", primary: true }
+        ]
+      };
+      this._pushState(true);
+      this._showStepHint("动手试试：在弹窗中点击「扶正 AI-中间宿主（软体动物）为新终宿主」，完成宿主继任保命！");
+      this.expected = {
+        kind: "modal", value: "2",
+        wrongTip: "请点击弹窗中的按钮扶正中间宿主",
+        onMatch: () => {
+          const me = this.game.players[0];
+          me.finalHostId = 2;
+          me.intermediateHostIds = [];
+          this._addLog("🧬 你执行了【宿主继任】！AI-中间宿主（软体动物）已被扶正为新的终宿主，你成功保住性命！", "heal");
+          this._emitAction(0, 2, "buff", "parasite", "宿主继任：新终宿主确立！", null, "parasite_feed");
+          this._pushState(false);
+          this._later(() => {
+            this._showModal({
+              kicker: "进阶二全部完成！",
+              title: "四项寄生与反制机制全部亲手掌握！",
+              body: "只要寄生虫还有存活的中间宿主，原终宿主灭绝后下回合就能靠【宿主继任】扶正新终宿主继续存活（若所有宿主都灭绝，寄生虫才会立刻出局）。\n\n接下来进入进阶三：互利共生与似然竞争！",
+              bio: "复杂生活史寄生虫在原生终宿主缺失时，往往会借助替代宿主或中间宿主维持种群延续。",
+              btnText: "进入进阶三：互利共生与似然竞争 →",
+              onConfirm: () => this.runModule(7)
+            });
+          }, 950);
+        }
+      };
+      this.syncHighlights();
+    },
+
     // ========================================================================
-    // 进阶二（idx=5）：互利共生（兼性/专性）与似然竞争（零重叠）
+    // 进阶三（idx=6）：互利共生（兼性/专性）与似然竞争（零重叠）
     // ========================================================================
     _startAdvModule2() {
-      this._updateBar("进阶二 1/2 互利共生结盟");
+      this._updateBar("进阶三 1/2 互利共生结盟");
       const players = [
         makePlayer({ pid: 0, name: "你", isSelf: true, species: "爬行类", role: "食肉动物", hp: 3.5, attributes: ["耐热", "K策略"] }),
         makePlayer({ pid: 1, name: "AI-裸子植物", species: "裸子植物", role: "植物", hp: 3.5, attributes: ["耐寒", "r策略"] })
@@ -8113,10 +8267,10 @@ function renderGameOver() {
         roundNum: 3, activePid: 0, viewerPid: 0,
         plantProsperityDisabled: true, players
       });
-      this._addLog("=== 进阶二：互利共生与似然竞争 ===", "round");
+      this._addLog("=== 进阶三：互利共生与似然竞争 ===", "round");
       this._pushState(true);
       this._showModal({
-        kicker: "进阶二 1/2 兼性 vs 专性互利共生",
+        kicker: "进阶三 1/2 兼性 vs 专性互利共生",
         title: "孤军奋战不如生态结盟：两种共生的收益与风险",
         body: "向任意其他存活物种发起互利共生，对方同意即可建立强力羁绊（食肉+植物是天然强盟友，因为食肉专属胜利本来就带存活植物共赢）：",
         bullets: [
@@ -8156,7 +8310,7 @@ function renderGameOver() {
     },
 
     _adv2ApparentCompDemo() {
-      this._updateBar("进阶二 2/2 似然竞争");
+      this._updateBar("进阶三 2/2 似然竞争");
       const players = [
         makePlayer({ pid: 0, name: "AI-食肉", species: "鸟类", role: "食肉动物", hp: 4, attributes: ["耐热", "K策略"] }),
         makePlayer({ pid: 1, name: "你", isSelf: true, species: "软体动物", role: "食草动物", hp: 2.5, attributes: ["喜湿", "r策略"] }),
@@ -8169,7 +8323,7 @@ function renderGameOver() {
       this._addLog("AI-食肉(鸟类) 刚刚成功捕食了你（你的血量降至 2.5），触发了食草/植物专属的似然竞争！", "damage");
       this._pushState(true);
       this._showModal({
-        kicker: "进阶二 2/2 似然竞争（祸水东引）",
+        kicker: "进阶三 2/2 似然竞争（祸水东引）",
         title: "被捕食后，还能顺手拉高血量同行下水！",
         body: "当植物或食草动物被成功捕食且仍存活时，会立刻触发似然竞争：你可以免费指定一名当前血量 ≥ 自己的同阵营角色，使其血量 -1！这是压制高血量同行滚雪球的神技。",
         bio: "生态学中“似然竞争”指两种猎物共享同一捕食者：捕食者因捕食一方而种群壮大，间接导致另一方也承受更强的捕食压力。",
@@ -8200,13 +8354,13 @@ function renderGameOver() {
                   title: "看似在互相竞争，其实是共享同一个捕食者！",
                   body: "你和那只环节动物刚才并没有直接争抢食物，为什么你挨咬后它也掉血了？\n\n在生态学中，当两种猎物共享同一个捕食者时，捕食者吃掉其中一方后营养更充足、数量壮大，就会反过来对另一种猎物施加更猛烈的捕食压力——从结果上看，两种猎物彼此间表现出和“直接竞争”一样的负向影响，因此被称为【似然竞争（Apparent Competition）】。",
                   bio: "该概念由生态学家 Robert Holt 于 1977 年提出：两种原本互不干扰的猎物，因为共同天敌的种群放大效应，在生态数据上会呈现出“此消彼长”的竞争假象。",
-                  btnText: "明白了！进入进阶二总结",
+                  btnText: "明白了！进入进阶三总结",
                   onConfirm: () => {
                     this._showModal({
-                      kicker: "进阶二完成",
+                      kicker: "进阶三完成",
                       title: "准备好迎接最终考验了吗？",
                       body: "接下来进入进阶终章——9 人残局多回合协同剧本！讲解窗将停靠在角落不遮挡岛屿，你可以一边随时观察全场 9 名角色的血量与羁绊，一边连续操作 3 个完整回合，与 AI 协同配合逆转夺冠！",
-                      btnText: "进入进阶三：残局研判剧本",
+                      btnText: "进入进阶四：残局研判剧本",
                       onConfirm: () => this.runModule(6)
                     });
                   }
@@ -8220,10 +8374,10 @@ function renderGameOver() {
     },
 
     // ========================================================================
-    // 进阶三（idx=6）：9人残局多回合协同剧本（全程无遮挡 docked 视野 + 连续 3 回合 + AI 协同取胜）
+    // 进阶四（idx=7）：9人残局多回合协同剧本（全程无遮挡 docked 视野 + 连续 3 回合 + AI 协同取胜）
     // ========================================================================
     _startAdvModule3() {
-      this._updateBar("进阶三 第6回合：结盟与削弱同行");
+      this._updateBar("进阶四 第6回合：结盟与削弱同行");
       const players = [
         makePlayer({ pid: 0, name: "AI-寄生虫", species: "寄生虫", role: "寄生虫", hp: 2.5, finalHostId: 2, attributes: ["耐热", "r策略"] }),
         makePlayer({ pid: 1, name: "你", isSelf: true, species: "哺乳类", role: "食肉动物", hp: 4, attributes: ["耐寒", "K策略"] }),
@@ -8240,13 +8394,13 @@ function renderGameOver() {
         currentEra: "白垩纪", currentEvent: "志留纪生物多样性事件",
         plantProsperityDisabled: true, players
       });
-      this._addLog("=== 进阶三：9人残局 3 回合协同剧本（R6 → R8）===", "round");
+      this._addLog("=== 进阶四：9人残局 3 回合协同剧本（R6 → R8）===", "round");
       this._addLog("观察全场：北岸寄生虫唯一宿主是东崖AI-食肉对手(爬行类)；西谷仅剩 1 只AI-独苗食草(两栖类，2血)。", "info");
       this._pushState(true);
 
       this._showModal({
         docked: true,
-        kicker: "进阶三 第 6 回合局势研判（全场无遮挡）",
+        kicker: "进阶四 第 6 回合局势研判（全场无遮挡）",
         title: "先看全场 9 人：切忌直接秒杀独苗食草！",
         body: "你是哺乳类(食肉，4血)，捕食脊椎动物伤害+1，现在一口就能吃死西谷AI-独苗食草(两栖类，2血)。但场上还有AI-食肉对手与AI-寄生虫——若此刻杀光食草，无法直接获胜，反而会触发 3 回合食肉生态崩溃！\n\n破局思路：① 先与南林健康植物AI-蕨类盟友结成兼性共生（保血量、稳住植物共赢线）；② 用种间竞争压低AI-食肉对手血量，伺机一石二鸟带走寄生虫！",
         btnText: "开始第 6 回合行动",
@@ -8347,7 +8501,7 @@ function renderGameOver() {
     },
 
     _adv3StartRound7() {
-      this._updateBar("进阶三 第7回合：一石二鸟连锁清场");
+      this._updateBar("进阶四 第7回合：一石二鸟连锁清场");
       this.game.roundNum = 7;
       this.game.activePid = null;
       this.game.currentEra = "三叠纪";
@@ -8377,7 +8531,7 @@ function renderGameOver() {
           this.game.activePid = 1;
           this._showModal({
             docked: true,
-            kicker: "进阶三 第 7 回合战机出现（全场无遮挡）",
+            kicker: "进阶四 第 7 回合战机出现（全场无遮挡）",
             title: "绝佳一石二鸟战机！对手仅剩 0.5 血",
             body: "看岛屿东崖和北岸：火山爆发 + 寄生虫吸血，把AI-食肉对手压到了 0.5 血！\n\n此刻只要对它发动种间竞争：无论掷骰输赢，对手至少扣 0.5 血必定灭绝！而且将同时引爆双重连锁：① 同为脊椎动物且曾种间竞争的你触发竞争释放 +2 血；② 北岸AI-寄生虫失去唯一宿主，立刻连带淘汰！",
             btnText: "立即出手：斩杀 AI-食肉对手",
@@ -8417,7 +8571,7 @@ function renderGameOver() {
     },
 
     _adv3Round7EndAndRound8() {
-      this._updateBar("进阶三 第8回合：终局收割共赢");
+      this._updateBar("进阶四 第8回合：终局收割共赢");
       // 直接推进至第 8 回合：二叠纪末大灭绝全员 -1，使独苗食草 3→2 进入哺乳类一击斩杀线！
       this.game.roundNum = 8;
       this.game.activePid = null;
@@ -8439,7 +8593,7 @@ function renderGameOver() {
         this.game.activePid = 1;
         this._showModal({
           docked: true,
-          kicker: "进阶三 第 8 回合终局时刻（全场无遮挡）",
+          kicker: "进阶四 第 8 回合终局时刻（全场无遮挡）",
           title: "大局已定！一击斩杀独苗食草，与植物盟友共同夺冠",
           body: "现在看看整个生态岛：东崖只剩你 1 名食肉动物，北岸寄生虫已出局，南林 2 株植物非常健康，西谷AI-独苗食草(两栖类)仅剩 2 血。\n\n你的哺乳类天赋对脊椎动物造成 2 点伤害！点击「捕食」并悬停/长按独苗食草，可以看到直接血量模拟「2 → 0 (-2)」，点击确认即刻达成食肉动物专属胜利！",
           btnText: "执行最后一击：捕食斩杀",
@@ -8470,7 +8624,7 @@ function renderGameOver() {
                     title: "漂亮！三回合协同逆转，达成「食肉动物专属胜利」",
                     body: "回顾这 3 个回合的教科书级操作：第 6 回合忍住不杀猎物、拉拢植物结盟并削弱同行 → 第 7 回合借势火山与寄生虫一石二鸟触发竞争释放与连带淘汰 → 第 8 回合精准一击收割与植物共赢！",
                     bullets: [
-                      "你已完成《竞生岛：生命编年史》基础 4 关 + 进阶 3 关全部教学。",
+                      "你已完成《竞生岛：生命编年史》基础 4 关 + 进阶 4 关全部教学。",
                       "现在点击下方按钮，可前往浏览《规则速查》，随时准备开启 9 人联机实战！"
                     ],
                     btnText: "前往打开《规则速查》",
@@ -26580,6 +26734,335 @@ window.addEventListener("DOMContentLoaded", () => {
     [
       "抗旱球果",
       "Drought-Hardy Cones"
+    ]
+,
+    [
+      "基础篇快速上手操控、胜利、核心技能、天赋与属性；进阶篇（4 关）演练习得防线、寄生反制、共生与残局研判",
+      "Basics cover controls, victory, core skills, talents & traits; Advanced (4 lessons) practices learned defenses, anti-parasite play, mutualism & endgame tactics"
+    ],
+    [
+      "一 防线与清洁",
+      "1. Defense & Clean"
+    ],
+    [
+      "二 寄生与反制",
+      "2. Parasite & Counter"
+    ],
+    [
+      "三 共生与似然",
+      "3. Mutualism & Apparent"
+    ],
+    [
+      "四 残局研判",
+      "4. Endgame Play"
+    ],
+    [
+      "进阶一 防线与清洁",
+      "Adv. 1 · Defense & Clean"
+    ],
+    [
+      "进阶二 寄生与反制",
+      "Adv. 2 · Parasite & Counter"
+    ],
+    [
+      "进阶三 共生与似然",
+      "Adv. 3 · Mutualism & Apparent"
+    ],
+    [
+      "进阶四 残局研判",
+      "Adv. 4 · Endgame Play"
+    ],
+    [
+      "进阶一：植物习得防线与自我清洁（毒素/食肉者/清洁）",
+      "Adv. 1: Plant Defenses & Self-Cleaning"
+    ],
+    [
+      "进阶二：寄生与反制实战（免疫防御/驱虫剂/寄生特化/宿主继任）",
+      "Adv. 2: Parasite & Counterplay Practice"
+    ],
+    [
+      "进阶三：兼性/专性互利共生与似然竞争",
+      "Adv. 3: Mutualism & Apparent Competition"
+    ],
+    [
+      "进阶四：9人生态残局多回合协同实战剧本",
+      "Adv. 4: 9-Player Multi-Round Endgame Scenario"
+    ],
+    [
+      "你已经掌握了四大胜利条件、基础技能、物种天赋、4 组随机属性（含 r/K 策略）与地质灾变。接下来推荐体验进阶教程（4 关，与基础篇零重叠）：掌握习得防线、寄生反制、互利共生与连续多回合 9 人残局实战！",
+      "You've mastered all 4 victory conditions, core skills, species talents, 4 random trait pairs (including r/K), and geological events. Next, try the 4 Advanced Lessons (zero overlap with Basics):"
+    ],
+    [
+      "进阶一：植物习得防线与自我清洁（释放毒素、食肉者与自我清洁）。",
+      "Adv. 1: Learned plant defenses & Self-Cleaning (Toxin, Carnivorous Plant, Self-Cleaning)."
+    ],
+    [
+      "进阶二：寄生与反制实战（亲手体验免疫防御、天然驱虫剂、寄生特化与宿主继任）。",
+      "Adv. 2: Parasite & counterplay practice (Immune Defense, Natural Repellent, Parasitic Specialization, Host Succession)."
+    ],
+    [
+      "进阶三：互利共生与似然竞争（兼性/专性共生结盟、生态代价与似然竞争反击）。",
+      "Adv. 3: Mutualism & Apparent Competition (Facultative/Obligate pacts & counterplay)."
+    ],
+    [
+      "进阶四：9 人残局多回合剧本（全场无遮挡视野，连续 3 回合与 AI 协同配合逆转取胜）。",
+      "Adv. 4: 9-player multi-round endgame (unobstructed board, 3 rounds of AI teamwork)."
+    ],
+    [
+      "继续挑战：进阶教程（4 关）",
+      "Continue: Advanced Tutorial (4 Lessons)"
+    ],
+    [
+      "进阶一完成 · 技能解析：自我清洁",
+      "ADV. 1 COMPLETE · SELF-CLEANING"
+    ],
+    [
+      "清洁护盾生效！下回合完全免疫寄生虫",
+      "Clean Shield Active! Immune to Parasites Next Round"
+    ],
+    [
+      "刚才你消耗了 1 次主动操作发动【自我清洁】，使自己在下一回合完全免疫寄生虫的捕食。\n\n实战妙用：寄生虫只要连续 1 回合没吸到血就会因饥饿 -1 血！当寄生虫只剩下你这个宿主、或者血线危急时，点一次【自我清洁】就能直接把它饿残甚至饿死。",
+      "You spent 1 active action on Self-Cleaning, making you 100% immune to parasite feeding next round.\n\nPro tip: A Parasite loses 1 HP to starvation after just 1 round without feeding! Use Self-Cleaning when you're its only host or when it's low on HP to starve it out."
+    ],
+    [
+      "自然界中的灵长类互相理毛、鸟类沙浴与鱼类前往“清洁站”让清洁鱼啄除体表寄生虫，都是典型的自我清洁行为。",
+      "In nature, primate grooming, bird dust-bathing, and reef fish visiting cleaner wrasses are classic examples of self-cleaning against parasites."
+    ],
+    [
+      "进入进阶二：寄生与反制实战 →",
+      "Enter Adv. 2: Parasite & Counterplay →"
+    ],
+    [
+      "进阶二 1/4：免疫防御实战",
+      "Adv. 2 (1/4): Immune Defense"
+    ],
+    [
+      "进阶二 2/4：天然驱虫剂实战",
+      "Adv. 2 (2/4): Natural Repellent"
+    ],
+    [
+      "进阶二 3/4：寄生特化实战",
+      "Adv. 2 (3/4): Parasitic Specialization"
+    ],
+    [
+      "进阶二 4/4：宿主继任实战",
+      "Adv. 2 (4/4): Host Succession"
+    ],
+    [
+      "进阶二 1/4 · 免疫防御（动物被动）",
+      "ADV. 2 (1/4) · IMMUNE DEFENSE"
+    ],
+    [
+      "被吸满 2 血后，你的免疫系统觉醒了！",
+      "After 2 Damage, Your Immune System Awakens!"
+    ],
+    [
+      "当动物被同一只寄生虫累计造成 ≥ 2 点伤害后，会自动习得【免疫防御】——此后每次被它吸食结算后，都有 50% 概率把它彻底清除出体内！\n\n现在点击下方按钮，亲自看看寄生虫再次来吸血时会发生什么。",
+      "After an animal takes ≥ 2 cumulative damage from the same Parasite, it learns Immune Defense—giving a 50% chance to purge that Parasite after every future feed!\n\nClick below to see what happens when it feeds again."
+    ],
+    [
+      "让寄生虫来吸血，触发免疫防御 →",
+      "Let Parasite Feed & Trigger Immune Defense →"
+    ],
+    [
+      "注意看棋盘：陪练AI-寄生虫正在吸食你的血量……",
+      "Watch the board: the sparring Parasite is draining your HP..."
+    ],
+    [
+      "🛡 免疫防御触发：清除寄生虫！",
+      "🛡 Immune Defense: Parasite Purged!"
+    ],
+    [
+      "效果验证 · 免疫防御成功",
+      "VERIFIED · IMMUNE DEFENSE"
+    ],
+    [
+      "寄生虫被你清出体外了！",
+      "Parasite Purged!"
+    ],
+    [
+      "触发【免疫防御】清除成功后，寄生虫不再寄生在你身上。不过要注意：如果它还活着，之后依然可以通过【宿主转换】再次指定你为宿主。",
+      "Once purged, the Parasite is detached from you—though if it survives, it can still target you again later via Host Switch."
+    ],
+    [
+      "下一步（2/4）：实战体验天然驱虫剂 →",
+      "Next (2/4): Try Natural Repellent →"
+    ],
+    [
+      "进阶二 2/4 · 天然驱虫剂（植物被动）",
+      "ADV. 2 (2/4) · NATURAL REPELLENT"
+    ],
+    [
+      "植物的反击：吸我一口，反倒自己掉血！",
+      "Plant Counter: Drain Me and Hurt Yourself!"
+    ],
+    [
+      "植物被寄生虫捕食后，每次有 25% 概率自动习得【天然驱虫剂】！\n\n习得后，这只寄生虫再来吸你时，你只掉 -0.5 血，而它不仅加不到血，反而倒扣 -0.5 血！点击下方按钮实测看看。",
+      "Whenever a Plant is drained by a Parasite, it has a 25% chance to learn Natural Repellent!\n\nOnce learned, future drains only cost you -0.5 HP while the Parasite heals nothing and loses -0.5 HP instead! Click below to test it."
+    ],
+    [
+      "让寄生虫来吸血，触发驱虫反噬 →",
+      "Let Parasite Feed & Trigger Repellent →"
+    ],
+    [
+      "注意看棋盘：陪练AI-寄生虫正准备吸食你的蕨类植物……",
+      "Watch the board: the sparring Parasite is about to drain your Fern..."
+    ],
+    [
+      "天然驱虫剂：寄生虫反伤 -0.5！",
+      "Natural Repellent: Parasite -0.5 HP!"
+    ],
+    [
+      "效果验证 · 天然驱虫剂生效",
+      "VERIFIED · NATURAL REPELLENT"
+    ],
+    [
+      "寄生虫偷鸡不成蚀把米！",
+      "Backfired on the Parasite!"
+    ],
+    [
+      "看到它反过来掉血了吗？【天然驱虫剂】会让寄生虫在你身上越吸越虚弱，迫使它赶紧换宿主。",
+      "See it lose HP instead? Natural Repellent weakens the Parasite every time it feeds on you, forcing it to switch hosts."
+    ],
+    [
+      "下一步（3/4）：亲手发动寄生特化 →",
+      "Next (3/4): Try Parasitic Specialization →"
+    ],
+    [
+      "动手试试：点击高亮的「🕸 寄生特化」按钮，再点击「陪练AI-宿主（哺乳类）」卡牌，直接转职为寄生虫！",
+      "Try it: Click the glowing '🕸 Parasitic Specialization' button, then click the Mammal card to transform into a Parasite!"
+    ],
+    [
+      "请先点击「🕸 寄生特化」，再点击陪练AI-宿主（哺乳类）卡牌",
+      "Click '🕸 Parasitic Specialization' first, then click the Mammal card"
+    ],
+    [
+      "寄生特化：蜕变为寄生虫！",
+      "Parasitic Specialization: Transformed!"
+    ],
+    [
+      "效果验证 · 寄生特化完成",
+      "VERIFIED · PARASITIC SPECIALIZATION"
+    ],
+    [
+      "阵营蜕变！你从植物转职成了寄生虫",
+      "Faction Shift! You Transformed into a Parasite"
+    ],
+    [
+      "从第 3 回合起，如果植物发现“生态繁荣”已经无望，可在执行其他主动操作前发动【寄生特化】，直接转变阵营为寄生虫并立刻选定 1 名宿主。\n\n注意：整场游戏只允许触发 1 次寄生特化，发动后植物生态繁荣永久失效。",
+      "From Round 3 onward, if Ecological Prosperity looks hopeless, a Plant can use Parasitic Specialization before other actions to transform into a Parasite and pick a host immediately.\n\nNote: Usable once per match, permanently disabling Plant Ecological Prosperity."
+    ],
+    [
+      "下一步（4/4）：亲手执行宿主继任 →",
+      "Next (4/4): Try Host Succession →"
+    ],
+    [
+      "终宿主灭绝！请执行【宿主继任】",
+      "Final Host Extinct! Execute Host Succession"
+    ],
+    [
+      "你的原终宿主已死亡，但场上仍有存活的中间宿主。请立刻选择一名中间宿主扶正为新的终宿主以继续存活：",
+      "Your Final Host has died, but an Intermediate Host still lives. Promote it into your new Final Host to survive:"
+    ],
+    [
+      "🧬 扶正 AI-中间宿主（软体动物）为新终宿主",
+      "🧬 Promote Intermediate Host (Mollusk) to Final Host"
+    ],
+    [
+      "动手试试：在弹窗中点击「扶正 AI-中间宿主（软体动物）为新终宿主」，完成宿主继任保命！",
+      "Try it: Click the button in the popup to promote the Intermediate Host and stay alive!"
+    ],
+    [
+      "请点击弹窗中的按钮扶正中间宿主",
+      "Click the popup button to promote the Intermediate Host"
+    ],
+    [
+      "宿主继任：新终宿主确立！",
+      "Host Succession: New Final Host Set!"
+    ],
+    [
+      "进阶二全部完成！",
+      "ADV. 2 COMPLETE!"
+    ],
+    [
+      "四项寄生与反制机制全部亲手掌握！",
+      "All 4 Parasite & Counterplay Mechanics Mastered!"
+    ],
+    [
+      "只要寄生虫还有存活的中间宿主，原终宿主灭绝后下回合就能靠【宿主继任】扶正新终宿主继续存活（若所有宿主都灭绝，寄生虫才会立刻出局）。\n\n接下来进入进阶三：互利共生与似然竞争！",
+      "As long as any Intermediate Host survives, Host Succession lets a Parasite promote a new Final Host next round (it only dies if ALL hosts go extinct).\n\nNext up: Adv. 3 — Mutualism & Apparent Competition!"
+    ],
+    [
+      "进入进阶三：互利共生与似然竞争 →",
+      "Enter Adv. 3: Mutualism & Apparent Competition →"
+    ],
+    [
+      "进阶三 1/2 互利共生结盟",
+      "Adv. 3 (1/2): Mutualism"
+    ],
+    [
+      "进阶三 1/2 兼性 vs 专性互利共生",
+      "ADV. 3 (1/2) · FACULTATIVE VS OBLIGATE"
+    ],
+    [
+      "进阶三 2/2 似然竞争",
+      "Adv. 3 (2/2): Apparent Competition"
+    ],
+    [
+      "进阶三 2/2 似然竞争（祸水东引）",
+      "ADV. 3 (2/2) · APPARENT COMPETITION"
+    ],
+    [
+      "明白了！进入进阶三总结",
+      "Got it! Finish Adv. 3"
+    ],
+    [
+      "进阶三完成",
+      "ADV. 3 COMPLETE"
+    ],
+    [
+      "进入进阶四：残局研判剧本",
+      "Enter Adv. 4: Endgame Scenario"
+    ],
+    [
+      "进阶四 第6回合：结盟与削弱同行",
+      "Adv. 4 · Round 6: Ally & Weaken Rival"
+    ],
+    [
+      "进阶四 第 6 回合局势研判（全场无遮挡）",
+      "ADV. 4 · ROUND 6 TACTICAL READ"
+    ],
+    [
+      "进阶四 第7回合：一石二鸟连锁清场",
+      "Adv. 4 · Round 7: Chain Elimination"
+    ],
+    [
+      "进阶四 第 7 回合战机出现（全场无遮挡）",
+      "ADV. 4 · ROUND 7 OPPORTUNITY"
+    ],
+    [
+      "进阶四 第8回合：终局收割共赢",
+      "Adv. 4 · Round 8: Shared Victory"
+    ],
+    [
+      "进阶四 第 8 回合终局时刻（全场无遮挡）",
+      "ADV. 4 · ROUND 8 FINALE"
+    ],
+    [
+      "你已完成《竞生岛：生命编年史》基础 4 关 + 进阶 4 关全部教学。",
+      "You have completed all 4 Basic + 4 Advanced lessons of Isle of Selection: Chronicle of Life."
+    ],
+    [
+      "进阶一 1/2 释放毒素与食肉者",
+      "Adv. 1 (1/2): Toxin & Carnivorous Plant"
+    ],
+    [
+      "进阶一 1/2 植物习得防线（释放毒素 & 食肉者）",
+      "ADV. 1 (1/2) · LEARNED PLANT DEFENSES"
+    ],
+    [
+      "进阶一 2/2 自我清洁",
+      "Adv. 1 (2/2): Self-Cleaning"
     ]
   ],
   "patterns": [
