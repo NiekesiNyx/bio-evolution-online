@@ -2347,7 +2347,7 @@
     // 进阶三（idx=6）：互利共生（兼性/专性）与似然竞争（零重叠）
     // ========================================================================
     _startAdvModule2() {
-      this._updateBar("进阶三 1/2 互利共生结盟");
+      this._updateBar("进阶三 1/3 互利共生结盟");
       const players = [
         makePlayer({ pid: 0, name: "你", isSelf: true, species: "爬行类", role: "食肉动物", hp: 3.5, attributes: ["耐热", "K策略"] }),
         makePlayer({ pid: 1, name: "AI-裸子植物", species: "裸子植物", role: "植物", hp: 3.5, attributes: ["耐寒", "r策略"] })
@@ -2359,11 +2359,11 @@
       this._addLog("=== 进阶三：互利共生与似然竞争 ===", "round");
       this._pushState(true);
       this._showModal({
-        kicker: "进阶三 1/2 兼性 vs 专性互利共生",
+        kicker: "进阶三 1/3 兼性 vs 专性互利共生",
         title: "孤军奋战不如生态结盟：两种共生的收益与风险",
         body: "向任意其他存活物种发起互利共生，对方同意即可建立强力羁绊（食肉+植物是天然强盟友，因为食肉专属胜利本来就带存活植物共赢）：",
         bullets: [
-          "兼性互利共生：每回合开始双方各 +0.5 血；一方死亡另一方 -2 血；双方互攻即刻破裂。植物共生期间暂停光合与寄生特化，解除后恢复。",
+          "兼性互利共生：每回合开始双方各 +0.5 血；一方死亡另一方 -2 血；双方互攻即刻破裂。植物共生期间回合末会触发【光合产物分流】（光合 +1 后分流 -1）并暂停寄生特化，解除后恢复。",
           "专性互利共生：每回合开始各 +0.5 血，不可互攻也不可主动解除；双方同生共死，且共享胜利判定（场上仅剩双方或任意一方达胜即共赢；若 ≥2 对同时达标须待仅剩唯一一对）。"
         ],
         bio: "地衣（真菌与藻类）是典型的专性互利共生；鳄鱼与牙签鸟、清洁鱼与大型鱼类则属于可分离的兼性互利共生。",
@@ -2390,7 +2390,7 @@
               this._addLog("🤝 AI-裸子植物同意了你的专性互利共生邀约！下回合起双方每回合各 +0.5 血并共享胜利！", "heal");
               this._emitAction(0, 1, "symbiosis", "bond", "达成专性互利共生！", null, "symbiosis_obligate");
               this._pushState(false);
-              this._later(() => this._adv2ApparentCompDemo(), 1050);
+              this._later(() => this._adv3PhotosynthateDemo(), 1050);
             }
           };
           this.syncHighlights();
@@ -2398,8 +2398,62 @@
       });
     },
 
+    _adv3PhotosynthateDemo() {
+      this._updateBar("进阶三 2/3：光合产物分流实战");
+      const players = [
+        makePlayer({ pid: 0, name: "AI-盟友爬行类", species: "爬行类", role: "食肉动物", hp: 4, facultativePartnerId: 1 }),
+        makePlayer({ pid: 1, name: "你", isSelf: true, species: "蕨类植物", role: "植物", hp: 3.5, attributes: ["喜湿", "r策略"], facultativePartnerId: 0 })
+      ];
+      this.game = makeBaseGame({
+        roundNum: 4, activePid: 1, viewerPid: 1,
+        plantProsperityDisabled: true, players
+      });
+      this._addLog("=== 进阶三（2/3）：植物共生【光合产物分流】===", "round");
+      this._addLog("你（蕨类植物）当前处于互利共生状态，血量 3.5。点击「结束本回合」观察回合末的结算！", "info");
+      this.game.myPrompt = {
+        id: this.promptSeq++, pid: 1, kind: "action",
+        title: "你的回合：蕨类植物（处于互利共生）", actionsLeft: 3,
+        options: [
+          { type: "end_turn", label: "结束本回合", tip: "结束主动操作：回合末先光合作用 +1，随后因互利共生触发【光合产物分流】-1 血。", color: "dark", needsTarget: false, enabled: true }
+        ]
+      };
+      this._pushState(true);
+      this._showStepHint("动手试试：点击高亮的「结束本回合」，仔细看共生状态下植物的血量会先 +1、再 -1！");
+      this.expected = {
+        kind: "action", actionType: "end_turn",
+        wrongTip: "请点击高亮的「结束本回合」按钮",
+        onMatch: () => {
+          const me = this.game.players[1];
+          this.game.myPrompt = null;
+          // 第一步：清晰呈现光合作用 +1
+          me.hp = 4.5;
+          this._addLog("☀️ 你(蕨类植物) 触发【光合作用】+1 血 → 4.5", "heal");
+          this._emitAction(1, 1, "heal", "leaf", "光合作用 +1", null, "photosynthesis");
+          this._pushState(false);
+          this._later(() => {
+            // 第二步：清晰呈现光合产物分流 -1
+            me.hp = 3.5;
+            this._addLog("🤝 因处于互利共生，触发【光合产物分流】-1 血 → 3.5（维持共生开销）", "info");
+            this._emitAction(1, 1, "buff", "bond", "光合产物分流 -1", null, "symbiosis_facultative");
+            this._pushState(false);
+            this._later(() => {
+              this._showModal({
+                kicker: "知识点 · 植物共生的「光合产物分流」",
+                title: "先光合 +1，再分流 -1：共生不是免费的！",
+                body: "刚才你亲眼看到了完整过程：你的蕨类植物先通过【光合作用 +1】涨到 4.5 血，紧接着因为处于互利共生，又触发【光合产物分流 -1】回落到 3.5 血！\n\n植物结盟后并不会停止光合作用，而是把这部分光合盈余投入到维持共生关系与庇护盟友的开销中（每回合仍会在回合初获得 +0.5 的共生回血）。一旦解除共生，分流立刻停止！",
+                bio: "真实生态学中的“共生能量权衡”：豆科植物会把高达 20%–30% 的光合产物供给根瘤菌，蚁栖树则会分泌蜜露与食物体供养护卫蚂蚁——互利共生在自然界中从来都需要付出能量成本。",
+                btnText: "明白了！进入进阶三 3/3：似然竞争 →",
+                onConfirm: () => this._adv2ApparentCompDemo()
+              });
+            }, 1000);
+          }, 1050);
+        }
+      };
+      this.syncHighlights();
+    },
+
     _adv2ApparentCompDemo() {
-      this._updateBar("进阶三 2/2 似然竞争");
+      this._updateBar("进阶三 3/3 似然竞争");
       const players = [
         makePlayer({ pid: 0, name: "AI-食肉", species: "鸟类", role: "食肉动物", hp: 4, attributes: ["耐热", "K策略"] }),
         makePlayer({ pid: 1, name: "你", isSelf: true, species: "软体动物", role: "食草动物", hp: 2.5, attributes: ["喜湿", "r策略"] }),
@@ -2412,7 +2466,7 @@
       this._addLog("AI-食肉(鸟类) 刚刚成功捕食了你（你的血量降至 2.5），触发了食草/植物专属的似然竞争！", "damage");
       this._pushState(true);
       this._showModal({
-        kicker: "进阶三 2/2 似然竞争（祸水东引）",
+        kicker: "进阶三 3/3 似然竞争（祸水东引）",
         title: "被捕食后，还能顺手拉高血量同行下水！",
         body: "当植物或食草动物被成功捕食且仍存活时，会立刻触发似然竞争：你可以免费指定一名当前血量 ≥ 自己的同阵营角色，使其血量 -1！这是压制高血量同行滚雪球的神技。",
         bio: "生态学中“似然竞争”指两种猎物共享同一捕食者：捕食者因捕食一方而种群壮大，间接导致另一方也承受更强的捕食压力。",

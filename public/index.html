@@ -689,7 +689,7 @@
               <div class="rule-card"><div class="rule-card-title">小行星坠落 <span class="rule-tag">灾变</span></div><p>撞击尘埃遮蔽阳光，所有植物与食草动物血量 -1。</p></div>
               <div class="rule-card"><div class="rule-card-title">白垩纪末大灭绝 <span class="rule-tag">灾变</span></div><p>除哺乳类外，场上所有其他生物血量 -1。</p></div>
               <div class="rule-card"><div class="rule-card-title">二叠纪末大灭绝 <span class="rule-tag">灾变</span></div><p>史上最惨烈大灭绝，场上所有存活生物血量 -1。</p></div>
-              <div class="rule-card"><div class="rule-card-title">盘古大陆分裂 <span class="rule-tag">特殊</span></div><p>板块漂移隔离种群：强制拆散场上所有兼性与专性互利共生关系，植物恢复光合作用，后续允许重新结盟。</p></div>
+              <div class="rule-card"><div class="rule-card-title">盘古大陆分裂 <span class="rule-tag">特殊</span></div><p>板块漂移隔离种群：强制拆散场上所有兼性与专性互利共生关系，植物停止光合产物分流，后续允许重新结盟。</p></div>
               <div class="rule-card"><div class="rule-card-title">寒武纪生命大爆发 <span class="rule-tag">增益</span></div><p>演化黄金时代，场上所有存活生物血量 +2。</p></div>
               <div class="rule-card"><div class="rule-card-title">埃迪卡拉纪 <span class="rule-tag">增益</span></div><p>远古海洋繁荣，场上所有无脊椎动物血量 +1。</p></div>
               <div class="rule-card"><div class="rule-card-title">志留纪生物多样性事件 <span class="rule-tag">增益</span></div><p>陆生植物繁盛扩张，场上所有植物血量 +1。</p></div>
@@ -754,12 +754,12 @@
           <div class="rule-section">
             <h4 class="rule-section-title">一、通用与生态核心操作</h4>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="rule-card"><div class="rule-card-title">1. 光合作用 <span class="rule-tag">被动 植物</span></div><p>植物回合结束时自动回复 +1 血。若当回合发动了食肉者捕食则当回合暂停；处于互利共生期间暂停，解除共生后恢复。</p></div>
+              <div class="rule-card"><div class="rule-card-title">1. 光合作用 <span class="rule-tag">被动 植物</span></div><p>植物回合结束时自动回复 +1 血。若当回合发动了食肉者捕食则当回合暂停；处于互利共生期间，回合末仍会先触发光合作用 +1，随后因【光合产物分流】-1 血用于维持共生开销（解除共生后不再分流）。</p></div>
               <div class="rule-card"><div class="rule-card-title">2. 捕食 <span class="rule-tag">主动 动物/寄生虫</span></div><p>食肉捕食食草、食草捕食植物，成功时猎物 -1 血、自身 +1 血（两栖对无脊椎、哺乳对脊椎伤害 +1）；连续 2 回合未成功捕食则饥饿 -1 血。寄生虫捕食终宿主 +0.5/-0.5，捕食中间宿主 +0.5/-1，每 1 回合未成功捕食自身 -1 血。</p></div>
               <div class="rule-card"><div class="rule-card-title">3. 种间竞争 <span class="rule-tag">主动 同阵营</span></div><p>向同阵营角色发起 6 面骰对决：平局双方各 -1 血；非平局时点数大者 -0.5 血、小者 -1.5 血（被子植物参与时伤害翻倍）。</p></div>
               <div class="rule-card"><div class="rule-card-title">4. 竞争释放 <span class="rule-tag">被动 全局</span></div><p>当某一角色灭绝时，场上存活的同分类角色各 +1 血，曾与该灭绝角色发生过种间竞争的同分类角色改为 +2 血（群体灾害会先统一扣血再集中结算）。</p></div>
-              <div class="rule-card"><div class="rule-card-title">5. 兼性互利共生 <span class="rule-tag">主动 需同意</span></div><p>双方同意后结盟：每回合开始时双方各 +0.5 血；若一方死亡，另一方承受 -2 血打击；双方任意互攻会立刻打破共生。植物共生期间暂停光合与寄生特化，解除后恢复。</p></div>
-              <div class="rule-card"><div class="rule-card-title">6. 专性互利共生 <span class="rule-tag">主动 需同意</span></div><p>双方同意后深度绑定：每回合开始各 +0.5 血，不可互攻且不可主动解除；双方同生共死，并共享胜利判定（仅剩双方或一方达胜即共赢；≥2 对同时达标时须待仅剩唯一一对）。植物共生期间暂停光合与寄生特化。</p></div>
+              <div class="rule-card"><div class="rule-card-title">5. 兼性互利共生 <span class="rule-tag">主动 需同意</span></div><p>双方同意后结盟：每回合开始时双方各 +0.5 血；若一方死亡，另一方承受 -2 血打击；双方任意互攻会立刻打破共生。植物共生期间回合末触发【光合产物分流】（光合 +1 后分流 -1）并暂停寄生特化，解除后恢复。</p></div>
+              <div class="rule-card"><div class="rule-card-title">6. 专性互利共生 <span class="rule-tag">主动 需同意</span></div><p>双方同意后深度绑定：每回合开始各 +0.5 血，不可互攻且不可主动解除；双方同生共死，并共享胜利判定（仅剩双方或一方达胜即共赢；≥2 对同时达标时须待仅剩唯一一对）。植物共生期间回合末触发【光合产物分流】（光合 +1 后分流 -1）并暂停寄生特化。</p></div>
               <div class="rule-card"><div class="rule-card-title">7. 似然竞争 <span class="rule-tag">被动触发 植物/食草</span></div><p>当植物或食草动物被成功捕食且仍存活时，可指定 1 名当前血量 ≥ 自己的同阵营角色，使其血量 -1。</p></div>
               <div class="rule-card"><div class="rule-card-title">8. 繁殖 <span class="rule-tag">开局抉择 非植物</span></div><p>在回合最开始选择放弃本回合其他主动操作（被动防御不受影响），直接结束回合；下一回合开始时自身血量 +2。发动后需间隔 2 回合才能再次使用。</p></div>
               <div class="rule-card"><div class="rule-card-title">9. 迁徙 <span class="rule-tag">开局抉择 非寄生虫</span></div><p>在回合最开始选择放弃本回合其他主动操作并结束回合：未来 3 回合内不能被指定为寄生虫的新目标；若发动时已被寄生，则下回合免疫寄生虫捕食并回复 +3 血（间隔 2 回合可再用）。</p></div>
@@ -926,7 +926,7 @@
 
   </div>
   <!-- BUNDLE_JS_START -->
-  <script defer src="/js/app.bundle.js?v=c364109b"></script>
+  <script defer src="/js/app.bundle.js?v=c6139fb9"></script>
   <!-- BUNDLE_JS_END -->
   <!-- EXPANSION_STORY_CAMPAIGN_START -->
   <link rel="stylesheet" href="/expansions/story-campaign/campaign.css?v=8ef50a49" />
@@ -934,14 +934,14 @@
   <script defer src="/expansions/story-campaign/ordovician-level2.js?v=eb5d303d"></script>
   <script defer src="/expansions/story-campaign/silurian-level3.js?v=dbc4fcf0"></script>
   <script defer src="/expansions/story-campaign/devonian-level4.js?v=07b2cb2a"></script>
-  <script defer src="/expansions/story-campaign/carboniferous-level5.js?v=f470b53e"></script>
+  <script defer src="/expansions/story-campaign/carboniferous-level5.js?v=e773ea41"></script>
   <script defer src="/expansions/story-campaign/campaign-shared.js?v=d18f8169"></script>
   <script defer src="/expansions/story-campaign/campaign-core.js?v=62ecac71"></script>
-  <script defer src="/expansions/story-campaign/cambrian-engine.js?v=bb15aaf4"></script>
+  <script defer src="/expansions/story-campaign/cambrian-engine.js?v=233bb6e7"></script>
   <script defer src="/expansions/story-campaign/ordovician-engine.js?v=3eb0e082"></script>
   <script defer src="/expansions/story-campaign/silurian-engine.js?v=9a0a10f5"></script>
   <script defer src="/expansions/story-campaign/devonian-engine.js?v=34d10bc6"></script>
-  <script defer src="/expansions/story-campaign/carboniferous-engine.js?v=84dd2835"></script>
+  <script defer src="/expansions/story-campaign/carboniferous-engine.js?v=b0e6501c"></script>
   <script defer src="/expansions/story-campaign/campaign-engine.js?v=e337b5ac"></script>
   <!-- EXPANSION_STORY_CAMPAIGN_END -->
 </body>

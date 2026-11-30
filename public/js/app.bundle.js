@@ -4760,6 +4760,8 @@ const ActionPreview = {
     } else if (actionType === "end_turn") {
       if (actor.hasPhotosynthesis) {
         this._applyCardPreview(actor, { delta: 1, badge: "光合 +1", tone: "gain" });
+      } else if (window.GameIds?.isPlant(actor) && (actor.facultativePartnerId !== null || actor.obligatePartnerId !== null)) {
+        this._applyCardPreview(actor, { delta: 0, badge: "光合 +1 / 分流 -1", tone: "info" });
       }
     } else if (Array.isArray(validTargets) && validTargets.length > 0) {
       for (const pid of validTargets) {
@@ -5434,13 +5436,13 @@ function specimenStatuses(p, g, parasites) {
     const partnerName = named(p.facultativePartnerId);
     add("兼性", "bond", "teal", `兼性共生：${partnerName}`, true,
       `兼性互利共生 伙伴：${partnerName}`,
-      "每回合开始时双方各 +0.5 血；一方死亡另一方 -2 血；互攻即立刻破裂。植物共生期间失去光合作用与寄生特化，解除后恢复。");
+      "每回合开始时双方各 +0.5 血；一方死亡另一方 -2 血；互攻即立刻破裂。植物共生期间回合末先光合作用 +1，随后触发【光合产物分流】-1 维持共生，并暂停寄生特化，解除后恢复。");
   }
   if (p.obligatePartnerId != null) {
     const partnerName = named(p.obligatePartnerId);
     add("专性", "bond", "gold", `专性共生：${partnerName}`, true,
       `专性互利共生 伙伴：${partnerName}`,
-      "每回合开始时双方各 +0.5 血，不可互攻且不可取消；同生共死；场上仅剩双方或一方达胜时共赢（≥2对同时达标须待仅剩唯一一对时结算）。植物共生期间失去光合作用与寄生特化，解除后恢复。");
+      "每回合开始时双方各 +0.5 血，不可互攻且不可取消；同生共死；场上仅剩双方或一方达胜时共赢（≥2对同时达标须待仅剩唯一一对时结算）。植物共生期间回合末先光合作用 +1，随后触发【光合产物分流】-1 维持共生，并暂停寄生特化，解除后恢复。");
   }
   if (p.rootExpansionUnlocked) {
     add("根系", "sprout", "green", "根系扩张（已解锁）", false,
@@ -8259,7 +8261,7 @@ function renderGameOver() {
     // 进阶三（idx=6）：互利共生（兼性/专性）与似然竞争（零重叠）
     // ========================================================================
     _startAdvModule2() {
-      this._updateBar("进阶三 1/2 互利共生结盟");
+      this._updateBar("进阶三 1/3 互利共生结盟");
       const players = [
         makePlayer({ pid: 0, name: "你", isSelf: true, species: "爬行类", role: "食肉动物", hp: 3.5, attributes: ["耐热", "K策略"] }),
         makePlayer({ pid: 1, name: "AI-裸子植物", species: "裸子植物", role: "植物", hp: 3.5, attributes: ["耐寒", "r策略"] })
@@ -8271,11 +8273,11 @@ function renderGameOver() {
       this._addLog("=== 进阶三：互利共生与似然竞争 ===", "round");
       this._pushState(true);
       this._showModal({
-        kicker: "进阶三 1/2 兼性 vs 专性互利共生",
+        kicker: "进阶三 1/3 兼性 vs 专性互利共生",
         title: "孤军奋战不如生态结盟：两种共生的收益与风险",
         body: "向任意其他存活物种发起互利共生，对方同意即可建立强力羁绊（食肉+植物是天然强盟友，因为食肉专属胜利本来就带存活植物共赢）：",
         bullets: [
-          "兼性互利共生：每回合开始双方各 +0.5 血；一方死亡另一方 -2 血；双方互攻即刻破裂。植物共生期间暂停光合与寄生特化，解除后恢复。",
+          "兼性互利共生：每回合开始双方各 +0.5 血；一方死亡另一方 -2 血；双方互攻即刻破裂。植物共生期间回合末会触发【光合产物分流】（光合 +1 后分流 -1）并暂停寄生特化，解除后恢复。",
           "专性互利共生：每回合开始各 +0.5 血，不可互攻也不可主动解除；双方同生共死，且共享胜利判定（场上仅剩双方或任意一方达胜即共赢；若 ≥2 对同时达标须待仅剩唯一一对）。"
         ],
         bio: "地衣（真菌与藻类）是典型的专性互利共生；鳄鱼与牙签鸟、清洁鱼与大型鱼类则属于可分离的兼性互利共生。",
@@ -8302,7 +8304,7 @@ function renderGameOver() {
               this._addLog("🤝 AI-裸子植物同意了你的专性互利共生邀约！下回合起双方每回合各 +0.5 血并共享胜利！", "heal");
               this._emitAction(0, 1, "symbiosis", "bond", "达成专性互利共生！", null, "symbiosis_obligate");
               this._pushState(false);
-              this._later(() => this._adv2ApparentCompDemo(), 1050);
+              this._later(() => this._adv3PhotosynthateDemo(), 1050);
             }
           };
           this.syncHighlights();
@@ -8310,8 +8312,62 @@ function renderGameOver() {
       });
     },
 
+    _adv3PhotosynthateDemo() {
+      this._updateBar("进阶三 2/3：光合产物分流实战");
+      const players = [
+        makePlayer({ pid: 0, name: "AI-盟友爬行类", species: "爬行类", role: "食肉动物", hp: 4, facultativePartnerId: 1 }),
+        makePlayer({ pid: 1, name: "你", isSelf: true, species: "蕨类植物", role: "植物", hp: 3.5, attributes: ["喜湿", "r策略"], facultativePartnerId: 0 })
+      ];
+      this.game = makeBaseGame({
+        roundNum: 4, activePid: 1, viewerPid: 1,
+        plantProsperityDisabled: true, players
+      });
+      this._addLog("=== 进阶三（2/3）：植物共生【光合产物分流】===", "round");
+      this._addLog("你（蕨类植物）当前处于互利共生状态，血量 3.5。点击「结束本回合」观察回合末的结算！", "info");
+      this.game.myPrompt = {
+        id: this.promptSeq++, pid: 1, kind: "action",
+        title: "你的回合：蕨类植物（处于互利共生）", actionsLeft: 3,
+        options: [
+          { type: "end_turn", label: "结束本回合", tip: "结束主动操作：回合末先光合作用 +1，随后因互利共生触发【光合产物分流】-1 血。", color: "dark", needsTarget: false, enabled: true }
+        ]
+      };
+      this._pushState(true);
+      this._showStepHint("动手试试：点击高亮的「结束本回合」，仔细看共生状态下植物的血量会先 +1、再 -1！");
+      this.expected = {
+        kind: "action", actionType: "end_turn",
+        wrongTip: "请点击高亮的「结束本回合」按钮",
+        onMatch: () => {
+          const me = this.game.players[1];
+          this.game.myPrompt = null;
+          // 第一步：清晰呈现光合作用 +1
+          me.hp = 4.5;
+          this._addLog("☀️ 你(蕨类植物) 触发【光合作用】+1 血 → 4.5", "heal");
+          this._emitAction(1, 1, "heal", "leaf", "光合作用 +1", null, "photosynthesis");
+          this._pushState(false);
+          this._later(() => {
+            // 第二步：清晰呈现光合产物分流 -1
+            me.hp = 3.5;
+            this._addLog("🤝 因处于互利共生，触发【光合产物分流】-1 血 → 3.5（维持共生开销）", "info");
+            this._emitAction(1, 1, "buff", "bond", "光合产物分流 -1", null, "symbiosis_facultative");
+            this._pushState(false);
+            this._later(() => {
+              this._showModal({
+                kicker: "知识点 · 植物共生的「光合产物分流」",
+                title: "先光合 +1，再分流 -1：共生不是免费的！",
+                body: "刚才你亲眼看到了完整过程：你的蕨类植物先通过【光合作用 +1】涨到 4.5 血，紧接着因为处于互利共生，又触发【光合产物分流 -1】回落到 3.5 血！\n\n植物结盟后并不会停止光合作用，而是把这部分光合盈余投入到维持共生关系与庇护盟友的开销中（每回合仍会在回合初获得 +0.5 的共生回血）。一旦解除共生，分流立刻停止！",
+                bio: "真实生态学中的“共生能量权衡”：豆科植物会把高达 20%–30% 的光合产物供给根瘤菌，蚁栖树则会分泌蜜露与食物体供养护卫蚂蚁——互利共生在自然界中从来都需要付出能量成本。",
+                btnText: "明白了！进入进阶三 3/3：似然竞争 →",
+                onConfirm: () => this._adv2ApparentCompDemo()
+              });
+            }, 1000);
+          }, 1050);
+        }
+      };
+      this.syncHighlights();
+    },
+
     _adv2ApparentCompDemo() {
-      this._updateBar("进阶三 2/2 似然竞争");
+      this._updateBar("进阶三 3/3 似然竞争");
       const players = [
         makePlayer({ pid: 0, name: "AI-食肉", species: "鸟类", role: "食肉动物", hp: 4, attributes: ["耐热", "K策略"] }),
         makePlayer({ pid: 1, name: "你", isSelf: true, species: "软体动物", role: "食草动物", hp: 2.5, attributes: ["喜湿", "r策略"] }),
@@ -8324,7 +8380,7 @@ function renderGameOver() {
       this._addLog("AI-食肉(鸟类) 刚刚成功捕食了你（你的血量降至 2.5），触发了食草/植物专属的似然竞争！", "damage");
       this._pushState(true);
       this._showModal({
-        kicker: "进阶三 2/2 似然竞争（祸水东引）",
+        kicker: "进阶三 3/3 似然竞争（祸水东引）",
         title: "被捕食后，还能顺手拉高血量同行下水！",
         body: "当植物或食草动物被成功捕食且仍存活时，会立刻触发似然竞争：你可以免费指定一名当前血量 ≥ 自己的同阵营角色，使其血量 -1！这是压制高血量同行滚雪球的神技。",
         bio: "生态学中“似然竞争”指两种猎物共享同一捕食者：捕食者因捕食一方而种群壮大，间接导致另一方也承受更强的捕食压力。",
@@ -27138,6 +27194,99 @@ window.addEventListener("DOMContentLoaded", () => {
     [
       "好不容易进化出【承重四肢】爬上泥岸，却对着近在咫尺的陆生节肢动物发呆，最终拖到回合上限错失登陆。",
       "Evolved Weight-Bearing Limbs and crawled onto the mudflats, only to stare at the land arthropods until the round limit ran out."
+    ]
+,
+    [
+      "光合 +1 / 分流 -1",
+      "Photo +1 / Partition -1"
+    ],
+    [
+      "光合产物分流 -1",
+      "Photosynthate Partitioning -1"
+    ],
+    [
+      "板块漂移隔离种群：强制拆散场上所有兼性与专性互利共生关系，植物停止光合产物分流，后续允许重新结盟。",
+      "Continental drift splits populations: forcibly breaks all Facultative and Obligate Mutualisms, ending Photosynthate Partitioning for plants; new pacts may be formed later."
+    ],
+    [
+      "植物回合结束时自动回复 +1 血。若当回合发动了食肉者捕食则当回合暂停；处于互利共生期间，回合末仍会先触发光合作用 +1，随后因【光合产物分流】-1 血用于维持共生开销（解除共生后不再分流）。",
+      "Plants automatically heal +1 HP at turn end. Paused on any turn the plant uses Carnivorous Plant; during Mutualism, Photosynthesis still triggers for +1 HP, followed by Photosynthate Partitioning (-1 HP) to pay symbiosis upkeep (stops once Mutualism ends)."
+    ],
+    [
+      "双方同意后结盟：每回合开始时双方各 +0.5 血；若一方死亡，另一方承受 -2 血打击；双方任意互攻会立刻打破共生。植物共生期间回合末触发【光合产物分流】（光合 +1 后分流 -1）并暂停寄生特化，解除后恢复。",
+      "Both must agree: +0.5 HP each at round start; if one dies, the partner takes -2 HP; attacking each other immediately breaks the pact. During Mutualism, plants trigger Photosynthate Partitioning (+1 then -1 at turn end) and pause Parasitic Specialization until broken."
+    ],
+    [
+      "双方同意后深度绑定：每回合开始各 +0.5 血，不可互攻且不可主动解除；双方同生共死，并共享胜利判定（仅剩双方或一方达胜即共赢；≥2 对同时达标时须待仅剩唯一一对）。植物共生期间回合末触发【光合产物分流】（光合 +1 后分流 -1）并暂停寄生特化。",
+      "Deep bond: +0.5 HP each at round start, cannot attack or cancel; shared life, death, and victory. During Mutualism, plants trigger Photosynthate Partitioning (+1 then -1 at turn end) and pause Parasitic Specialization."
+    ],
+    [
+      "每回合开始时双方各 +0.5 血；一方死亡另一方 -2 血；互攻即立刻破裂。植物共生期间回合末先光合作用 +1，随后触发【光合产物分流】-1 维持共生，并暂停寄生特化，解除后恢复。",
+      "+0.5 HP each at round start; -2 HP if partner dies; breaks on mutual attack. Plants trigger Photosynthesis (+1) then Photosynthate Partitioning (-1) at turn end and pause Parasitic Specialization until broken."
+    ],
+    [
+      "每回合开始时双方各 +0.5 血，不可互攻且不可取消；同生共死；场上仅剩双方或一方达胜时共赢（≥2对同时达标须待仅剩唯一一对时结算）。植物共生期间回合末先光合作用 +1，随后触发【光合产物分流】-1 维持共生，并暂停寄生特化，解除后恢复。",
+      "+0.5 HP each at round start, cannot attack or cancel; shared fate and victory. Plants trigger Photosynthesis (+1) then Photosynthate Partitioning (-1) at turn end and pause Parasitic Specialization."
+    ],
+    [
+      "高耸入云的鳞木低垂下密布菱形叶痕的枝干，为你撑起一片终年阴湿的巨伞。\n\n“我的嫩枝与孢子囊正饱受节肢动物的疯狂啃食，而你那身湿润的两栖皮肤离不开我浓密树冠的遮荫。藏进我的林荫里吧，我替你挡住干燥的阳光，你替我清除树下的虫害！”\n\n机制说明：结盟后，你受到的陆地干燥伤害将显著降低，而互利共生又会带来每回合 0.5 血量的增益。但请注意：植物加入互利共生后，回合末虽仍进行光合作用 +1，但会因维持高成本的阴湿林冠与共生关系而触发【光合产物分流】-1 血（净收益为 0），请务必主动清除啃食鳞木的食草节肢动物，保护你的盟友！",
+      "The towering Lepidodendron lowers its diamond-patterned boughs, spreading a cool, humid canopy overhead.\n\n\"Arthropods are chewing through my shoots and cones, while your damp amphibian skin needs my shade. Shelter beneath my canopy—I will block the drying sun if you hunt the pests at my roots!\"\n\nMechanic Note: Forming Mutualism sharply cuts your land desiccation damage and grants +0.5 HP each round. However, at turn end your plant ally triggers Photosynthate Partitioning (+1 Photosynthesis followed by -1 upkeep cost, net 0)—be sure to hunt the herbivorous arthropods to protect your ally!"
+    ],
+    [
+      "沼泽边缘成片摇曳的巨型芦木发出沙沙低语，宽阔的轮生叶片将湿润水汽牢牢锁在林下。\n\n“啃食茎叶的古虫源源不断，光靠我自己根本防不胜防。躲进我潮湿的茎丛阴影下吧，只要你替我猎杀这些虫害，这片湿润的林荫就永远向你敞开！”\n\n机制说明：结盟后，你受到的陆地干燥伤害将显著降低，而互利共生又会带来每回合 0.5 血量的增益。但请注意：植物加入互利共生后，回合末虽仍进行光合作用 +1，但会因维持高成本的湿润茎丛与共生关系而触发【光合产物分流】-1 血（净收益为 0），请务必主动清除啃食芦木的食草节肢动物，保护你的盟友！",
+      "Giant Calamites sway along the swamp edge, their whorled foliage trapping cool moisture beneath.\n\n\"Ancient insects never stop gnawing my stems. Hide in my damp thicket—hunt down these pests for me, and this humid shelter is yours!\"\n\nMechanic Note: Forming Mutualism sharply cuts your land desiccation damage and grants +0.5 HP each round. However, at turn end your plant ally triggers Photosynthate Partitioning (+1 Photosynthesis followed by -1 upkeep cost, net 0)—hunt down the arthropods to keep your ally alive!"
+    ],
+    [
+      "植物加入互利共生后会触发【光合产物分流】（光合 +1 后分流 -1），只能依赖每回合 +0.5 的共生回血勉强维生。你未能及时清除围啃盟友的食草节肢动物，导致林冠提前崩溃，失去了唯一遮蔽的你很快被干燥吞噬。",
+      "Under Mutualism, your plant ally undergoes Photosynthate Partitioning (+1 then -1), relying solely on +0.5 HP/round from the pact. You failed to clear the grazing arthropods in time, causing your canopy shelter to collapse early."
+    ],
+    [
+      "进阶三 1/3 互利共生结盟",
+      "Adv. 3 (1/3): Mutualism"
+    ],
+    [
+      "进阶三 1/3 兼性 vs 专性互利共生",
+      "ADV. 3 (1/3) · FACULTATIVE VS OBLIGATE"
+    ],
+    [
+      "进阶三 2/3：光合产物分流实战",
+      "Adv. 3 (2/3): Photosynthate Partitioning"
+    ],
+    [
+      "进阶三 3/3 似然竞争",
+      "Adv. 3 (3/3): Apparent Competition"
+    ],
+    [
+      "进阶三 3/3 似然竞争（祸水东引）",
+      "ADV. 3 (3/3) · APPARENT COMPETITION"
+    ],
+    [
+      "你的回合：蕨类植物（处于互利共生）",
+      "Your Turn: Fern (In Mutualism)"
+    ],
+    [
+      "动手试试：点击高亮的「结束本回合」，仔细看共生状态下植物的血量会先 +1、再 -1！",
+      "Try it: Click the glowing 'End Turn' button and watch your allied Plant's HP go +1, then -1!"
+    ],
+    [
+      "知识点 · 植物共生的「光合产物分流」",
+      "CONCEPT · PHOTOSYNTHATE PARTITIONING"
+    ],
+    [
+      "先光合 +1，再分流 -1：共生不是免费的！",
+      "+1 Photosynthesis, Then -1 Partitioning: Symbiosis Has a Cost!"
+    ],
+    [
+      "刚才你亲眼看到了完整过程：你的蕨类植物先通过【光合作用 +1】涨到 4.5 血，紧接着因为处于互利共生，又触发【光合产物分流 -1】回落到 3.5 血！\n\n植物结盟后并不会停止光合作用，而是把这部分光合盈余投入到维持共生关系与庇护盟友的开销中（每回合仍会在回合初获得 +0.5 的共生回血）。一旦解除共生，分流立刻停止！",
+      "You just saw both steps in action: your Fern healed +1 HP via Photosynthesis (3.5 → 4.5), then immediately diverted -1 HP via Photosynthate Partitioning (4.5 → 3.5) to pay its symbiosis upkeep!\n\nAllied plants never stop photosynthesizing—they simply reallocate that surplus to support the pact (while still gaining +0.5 HP at round start). Once the pact breaks, partitioning stops immediately!"
+    ],
+    [
+      "真实生态学中的“共生能量权衡”：豆科植物会把高达 20%–30% 的光合产物供给根瘤菌，蚁栖树则会分泌蜜露与食物体供养护卫蚂蚁——互利共生在自然界中从来都需要付出能量成本。",
+      "In real ecology, mutualism always carries an energy trade-off: legumes transfer 20–30% of their photosynthates to rhizobia, and ant-plants secrete nectar and food bodies to sustain their ant bodyguards."
+    ],
+    [
+      "明白了！进入进阶三 3/3：似然竞争 →",
+      "Got it! Next (3/3): Apparent Competition →"
     ]
   ],
   "patterns": [

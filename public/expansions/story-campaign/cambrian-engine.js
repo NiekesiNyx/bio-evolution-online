@@ -865,7 +865,7 @@
           {
             type: "symbiosis_facultative",
             label: "兼性互利共生",
-            tip: "需对方同意。每回合开始双方各 +0.5 血；一方退场时另一方 -2 血；互攻即解除。共生期间不能光合作用或寄生特化。",
+            tip: "需对方同意。每回合开始双方各 +0.5 血；一方退场时另一方 -2 血；互攻即解除。植物共生期间触发【光合产物分流】（光合 +1 后分流 -1）并暂停寄生特化。",
             color: "purple",
             needsTarget: true,
             validTargets: symTargets,

@@ -1108,10 +1108,17 @@ const aiMethods = {
 
     if (this.destroyed || this.checkVictory()) return;
 
-    if (p.alive && isPlant(p) && !p.gaveUpPhotosynthesis && !p.usedCarnivorePlantThisRound) {
+    if (p.alive && isPlant(p) && !p.usedCarnivorePlantThisRound) {
+      const preHp = p.hp;
       this.heal(p, 1.0, "【光合作用】");
       this.emitAction(p.pid, p.pid, "heal", "cross", `${p.name} 【光合作用】+1 血`, "photosynthesis");
       await this.pauseAfterAiStep();
+      if (p.gaveUpPhotosynthesis && !this.destroyed && p.alive) {
+        p.hp = preHp;
+        this.addLog(`${p.name} 处于互利共生，触发【光合产物分流】-1 血（用于维持共生开销，血量 → ${p.hp}）`, "info");
+        this.emitAction(p.pid, p.pid, "buff", "bond", `${p.name} 【光合产物分流】-1 血`, "symbiosis");
+        await this.pauseAfterAiStep();
+      }
     }
     this.emit();
   },

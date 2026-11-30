@@ -1588,7 +1588,7 @@
             await showCarbPlantFullscreenModal(this, modalCfg);
             if (!this.active) return;
 
-            this._addLog(`🤝 你与 ${target.name} 建立了${isObligate ? "专性" : "兼性"}互利共生！陆地干燥伤害显著降低，${target.name} 放弃光合作用。`, "heal");
+            this._addLog(`🤝 你与 ${target.name} 建立了${isObligate ? "专性" : "兼性"}互利共生！陆地干燥伤害显著降低，${target.name} 回合末将触发【光合产物分流】（光合 +1 后分流 -1）。`, "heal");
             this._pushState(false);
             continue;
           }
@@ -1807,13 +1807,20 @@
         }
       }
 
-      // 7. 第 4 顺位：植物行动（未加入共生的植物执行光合作用 +1 血；加入共生的植物放弃光合作用）
+      // 7. 第 4 顺位：植物行动（未加入共生的植物执行光合作用 +1；加入共生的植物先光合作用 +1，再触发【光合产物分流】-1 维持共生开销）
       for (const pid of [6, 7, 8]) {
         const pl = this.game.players[pid];
         if (!pl || !pl.alive) continue;
         const inSymbiosis = pl.facultativePartnerId !== null || pl.obligatePartnerId !== null;
         if (!inSymbiosis) {
           applyHpDelta(pl, 1);
+        } else {
+          const preHp = pl.hp;
+          applyHpDelta(pl, 1);
+          this._emitAction(pl.pid, pl.pid, "heal", "leaf", "光合作用 +1", "photosynthesis");
+          pl.hp = preHp;
+          this._addLog(`🌿 ${pl.name} 回合末【光合作用】+1 血，随后因互利共生触发【光合产物分流】-1 血（维持阴湿林冠与共生开销，血量 → ${fmtHp(pl.hp)}）`, "info");
+          this._emitAction(pl.pid, pl.pid, "buff", "bond", "光合产物分流 -1", "symbiosis_facultative");
         }
       }
 

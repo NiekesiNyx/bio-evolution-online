@@ -118,6 +118,8 @@ const ActionPreview = {
     } else if (actionType === "end_turn") {
       if (actor.hasPhotosynthesis) {
         this._applyCardPreview(actor, { delta: 1, badge: "光合 +1", tone: "gain" });
+      } else if (window.GameIds?.isPlant(actor) && (actor.facultativePartnerId !== null || actor.obligatePartnerId !== null)) {
+        this._applyCardPreview(actor, { delta: 0, badge: "光合 +1 / 分流 -1", tone: "info" });
       }
     } else if (Array.isArray(validTargets) && validTargets.length > 0) {
       for (const pid of validTargets) {
@@ -792,13 +794,13 @@ function specimenStatuses(p, g, parasites) {
     const partnerName = named(p.facultativePartnerId);
     add("兼性", "bond", "teal", `兼性共生：${partnerName}`, true,
       `兼性互利共生 伙伴：${partnerName}`,
-      "每回合开始时双方各 +0.5 血；一方死亡另一方 -2 血；互攻即立刻破裂。植物共生期间失去光合作用与寄生特化，解除后恢复。");
+      "每回合开始时双方各 +0.5 血；一方死亡另一方 -2 血；互攻即立刻破裂。植物共生期间回合末先光合作用 +1，随后触发【光合产物分流】-1 维持共生，并暂停寄生特化，解除后恢复。");
   }
   if (p.obligatePartnerId != null) {
     const partnerName = named(p.obligatePartnerId);
     add("专性", "bond", "gold", `专性共生：${partnerName}`, true,
       `专性互利共生 伙伴：${partnerName}`,
-      "每回合开始时双方各 +0.5 血，不可互攻且不可取消；同生共死；场上仅剩双方或一方达胜时共赢（≥2对同时达标须待仅剩唯一一对时结算）。植物共生期间失去光合作用与寄生特化，解除后恢复。");
+      "每回合开始时双方各 +0.5 血，不可互攻且不可取消；同生共死；场上仅剩双方或一方达胜时共赢（≥2对同时达标须待仅剩唯一一对时结算）。植物共生期间回合末先光合作用 +1，随后触发【光合产物分流】-1 维持共生，并暂停寄生特化，解除后恢复。");
   }
   if (p.rootExpansionUnlocked) {
     add("根系", "sprout", "green", "根系扩张（已解锁）", false,

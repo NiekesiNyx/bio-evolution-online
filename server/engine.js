@@ -575,19 +575,19 @@ class OnlineBioEvolutionGame {
       ).map(t => t.pid);
       actions.push({
         type: "symbiosis_facultative", label: "🤝 兼性共生",
-        tip: "需对方同意：每回合双方各+0.5血；一方死亡另一方-2血；互攻即立刻破裂。植物共生期间失去光合作用与寄生特化，解除后恢复。",
+        tip: "需对方同意：每回合双方各+0.5血；一方死亡另一方-2血；互攻即立刻破裂。植物共生期间回合末触发【光合产物分流】（光合+1后分流-1）并暂停寄生特化，解除后恢复。",
         color: "default", needsTarget: true, validTargets: symCands, enabled: symCands.length > 0
       });
       actions.push({
         type: "symbiosis_obligate", label: "🔗 专性共生",
-        tip: "需对方同意：每回合双方各+0.5血；不可互攻；同生共死；一方获胜或仅剩双方时共赢（≥2对同时达标须待仅剩唯一一对时结算）。植物共生期间失去光合作用与寄生特化，解除后恢复。",
+        tip: "需对方同意：每回合双方各+0.5血；不可互攻；同生共死；一方获胜或仅剩双方时共赢（≥2对同时达标须待仅剩唯一一对时结算）。植物共生期间回合末触发【光合产物分流】（光合+1后分流-1）并暂停寄生特化，解除后恢复。",
         color: "default", needsTarget: true, validTargets: symCands, enabled: symCands.length > 0
       });
     }
 
     actions.push({
       type: "end_turn", label: "✔ 结束本回合",
-      tip: "结束当前玩家回合；拥有光合作用的植物若本回合未发动食肉者捕食，将自动+1血。",
+      tip: "结束当前玩家回合；植物若本回合未发动食肉者捕食将自动光合作用+1血（处于互利共生时随后触发【光合产物分流】-1血）。",
       color: "dark", needsTarget: false, validTargets: [], enabled: true
     });
 
@@ -1811,9 +1811,19 @@ class OnlineBioEvolutionGame {
       return;
     }
 
-    if (p.alive && isPlant(p) && !p.gaveUpPhotosynthesis && !p.usedCarnivorePlantThisRound) {
+    if (p.alive && isPlant(p) && !p.usedCarnivorePlantThisRound) {
+      const preHp = p.hp;
       this.heal(p, 1.0, "自动发动【光合作用】");
       this.emitAction(p.pid, p.pid, "heal", "cross", `${p.name} 【光合作用】+1 血`, "photosynthesis");
+      if (p.gaveUpPhotosynthesis) {
+        this.emit();
+        await new Promise(r => setTimeout(r, 550));
+        if (!this.destroyed && p.alive) {
+          p.hp = preHp;
+          this.addLog(`${p.name} 处于互利共生，触发【光合产物分流】-1 血（用于维持共生开销，血量 → ${p.hp}）`, "info");
+          this.emitAction(p.pid, p.pid, "buff", "bond", `${p.name} 【光合产物分流】-1 血`, "symbiosis");
+        }
+      }
     }
     this.emit();
   }
@@ -1922,8 +1932,8 @@ class OnlineBioEvolutionGame {
           pid: target.pid, kind: "modal", icon: "🤝",
           title: `${p.name} 邀请 ${target.name} 建立【${isOb ? "专性" : "兼性"}互利共生】`,
           desc: isOb
-            ? "专性互利共生：每回合各+0.5血，不可互攻，同生共死，一方获胜另一方连带获胜（≥2对同时达标须待仅剩唯一一对时结算）。植物共生期间失去光合作用与寄生特化，解除后恢复。"
-            : "兼性互利共生：每回合各+0.5血，一方死亡另一方-2血，互攻即破裂。植物共生期间失去光合作用与寄生特化，解除后恢复。",
+            ? "专性互利共生：每回合各+0.5血，不可互攻，同生共死，一方获胜另一方连带获胜（≥2对同时达标须待仅剩唯一一对时结算）。植物共生期间回合末触发【光合产物分流】（光合+1后分流-1）并暂停寄生特化，解除后恢复。"
+            : "兼性互利共生：每回合各+0.5血，一方死亡另一方-2血，互攻即破裂。植物共生期间回合末触发【光合产物分流】（光合+1后分流-1）并暂停寄生特化，解除后恢复。",
           options: [{ label: "拒绝", value: false }, { label: "同意结盟", value: true, primary: true }],
           defaultVal: false
         });
