@@ -17729,6 +17729,23 @@
       "进阶一 2/2 自我清洁",
       "Adv. 1 (2/2): Self-Cleaning"
     ]
+,
+    [
+      "动手试试：点击高亮的「🕸 寄生特化」按钮，注意此时只能选中另一株植物「AI-目标植物（裸子植物）」作为初始宿主！",
+      "Try it: Click the glowing '🕸 Parasitic Specialization' button—notice you can ONLY select another living Plant ('AI-Target Plant (Gymnosperm)') as your initial host!"
+    ],
+    [
+      "本回合寄生特化只能指定存活植物为宿主，请点击「🕸 寄生特化」并选中「AI-目标植物（裸子植物）」",
+      "On the turn you use Parasitic Specialization, you can only target a living Plant—click '🕸 Parasitic Specialization' and pick the Gymnosperm!"
+    ],
+    [
+      "寄生特化：寄生植物宿主！",
+      "Parasitic Specialization: Plant Host Latched!"
+    ],
+    [
+      "从第 3 回合起，植物可在执行其他主动操作前发动【寄生特化】转变为寄生虫（全场限 1 次，生态繁荣永久失效）。\n\n⚠ 关键规则：发动当回合【只能指定另一株存活的植物】作为初始宿主；等到下一次执行【宿主转换】时，才可以选择动物作为新宿主！",
+      "From Round 3 onward, a Plant can use Parasitic Specialization before other actions to transform into a Parasite (once per match; permanently disables Plant Ecological Prosperity).\n\n⚠ Key Rule: On the turn you transform, you may ONLY pick another living Plant as your initial host—you can switch to an animal host only on your next Host Switch!"
+    ]
   ],
   "patterns": [
     [

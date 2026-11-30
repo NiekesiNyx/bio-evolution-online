@@ -1182,7 +1182,7 @@
         actionsLeft: 3,
         options: [
           { type: "root_expand", label: "🌿 根系扩张", tip: "连续 2 回合结束血量 ≥ 3 解锁：指定另一株植物 -1 血、自身 +1 血（冷却 1 回合）。", color: "emerald", needsTarget: false, enabled: true },
-          { type: "parasite_spec", label: "🕸 寄生特化", tip: "第 3 回合起可主动转变为寄生虫并立刻选定宿主（全场限 1 次，生态繁荣永久失效）。", color: "purple", needsTarget: false, enabled: true },
+          { type: "parasite_spec", label: "🕸 寄生特化", tip: "第 3 回合起可主动转变为寄生虫：当回合只能指定存活植物为宿主，下次宿主转换才可选动物（全场限 1 次，生态繁荣永久失效）。", color: "purple", needsTarget: false, enabled: true },
           { type: "symbiosis_facultative", label: "🤝 互利共生", tip: "邀请另一物种结盟：每回合开始双方各 +0.5 血，互攻即解除。", color: "blue", needsTarget: false, enabled: true }
         ]
       };
@@ -2246,29 +2246,30 @@
     _adv2pSpecDemo() {
       this._updateBar("进阶二 3/4：寄生特化实战");
       const players = [
-        makePlayer({ pid: 0, name: "陪练AI-宿主", species: "哺乳类", role: "食肉动物", hp: 4 }),
+        makePlayer({ pid: 0, name: "AI-目标植物", species: "裸子植物", role: "植物", hp: 4 }),
         makePlayer({ pid: 1, name: "你", isSelf: true, species: "苔藓", role: "植物", hp: 3, attributes: ["耐寒", "r策略"] }),
-        makePlayer({ pid: 2, name: "AI-阵亡植物", species: "蕨类植物", role: "植物", hp: 0, alive: false, deathRound: 2 })
+        makePlayer({ pid: 2, name: "AI-阵亡植物", species: "蕨类植物", role: "植物", hp: 0, alive: false, deathRound: 2 }),
+        makePlayer({ pid: 3, name: "AI-哺乳类", species: "哺乳类", role: "食肉动物", hp: 4 })
       ];
       this.game = makeBaseGame({
         roundNum: 3, activePid: 1, viewerPid: 1,
         plantProsperityDisabled: true, players
       });
       this._addLog("=== 进阶二（3/4）：植物主动【寄生特化】===", "round");
-      this._addLog("第 3 回合，同伴植物已阵亡，生态繁荣无望——你可以主动蜕变为寄生虫！", "info");
+      this._addLog("第 3 回合，同伴植物已阵亡，生态繁荣无望——你可以主动蜕变为寄生虫，并在本回合指定另一株存活植物为初始宿主！", "info");
       this.game.myPrompt = {
         id: this.promptSeq++, pid: 1, kind: "action",
         title: "你的回合：苔藓（可发动寄生特化）", actionsLeft: 3,
         options: [
-          { type: "parasite_spec", label: "🕸 寄生特化", tip: "第 3 回合起，在执行其他主动操作前转变为寄生虫，立刻选定 1 名宿主（全场限 1 次，生态繁荣永久失效）。", color: "purple", needsTarget: true, validTargets: [0], enabled: true },
+          { type: "parasite_spec", label: "🕸 寄生特化", tip: "第 3 回合起，在执行其他主动操作前转变为寄生虫：本回合只能指定另一株存活植物为宿主，下一次宿主转换时才可选择动物（全场限 1 次，生态繁荣永久失效）。", color: "purple", needsTarget: true, validTargets: [0], enabled: true },
           { type: "end_turn", label: "结束本回合", tip: "结束行动", color: "dark", needsTarget: false, enabled: true }
         ]
       };
       this._pushState(true);
-      this._showStepHint("动手试试：点击高亮的「🕸 寄生特化」按钮，再点击「陪练AI-宿主（哺乳类）」卡牌，直接转职为寄生虫！");
+      this._showStepHint("动手试试：点击高亮的「🕸 寄生特化」按钮，注意此时只能选中另一株植物「AI-目标植物（裸子植物）」作为初始宿主！");
       this.expected = {
         kind: "action", actionType: "parasite_spec", targetId: 0,
-        wrongTip: "请先点击「🕸 寄生特化」，再点击陪练AI-宿主（哺乳类）卡牌",
+        wrongTip: "本回合寄生特化只能指定存活植物为宿主，请点击「🕸 寄生特化」并选中「AI-目标植物（裸子植物）」",
         onMatch: () => {
           const me = this.game.players[1];
           me.role = "寄生虫";
@@ -2276,14 +2277,14 @@
           me.taxonomicGroup = "寄生虫";
           me.finalHostId = 0;
           this.game.plantProsperityDisabled = true;
-          this._addLog("🕸 你发动了【寄生特化】！成功转变为寄生虫，并锁定陪练AI-宿主为你的终宿主！", "skill");
-          this._emitAction(1, 0, "attack", "parasite", "寄生特化：蜕变为寄生虫！", null, "parasite_feed");
+          this._addLog("🕸 你发动了【寄生特化】！成功转变为寄生虫，并锁定 AI-目标植物（裸子植物）为你的初始终宿主！", "skill");
+          this._emitAction(1, 0, "attack", "parasite", "寄生特化：寄生植物宿主！", null, "parasite_feed");
           this._pushState(false);
           this._later(() => {
             this._showModal({
               kicker: "效果验证 · 寄生特化完成",
               title: "阵营蜕变！你从植物转职成了寄生虫",
-              body: "从第 3 回合起，如果植物发现“生态繁荣”已经无望，可在执行其他主动操作前发动【寄生特化】，直接转变阵营为寄生虫并立刻选定 1 名宿主。\n\n注意：整场游戏只允许触发 1 次寄生特化，发动后植物生态繁荣永久失效。",
+              body: "从第 3 回合起，植物可在执行其他主动操作前发动【寄生特化】转变为寄生虫（全场限 1 次，生态繁荣永久失效）。\n\n⚠ 关键规则：发动当回合【只能指定另一株存活的植物】作为初始宿主；等到下一次执行【宿主转换】时，才可以选择动物作为新宿主！",
               bio: "自然界中的菟丝子、列当等植物彻底放弃了叶绿素与光合作用，演化为专门吸取其他植物养分的寄生植物。",
               btnText: "下一步（4/4）：亲手执行宿主继任 →",
               onConfirm: () => this._adv2pSuccessionDemo()
