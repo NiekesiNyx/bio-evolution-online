@@ -2142,3 +2142,24 @@ body.short-landscape #tutorial-fold-banner {
   padding: 0.35rem;
   transition: box-shadow 0.25s ease, background 0.25s ease;
 }
+
+
+/* 新手教程放大字号与舒适行距（减轻阅读疲劳） */
+#tutorial-modal-title {
+  font-size: 1.18rem !important;
+  line-height: 1.38 !important;
+}
+#tutorial-modal-body,
+#tutorial-modal-bullets {
+  font-size: 0.98rem !important;
+  line-height: 1.72 !important;
+}
+#tutorial-modal-bio-text {
+  font-size: 0.9rem !important;
+  line-height: 1.65 !important;
+}
+#tutorial-step-hint-text,
+#tutorial-fold-banner-text {
+  font-size: 0.92rem !important;
+  line-height: 1.55 !important;
+}

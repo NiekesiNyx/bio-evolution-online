@@ -70,6 +70,24 @@
       <ellipse cx="24.4" cy="13.3" rx="3.1" ry="1.65" fill="#1c1917" stroke="#78350f" stroke-width="0.7"/>
     </svg>`;
 
+  // 石炭纪角色介绍专属进化特征（仅在开场/登场介绍弹窗展示，不展示属性）
+  const CARB_CALLOUT_TRAITS = {
+    "石炭纪寄生螨": ["刺吸口器", "四对钩足"],
+    "普莫诺蝎": ["高氧巨化", "书肺毒尾"],
+    "西洛锡安螈": ["承重四肢", "原始肺呼吸"],
+    "节胸蜈蚣": ["超长节甲", "高氧巨化"],
+    "古蟑螂": ["革质前翅", "宽盾前胸"],
+    "古网翅目昆虫": ["六翅结构", "长喙刺吸"],
+    "鳞木": ["菱形叶座", "高大石松干"],
+    "芦木": ["空心节茎", "轮生枝叶"],
+    "早期种子蕨": ["原始裸露种子", "耐旱羽叶"],
+    "大型离片椎类": ["扁平宽颅", "伏击咬合"],
+    "原始直翅目": ["跳跃后足", "咀嚼口器"],
+    "原始甲虫": ["硬质鞘翅", "耐旱表皮"],
+    "科达树": ["带状革质叶", "木质树干"],
+    "早期针叶树": ["蜡质针叶", "抗旱球果"]
+  };
+
   const CP_ORDER = ["cp_choice1", "cp_choice2", "cp_choice3", "cp_choice4"];
   const CP_LABELS = {
     cp_choice1: "回到第 1 次抉择（消化系统）",
@@ -967,7 +985,7 @@
               name: p.name,
               emoji: p.emoji,
               badge: orderBadge(p),
-              traits: (p.attributes || []).slice(0, 2),
+              traits: CARB_CALLOUT_TRAITS[p.species] || [],
               desc: p.talent
             };
           });
@@ -1092,7 +1110,7 @@
           const boss = this.game.players[1];
           await this._showCardCalloutQueue([{
             pid: boss.pid, name: boss.name, emoji: boss.emoji,
-            badge: "新霸主登场 食肉动物", traits: boss.attributes || [], desc: boss.talent
+            badge: "新霸主登场 食肉动物", traits: CARB_CALLOUT_TRAITS[boss.species] || [], desc: boss.talent
           }]);
           if (!this.active) return;
         }
@@ -1116,7 +1134,7 @@
             const p = this.game.players[pid];
             return {
               pid: p.pid, name: p.name, emoji: p.emoji,
-              badge: "旱原新角色 食草动物", traits: p.attributes || [], desc: p.talent
+              badge: "旱原新角色 食草动物", traits: CARB_CALLOUT_TRAITS[p.species] || [], desc: p.talent
             };
           }));
           if (!this.active) return;
@@ -1137,7 +1155,7 @@
             const p = this.game.players[pid];
             return {
               pid: p.pid, name: p.name, emoji: p.emoji,
-              badge: "旱原新角色 植物", traits: p.attributes || [], desc: p.talent
+              badge: "旱原新角色 植物", traits: CARB_CALLOUT_TRAITS[p.species] || [], desc: p.talent
             };
           }));
           if (!this.active) return;

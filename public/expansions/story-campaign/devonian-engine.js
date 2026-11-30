@@ -51,6 +51,30 @@
       <circle cx="24" cy="7" r="2.2" fill="#fde68a"/>
     </svg>`;
 
+  // 泥盆纪角色介绍专属进化特征（仅在开场/登场介绍弹窗展示，不展示属性）
+  const DEV_CALLOUT_TRAITS = {
+    "泥盆纪寄生吸虫": ["体表吸盘", "钩刺附着"],
+    "邓氏鱼": ["厚重盾甲", "铡刀颌板"],
+    "真掌鳍鱼": ["硬骨鱼蓝图", "肉质偶鳍"],
+    "棱菊石": ["螺旋气室壳", "喷水推进"],
+    "沟鳞鱼": ["箱形骨甲", "底栖滤食"],
+    "镜眼三叶虫": ["晶体复眼", "蜷球防御"],
+    "海洋浮游微藻": ["光合固碳", "表层漂浮"],
+    "海洋绿藻": ["叶状体", "光合固碳"],
+    "早期海岸蕨类": ["早期维管束", "孢子繁殖"],
+    "裂口鲨": ["软骨骨架", "高速巡航"],
+    "淡水寄生甲壳类": ["特化螯足", "体表吸血"],
+    "河口棘鱼": ["鳍前硬棘", "咸淡广盐"],
+    "古无齿蚌": ["双壳钙甲", "淤泥滤食"],
+    "淡水叶肢介": ["双瓣甲壳", "耐旱休眠卵"],
+    "淡水丝状绿藻": ["丝状藻体", "光合固碳"],
+    "工蕨": ["无叶直立茎", "侧生孢子囊"],
+    "古羊齿": ["次生木质部", "深扎根系"],
+    "海纳鱼": ["巨型肉鳍", "宽阔咬颌"],
+    "肺马陆": ["气管气孔", "多节步足"],
+    "泥盆纪原始蝎子": ["几丁质外骨", "书肺雏形"]
+  };
+
   const CP_ORDER = ["cp_choice1", "cp_choice2", "cp_choice3", "cp_choice4"];
   const CP_LABELS = {
     cp_choice1: "回到第 1 次抉择（生境迁徙）",
@@ -594,7 +618,7 @@
         const shark = this.game.players[1];
         await this._showCardCalloutQueue([{
           pid: shark.pid, name: shark.name, emoji: shark.emoji,
-          badge: "新角色登场 食肉动物", traits: shark.attributes || [], desc: shark.talent
+          badge: "新角色登场 食肉动物", traits: DEV_CALLOUT_TRAITS[shark.species] || [], desc: shark.talent
         }]);
         if (!this.active) return;
         this._runDevonianRound(roundNum + 1);
@@ -621,7 +645,7 @@
         const p = this.game.players[pid];
         return {
           pid: p.pid, name: p.name, emoji: p.emoji,
-          badge: `河口新角色 ${p.role}`, traits: p.attributes || [], desc: p.talent
+          badge: `河口新角色 ${p.role}`, traits: DEV_CALLOUT_TRAITS[p.species] || [], desc: p.talent
         };
       });
       await this._showCardCalloutQueue(estuaryNewQueue);
@@ -786,7 +810,7 @@
         const p = this.game.players[pid];
         return {
           pid: p.pid, name: p.name, emoji: p.emoji,
-          badge: "泥岸新角色 陆生猎物", traits: p.attributes || [], desc: p.talent
+          badge: "泥岸新角色 陆生猎物", traits: DEV_CALLOUT_TRAITS[p.species] || [], desc: p.talent
         };
       }));
       if (!this.active) return;
@@ -944,7 +968,7 @@
             name: p.name,
             emoji: p.emoji,
             badge: orderBadge(p),
-            traits: (p.attributes || []).slice(0, 2),
+            traits: DEV_CALLOUT_TRAITS[p.species] || [],
             desc: p.talent
           };
         });
@@ -1008,7 +1032,7 @@
         const hyneria = this.game.players[1];
         await this._showCardCalloutQueue([{
           pid: hyneria.pid, name: hyneria.name, emoji: hyneria.emoji,
-          badge: "新霸主登场 食肉动物", traits: hyneria.attributes || [], desc: hyneria.talent
+          badge: "新霸主登场 食肉动物", traits: DEV_CALLOUT_TRAITS[hyneria.species] || [], desc: hyneria.talent
         }]);
         if (!this.active) return;
         this.game.currentEvent = "泥盆纪河口动荡";

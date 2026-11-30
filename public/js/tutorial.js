@@ -1155,14 +1155,14 @@
                 this._showModal({
                   kicker: "第 1/4 局胜利 植物技能与竞争释放",
                   title: "对手灭绝，触发「竞争释放」并赢得胜利！",
-                  body: "你不仅体验了种间竞争根系扩张光合作用，还在对手灭绝瞬间触发了重要的被动机制——竞争释放！",
+                  body: "你不仅体验了种间竞争、根系扩张与光合作用，还在对手灭绝瞬间触发了重要的被动机制——竞争释放！",
                   bullets: [
                     "竞争释放（被动）：同阵营有角色灭绝时，其他存活同阵营自动 +1 血；若曾与其进行过种间竞争，则改为 +2 血！",
-                    "植物还拥有释放毒素食肉者寄生特化迁徙与互利共生等丰富策略，实战中悬停按钮即可随时查看。"
+                    "植物还拥有其它特殊技能，将在完成基础教学后进一步阐述。实战中，你可以随时悬停按钮查看技能描述。"
                   ],
                   bio: "由于生物之间彼此争夺生存资源，当一方灭绝后，竞争对手的生存资源会随之扩张，这就是生态学中的“竞争释放”。",
-                  btnText: "开始第 2 局：寄生虫技能实战",
-                  onConfirm: () => this._m2ParaStep1()
+                  btnText: "亲自试试查看技能描述 →",
+                  onConfirm: () => this._m2PlantSkillHoverPractice()
                 });
               }, 900);
             }, 1300);
@@ -1170,6 +1170,50 @@
         }
       };
       this.syncHighlights();
+    },
+
+    _m2PlantSkillHoverPractice() {
+      this._updateBar("实操练习：随时查看技能描述");
+      this.game.myPrompt = {
+        id: this.promptSeq++, pid: 0, kind: "action",
+        title: "实操练习：将鼠标悬停（手机端长按/轻触）下方高亮技能按钮查看描述",
+        actionsLeft: 3,
+        options: [
+          { type: "root_expand", label: "🌿 根系扩张", tip: "连续 2 回合结束血量 ≥ 3 解锁：指定另一株植物 -1 血、自身 +1 血（冷却 1 回合）。", color: "emerald", needsTarget: false, enabled: true },
+          { type: "parasite_spec", label: "🕸 寄生特化", tip: "第 3 回合起可主动转变为寄生虫并立刻选定宿主（全场限 1 次，生态繁荣永久失效）。", color: "purple", needsTarget: false, enabled: true },
+          { type: "symbiosis_facultative", label: "🤝 互利共生", tip: "邀请另一物种结盟：每回合开始双方各 +0.5 血，互攻即解除。", color: "blue", needsTarget: false, enabled: true }
+        ]
+      };
+      this._pushState(false);
+      this._showStepHint("动手试试：把鼠标悬停在下方金色高亮的「🌿 根系扩张」按钮上（手机端长按或轻触该按钮），查看它的技能描述！");
+      this.expected = { kind: "hover_inspect" };
+      this._later(() => {
+        const btn = document.querySelector("#action-options button");
+        if (!btn) {
+          this._m2ParaStep1();
+          return;
+        }
+        btn.classList.add("tutorial-spotlight");
+        let done = false;
+        const finishInspect = () => {
+          if (done || !this.active) return;
+          done = true;
+          btn.classList.remove("tutorial-spotlight");
+          Sound.play("click");
+          this._later(() => {
+            this._showModal({
+              kicker: "小贴士 · 记不住完全不用怕",
+              title: "太棒了！随时悬停就能查技能",
+              body: "游戏里的技能很多，一时记不住完全不用怕！\n\n实战中只要把鼠标悬停在任意技能按钮上（手机端长按），就会立刻弹出详细的技能说明与直接血量预览，随时现查现用。",
+              btnText: "放心了，开始第 2 局：寄生虫技能实战",
+              onConfirm: () => this._m2ParaStep1()
+            });
+          }, 650);
+        };
+        btn.addEventListener("mouseenter", finishInspect, { once: true });
+        btn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); finishInspect(); }, { once: true });
+        btn.addEventListener("touchstart", finishInspect, { once: true, passive: true });
+      }, 120);
     },
 
     // --- 板块二 第 2 局：寄生虫（繁殖 + 宿主转换 + 捕食宿主）---
@@ -1694,25 +1738,46 @@
       this._updateBar("典型天赋实操 2/4 爬行类羊膜卵");
       const players = [
         makePlayer({ pid: 0, name: "陪练AI", species: "哺乳类", role: "食肉动物", hp: 4 }),
-        makePlayer({ pid: 1, name: "你", isSelf: true, species: "爬行类", role: "食草动物", hp: 2, attributes: ["食草", "耐热"], amnioticEggUsed: false })
+        makePlayer({ pid: 1, name: "你", isSelf: true, species: "爬行类", role: "食草动物", hp: 4, attributes: ["食草", "耐热"], amnioticEggUsed: false })
       ];
       this.game = makeBaseGame({
         roundNum: 2, activePid: 0, viewerPid: 1,
         plantProsperityDisabled: true, players
       });
       this._addLog("=== 天赋演练 2/4：爬行类【羊膜卵】===", "round");
-      this._addLog("陪练AI(哺乳类) 对你发动捕食，你的爬行类血量降至 2 血（进入濒死状态 ≤ 2）！", "warn");
-      this.game.myPrompt = {
-        id: this.promptSeq++, pid: 1, kind: "modal",
-        title: "濒死触发！是否孵化【羊膜卵】？",
-        desc: "你的爬行类血量已降至 2（≤2 濒死线）。爬行类专属被动：整局游戏限 1 次，可随时孵化羊膜卵，立刻回复 +3 血！",
-        options: [
-          { value: "hatch", label: "孵化羊膜卵（立刻 +3 血）", primary: true },
-          { value: "skip", label: "暂不孵化", primary: false }
-        ]
-      };
       this._pushState(true);
-      this._showStepHint("爬行类进入濒死状态（≤2血）！点击弹窗中「孵化羊膜卵」，体验绝地回血！");
+      // 先给出清晰过渡弹窗，让玩家看清当前满血状态，再演示受击进入濒死并触发羊膜卵孵化
+      this._showModal({
+        kicker: "天赋演练 2/4 · 爬行类【羊膜卵】",
+        title: "准备好了吗？接下来演示爬行类的绝境保命技",
+        body: "你现在是 4 血的【爬行类】。\n\n马上陪练 AI（哺乳类，捕食脊椎动物伤害额外 +1，共造成 2 点伤害）会对你发动捕食，把你的血量打到 2 血（≤ 2 濒死线），从而触发【孵化羊膜卵】！",
+        docked: true,
+        btnText: "明白了，看它攻过来 →",
+        onConfirm: () => {
+          this._showStepHint("注意看棋盘：陪练 AI（哺乳类）正在扑向你的爬行类……");
+          this._later(() => {
+            const me = this.game.players[1];
+            me.hp = 2;
+            this._addLog("陪练AI(哺乳类) 对你发动捕食（脊椎增伤 -2 血），你的爬行类血量降至 2 血（进入濒死状态 ≤ 2）！", "warn");
+            this._emitAction(0, 1, "attack", "sword", "哺乳类重击 -2（濒死！）", null, "predation");
+            this._pushState(false);
+            this._later(() => {
+              this.game.myPrompt = {
+                id: this.promptSeq++, pid: 1, kind: "modal",
+                title: "濒死触发！是否孵化【羊膜卵】？",
+                desc: "你的爬行类血量已降至 2（≤2 濒死线）。爬行类专属被动：整局游戏限 1 次，可随时孵化羊膜卵，立刻回复 +3 血！",
+                options: [
+                  { value: "hatch", label: "孵化羊膜卵（立刻 +3 血）", primary: true },
+                  { value: "skip", label: "暂不孵化", primary: false }
+                ]
+              };
+              this._pushState(false);
+              this._showStepHint("爬行类进入濒死状态（≤2血）！点击弹窗中「孵化羊膜卵」，体验绝地回血！");
+              this.syncHighlights();
+            }, 1050);
+          }, 800);
+        }
+      });
       this.expected = {
         kind: "modal", value: "hatch",
         wrongTip: "请点击高亮的「孵化羊膜卵」按钮",
@@ -1758,20 +1823,23 @@
         bio: "软体动物（如贝类、鹦鹉螺）的外套膜能分泌碳酸钙形成坚硬贝壳，是寒武纪以来最经典的防御演化策略之一。",
         btnText: "让陪练 AI 发动捕食测试贝壳",
         onConfirm: () => {
-          const me = this.game.players[1];
-          me.hasShell = false;
-          this._addLog("🐚 陪练AI(鸟类) 发动捕食，你的软体动物触发贝壳完全抵御了本次伤害！（0 伤害）", "heal");
-          this._emitAction(1, 1, "buff", "shield", "贝壳抵御伤害！（0 伤）", null, "shell_block");
-          this._pushState(false);
+          this._showStepHint("注意看棋盘：陪练 AI（鸟类）正蓄力向你的软体动物发动捕食……");
           this._later(() => {
-            this._showModal({
-              kicker: "效果验证 贝壳挡伤成功",
-              title: "毫发无伤！贝壳帮你挡下了完整一次攻击",
-              body: "只要下一回合你再次保持不受伤，软体动物又会重新造出新贝壳。接下来看看植物界最极端的两位代表：被子植物与苔藓！",
-              btnText: "进入天赋演练 4/4：被子植物 vs 苔藓",
-              onConfirm: () => this._m3AngioMossDemo()
-            });
-          }, 900);
+            const me = this.game.players[1];
+            me.hasShell = false;
+            this._addLog("🐚 陪练AI(鸟类) 发动捕食，你的软体动物触发贝壳完全抵御了本次伤害！（0 伤害）", "heal");
+            this._emitAction(1, 1, "buff", "shield", "贝壳抵御伤害！（0 伤）", null, "shell_block");
+            this._pushState(false);
+            this._later(() => {
+              this._showModal({
+                kicker: "效果验证 贝壳挡伤成功",
+                title: "毫发无伤！贝壳帮你挡下了完整一次攻击",
+                body: "只要下一回合你再次保持不受伤，软体动物又会重新造出新贝壳。接下来看看植物界最极端的两位代表：被子植物与苔藓！",
+                btnText: "进入天赋演练 4/4：被子植物 vs 苔藓",
+                onConfirm: () => this._m3AngioMossDemo()
+              });
+            }, 1150);
+          }, 1100);
         }
       });
     },
@@ -2062,23 +2130,62 @@
           this._emitAction(1, 1, "buff", "clean", "自我清洁：下回合免寄生", null, "self_clean");
           this._pushState(false);
           this._later(() => {
-            this._showModal({
-              kicker: "进阶一 3/3 寄生防线与阵营蜕变速览",
-              title: "这 4 项容易被忽略的机制，关键时刻能逆转乾坤",
-              body: "除了刚演练的释放毒素食肉者自我清洁，实战中还有以下关键寄生交互：",
-              bullets: [
-                "免疫防御（动物被动）：被同一寄生虫累计造成 ≥2 伤后习得；此后每次被其捕食后有 50% 概率将其彻底清除。若该寄生虫仍存活，之后仍可再次指定你为宿主。",
-                "天然驱虫剂（植物被动）：被寄生虫捕食后 25% 习得；此后被吸时自己仅 -0.5，寄生虫不加血反而 -0.5。",
-                "寄生特化（植物主动）：第 3 回合起，若植物生态繁荣无望，可在主动操作前直接蜕变为寄生虫（如菟丝子），立刻选定宿主（全场限 1 次，繁荣永久失效）。",
-                "宿主继任（寄生虫主动）：当终宿主灭绝且仍有存活中间宿主时，下回合必须将一名中间宿主扶正为新终宿主。"
-              ],
-              btnText: "进入进阶二：互利共生与似然竞争",
-              onConfirm: () => this.runModule(5)
-            });
+            this._adv1ShowFourParasiteActs(0);
           }, 950);
         }
       };
       this.syncHighlights();
+    },
+
+    _adv1ShowFourParasiteActs(actIdx = 0) {
+      const acts = [
+        {
+          bar: "进阶一 补充 1/4：免疫防御",
+          kicker: "寄生与反制机制 · 第 1 / 4 幕",
+          title: "免疫防御（动物被动习得）",
+          body: "当动物被同一只寄生虫累计吸走 ≥ 2 点血量后，身体会自动产生抗体，习得【免疫防御】！\n\n此后每次再被这只寄生虫吸食结算后，都有 50% 概率把它彻底清除出体外（如果它没死，之后仍可通过宿主转换再次选中你）。",
+          bio: "动物的适应性免疫系统在反复接触寄生虫抗原后会产生记忆细胞与抗体，大幅提高清除病原体的成功率。",
+          btnText: "下一幕（2/4）：天然驱虫剂 →"
+        },
+        {
+          bar: "进阶一 补充 2/4：天然驱虫剂",
+          kicker: "寄生与反制机制 · 第 2 / 4 幕",
+          title: "天然驱虫剂（植物被动习得）",
+          body: "植物被寄生虫吸食后，每次都有 25% 概率自动习得【天然驱虫剂】！\n\n习得后，以后再被这只寄生虫吸食时，植物自己只扣 -0.5 血，而寄生虫不仅加不到血，反而会倒扣 -0.5 血！",
+          bio: "许多植物会分泌生物碱、单宁或挥发性萜类物质来毒杀或驱赶附着在体表的寄生者。",
+          btnText: "下一幕（3/4）：寄生特化 →"
+        },
+        {
+          bar: "进阶一 补充 3/4：寄生特化",
+          kicker: "寄生与反制机制 · 第 3 / 4 幕",
+          title: "寄生特化（植物主动转职）",
+          body: "从第 3 回合开始，如果植物发现“生态繁荣”已经无望，可以在执行其他主动操作前发动【寄生特化】，直接转变阵营成为寄生虫并立刻选定 1 名宿主！\n\n注意：整场游戏只允许触发 1 次寄生特化，且发动后植物阵营的“生态繁荣”胜利将永久失效。",
+          bio: "自然界中的菟丝子、列当等植物彻底放弃了叶绿素与光合作用，演化为专门吸取其他植物养分的寄生植物。",
+          btnText: "下一幕（4/4）：宿主继任 →"
+        },
+        {
+          bar: "进阶一 补充 4/4：宿主继任",
+          kicker: "寄生与反制机制 · 第 4 / 4 幕",
+          title: "宿主继任（寄生虫保底续命）",
+          body: "寄生虫通常同时拥有 1 名“终宿主”和若干“中间宿主”。\n\n一旦终宿主意外灭绝、但场上还有活着的中间宿主时，寄生虫不会立刻出局——下回合必须发动【宿主继任】，挑选 1 名存活的中间宿主扶正为新的终宿主，继续存活！",
+          bio: "复杂生活史寄生虫在原生终宿主缺失时，往往会借助替代宿主或中间宿主维持种群延续。",
+          btnText: "全部记住了！进入进阶二：互利共生与似然竞争"
+        }
+      ];
+      if (actIdx >= acts.length) {
+        this.runModule(5);
+        return;
+      }
+      const act = acts[actIdx];
+      this._updateBar(act.bar);
+      this._showModal({
+        kicker: act.kicker,
+        title: act.title,
+        body: act.body,
+        bio: act.bio,
+        btnText: act.btnText,
+        onConfirm: () => this._adv1ShowFourParasiteActs(actIdx + 1)
+      });
     },
 
     // ========================================================================
@@ -2177,11 +2284,20 @@
               this._pushState(false);
               this._later(() => {
                 this._showModal({
-                  kicker: "进阶二完成",
-                  title: "准备好迎接最终考验了吗？",
-                  body: "接下来进入进阶终章——9 人残局多回合协同剧本！讲解窗将停靠在角落不遮挡岛屿，你可以一边随时观察全场 9 名角色的血量与羁绊，一边连续操作 3 个完整回合，与 AI 协同配合逆转夺冠！",
-                  btnText: "进入进阶三：残局研判剧本",
-                  onConfirm: () => this.runModule(6)
+                  kicker: "生态学原理 · 为什么叫「似然竞争」？",
+                  title: "看似在互相竞争，其实是共享同一个捕食者！",
+                  body: "你和那只环节动物刚才并没有直接争抢食物，为什么你挨咬后它也掉血了？\n\n在生态学中，当两种猎物共享同一个捕食者时，捕食者吃掉其中一方后营养更充足、数量壮大，就会反过来对另一种猎物施加更猛烈的捕食压力——从结果上看，两种猎物彼此间表现出和“直接竞争”一样的负向影响，因此被称为【似然竞争（Apparent Competition）】。",
+                  bio: "该概念由生态学家 Robert Holt 于 1977 年提出：两种原本互不干扰的猎物，因为共同天敌的种群放大效应，在生态数据上会呈现出“此消彼长”的竞争假象。",
+                  btnText: "明白了！进入进阶二总结",
+                  onConfirm: () => {
+                    this._showModal({
+                      kicker: "进阶二完成",
+                      title: "准备好迎接最终考验了吗？",
+                      body: "接下来进入进阶终章——9 人残局多回合协同剧本！讲解窗将停靠在角落不遮挡岛屿，你可以一边随时观察全场 9 名角色的血量与羁绊，一边连续操作 3 个完整回合，与 AI 协同配合逆转夺冠！",
+                      btnText: "进入进阶三：残局研判剧本",
+                      onConfirm: () => this.runModule(6)
+                    });
+                  }
                 });
               }, 950);
             }

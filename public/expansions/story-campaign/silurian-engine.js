@@ -858,13 +858,15 @@
             if (roundNum <= 10 && !this.runState.silHasThickArmor && !this.runState.silBossWarned && this.runState.silEarlyCompeteCount === 2 && me.alive) {
               this.runState.silBossWarned = true;
               this._addLog("⚠️ 海洋霸主向你发出低沉警告：不要再继续挑衅，否则将面临严重后果！", "danger");
-              await this._showNarrativeModal(this.level.copy.bossWarningModal);
+              const warnScene = tgt.species === "翼肢鲎" ? "sil_pterygotus_warn" : "sil_hunt";
+              await this._showNarrativeModal({ ...this.level.copy.bossWarningModal, scene: warnScene });
             }
             // 前 10 回合内第 3 次主动发动种间竞争且未选【骨甲再加固】：激怒海洋霸主！
             if (roundNum <= 10 && !this.runState.silHasThickArmor && !this.runState.silBossEnraged && this.runState.silEarlyCompeteCount >= 3 && me.alive) {
               this.runState.silBossEnraged = true;
               this._addLog("💢 你连续三次主动挑衅，彻底激怒了海洋霸主！对手接下来每回合都会积极反击！", "danger");
-              await this._showNarrativeModal(this.level.copy.bossEnragedModal);
+              const rageScene = tgt.species === "翼肢鲎" ? "sil_pterygotus_warn" : "sil_hunt";
+              await this._showNarrativeModal({ ...this.level.copy.bossEnragedModal, scene: rageScene });
             }
           }
         } else if (actType === "self_clean") {
@@ -1471,6 +1473,7 @@
       sil_xiushan: silArt.xiushan,
       sil_paradise: silArt.paradise,
       sil_hunt: silArt.hunt,
+      sil_pterygotus_warn: silArt.pterygotusWarn,
       sil_fossil: silArt.fossil
     },
     initialGameConfig: {

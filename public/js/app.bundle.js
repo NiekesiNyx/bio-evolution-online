@@ -1,4 +1,4 @@
-window.__SPECIES_PACK_VER__ = "a0164a0d";
+window.__SPECIES_PACK_VER__ = "10b1e577";
 // ============================================================================
 // 《竞生岛》平台适配层（Web / Electron / Steamworks DLC Cloud Achievements API Base）
 // 路径：public/js/platform.js
@@ -7067,14 +7067,14 @@ function renderGameOver() {
                 this._showModal({
                   kicker: "第 1/4 局胜利 植物技能与竞争释放",
                   title: "对手灭绝，触发「竞争释放」并赢得胜利！",
-                  body: "你不仅体验了种间竞争根系扩张光合作用，还在对手灭绝瞬间触发了重要的被动机制——竞争释放！",
+                  body: "你不仅体验了种间竞争、根系扩张与光合作用，还在对手灭绝瞬间触发了重要的被动机制——竞争释放！",
                   bullets: [
                     "竞争释放（被动）：同阵营有角色灭绝时，其他存活同阵营自动 +1 血；若曾与其进行过种间竞争，则改为 +2 血！",
-                    "植物还拥有释放毒素食肉者寄生特化迁徙与互利共生等丰富策略，实战中悬停按钮即可随时查看。"
+                    "植物还拥有其它特殊技能，将在完成基础教学后进一步阐述。实战中，你可以随时悬停按钮查看技能描述。"
                   ],
                   bio: "由于生物之间彼此争夺生存资源，当一方灭绝后，竞争对手的生存资源会随之扩张，这就是生态学中的“竞争释放”。",
-                  btnText: "开始第 2 局：寄生虫技能实战",
-                  onConfirm: () => this._m2ParaStep1()
+                  btnText: "亲自试试查看技能描述 →",
+                  onConfirm: () => this._m2PlantSkillHoverPractice()
                 });
               }, 900);
             }, 1300);
@@ -7082,6 +7082,50 @@ function renderGameOver() {
         }
       };
       this.syncHighlights();
+    },
+
+    _m2PlantSkillHoverPractice() {
+      this._updateBar("实操练习：随时查看技能描述");
+      this.game.myPrompt = {
+        id: this.promptSeq++, pid: 0, kind: "action",
+        title: "实操练习：将鼠标悬停（手机端长按/轻触）下方高亮技能按钮查看描述",
+        actionsLeft: 3,
+        options: [
+          { type: "root_expand", label: "🌿 根系扩张", tip: "连续 2 回合结束血量 ≥ 3 解锁：指定另一株植物 -1 血、自身 +1 血（冷却 1 回合）。", color: "emerald", needsTarget: false, enabled: true },
+          { type: "parasite_spec", label: "🕸 寄生特化", tip: "第 3 回合起可主动转变为寄生虫并立刻选定宿主（全场限 1 次，生态繁荣永久失效）。", color: "purple", needsTarget: false, enabled: true },
+          { type: "symbiosis_facultative", label: "🤝 互利共生", tip: "邀请另一物种结盟：每回合开始双方各 +0.5 血，互攻即解除。", color: "blue", needsTarget: false, enabled: true }
+        ]
+      };
+      this._pushState(false);
+      this._showStepHint("动手试试：把鼠标悬停在下方金色高亮的「🌿 根系扩张」按钮上（手机端长按或轻触该按钮），查看它的技能描述！");
+      this.expected = { kind: "hover_inspect" };
+      this._later(() => {
+        const btn = document.querySelector("#action-options button");
+        if (!btn) {
+          this._m2ParaStep1();
+          return;
+        }
+        btn.classList.add("tutorial-spotlight");
+        let done = false;
+        const finishInspect = () => {
+          if (done || !this.active) return;
+          done = true;
+          btn.classList.remove("tutorial-spotlight");
+          Sound.play("click");
+          this._later(() => {
+            this._showModal({
+              kicker: "小贴士 · 记不住完全不用怕",
+              title: "太棒了！随时悬停就能查技能",
+              body: "游戏里的技能很多，一时记不住完全不用怕！\n\n实战中只要把鼠标悬停在任意技能按钮上（手机端长按），就会立刻弹出详细的技能说明与直接血量预览，随时现查现用。",
+              btnText: "放心了，开始第 2 局：寄生虫技能实战",
+              onConfirm: () => this._m2ParaStep1()
+            });
+          }, 650);
+        };
+        btn.addEventListener("mouseenter", finishInspect, { once: true });
+        btn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); finishInspect(); }, { once: true });
+        btn.addEventListener("touchstart", finishInspect, { once: true, passive: true });
+      }, 120);
     },
 
     // --- 板块二 第 2 局：寄生虫（繁殖 + 宿主转换 + 捕食宿主）---
@@ -7606,25 +7650,46 @@ function renderGameOver() {
       this._updateBar("典型天赋实操 2/4 爬行类羊膜卵");
       const players = [
         makePlayer({ pid: 0, name: "陪练AI", species: "哺乳类", role: "食肉动物", hp: 4 }),
-        makePlayer({ pid: 1, name: "你", isSelf: true, species: "爬行类", role: "食草动物", hp: 2, attributes: ["食草", "耐热"], amnioticEggUsed: false })
+        makePlayer({ pid: 1, name: "你", isSelf: true, species: "爬行类", role: "食草动物", hp: 4, attributes: ["食草", "耐热"], amnioticEggUsed: false })
       ];
       this.game = makeBaseGame({
         roundNum: 2, activePid: 0, viewerPid: 1,
         plantProsperityDisabled: true, players
       });
       this._addLog("=== 天赋演练 2/4：爬行类【羊膜卵】===", "round");
-      this._addLog("陪练AI(哺乳类) 对你发动捕食，你的爬行类血量降至 2 血（进入濒死状态 ≤ 2）！", "warn");
-      this.game.myPrompt = {
-        id: this.promptSeq++, pid: 1, kind: "modal",
-        title: "濒死触发！是否孵化【羊膜卵】？",
-        desc: "你的爬行类血量已降至 2（≤2 濒死线）。爬行类专属被动：整局游戏限 1 次，可随时孵化羊膜卵，立刻回复 +3 血！",
-        options: [
-          { value: "hatch", label: "孵化羊膜卵（立刻 +3 血）", primary: true },
-          { value: "skip", label: "暂不孵化", primary: false }
-        ]
-      };
       this._pushState(true);
-      this._showStepHint("爬行类进入濒死状态（≤2血）！点击弹窗中「孵化羊膜卵」，体验绝地回血！");
+      // 先给出清晰过渡弹窗，让玩家看清当前满血状态，再演示受击进入濒死并触发羊膜卵孵化
+      this._showModal({
+        kicker: "天赋演练 2/4 · 爬行类【羊膜卵】",
+        title: "准备好了吗？接下来演示爬行类的绝境保命技",
+        body: "你现在是 4 血的【爬行类】。\n\n马上陪练 AI（哺乳类，捕食脊椎动物伤害额外 +1，共造成 2 点伤害）会对你发动捕食，把你的血量打到 2 血（≤ 2 濒死线），从而触发【孵化羊膜卵】！",
+        docked: true,
+        btnText: "明白了，看它攻过来 →",
+        onConfirm: () => {
+          this._showStepHint("注意看棋盘：陪练 AI（哺乳类）正在扑向你的爬行类……");
+          this._later(() => {
+            const me = this.game.players[1];
+            me.hp = 2;
+            this._addLog("陪练AI(哺乳类) 对你发动捕食（脊椎增伤 -2 血），你的爬行类血量降至 2 血（进入濒死状态 ≤ 2）！", "warn");
+            this._emitAction(0, 1, "attack", "sword", "哺乳类重击 -2（濒死！）", null, "predation");
+            this._pushState(false);
+            this._later(() => {
+              this.game.myPrompt = {
+                id: this.promptSeq++, pid: 1, kind: "modal",
+                title: "濒死触发！是否孵化【羊膜卵】？",
+                desc: "你的爬行类血量已降至 2（≤2 濒死线）。爬行类专属被动：整局游戏限 1 次，可随时孵化羊膜卵，立刻回复 +3 血！",
+                options: [
+                  { value: "hatch", label: "孵化羊膜卵（立刻 +3 血）", primary: true },
+                  { value: "skip", label: "暂不孵化", primary: false }
+                ]
+              };
+              this._pushState(false);
+              this._showStepHint("爬行类进入濒死状态（≤2血）！点击弹窗中「孵化羊膜卵」，体验绝地回血！");
+              this.syncHighlights();
+            }, 1050);
+          }, 800);
+        }
+      });
       this.expected = {
         kind: "modal", value: "hatch",
         wrongTip: "请点击高亮的「孵化羊膜卵」按钮",
@@ -7670,20 +7735,23 @@ function renderGameOver() {
         bio: "软体动物（如贝类、鹦鹉螺）的外套膜能分泌碳酸钙形成坚硬贝壳，是寒武纪以来最经典的防御演化策略之一。",
         btnText: "让陪练 AI 发动捕食测试贝壳",
         onConfirm: () => {
-          const me = this.game.players[1];
-          me.hasShell = false;
-          this._addLog("🐚 陪练AI(鸟类) 发动捕食，你的软体动物触发贝壳完全抵御了本次伤害！（0 伤害）", "heal");
-          this._emitAction(1, 1, "buff", "shield", "贝壳抵御伤害！（0 伤）", null, "shell_block");
-          this._pushState(false);
+          this._showStepHint("注意看棋盘：陪练 AI（鸟类）正蓄力向你的软体动物发动捕食……");
           this._later(() => {
-            this._showModal({
-              kicker: "效果验证 贝壳挡伤成功",
-              title: "毫发无伤！贝壳帮你挡下了完整一次攻击",
-              body: "只要下一回合你再次保持不受伤，软体动物又会重新造出新贝壳。接下来看看植物界最极端的两位代表：被子植物与苔藓！",
-              btnText: "进入天赋演练 4/4：被子植物 vs 苔藓",
-              onConfirm: () => this._m3AngioMossDemo()
-            });
-          }, 900);
+            const me = this.game.players[1];
+            me.hasShell = false;
+            this._addLog("🐚 陪练AI(鸟类) 发动捕食，你的软体动物触发贝壳完全抵御了本次伤害！（0 伤害）", "heal");
+            this._emitAction(1, 1, "buff", "shield", "贝壳抵御伤害！（0 伤）", null, "shell_block");
+            this._pushState(false);
+            this._later(() => {
+              this._showModal({
+                kicker: "效果验证 贝壳挡伤成功",
+                title: "毫发无伤！贝壳帮你挡下了完整一次攻击",
+                body: "只要下一回合你再次保持不受伤，软体动物又会重新造出新贝壳。接下来看看植物界最极端的两位代表：被子植物与苔藓！",
+                btnText: "进入天赋演练 4/4：被子植物 vs 苔藓",
+                onConfirm: () => this._m3AngioMossDemo()
+              });
+            }, 1150);
+          }, 1100);
         }
       });
     },
@@ -7974,23 +8042,62 @@ function renderGameOver() {
           this._emitAction(1, 1, "buff", "clean", "自我清洁：下回合免寄生", null, "self_clean");
           this._pushState(false);
           this._later(() => {
-            this._showModal({
-              kicker: "进阶一 3/3 寄生防线与阵营蜕变速览",
-              title: "这 4 项容易被忽略的机制，关键时刻能逆转乾坤",
-              body: "除了刚演练的释放毒素食肉者自我清洁，实战中还有以下关键寄生交互：",
-              bullets: [
-                "免疫防御（动物被动）：被同一寄生虫累计造成 ≥2 伤后习得；此后每次被其捕食后有 50% 概率将其彻底清除。若该寄生虫仍存活，之后仍可再次指定你为宿主。",
-                "天然驱虫剂（植物被动）：被寄生虫捕食后 25% 习得；此后被吸时自己仅 -0.5，寄生虫不加血反而 -0.5。",
-                "寄生特化（植物主动）：第 3 回合起，若植物生态繁荣无望，可在主动操作前直接蜕变为寄生虫（如菟丝子），立刻选定宿主（全场限 1 次，繁荣永久失效）。",
-                "宿主继任（寄生虫主动）：当终宿主灭绝且仍有存活中间宿主时，下回合必须将一名中间宿主扶正为新终宿主。"
-              ],
-              btnText: "进入进阶二：互利共生与似然竞争",
-              onConfirm: () => this.runModule(5)
-            });
+            this._adv1ShowFourParasiteActs(0);
           }, 950);
         }
       };
       this.syncHighlights();
+    },
+
+    _adv1ShowFourParasiteActs(actIdx = 0) {
+      const acts = [
+        {
+          bar: "进阶一 补充 1/4：免疫防御",
+          kicker: "寄生与反制机制 · 第 1 / 4 幕",
+          title: "免疫防御（动物被动习得）",
+          body: "当动物被同一只寄生虫累计吸走 ≥ 2 点血量后，身体会自动产生抗体，习得【免疫防御】！\n\n此后每次再被这只寄生虫吸食结算后，都有 50% 概率把它彻底清除出体外（如果它没死，之后仍可通过宿主转换再次选中你）。",
+          bio: "动物的适应性免疫系统在反复接触寄生虫抗原后会产生记忆细胞与抗体，大幅提高清除病原体的成功率。",
+          btnText: "下一幕（2/4）：天然驱虫剂 →"
+        },
+        {
+          bar: "进阶一 补充 2/4：天然驱虫剂",
+          kicker: "寄生与反制机制 · 第 2 / 4 幕",
+          title: "天然驱虫剂（植物被动习得）",
+          body: "植物被寄生虫吸食后，每次都有 25% 概率自动习得【天然驱虫剂】！\n\n习得后，以后再被这只寄生虫吸食时，植物自己只扣 -0.5 血，而寄生虫不仅加不到血，反而会倒扣 -0.5 血！",
+          bio: "许多植物会分泌生物碱、单宁或挥发性萜类物质来毒杀或驱赶附着在体表的寄生者。",
+          btnText: "下一幕（3/4）：寄生特化 →"
+        },
+        {
+          bar: "进阶一 补充 3/4：寄生特化",
+          kicker: "寄生与反制机制 · 第 3 / 4 幕",
+          title: "寄生特化（植物主动转职）",
+          body: "从第 3 回合开始，如果植物发现“生态繁荣”已经无望，可以在执行其他主动操作前发动【寄生特化】，直接转变阵营成为寄生虫并立刻选定 1 名宿主！\n\n注意：整场游戏只允许触发 1 次寄生特化，且发动后植物阵营的“生态繁荣”胜利将永久失效。",
+          bio: "自然界中的菟丝子、列当等植物彻底放弃了叶绿素与光合作用，演化为专门吸取其他植物养分的寄生植物。",
+          btnText: "下一幕（4/4）：宿主继任 →"
+        },
+        {
+          bar: "进阶一 补充 4/4：宿主继任",
+          kicker: "寄生与反制机制 · 第 4 / 4 幕",
+          title: "宿主继任（寄生虫保底续命）",
+          body: "寄生虫通常同时拥有 1 名“终宿主”和若干“中间宿主”。\n\n一旦终宿主意外灭绝、但场上还有活着的中间宿主时，寄生虫不会立刻出局——下回合必须发动【宿主继任】，挑选 1 名存活的中间宿主扶正为新的终宿主，继续存活！",
+          bio: "复杂生活史寄生虫在原生终宿主缺失时，往往会借助替代宿主或中间宿主维持种群延续。",
+          btnText: "全部记住了！进入进阶二：互利共生与似然竞争"
+        }
+      ];
+      if (actIdx >= acts.length) {
+        this.runModule(5);
+        return;
+      }
+      const act = acts[actIdx];
+      this._updateBar(act.bar);
+      this._showModal({
+        kicker: act.kicker,
+        title: act.title,
+        body: act.body,
+        bio: act.bio,
+        btnText: act.btnText,
+        onConfirm: () => this._adv1ShowFourParasiteActs(actIdx + 1)
+      });
     },
 
     // ========================================================================
@@ -8089,11 +8196,20 @@ function renderGameOver() {
               this._pushState(false);
               this._later(() => {
                 this._showModal({
-                  kicker: "进阶二完成",
-                  title: "准备好迎接最终考验了吗？",
-                  body: "接下来进入进阶终章——9 人残局多回合协同剧本！讲解窗将停靠在角落不遮挡岛屿，你可以一边随时观察全场 9 名角色的血量与羁绊，一边连续操作 3 个完整回合，与 AI 协同配合逆转夺冠！",
-                  btnText: "进入进阶三：残局研判剧本",
-                  onConfirm: () => this.runModule(6)
+                  kicker: "生态学原理 · 为什么叫「似然竞争」？",
+                  title: "看似在互相竞争，其实是共享同一个捕食者！",
+                  body: "你和那只环节动物刚才并没有直接争抢食物，为什么你挨咬后它也掉血了？\n\n在生态学中，当两种猎物共享同一个捕食者时，捕食者吃掉其中一方后营养更充足、数量壮大，就会反过来对另一种猎物施加更猛烈的捕食压力——从结果上看，两种猎物彼此间表现出和“直接竞争”一样的负向影响，因此被称为【似然竞争（Apparent Competition）】。",
+                  bio: "该概念由生态学家 Robert Holt 于 1977 年提出：两种原本互不干扰的猎物，因为共同天敌的种群放大效应，在生态数据上会呈现出“此消彼长”的竞争假象。",
+                  btnText: "明白了！进入进阶二总结",
+                  onConfirm: () => {
+                    this._showModal({
+                      kicker: "进阶二完成",
+                      title: "准备好迎接最终考验了吗？",
+                      body: "接下来进入进阶终章——9 人残局多回合协同剧本！讲解窗将停靠在角落不遮挡岛屿，你可以一边随时观察全场 9 名角色的血量与羁绊，一边连续操作 3 个完整回合，与 AI 协同配合逆转夺冠！",
+                      btnText: "进入进阶三：残局研判剧本",
+                      onConfirm: () => this.runModule(6)
+                    });
+                  }
                 });
               }, 950);
             }
@@ -25253,7 +25369,7 @@ window.addEventListener("DOMContentLoaded", () => {
     ],
     [
       "四个区域都记住了！开始上手 →",
-      "Got all 4 zones! Let's play →"
+      "Got all 4 zones—let's dive in →"
     ],
     [
       "基础操作只需记住一句话",
@@ -25349,7 +25465,7 @@ window.addEventListener("DOMContentLoaded", () => {
     ],
     [
       "场上只剩你一个活着的物种，立刻获得通用胜利！\n\n小提醒：如果植物全灭时场上还有别的动物，食草动物会在 3 回合后因食物链断裂而集体出局。",
-      "You're the last living species on the island—instant victory!\n\nReminder: If all Plants go extinct while other animals remain, Herbivores collapse 3 rounds later."
+      "You're the last surviving species on the island—instant victory!\n\nKeep in mind: if all Plants die out while other animals remain, Herbivores will collapse 3 rounds later."
     ],
     [
       "上手体验 3/4：食肉动物",
@@ -25998,6 +26114,472 @@ window.addEventListener("DOMContentLoaded", () => {
     [
       "1,000 局模拟引擎数据：兼性结盟鳞木 + 积极护林 + 潜行伏击续航 + 主动压血霸主 + 活用孵化，胜率 99.7%；兼性结盟芦木 + 稳健捕食护林，胜率 99.0%（不结盟或选专性共生胜率均为 0.0%）。",
       "1,000-run simulation: Facultative Lepidodendron + forest defense + ambush + boss competition + Hatch = 99.7% win rate; Calamites ally = 99.0% (no ally or Obligate = 0.0%)."
+    ]
+,
+    [
+      "❄ 海水骤然变冷，五桨翼鲎察觉寒潮逼近，停止围攻并准备撤离浅海。",
+      "❄ As the sea chills abruptly, Pentecopterus senses the cold snap, breaks off its siege, and prepares to leave the shallows."
+    ],
+    [
+      "2,000 局模拟引擎数据：第 4 回合起竞争 + 尝试共生 + 第 3 回合繁殖，胜率 95.0%（第 2 回合繁殖 94.8%，无共生稳健竞争 88.5%–92.0%）；若在前 1–3 回合提前竞争，胜率依然低至 3.0%–17.7%。",
+      "2,000-run simulation: Compete from R4 + Mutualism + R3 Reproduce = 95.0% win rate (R2 Reproduce 94.8%, no-mutualism 88.5%–92.0%); competing in R1–3 stays at 3.0%–17.7%."
+    ],
+    [
+      "你不仅体验了种间竞争、根系扩张与光合作用，还在对手灭绝瞬间触发了重要的被动机制——竞争释放！",
+      "You just practiced Interspecific Competition, Root Expansion, and Photosynthesis—and triggered Competitive Release when your rival went extinct!"
+    ],
+    [
+      "植物还拥有其它特殊技能，将在完成基础教学后进一步阐述。实战中，你可以随时悬停按钮查看技能描述。",
+      "Plants have other special skills that we will cover after the basics. In any match, you can hover over any skill button anytime to view its description."
+    ],
+    [
+      "亲自试试查看技能描述 →",
+      "Try Inspecting a Skill Description →"
+    ],
+    [
+      "实操练习：随时查看技能描述",
+      "Practice: Inspect Skill Descriptions"
+    ],
+    [
+      "实操练习：将鼠标悬停（手机端长按/轻触）下方高亮技能按钮查看描述",
+      "Practice: Hover (or Tap/Long-Press on Mobile) the Highlighted Skill Button"
+    ],
+    [
+      "动手试试：把鼠标悬停在下方金色高亮的「🌿 根系扩张」按钮上（手机端长按或轻触该按钮），查看它的技能描述！",
+      "Try it now: Hover over the glowing '🌿 Root Expansion' button below (or tap/long-press on mobile) to inspect its description!"
+    ],
+    [
+      "小贴士 · 记不住完全不用怕",
+      "TIP · NO NEED TO MEMORIZE EVERYTHING"
+    ],
+    [
+      "太棒了！随时悬停就能查技能",
+      "Great! Check Any Skill Anytime"
+    ],
+    [
+      "游戏里的技能很多，一时记不住完全不用怕！\n\n实战中只要把鼠标悬停在任意技能按钮上（手机端长按），就会立刻弹出详细的技能说明与直接血量预览，随时现查现用。",
+      "There are plenty of skills—don't worry if you can't memorize them all!\n\nIn any match, just hover over a skill button (or long-press on mobile) to see its full description and direct HP preview on the spot."
+    ],
+    [
+      "放心了，开始第 2 局：寄生虫技能实战",
+      "Got it! Start Match 2: Parasite Skills"
+    ],
+    [
+      "天赋演练 2/4 · 爬行类【羊膜卵】",
+      "TALENT DEMO 2/4 · REPTILE AMNIOTIC EGG"
+    ],
+    [
+      "准备好了吗？接下来演示爬行类的绝境保命技",
+      "Ready? Next Up: The Reptile's Lifesaving Trump Card"
+    ],
+    [
+      "你现在是 4 血的【爬行类】。\n\n马上陪练 AI（哺乳类，捕食脊椎动物伤害额外 +1，共造成 2 点伤害）会对你发动捕食，把你的血量打到 2 血（≤ 2 濒死线），从而触发【孵化羊膜卵】！",
+      "You are currently a 4-HP Reptile.\n\nNext, the sparring Mammal (+1 bonus damage vs vertebrates, dealing 2 damage total) will hunt you down to 2 HP (the ≤ 2 critical threshold), triggering Hatch Amniotic Egg!"
+    ],
+    [
+      "明白了，看它攻过来 →",
+      "Got it, bring on the attack →"
+    ],
+    [
+      "注意看棋盘：陪练 AI（哺乳类）正在扑向你的爬行类……",
+      "Watch the board: the sparring Mammal is lunging at your Reptile..."
+    ],
+    [
+      "哺乳类重击 -2（濒死！）",
+      "Mammal Strike -2 (Critical!)"
+    ],
+    [
+      "注意看棋盘：陪练 AI（鸟类）正蓄力向你的软体动物发动捕食……",
+      "Watch the board: the sparring Bird is about to attack your Mollusk..."
+    ],
+    [
+      "进阶一 补充 1/4：免疫防御",
+      "Adv. 1 Extra 1/4: Immune Defense"
+    ],
+    [
+      "进阶一 补充 2/4：天然驱虫剂",
+      "Adv. 1 Extra 2/4: Natural Repellent"
+    ],
+    [
+      "进阶一 补充 3/4：寄生特化",
+      "Adv. 1 Extra 3/4: Parasitic Specialization"
+    ],
+    [
+      "进阶一 补充 4/4：宿主继任",
+      "Adv. 1 Extra 4/4: Host Succession"
+    ],
+    [
+      "寄生与反制机制 · 第 1 / 4 幕",
+      "PARASITE MECHANICS · ACT 1 / 4"
+    ],
+    [
+      "寄生与反制机制 · 第 2 / 4 幕",
+      "PARASITE MECHANICS · ACT 2 / 4"
+    ],
+    [
+      "寄生与反制机制 · 第 3 / 4 幕",
+      "PARASITE MECHANICS · ACT 3 / 4"
+    ],
+    [
+      "寄生与反制机制 · 第 4 / 4 幕",
+      "PARASITE MECHANICS · ACT 4 / 4"
+    ],
+    [
+      "免疫防御（动物被动习得）",
+      "Immune Defense (Animal Passive)"
+    ],
+    [
+      "当动物被同一只寄生虫累计吸走 ≥ 2 点血量后，身体会自动产生抗体，习得【免疫防御】！\n\n此后每次再被这只寄生虫吸食结算后，都有 50% 概率把它彻底清除出体外（如果它没死，之后仍可通过宿主转换再次选中你）。",
+      "After an animal takes ≥ 2 cumulative damage from the same Parasite, it automatically learns Immune Defense!\n\nAfterward, each time that Parasite feeds on you, there is a 50% chance to purge it completely (if it survives, it may still target you again via Host Switch)."
+    ],
+    [
+      "动物的适应性免疫系统在反复接触寄生虫抗原后会产生记忆细胞与抗体，大幅提高清除病原体的成功率。",
+      "An animal's adaptive immune system builds memory cells and antibodies after repeated exposure, sharply raising its chance of clearing parasites."
+    ],
+    [
+      "下一幕（2/4）：天然驱虫剂 →",
+      "Next (2/4): Natural Repellent →"
+    ],
+    [
+      "天然驱虫剂（植物被动习得）",
+      "Natural Repellent (Plant Passive)"
+    ],
+    [
+      "植物被寄生虫吸食后，每次都有 25% 概率自动习得【天然驱虫剂】！\n\n习得后，以后再被这只寄生虫吸食时，植物自己只扣 -0.5 血，而寄生虫不仅加不到血，反而会倒扣 -0.5 血！",
+      "Whenever a Plant is drained by a Parasite, it has a 25% chance to learn Natural Repellent!\n\nOnce learned, future drains from that Parasite only cost the Plant -0.5 HP, while the Parasite heals nothing and loses -0.5 HP instead!"
+    ],
+    [
+      "许多植物会分泌生物碱、单宁或挥发性萜类物质来毒杀或驱赶附着在体表的寄生者。",
+      "Many plants secrete alkaloids, tannins, or volatile terpenes to deter or poison parasitic feeders."
+    ],
+    [
+      "下一幕（3/4）：寄生特化 →",
+      "Next (3/4): Parasitic Specialization →"
+    ],
+    [
+      "寄生特化（植物主动转职）",
+      "Parasitic Specialization (Plant Active)"
+    ],
+    [
+      "从第 3 回合开始，如果植物发现“生态繁荣”已经无望，可以在执行其他主动操作前发动【寄生特化】，直接转变阵营成为寄生虫并立刻选定 1 名宿主！\n\n注意：整场游戏只允许触发 1 次寄生特化，且发动后植物阵营的“生态繁荣”胜利将永久失效。",
+      "From Round 3 onward, if Ecological Prosperity seems hopeless, a Plant can use Parasitic Specialization before other actions to transform into a Parasite and pick a host immediately!\n\nNote: Limited to once per match, and permanently disables Plant Ecological Prosperity."
+    ],
+    [
+      "自然界中的菟丝子、列当等植物彻底放弃了叶绿素与光合作用，演化为专门吸取其他植物养分的寄生植物。",
+      "Plants like dodder and broomrape abandoned chlorophyll and photosynthesis entirely to evolve into full-time parasites."
+    ],
+    [
+      "下一幕（4/4）：宿主继任 →",
+      "Next (4/4): Host Succession →"
+    ],
+    [
+      "宿主继任（寄生虫保底续命）",
+      "Host Succession (Parasite Lifeline)"
+    ],
+    [
+      "寄生虫通常同时拥有 1 名“终宿主”和若干“中间宿主”。\n\n一旦终宿主意外灭绝、但场上还有活着的中间宿主时，寄生虫不会立刻出局——下回合必须发动【宿主继任】，挑选 1 名存活的中间宿主扶正为新的终宿主，继续存活！",
+      "A Parasite usually has 1 Final Host plus Intermediate Hosts.\n\nIf the Final Host dies while any Intermediate Host still lives, the Parasite survives—next turn it must use Host Succession to promote an Intermediate Host into its new Final Host!"
+    ],
+    [
+      "复杂生活史寄生虫在原生终宿主缺失时，往往会借助替代宿主或中间宿主维持种群延续。",
+      "Parasites with complex life cycles often rely on alternative or intermediate hosts to persist when their primary host disappears."
+    ],
+    [
+      "全部记住了！进入进阶二：互利共生与似然竞争",
+      "Got it! Next: Adv. 2 — Mutualism & Apparent Competition"
+    ],
+    [
+      "生态学原理 · 为什么叫「似然竞争」？",
+      "ECOLOGY · WHY 'APPARENT COMPETITION'?"
+    ],
+    [
+      "看似在互相竞争，其实是共享同一个捕食者！",
+      "Looks Like Competition—Driven by a Shared Predator!"
+    ],
+    [
+      "你和那只环节动物刚才并没有直接争抢食物，为什么你挨咬后它也掉血了？\n\n在生态学中，当两种猎物共享同一个捕食者时，捕食者吃掉其中一方后营养更充足、数量壮大，就会反过来对另一种猎物施加更猛烈的捕食压力——从结果上看，两种猎物彼此间表现出和“直接竞争”一样的负向影响，因此被称为【似然竞争（Apparent Competition）】。",
+      "You and that Annelid didn't fight over food—so why did it lose HP after you were hunted?\n\nIn ecology, when two prey species share the same predator, feeding on one boosts the predator's population and puts heavier hunting pressure on the other. Because the two prey harm each other indirectly, it looks like competition—hence 'Apparent Competition.'"
+    ],
+    [
+      "该概念由生态学家 Robert Holt 于 1977 年提出：两种原本互不干扰的猎物，因为共同天敌的种群放大效应，在生态数据上会呈现出“此消彼长”的竞争假象。",
+      "Coined by ecologist Robert Holt in 1977: two otherwise non-competing prey species show negative reciprocal effects purely through a shared predator."
+    ],
+    [
+      "明白了！进入进阶二总结",
+      "Got it! Finish Adv. 2"
+    ]
+,
+    [
+      "前期（煤林期）：尽早与【鳞木】或【芦木】建立【兼性互利共生】（绝不可选专性共生，否则 R11 雨林崩溃会连带出局），并积极捕食节肢动物保护盟友植物血线。\n中期（雨林崩溃与生理革新）：依次选对四次生理革新，善用捕食与潜行伏击续航。\n后期（旱原决战）：R20 获得【羊膜卵】后，在旱原完成 2 次旱地繁殖，同时主动与大型离片椎类开展种间竞争压血将其淘汰；血量降至 ≤ 2 时务必活用【孵化】回复 +3 血。",
+      "Early (Coal Forest): Form Facultative Mutualism with Lepidodendron or Calamites early on—never choose Obligate Mutualism, or Round 11's Rainforest Collapse will take you down with them—and hunt arthropods to keep your plant ally healthy.\nMid (Collapse & Upgrades): Pass all four physiological milestones in order, sustaining your HP with regular hunts and Stealth Ambush.\nLate (Arid Showdown): After unlocking the Amniotic Egg in Round 20, complete 2 dry-land reproductions while pressuring the Large Temnospondyl out via Interspecific Competition, and trigger Hatch (+3 HP) whenever you drop to ≤ 2 HP."
+    ],
+    [
+      "约 4.45–4.43 亿年前，巨型冰盖覆盖了南半球大陆并锁住海量海水，全球海平面骤降约 100 米，原本繁盛的浅海大陆架大片裸露干涸；随后冰期结束时的快速升温与海平面回升，又将深海缺氧、富含金属毒物的底层水推上浅海，形成了致命的“两幕式打击”。这场显生宙“五大生物大灭绝”的首战抹去了约 85% 的海洋物种与近半数海洋属——腕足动物、三叶虫、海百合、笔石、珊瑚与巨型房角石类惨遭洗牌，却也意外为耐寒、耐低氧的早期脊椎动物在志留纪的崛起腾出了生态位！",
+      "Around 445–443 million years ago, massive ice sheets blanketed Gondwana and locked up vast volumes of seawater, dropping global sea levels by roughly 100 meters and exposing thriving continental shelves. When the glaciation abruptly ended, rapid warming and rising seas pushed anoxic, metal-rich deep water onto the shelves in a lethal two-pulse strike. This first of the Big Five mass extinctions wiped out ~85% of marine species and nearly half of marine genera—devastating brachiopods, trilobites, crinoids, graptolites, corals, and giant camerocerids—while clearing ecological space for hardy early vertebrates to rise in the Silurian."
+    ],
+    [
+      "🌿 根系扩张",
+      "🌿 Root Expansion"
+    ],
+    [
+      "🕸 寄生特化",
+      "🕸 Parasitic Specialization"
+    ],
+    [
+      "🤝 互利共生",
+      "🤝 Mutualism"
+    ],
+    [
+      "体表吸盘",
+      "Surface Suckers"
+    ],
+    [
+      "钩刺附着",
+      "Hooked Attachment"
+    ],
+    [
+      "厚重盾甲",
+      "Heavy Armor Plates"
+    ],
+    [
+      "铡刀颌板",
+      "Shearing Jaw Blades"
+    ],
+    [
+      "硬骨鱼蓝图",
+      "Osteichthyan Blueprint"
+    ],
+    [
+      "肉质偶鳍",
+      "Fleshy Lobe Fins"
+    ],
+    [
+      "螺旋气室壳",
+      "Coiled Chambered Shell"
+    ],
+    [
+      "喷水推进",
+      "Jet Propulsion"
+    ],
+    [
+      "箱形骨甲",
+      "Boxlike Bony Armor"
+    ],
+    [
+      "底栖滤食",
+      "Benthic Filter-Feeding"
+    ],
+    [
+      "晶体复眼",
+      "Calcite Compound Eyes"
+    ],
+    [
+      "蜷球防御",
+      "Defensive Enrollment"
+    ],
+    [
+      "表层漂浮",
+      "Surface-Drifting"
+    ],
+    [
+      "叶状体",
+      "Leafy Thallus"
+    ],
+    [
+      "早期维管束",
+      "Early Vascular Tissue"
+    ],
+    [
+      "孢子繁殖",
+      "Spore Reproduction"
+    ],
+    [
+      "软骨骨架",
+      "Cartilaginous Skeleton"
+    ],
+    [
+      "高速巡航",
+      "High-Speed Cruising"
+    ],
+    [
+      "特化螯足",
+      "Clinging Claws"
+    ],
+    [
+      "体表吸血",
+      "Ectoparasitic Feeding"
+    ],
+    [
+      "鳍前硬棘",
+      "Stout Fin Spines"
+    ],
+    [
+      "咸淡广盐",
+      "Euryhaline Tolerance"
+    ],
+    [
+      "双壳钙甲",
+      "Bivalve Calcite Shell"
+    ],
+    [
+      "淤泥滤食",
+      "Silt Filter-Feeding"
+    ],
+    [
+      "双瓣甲壳",
+      "Clam-Shaped Carapace"
+    ],
+    [
+      "耐旱休眠卵",
+      "Drought-Resistant Eggs"
+    ],
+    [
+      "丝状藻体",
+      "Filamentous Fronds"
+    ],
+    [
+      "无叶直立茎",
+      "Leafless Upright Stems"
+    ],
+    [
+      "侧生孢子囊",
+      "Lateral Sporangia"
+    ],
+    [
+      "次生木质部",
+      "True Wood Trunk"
+    ],
+    [
+      "深扎根系",
+      "Deep Root System"
+    ],
+    [
+      "巨型肉鳍",
+      "Massive Lobe Fins"
+    ],
+    [
+      "宽阔咬颌",
+      "Broad Crushing Jaws"
+    ],
+    [
+      "气管气孔",
+      "Tracheal Spiracles"
+    ],
+    [
+      "多节步足",
+      "Segmented Walking Legs"
+    ],
+    [
+      "几丁质外骨",
+      "Chitin Exoskeleton"
+    ],
+    [
+      "书肺雏形",
+      "Proto-Book Lungs"
+    ],
+    [
+      "刺吸口器",
+      "Piercing Mouthparts"
+    ],
+    [
+      "四对钩足",
+      "Four Pairs of Hooked Legs"
+    ],
+    [
+      "高氧巨化",
+      "Hyperoxic Gigantism"
+    ],
+    [
+      "书肺毒尾",
+      "Book Lungs & Venomous Tail"
+    ],
+    [
+      "原始肺呼吸",
+      "Primitive Lung Breathing"
+    ],
+    [
+      "超长节甲",
+      "Armored Segmented Back"
+    ],
+    [
+      "革质前翅",
+      "Leathery Forewings"
+    ],
+    [
+      "宽盾前胸",
+      "Broad Shield Pronotum"
+    ],
+    [
+      "六翅结构",
+      "Six-Winged Plan"
+    ],
+    [
+      "长喙刺吸",
+      "Piercing Beak"
+    ],
+    [
+      "菱形叶座",
+      "Diamond Leaf Cushions"
+    ],
+    [
+      "高大石松干",
+      "Towering Lycopsid Trunk"
+    ],
+    [
+      "空心节茎",
+      "Hollow Jointed Stems"
+    ],
+    [
+      "轮生枝叶",
+      "Whorled Foliage"
+    ],
+    [
+      "原始裸露种子",
+      "Early Naked Seeds"
+    ],
+    [
+      "耐旱羽叶",
+      "Drought-Tolerant Fronds"
+    ],
+    [
+      "扁平宽颅",
+      "Broad Flat Skull"
+    ],
+    [
+      "伏击咬合",
+      "Ambush Bite"
+    ],
+    [
+      "跳跃后足",
+      "Jumping Hind Legs"
+    ],
+    [
+      "咀嚼口器",
+      "Chewing Mouthparts"
+    ],
+    [
+      "硬质鞘翅",
+      "Hardened Elytra"
+    ],
+    [
+      "耐旱表皮",
+      "Waxy Cuticle"
+    ],
+    [
+      "带状革质叶",
+      "Straplike Leathery Leaves"
+    ],
+    [
+      "木质树干",
+      "Woody Trunk"
+    ],
+    [
+      "蜡质针叶",
+      "Waxy Needles"
+    ],
+    [
+      "抗旱球果",
+      "Drought-Hardy Cones"
     ]
   ],
   "patterns": [

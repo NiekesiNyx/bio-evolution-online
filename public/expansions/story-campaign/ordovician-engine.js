@@ -530,6 +530,13 @@
         const exposedHerbs = !this.runState.iceAgeActive && !this.runState.ordEarlyCompeted
           ? otherHerbs.filter(h => h.competedWith.includes(me.pid))
           : [];
+        // 第 7 回合海水骤冷，若食草邻居已清空且玩家未提前内卷，五桨翼鲎感知寒潮准备撤离，不再与房角石双打围攻玩家
+        if (carn.pid === 2 && roundNum === 7 && otherHerbs.length === 0 && !this.runState.ordEarlyCompeted) {
+          this._addLog("❄ 海水骤然变冷，五桨翼鲎察觉寒潮逼近，停止围攻并准备撤离浅海。", "info");
+          this._pushState(false);
+          await this._sleep(AI_CARNIVORE_MS);
+          continue;
+        }
         // 食物充足时可以休整；有暴露的猎物或断粮时则继续围猎。
         if (carn.pid === 2 && otherHerbs.length > 0 && !exposedHerbs.length && (carn.hp <= 2.5 || (roundNum >= 5 && roundNum <= 7 && Math.random() < 0.30)) && (carn.roundsSinceFed || 0) < 1) {
           this.runState.carnReproPending[carn.pid] = roundNum + 1;
@@ -1048,8 +1055,8 @@
           this.runState.playerActionsLeft -= 1;
           const target = this.game.players[targetId];
           if (global.GameIds ? global.GameIds.isHerbivore(target) : target.role === "食草动物") {
-            // 奥陶纪食草动物正常判定兼性互利共生（55% 概率同意）
-            if (Math.random() < 0.55) {
+            // 奥陶纪食草动物正常判定兼性互利共生（80% 概率同意）
+            if (Math.random() < 0.80) {
               me.facultativePartnerId = target.pid;
               target.facultativePartnerId = me.pid;
               this._addLog(`🤝 ${target.name}同意了你的兼性互利共生邀请！每回合开始双方各 +0.5 血。提示：若后期需要淘汰它以切断房角石粮道，向它发起种间竞争即可先解除共生（免受其退场时的 −2 血连坐）。`, "heal");

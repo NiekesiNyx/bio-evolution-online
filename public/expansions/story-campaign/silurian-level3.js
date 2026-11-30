@@ -48,6 +48,7 @@
       xiushan: artUrl("scene-sil-xiushan.webp"),
       paradise: artUrl("scene-sil-paradise.webp"),
       hunt: artUrl("scene-sil-hunt.webp"),
+      pterygotusWarn: artUrl("scene-sil-pterygotus-warn.webp"),
       predators: artUrl("scene-sil-hunt.webp"),
       habitat: artUrl("scene-sil-paradise.webp"),
       fossil: artUrl("scene-sil-fossil.webp")
@@ -431,7 +432,7 @@
         kicker: "海洋霸主的警告",
         title: "“别再不知死活地挑衅我。”",
         body: "“你这条不过三厘米长的小鱼，竟然一而再地主动撞到我面前叫板。上一次我可以当你是侥幸闯进了我的领地，但这已经是第二次了。\n\n趁我现在还有耐心去追捕那些肥美的猎物，赶紧收起你那点可笑的挑衅，乖乖滚回礁石缝里去。如果还有第三次——我会彻底放下其他猎物，把全部注意力都锁死在你身上，直到把你拍成海底的一块化石。”",
-        scene: "sil_hunt",
+        scene: "sil_pterygotus_warn",
         btnText: "暂避锋芒"
       },
       bossEnragedModal: {
