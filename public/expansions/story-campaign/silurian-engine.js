@@ -234,8 +234,8 @@
         // 当非玩家动物灭绝，或生命降至危急线（≤ 1.5 血）且有更进化替补时，由场外新物种通过种间竞争击杀取代！
         const isCritical = p.alive && p.hp <= 1.5;
         const canReplace = (!p.alive || isCritical) && (
-          (p.role === "食草动物" && ((roundNum < 10 && p.wave === 0 && this.runState.silWave1Pool.length) || (roundNum >= 10 && p.wave < 2 && this.runState.silWave2Pool.length) || (!p.alive && (this.runState.silWave1Pool.length || this.runState.silWave2Pool.length)))) ||
-          (p.role === "食肉动物" && p.wave === 0 && this.runState.silCarnPool.length)
+          ((global.GameIds ? global.GameIds.isHerbivore(p) : p.role === "食草动物") && ((roundNum < 10 && p.wave === 0 && this.runState.silWave1Pool.length) || (roundNum >= 10 && p.wave < 2 && this.runState.silWave2Pool.length) || (!p.alive && (this.runState.silWave1Pool.length || this.runState.silWave2Pool.length)))) ||
+          ((global.GameIds ? global.GameIds.isCarnivore(p) : p.role === "食肉动物") && p.wave === 0 && this.runState.silCarnPool.length)
         );
         if (!canReplace) continue;
 
@@ -1161,7 +1161,7 @@
         }
       } else if (finalPick === "primitive_lung") {
         me.traits.push(
-          { id: "primitive_lung", name: "原始肺", desc: "由鱼鳔变来的简易肺，可以浮出水面直接呼吸空气。" },
+          { id: "primitive_lung", name: "原始肺", desc: "由前肠气囊特化而来的简易肺，可以浮出水面直接呼吸空气。" },
           { id: "lobe_fin", name: "肌质肉鳍雏形", desc: "长满肌肉的粗壮鱼鳍，为以后撑起身体打基础。" },
           { id: "choana", name: "内鼻孔雏形", desc: "把鼻孔和口腔打通的小通道，闭着嘴也能呼吸空气。" },
           { id: "shoulder", name: "强化肩带", desc: "更结实的肩膀骨架，能帮前鳍分担更多重量。" }

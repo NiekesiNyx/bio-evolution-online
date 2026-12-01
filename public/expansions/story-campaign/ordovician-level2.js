@@ -71,7 +71,7 @@
       {
         pid: 3, name: "正形贝", species: "正形贝", emoji: "🐚",
         role: "食草动物", taxonomicGroup: "腕足动物", hp: 4,
-        talent: "奥陶纪繁盛底栖双壳滤食者；固着于海床，难以逃离环境剧变",
+        talent: "奥陶纪繁盛底栖腕足滤食者；固着于海床，难以逃离环境剧变",
         attributes: ["喜湿", "r策略"]
       },
       {

@@ -503,7 +503,8 @@
 
       const eraEl = document.getElementById("sc-bar-era");
       if (eraEl && this.level) {
-        eraEl.textContent = `${this.level.era} · ${this.level.eraEn.split("·")[1]?.trim() || ""}`;
+        const eraTime = this.level.eraEn.includes("·") ? (this.level.eraEn.split("·")[1]?.trim() || "") : ((this.level.eraEn.match(/\d[\d–\-.\s]*Ma/i) || [""])[0].trim());
+        eraEl.textContent = eraTime ? `${this.level.era} · ${eraTime}` : this.level.era;
       }
       const chapter = this.getActiveChapter();
       const goalEl = document.getElementById("sc-bar-goal");

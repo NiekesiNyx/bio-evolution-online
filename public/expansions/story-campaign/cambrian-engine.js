@@ -839,7 +839,7 @@
         const algaeIds = [6, 7, 8];
         const herbNeighbors = [3, 4].filter(id => this.game.players[id].alive);
         const symTargets = me.facultativePartnerId == null && me.obligatePartnerId == null
-          ? this.game.players.filter(target => target.alive && target !== me && target.role !== "寄生虫"
+          ? this.game.players.filter(target => target.alive && target !== me && (global.GameIds ? !global.GameIds.isParasite(target) : target.role !== "寄生虫")
             && target.facultativePartnerId == null && target.obligatePartnerId == null).map(target => target.pid)
           : [];
 

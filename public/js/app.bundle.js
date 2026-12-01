@@ -9399,8 +9399,8 @@ window.addEventListener("DOMContentLoaded", () => {
 });
 
 ;
-// Auto-generated English presentation catalog for Isle of Selection: Chronicle of Life
-(function (global) {
+/* Generated English presentation catalog for Isle of Selection. */
+(global => {
   "use strict";
   global.EnglishPresentation = {
   "words": {
@@ -9927,28 +9927,6 @@ window.addEventListener("DOMContentLoaded", () => {
     "触须穴居": "Burrowing",
     "轻颅直立": "Erect Gait",
     "气囊呼吸": "Air Sacs"
-  },
-  "compact": {
-    "Myllokunmingia fengjiaoa": "Myllokunmingia",
-    "Omnidens amplus": "Omnidens",
-    "Anomalocaris canadensis": "Anomalocaris",
-    "Pentecopterus decorahensis": "Pentecopterus",
-    "Sacabambaspis janvieri": "Sacabambaspis",
-    "Xiushanosteus mirabilis": "Xiushanosteus",
-    "Qilinyu rostrata": "Qilinyu",
-    "Planktonic Microalgae": "Microalgae",
-    "Parasitic Tubeworm": "Tubeworm",
-    "Freshwater Parasitic Crustacean": "Parasitic Crustacean",
-    "Estuarine Acanthodian": "Acanthodian",
-    "Phacopid Trilobite": "Phacopid",
-    "Archanodon Mussel": "Archanodon",
-    "Pneumodesmus Millipede": "Pneumodesmus",
-    "Early Devonian Scorpion": "Devonian Scorpion",
-    "Filamentous Green Algae": "Filamentous Algae",
-    "Early Coastal Ferns": "Coastal Ferns",
-    "Permian Hard Tick": "Permian Tick",
-    "Permian Steppe Beetle": "Steppe Beetle",
-    "Drought-Hardy Scrub": "Arid Scrub"
   },
   "exact": [
     [
@@ -14473,7 +14451,7 @@ window.addEventListener("DOMContentLoaded", () => {
     ],
     [
       "回到第 9 回合重新选择",
-      "Retry from Round 9"
+      "Return to Round 9 Choice"
     ],
     [
       "海底浊流 · 错误选项图鉴",
@@ -16065,7 +16043,7 @@ window.addEventListener("DOMContentLoaded", () => {
     ],
     [
       "约 4.45–4.43 亿年前，巨型冰盖覆盖了南半球大陆并锁住海量海水，全球海平面骤降约 100 米，原本繁盛的浅海大陆架大片裸露干涸；随后冰期结束时的快速升温与海平面回升，又将深海缺氧、富含金属毒物的底层水推上浅海，形成了致命的“两幕式打击”。这场显生宙“五大生物大灭绝”的首战抹去了约 85% 的海洋物种与近半数海洋属——腕足动物、三叶虫、海百合、笔石、珊瑚与巨型房角石类惨遭洗牌，却也意外为耐寒、耐低氧的早期脊椎动物在志留纪的崛起腾出了生态位！",
-      "About 445–443 million years ago, massive ice sheets covered southern continents and locked up vast volumes of seawater. Global sea level fell by roughly 100 m, exposing thriving shallow continental shelves. When rapid warming ended the ice age and seas rose again, anoxic, toxic metal-rich deep waters surged into the shallows—delivering a lethal two-pulse strike. This first of the Phanerozoic Big Five mass extinctions erased about 85% of marine species and nearly half of marine genera—devastating brachiopods, trilobites, sea lilies, graptolites, corals, and giant endocerids, while unexpectedly opening niches for cold- and low-oxygen-tolerant early vertebrates to rise in the Silurian!"
+      "Around 445–443 million years ago, massive ice sheets blanketed Gondwana and locked up vast volumes of seawater, dropping global sea levels by roughly 100 meters and exposing thriving continental shelves. When the glaciation abruptly ended, rapid warming and rising seas pushed anoxic, metal-rich deep water onto the shelves in a lethal two-pulse strike. This first of the Big Five mass extinctions wiped out ~85% of marine species and nearly half of marine genera—devastating brachiopods, trilobites, crinoids, graptolites, corals, and giant camerocerids—while clearing ecological space for hardy early vertebrates to rise in the Silurian."
     ],
     [
       "• 场上剧变：寒潮瞬间席卷浅海，所有食草动物（含你自身）统一承受 −2 血严寒冲击；五桨翼鲎在海退中撤离，并按【竞争释放】规则为房角石带来 +1 血；巨型浅海霸主【房角石】遭到冰海一次性重创（−4 血），此后不再自动掉血，只受“连续 2 回合未成功捕食 −1 血”的饥饿铁律约束；浮游微藻与绿藻全面减产至捕食仅回复 +0.5 血。趁现在彻底清空它的猎物，依托【侧线】预警、【防御】与【绝地反击】连续断其进食，用纯正的饥饿机制将它活活饿死！",
@@ -23945,7 +23923,7 @@ window.addEventListener("DOMContentLoaded", () => {
     ],
     [
       "此刻的你是西洛锡安螈，属于最早踏上陆地的有尾两栖类，也是所有陆生四足动物中最原始的那一类。你的身躯修长，身后拖着一条类似蝾螈的长尾，四肢向躯干两侧伸展贴地爬行。\n\n你保留着许多从鱼类祖先沿袭下来的原始构造，动作尚显笨拙，既没有坚固的外壳，也没有庞大的体型。面对这片陌生而险峻的新大陆，每一步适应都关乎生死。",
-      "You are Westlothiana—one of the earliest tailed amphibians to walk on land, among the most primitive terrestrial tetrapods. Your slender body trails a long salamander-like tail, propelled by sprawling limbs low to the ground.\n\nYou still carry many ancestral traits from your aquatic forebears, moving clumsily with neither armor nor bulk. On this unforgiving new continent, every adaptation is a matter of life and death."
+      "You are Westlothiana—one of the earliest reptiliomorph tetrapods to walk on land, among the most primitive terrestrial tetrapods. Your slender body trails a long salamander-like tail, propelled by sprawling limbs low to the ground.\n\nYou still carry many ancestral traits from your aquatic forebears, moving clumsily with neither armor nor bulk. On this unforgiving new continent, every adaptation is a matter of life and death."
     ],
     [
       "陆地生存法则",
@@ -25540,16 +25518,8 @@ window.addEventListener("DOMContentLoaded", () => {
       "Earth's First Mass Extinction"
     ],
     [
-      "晚奥陶世大冰期",
-      "Late Ordovician Ice Age"
-    ],
-    [
       "寒潮瞬间席卷浅海，不同的生物也受到了不同程度的冲击。\n所有食草动物因受到严寒冲击，血量-2。\n五桨翼鲎选择离开这片海域前往更温暖的地方，并触发竞争释放使房角石+1血。\n房角石身处食物链顶端，受海洋环境剧变影响最大，遭到-4重击。\n植物的生存虽未受到威胁，但却因寒潮影响而减产，食草动物捕食植物只能获得+0.5血。\n乱世里的决战已然到来。清空场上的食草动物，利用饥饿迫使房角石缴械投降，你的绝地反击将会是实现这一目标的强有力武器。",
       "A sudden cold snap sweeps the shallow sea, striking each species differently.\nAll herbivores suffer -2 HP from the freezing shock.\nPentecopterus departs for warmer waters, triggering Competitive Release (+1 HP to Cameroceras).\nAt the top of the food chain, Cameroceras takes the heaviest blow: -4 HP.\nPlants survive, but cold waters cut their yield—grazing now restores only +0.5 HP.\nThe decisive showdown has arrived. Clear out the remaining herbivores and starve Cameroceras into submission—your Desperate Counterattack will be a powerful weapon."
-    ],
-    [
-      "第 1 顺位 寄生虫",
-      "1st Turn · Parasite"
     ],
     [
       "第 2 顺位 食肉动物",
@@ -25630,10 +25600,6 @@ window.addEventListener("DOMContentLoaded", () => {
     [
       "回到第 9 回合重新选择（推荐）",
       "Return to Round 9 Choice (Recommended)"
-    ],
-    [
-      "回到第 9 回合重新选择",
-      "Return to Round 9 Choice"
     ],
     [
       "认识棋盘 1/4：北岸（寄生虫）",
@@ -25730,10 +25696,6 @@ window.addEventListener("DOMContentLoaded", () => {
     [
       "上手体验 1/4：植物阵营",
       "Try 1/4: Plant Faction"
-    ],
-    [
-      "光合作用 +1",
-      "Photosynthesis +1"
     ],
     [
       "知识点 1 · 光合作用",
@@ -26252,10 +26214,6 @@ window.addEventListener("DOMContentLoaded", () => {
       "Dropped Bony Armor in Round 10 but kept Heavy Fin Spines, making silent hovering and Stealth Ambush impossible."
     ],
     [
-      "寒武纪 · 518 Ma",
-      "Cambrian · 518 Ma"
-    ],
-    [
       "第一关：寒武纪大爆发",
       "Ch. 1: Cambrian Explosion"
     ],
@@ -26654,10 +26612,6 @@ window.addEventListener("DOMContentLoaded", () => {
     [
       "前期（煤林期）：尽早与【鳞木】或【芦木】建立【兼性互利共生】（绝不可选专性共生，否则 R11 雨林崩溃会连带出局），并积极捕食节肢动物保护盟友植物血线。\n中期（雨林崩溃与生理革新）：依次选对四次生理革新，善用捕食与潜行伏击续航。\n后期（旱原决战）：R20 获得【羊膜卵】后，在旱原完成 2 次旱地繁殖，同时主动与大型离片椎类开展种间竞争压血将其淘汰；血量降至 ≤ 2 时务必活用【孵化】回复 +3 血。",
       "Early (Coal Forest): Form Facultative Mutualism with Lepidodendron or Calamites early on—never choose Obligate Mutualism, or Round 11's Rainforest Collapse will take you down with them—and hunt arthropods to keep your plant ally healthy.\nMid (Collapse & Upgrades): Pass all four physiological milestones in order, sustaining your HP with regular hunts and Stealth Ambush.\nLate (Arid Showdown): After unlocking the Amniotic Egg in Round 20, complete 2 dry-land reproductions while pressuring the Large Temnospondyl out via Interspecific Competition, and trigger Hatch (+3 HP) whenever you drop to ≤ 2 HP."
-    ],
-    [
-      "约 4.45–4.43 亿年前，巨型冰盖覆盖了南半球大陆并锁住海量海水，全球海平面骤降约 100 米，原本繁盛的浅海大陆架大片裸露干涸；随后冰期结束时的快速升温与海平面回升，又将深海缺氧、富含金属毒物的底层水推上浅海，形成了致命的“两幕式打击”。这场显生宙“五大生物大灭绝”的首战抹去了约 85% 的海洋物种与近半数海洋属——腕足动物、三叶虫、海百合、笔石、珊瑚与巨型房角石类惨遭洗牌，却也意外为耐寒、耐低氧的早期脊椎动物在志留纪的崛起腾出了生态位！",
-      "Around 445–443 million years ago, massive ice sheets blanketed Gondwana and locked up vast volumes of seawater, dropping global sea levels by roughly 100 meters and exposing thriving continental shelves. When the glaciation abruptly ended, rapid warming and rising seas pushed anoxic, metal-rich deep water onto the shelves in a lethal two-pulse strike. This first of the Big Five mass extinctions wiped out ~85% of marine species and nearly half of marine genera—devastating brachiopods, trilobites, crinoids, graptolites, corals, and giant camerocerids—while clearing ecological space for hardy early vertebrates to rise in the Silurian."
     ],
     [
       "🌿 根系扩张",
@@ -27273,7 +27227,7 @@ window.addEventListener("DOMContentLoaded", () => {
     ],
     [
       "在泥盆纪海洋主动向十米长的盾皮鱼霸主邓氏鱼发起种间竞争，结果直接被对方当成了开胃点心。",
-      "Initiated Interspecific Competition against a ten-meter Dunkleosteus in the Devonian ocean and promptly became an appetizer."
+      "Initiated Interspecific Competition against a massive armored Dunkleosteus in the Devonian ocean and promptly became an appetizer."
     ],
     [
       "铡刀颌板下的亡魂",
@@ -29182,6 +29136,1146 @@ window.addEventListener("DOMContentLoaded", () => {
     [
       "蜥形纲线",
       "Sauropsida"
+    ],
+    [
+      "告别泥盆纪干涸的河口后，你沿着潮湿的泥岸一路深入大陆，成为了早石炭世第一批真正活跃在陆地上的两栖动物。眼前是一片由数十米高的鳞木与芦木织成的无边煤林沼泽，空气中弥漫着高达 35% 的浓烈氧气，这极大加强了节肢动物的代谢率，从而催生出各种数米长的史前巨虫；而你，这个刚刚登陆不久的晚辈，也已经适应了高浓度的氧气。本关你的先天属性是：适应高氧、喜湿。",
+      "Leaving the drying Devonian estuaries behind, you push inland along damp mudflats as one of the earliest active land amphibians. Before you stretches an endless coal swamp of towering scale trees and giant horsetails, bathed in 35% atmospheric oxygen that supercharges arthropod metabolism and spawns meter-long prehistoric bugs. Even as a newcomer ashore, you have adapted to this oxygen-rich air. Your starting traits are High-O₂ and Wet-Adapt."
+    ],
+    [
+      "尽管两栖动物在生活史上总体偏向 r 策略，但你的 r/K 策略属性尚不典型，因此在本关，你每两回合可以繁殖一次。",
+      "Although amphibians lean toward an r-strategy overall, yours is not yet specialized—so in this chapter, you can Reproduce once every 2 rounds."
+    ],
+    [
+      "此刻的你是西洛锡安螈，属于最早踏上陆地的有尾两栖类，也是所有陆生四足动物中最原始的那一类。你的身躯修长，身后拖着一条类似蝾螈的长尾，四肢向躯干两侧伸展贴地爬行。",
+      "You are Westlothiana—one of the earliest reptiliomorph tetrapods to walk on land, among the most primitive terrestrial tetrapods. Your slender body trails a long salamander-like tail, propelled by sprawling limbs low to the ground."
+    ],
+    [
+      "你保留着许多从鱼类祖先沿袭下来的原始构造，动作尚显笨拙，既没有坚固的外壳，也没有庞大的体型。面对这片陌生而险峻的新大陆，每一步适应都关乎生死。",
+      "You still carry many ancestral traits from your aquatic forebears, moving clumsily with neither armor nor bulk. On this unforgiving new continent, every adaptation is a matter of life and death."
+    ],
+    [
+      "虽然你已经带着【承重四肢】【原始肺】与【高效肾脏】踏上了陆地，但你依然披着一层湿润透水的两栖皮肤。离开水体暴露在陆地空气中，体表水分会以惊人的速度流失，如果不采取措施，将会对你造成生命危险；拖得越久，你受到的伤害就越严重。",
+      "Even with [Weight-Bearing Limbs], [Primitive Lungs], and [Efficient Kidneys], your body is still wrapped in thin, permeable amphibian skin. Exposed to open air, moisture evaporates rapidly—without shelter, it will kill you, and the longer you wait, the harsher the toll."
+    ],
+    [
+      "唯有找到合适的陆地伙伴，你才可能在这片新大陆站稳脚跟。",
+      "Only by finding the right land partner can you gain a foothold on this continent."
+    ],
+    [
+      "高耸入云的鳞木低垂下密布菱形叶痕的枝干，为你撑起一片终年阴湿的巨伞。",
+      "The towering scale tree lowers its diamond-barked boughs, spreading a cool, damp canopy overhead."
+    ],
+    [
+      "“我的嫩枝与孢子囊正饱受节肢动物的疯狂啃食，而你那身湿润的两栖皮肤离不开我浓密树冠的遮荫。藏进我的林荫里吧，我替你挡住干燥的阳光，你替我清除树下的虫害！”",
+      "\"Arthropods are chewing my shoots and spore cones to shreds, while your moist amphibian skin needs my shade. Shelter beneath my crown—I'll block the drying sun if you clear out the pests below!\""
+    ],
+    [
+      "机制说明：结盟后，你受到的陆地干燥伤害将显著降低，而互利共生又会带来每回合 0.5 血量的增益。但请注意：植物加入互利共生后将放弃光合作用，请务必主动清除啃食鳞木的食草节肢动物，保护你的盟友！",
+      "Mechanics: Allied under the canopy, your terrestrial desiccation damage drops sharply, while Mutualism restores +0.5 HP per round. Note that allied plants suspend Photosynthesis—actively hunt grazing arthropods to keep the Scale Tree alive!"
+    ],
+    [
+      "沼泽边缘成片摇曳的巨型芦木发出沙沙低语，宽阔的轮生叶片将湿润水汽牢牢锁在林下。",
+      "Groves of giant horsetails rustle along the mire, their whorled foliage trapping cool moisture beneath."
+    ],
+    [
+      "“啃食茎叶的古虫源源不断，光靠我自己根本防不胜防。躲进我潮湿的茎丛阴影下吧，只要你替我猎杀这些虫害，这片湿润的林荫就永远向你敞开！”",
+      "\"Hungry bugs never stop gnawing my stems. Hide in my damp shade—hunt down these pests, and this humid shelter is yours!\""
+    ],
+    [
+      "机制说明：结盟后，你受到的陆地干燥伤害将显著降低，而互利共生又会带来每回合 0.5 血量的增益。但请注意：植物加入互利共生后将放弃光合作用，请务必主动清除啃食芦木的食草节肢动物，保护你的盟友！",
+      "Mechanics: Allied under the foliage, your desiccation damage drops sharply, while Mutualism restores +0.5 HP per round. Remember that allied plants suspend Photosynthesis—hunt the grazing arthropods to protect your ally!"
+    ],
+    [
+      "阳光毫无遮拦地洒在干裂的红褐色高地上，矮壮的早期种子蕨在热风中纹丝不动。",
+      "Harsh sun bakes the dry ochre ridge where the sturdy seed fern stands unmoved in the hot wind."
+    ],
+    [
+      "“我扎根在干燥的高地边缘，树冠低矮稀疏，根本给不了你两栖皮肤渴望的浓荫与湿气；沼泽里的虫害也离我很远。我们现在并非彼此的答案，去低洼潮湿处找鳞木或芦木碰碰运气吧。”",
+      "\"I grow on dry uplands with a sparse, low crown—I can't give your damp skin the shade it craves, and swamp pests rarely reach me. We aren't meant for each other yet. Try the Scale Tree or Giant Horsetail down in the mire.\""
+    ],
+    [
+      "你明明精准咬中了猎物，却没能顺利咽下回血！在水中时，鱼类只要猛然张口就能靠水流负压把猎物直接吸进喉咙；可空气密度只有水的八百分之一，负压吸食彻底失灵。粗糙带刺的干燥虫壳死死卡在干涩的咽喉里，让你一时难以下咽。",
+      "You bit straight into your prey—yet couldn't get it down to heal! Underwater, fish snap open their jaws and let water suction pull food down the throat. Air is 800 times thinner, so suction feeding fails completely, leaving dry, spiny chitin wedged in your parched throat."
+    ],
+    [
+      "在尚未完成消化系统改造前，陆地捕食将有一定概率出现捕食成功但未能回血的情况。",
+      "Until you upgrade your digestive system, land hunts have a chance to succeed without restoring HP."
+    ],
+    [
+      "口腔腺体源源不断分泌出湿润黏液，配合灵活伸展的肌肉舌，干硬带刺的陆生节肢动物终于不再卡喉！进化特征【唾液腺与肌肉舌】已载入你的身体构型，捕食不再出现卡喉不回血。",
+      "Oral glands now coat every bite in slick mucus while a flexible muscular tongue sweeps dry, spiny arthropods straight down your throat! [Salivary Glands & Muscular Tongue] has been added to your body plan—you will no longer choke and lose healing when hunting."
+    ],
+    [
+      "重要提示：你的两栖类天赋现已正式启动！从此你捕食无脊椎动物时将额外造成 +1 点伤害（目标多扣 1 血），你自身的回血保持不变（仍为 +1）。趁着这份锋芒，替你的植物盟友清除林下虫害吧！",
+      "Important: Your Amphibian Talent is now active! Hunting invertebrates deals +1 bonus damage (the target loses 1 extra HP), while your own healing remains +1 HP. Put this edge to work and clear the herbivores chewing on your plant ally!"
+    ],
+    [
+      "连绵数千万年的热带煤林沼泽终于在干冷气候中彻底瓦解！鳞木与芦木大片倒伏成未来的煤层，头顶最后一片阴湿林冠随之消散。你承受了兼性互利共生伙伴崩溃带来的 -2 血重创，彻底失去了林冠遮蔽。",
+      "The equatorial coal swamps that stood for tens of millions of years have finally shattered under a cold, arid climate! Scale Trees and Giant Horsetails topple into future coal seams, stripping away the last damp canopy overhead. Your facultative mutualism partner's collapse deals a heavy -2 HP blow and leaves you completely exposed."
+    ],
+    [
+      "更严峻的是，周遭水塘已全面干涸，你那层无壳胶质卵无法在陆地孵化，种群的繁殖已被锁死！你必须挺过眼前的干旱绝境。",
+      "Worse still, every nearby pond has dried up. Your shell-less jelly eggs cannot survive on dry ground, locking your reproduction! You must weather the arid wasteland ahead."
+    ],
+    [
+      "表皮外层角蛋白与疏水脂质屏障密密实实封住了水分蒸发通道！进化特征【角质鳞片】已载入你的身体构型，你从此不再惧怕陆地的干燥，同时也失去了喜湿的属性。",
+      "Outer epidermal keratin and hydrophobic lipids have sealed off evaporation! [Keratinized Scales] has been added to your body plan—you no longer suffer terrestrial desiccation, and you have shed the Moisture-Loving trait."
+    ],
+    [
+      "接下来请稳健捕食并善用潜行伏击续航，准备迎战闯入荒原的新对手。",
+      "Hunt steadily, rely on Stealth Ambush to stay healthy, and brace for a new rival entering the wasteland."
+    ],
+    [
+      "心室隔膜成功把低压肺循环与高压体循环分流开来，富含氧气的鲜红动脉血源源不断冲上大脑与四肢！进化特征【双循环心脏】已载入你的身体构型，你彻底克服了陆地重力下的供血负荷。",
+      "A ventricular septum now separates low-pressure pulmonary flow from high-pressure systemic flow, surging oxygen-rich blood to your brain and limbs! [Double-Circulation Heart] has been added to your body plan, conquering terrestrial gravity's strain on circulation."
+    ],
+    [
+      "然而最后一口泥塘也在不断萎缩，种群依然无法繁殖。请继续稳住局势，寻找打破生殖枷锁的契机。",
+      "Yet the last muddy pond is shrinking fast, and your lineage still cannot breed. Hold steady and watch for a chance to break the reproductive shackle."
+    ],
+    [
+      "你在壳内构筑出羊膜、尿囊、绒毛膜与卵黄囊的精妙结构，彻底剪断了拴在水塘边的最后一根脐带！进化特征【羊膜卵】已载入你的身体构型，你正式晋升为基部羊膜动物。",
+      "Inside a breathable shell, you have assembled the amnion, allantois, chorion, and yolk sac—severing the last tether to the pond! [Amniotic Egg] has been added to your body plan, and you have ascended into a Basal Amniote."
+    ],
+    [
+      "重大质变：",
+      "Major Breakthroughs:"
+    ],
+    [
+      "1. 你的先天属性已转为喜干，从此彻底免疫石炭纪雨林崩溃事件伤害。",
+      "1. Your innate trait has shifted to Arid-Adapted, making you completely immune to Carboniferous Rainforest Collapse damage."
+    ],
+    [
+      "2. 陆地繁殖锁定已全面解除（恢复每 2 回合可繁殖一次）。",
+      "2. Terrestrial reproduction is unlocked (you can breed once every 2 rounds again)."
+    ],
+    [
+      "3. 爬行类专属被动技孵化已激活：当你的血量降至 2 及以下时，可随时发动孵化羊膜卵，瞬间回复 +3 血（全场限一次）！",
+      "3. Reptilian Passive Skill [Hatch] is active: whenever your HP drops to 2 or below, you may hatch your amniotic egg to instantly restore +3 HP (once per game)!"
+    ],
+    [
+      "最终目标已公布：在无植物结盟的干旱荒原中独立完成 2 次陆地繁殖，并彻底淘汰死守残存泥塘的大型离片椎两栖霸主！",
+      "Final Objective: Complete 2 independent land reproductions in the arid wastes without a plant ally, and eliminate the Giant Temnospondyl clinging to the last mudhole!"
+    ],
+    [
+      "重要说明：接下来的两个选择没有任何对错与高低之分，只是两条平行的演化路线。它们通往完全不同的后续纪元剧情与单机最终成就，且两条路线彼此不互通。",
+      "Important: Neither of the two paths ahead is right or wrong, higher or lower—they are parallel evolutionary routes leading to different future chapters and distinct single-player endgame achievements that do not overlap."
+    ],
+    [
+      "系统已在此为你设立永久分叉存档点：无论你现在选择哪一条路线，之后都可以随时返回石炭纪的这个节点体验另一条线，两条线的进度与最终成就都会各自独立保存。",
+      "A Permanent Branch Checkpoint has been saved here: whichever path you pick now, you can return to this exact Carboniferous fork anytime to play the other route, with both records and achievements saved independently."
+    ],
+    [
+      "你的头骨眼眶后方打开了第一扇下颞颥孔，强健的咬肌与更精细的颌部力学正在重塑你的面容。特征【单下颞颥孔】已记入你的演化档案。",
+      "A single lower temporal fenestra has opened behind your eye sockets, reshaping your skull for powerful jaw muscles and refined bite mechanics. [Single Lower Temporal Fenestra] has been recorded in your evolutionary archive."
+    ],
+    [
+      "石炭纪的煤林已化作深埋地下的黑金，前方的二叠纪超级大陆正等待合弓纲的率先崛起。你随时可以通过石炭纪的永久分叉存档点返回，另开一条蜥形纲平行路线。",
+      "The Carboniferous coal forests now lie buried as black gold beneath your feet, and the Permian supercontinent awaits the rise of the synapsids. You can return to the Permanent Branch Checkpoint anytime to explore the parallel Sauropsid route."
+    ],
+    [
+      "你的头骨眼眶后方打开了上下两对颞颥孔，轻盈敏捷的体态与极致节水的代谢让你在干旱大陆游刃有余。特征【双颞颥孔】已记入你的演化档案。",
+      "Upper and lower temporal fenestrae have opened behind your eye sockets, pairing a light, agile build with ultra-water-saving metabolism across the dry interior. [Diapsid Temporal Fenestrae] has been recorded in your evolutionary archive."
+    ],
+    [
+      "石炭纪的煤林已化作深埋地下的黑金，前方的二叠纪荒原与中生代天空正静候蜥形纲的降临。你随时可以通过石炭纪的永久分叉存档点返回，另开一条合弓纲平行路线。",
+      "The Carboniferous coal forests now lie buried as black gold beneath your feet, while Permian wastes and Mesozoic skies await the sauropsids. You can return to the Permanent Branch Checkpoint anytime to explore the parallel Synapsid route."
+    ],
+    [
+      "虽然你的种群坚持到了第 18 回合，但房角石依然在冰海里虎视眈眈——你没能趁第 4 回合重创邻居、以及第 8 回合大冰期与藻类减产的窗口切断它的食物链。",
+      "Your lineage held out to Round 18, yet Cameroceras still prowls the icy sea—you missed the window to cripple neighbors in Round 4 and sever its food chain during the Round 8 Ice Age and algal decline."
+    ],
+    [
+      "无颌鱼赢不了正面硬拼：中期主动用种间竞争和似然竞争淘汰正形贝与海百合，后期靠防御逼房角石断粮饥饿，才是这片冰海里唯一的胜机。",
+      "A jawless fish cannot win a head-on brawl: eliminate Orthida and Crinoids mid-game through Interspecific and Apparent Competition, then use Defense late-game to starve Cameroceras out."
+    ],
+    [
+      "最终胜利目标：",
+      "Final Victory Objectives:"
+    ],
+    [
+      "1. 完成 2 次旱地繁殖，证明羊膜卵能真正摆脱生殖对水环境的依赖。",
+      "1. Complete 2 dry-land reproductions to prove the amniotic egg can truly free reproduction from water."
+    ],
+    [
+      "2. 击败死守残存泥塘的大型离片椎类。",
+      "2. Defeat the Large Temnospondyl clinging to the last mudhole."
+    ],
+    [
+      "3. 专属被动技孵化已激活：当你的血量降至 2 及以下时，可随时发动孵化羊膜卵，瞬间回复 +3 血（全场限一次）！",
+      "3. Exclusive Passive Skill [Hatch] is active: whenever your HP drops to 2 or below, you may hatch your amniotic egg to instantly restore +3 HP (once per game)!"
+    ],
+    [
+      "本关胜利目标：存活下来，并让房角石被淘汰。",
+      "Victory Goal: Survive and eliminate Cameroceras."
+    ],
+    [
+      "如今你身披骨质甲胄，已不再是寒武纪里那条只能被动挨打的昆明鱼。如果你想赢得最终的胜利，主动发起竞争或许是必不可少的——但请保持耐心，抓住最恰当的时机再出手。在初期，你应尽可能稳住自己的血量，也欢迎与同为猎物的伙伴建立盟约。当然，如果你对盟友实施了伤害性操作，盟约即刻解除。",
+      "Clad in bony armor, you are no longer the defenseless Myllokunmingia of the Cambrian. To claim final victory, initiating competition may be essential—but stay patient and strike at the right moment. Early on, keep your HP steady and feel free to form a pact with fellow prey. Of course, if you take any harmful action against an ally, the pact breaks immediately."
+    ],
+    [
+      "刚刚从寒武纪那条任人宰割的小裸鱼升级出一身骨质甲胄，你就迫不及待地在前 3 回合开始欺负同为猎物的邻居了——却没意识到，种间竞争的本质是一场两败俱伤的双输消耗战。在错误的时机率先发起竞争，只会白白耗干自己的血线，让你在强敌环伺的浅海里率先出局。",
+      "Freshly upgraded with bony armor, you couldn't wait to bully your fellow prey in the first 3 rounds—forgetting that Interspecific Competition is a lose-lose war of attrition. Starting a fight at the wrong time only drains your own HP and gets you eliminated first."
+    ],
+    [
+      "提示：食草动物受到削弱后便是最好的竞争窗口期。",
+      "Tip: Wait until the other herbivores are weakened before opening competition."
+    ],
+    [
+      "寒潮瞬间席卷浅海，不同的生物也受到了不同程度的冲击。",
+      "A sudden cold snap sweeps the shallow sea, striking each species differently."
+    ],
+    [
+      "所有食草动物因受到严寒冲击，血量-2。",
+      "All herbivores suffer -2 HP from the freezing shock."
+    ],
+    [
+      "五桨翼鲎选择离开这片海域前往更温暖的地方，并触发竞争释放使房角石+1血。",
+      "Pentecopterus departs for warmer waters, triggering Competitive Release (+1 HP to Cameroceras)."
+    ],
+    [
+      "房角石身处食物链顶端，受海洋环境剧变影响最大，遭到-4重击。",
+      "At the top of the food chain, Cameroceras takes the heaviest blow: -4 HP."
+    ],
+    [
+      "植物的生存虽未受到威胁，但却因寒潮影响而减产，食草动物捕食植物只能获得+0.5血。",
+      "Plants survive, but cold waters cut their yield—grazing now restores only +0.5 HP."
+    ],
+    [
+      "乱世里的决战已然到来。清空场上的食草动物，利用饥饿迫使房角石缴械投降，你的绝地反击将会是实现这一目标的强有力武器。",
+      "The decisive showdown has arrived. Clear out the remaining herbivores and starve Cameroceras into submission—your Desperate Counterattack will be a powerful weapon."
+    ],
+    [
+      "“你这条不过三厘米长的小鱼，竟然一而再地主动撞到我面前叫板。上一次我可以当你是侥幸闯进了我的领地，但这已经是第二次了。",
+      "\"A three-centimeter minnow like you dares challenge me twice? I let the first time slide as an accident, but this is your second warning."
+    ],
+    [
+      "趁我现在还有耐心去追捕那些肥美的猎物，赶紧收起你那点可笑的挑衅，乖乖滚回礁石缝里去。如果还有第三次——我会彻底放下其他猎物，把全部注意力都锁死在你身上，直到把你拍成海底的一块化石。”",
+      "While I still have patience for fatter prey, crawl back into your reef crevice. If there is a third time—I will drop everything else and hunt you relentlessly until you are nothing but a fossil on the seafloor.\""
+    ],
+    [
+      "每个人开局都是 4 血（上限 6 血），每回合最多做 3 次主动操作。",
+      "Everyone starts at 4 HP (max 6 HP) with up to 3 active actions per turn."
+    ],
+    [
+      "电脑鼠标悬停、手机长按技能或卡牌，都能提前预览直接血量变化；点错再点一次就能取消。现在立刻上手体验第一关！",
+      "Hover on desktop or long-press on mobile to preview direct HP changes; tap again to cancel. Let's try your first hands-on move!"
+    ],
+    [
+      "刚才你的血量从 2.5 涨到了 3.5！",
+      "Your HP just rose from 2.5 to 3.5!"
+    ],
+    [
+      "每当你结束植物回合时，只要本回合没用过特殊技能打断，植物就会自动触发【光合作用】，固定回复 +1 血。",
+      "At the end of every Plant turn (unless paused by Carnivorous Plant or Symbiosis), Plants automatically trigger Photosynthesis for +1 HP."
+    ],
+    [
+      "前 2 回合结束时，3 株植物的血量都已经保持在 3 血以上（进度 2/3）。本回合你靠光合作用涨到 3.5 血，刚好凑齐连续 3 回合！",
+      "All 3 Plants finished the previous 2 rounds at ≥ 3 HP (2/3). With +1 HP from Photosynthesis, you hit 3.5 HP and completed the 3rd round!"
+    ],
+    [
+      "⚠ 重点提醒：生态繁荣【只检查整个回合结束时的血量】——回合中间被啃到 3 血以下没关系，只要整个回合结束时回到 ≥ 3 血就算达标！",
+      "⚠ Key Rule: Ecological Prosperity ONLY checks HP at the very end of the full round—dipping below 3 HP mid-round is fine as long as you finish ≥ 3 HP!"
+    ],
+    [
+      "刚才你捕食了 1 血的裸子植物：它 -1 血直接灭绝，你的血量 +1 涨到了 5 血！",
+      "You just grazed the 1-HP Gymnosperm: it dropped -1 HP (extinct) while you gained +1 HP to 5!"
+    ],
+    [
+      "食草动物吃植物、食肉动物吃食草动物，基础效果都是【对方 -1、自己 +1】。",
+      "Both Herbivores eating Plants and Carnivores hunting Herbivores deal -1 HP and heal +1 HP."
+    ],
+    [
+      "场上只剩你一个活着的物种，立刻获得通用胜利！",
+      "You're the last surviving species on the island—instant victory!"
+    ],
+    [
+      "小提醒：如果植物全灭时场上还有别的动物，食草动物会在 3 回合后因食物链断裂而集体出局。",
+      "Keep in mind: if all Plants die out while other animals remain, Herbivores will collapse 3 rounds later."
+    ],
+    [
+      "刚才你吸食了中间宿主（软体动物）：它 -1 血直接出局，你回复 +0.5 血！",
+      "You drained the Intermediate Host (Mollusk) for -1 HP while healing +0.5 HP!"
+    ],
+    [
+      "记住区别：寄生虫吸【终宿主】是对方 -0.5、自己 +0.5；吸【中间宿主】是对方 -1、自己 +0.5。",
+      "Remember: Draining a Final Host deals -0.5/+0.5, while an Intermediate Host deals -1/+0.5."
+    ],
+    [
+      "场上只剩【1 名寄生虫 + 它的终宿主】，且没有其他中间宿主活着时，寄生虫直接获胜！",
+      "When only 1 Parasite and its Final Host remain (with no living Intermediate Hosts), the Parasite wins solo!"
+    ],
+    [
+      "接下来我们进入板块二，亲手试一遍每个阵营的常用技能。",
+      "Next up: Module 2 for hands-on skill practice."
+    ],
+    [
+      "核心原则：能繁殖就繁殖，不能繁殖就捕食藻类，绝对避免发动种间竞争。",
+      "Core rule: Reproduce whenever available, otherwise graze algae, and strictly avoid Interspecific Competition."
+    ],
+    [
+      "前期稳步保持高血线，遭遇掠食者时切勿盲目绝地反击，平稳熬过 12 回合即可稳步通关。",
+      "Keep HP high, avoid reckless Desperate Counterattacks, and survive 12 rounds."
+    ],
+    [
+      "前 3 回合：积极繁殖与捕食，鼓励与同为猎物的食草动物建立兼性互利共生，积攒血量（第 2 回合遭房角石扑击必须点防御）；严禁在前 3 回合发动种间竞争。",
+      "Rounds 1–3: Reproduce, graze, and form Facultative Mutualism with fellow herbivores to bank HP (always Defend in Round 2); never compete early."
+    ],
+    [
+      "第 4 回合起：食草对手受创后，立刻积极发动种间竞争与似然竞争，尽快淘汰正形贝与海百合。",
+      "Round 4+: Actively compete and use Apparent Competition to eliminate Orthida and Crinoids."
+    ],
+    [
+      "第 8 回合大冰期后：清空场上其余食草动物，多用【绝地反击】阻断房角石回血，借“连续 2 回合未成功捕食 -1 血”将其活活饿死。",
+      "Round 8+ Ice Age: Clear remaining herbivores and use Desperate Counterattack to deny Cameroceras healing and starve it out."
+    ],
+    [
+      "前 10 回合：优先捕食食草猎物并按 4 回合冷却稳步繁殖，严禁连续主动向食肉霸主发起种间竞争（第 2 次会收到警告，第 3 次将彻底激怒霸主导致持续反击）。",
+      "Rounds 1–10: Hunt herbivores and reproduce every 4 rounds; never repeatedly provoke the apex carnivore (2nd warns, 3rd enrages)."
+    ],
+    [
+      "第 11 回合起：觉醒【潜行伏击】后，积极向食肉竞争对手发起种间竞争将其压血淘汰，同时持续用【潜行伏击】击穿至少 2 种不同的超级食草动物。",
+      "Round 11+: After unlocking Stealth Ambush, actively compete against the rival carnivore to eliminate it while ambushing at least 2 different apex herbivores."
+    ],
+    [
+      "阶段一（海洋）：切忌主动对邓氏鱼发动种间竞争，面对扑击稳健使用防御或绝地反击，同时保持捕食续航。",
+      "Stage 1 (Ocean): Never initiate competition with Dunkleosteus; Defend or Desperate Counterattack while hunting."
+    ],
+    [
+      "阶段二（淡水河口）：迅速捕食回血至 ≥ 5 血触发下一阶段。",
+      "Stage 2 (Estuary): Hunt quickly to reach ≥ 5 HP."
+    ],
+    [
+      "阶段三（缺氧河口）：获得【原始肺】免疫缺氧后，趁河口棘鱼持续掉血将其淘汰。",
+      "Stage 3 (Anoxia): With Primitive Lungs, eliminate the suffocating Estuary Acanthodian."
+    ],
+    [
+      "阶段四（登岸）：获得【承重四肢】上岸后，积极捕食陆生节肢动物（肺马陆、泥盆纪原始蝎子）即可完成登陆。",
+      "Stage 4 (Landing): Hunt land arthropods (Pneumodesmus, Devonian Scorpion) to complete landing."
+    ],
+    [
+      "前期（煤林期）：尽早与【鳞木】或【芦木】建立【兼性互利共生】（绝不可选专性共生，否则 R11 雨林崩溃会连带出局），并积极捕食节肢动物保护盟友植物血线。",
+      "Early (Coal Forest): Form Facultative Mutualism with Lepidodendron or Calamites (never Obligate, or you die in R11's rainforest collapse) and hunt arthropods to protect your plant ally."
+    ],
+    [
+      "中期（雨林崩溃与生理革新）：依次选对四次生理革新，善用捕食与潜行伏击续航。",
+      "Mid: Pick all 4 correct upgrades and sustain with hunting/ambush."
+    ],
+    [
+      "后期（旱原决战）：R20 获得【羊膜卵】后，在旱原完成 2 次旱地繁殖，同时主动与大型离片椎类开展种间竞争压血将其淘汰；血量降至 ≤ 2 时务必活用【孵化】回 +3 血。",
+      "Late (Arid Showdown): After gaining Amniotic Egg in R20, complete 2 dry-land reproductions, compete down the Large Temnospondyl, and trigger Hatch (+3 HP) when ≤ 2 HP."
+    ],
+    [
+      "游戏里的技能很多，一时记不住完全不用怕！",
+      "There are plenty of skills—don't worry if you can't memorize them all!"
+    ],
+    [
+      "实战中只要把鼠标悬停在任意技能按钮上（手机端长按），就会立刻弹出详细的技能说明与直接血量预览，随时现查现用。",
+      "In any match, just hover over a skill button (or long-press on mobile) to see its full description and direct HP preview on the spot."
+    ],
+    [
+      "你现在是 4 血的【爬行类】。",
+      "You are currently a 4-HP Reptile."
+    ],
+    [
+      "马上陪练 AI（哺乳类，捕食脊椎动物伤害额外 +1，共造成 2 点伤害）会对你发动捕食，把你的血量打到 2 血（≤ 2 濒死线），从而触发【孵化羊膜卵】！",
+      "Next, the sparring Mammal (+1 bonus damage vs vertebrates, dealing 2 damage total) will hunt you down to 2 HP (the ≤ 2 critical threshold), triggering Hatch Amniotic Egg!"
+    ],
+    [
+      "当动物被同一只寄生虫累计吸走 ≥ 2 点血量后，身体会自动产生抗体，习得【免疫防御】！",
+      "After an animal takes ≥ 2 cumulative damage from the same Parasite, it automatically learns Immune Defense!"
+    ],
+    [
+      "此后每次再被这只寄生虫吸食结算后，都有 50% 概率把它彻底清除出体外（如果它没死，之后仍可通过宿主转换再次选中你）。",
+      "Afterward, each time that Parasite feeds on you, there is a 50% chance to purge it completely (if it survives, it may still target you again via Host Switch)."
+    ],
+    [
+      "植物被寄生虫吸食后，每次都有 25% 概率自动习得【天然驱虫剂】！",
+      "Whenever a Plant is drained by a Parasite, it has a 25% chance to learn Natural Repellent!"
+    ],
+    [
+      "习得后，以后再被这只寄生虫吸食时，植物自己只扣 -0.5 血，而寄生虫不仅加不到血，反而会倒扣 -0.5 血！",
+      "Once learned, future drains from that Parasite only cost the Plant -0.5 HP, while the Parasite heals nothing and loses -0.5 HP instead!"
+    ],
+    [
+      "从第 3 回合开始，如果植物发现“生态繁荣”已经无望，可以在执行其他主动操作前发动【寄生特化】，直接转变阵营成为寄生虫并立刻选定 1 名宿主！",
+      "From Round 3 onward, if Ecological Prosperity seems hopeless, a Plant can use Parasitic Specialization before other actions to transform into a Parasite and pick a host immediately!"
+    ],
+    [
+      "注意：整场游戏只允许触发 1 次寄生特化，且发动后植物阵营的“生态繁荣”胜利将永久失效。",
+      "Note: Limited to once per match, and permanently disables Plant Ecological Prosperity."
+    ],
+    [
+      "寄生虫通常同时拥有 1 名“终宿主”和若干“中间宿主”。",
+      "A Parasite usually has 1 Final Host plus Intermediate Hosts."
+    ],
+    [
+      "一旦终宿主意外灭绝、但场上还有活着的中间宿主时，寄生虫不会立刻出局——下回合必须发动【宿主继任】，挑选 1 名存活的中间宿主扶正为新的终宿主，继续存活！",
+      "If the Final Host dies while any Intermediate Host still lives, the Parasite survives—next turn it must use Host Succession to promote an Intermediate Host into its new Final Host!"
+    ],
+    [
+      "你和那只环节动物刚才并没有直接争抢食物，为什么你挨咬后它也掉血了？",
+      "You and that Annelid didn't fight over food—so why did it lose HP after you were hunted?"
+    ],
+    [
+      "在生态学中，当两种猎物共享同一个捕食者时，捕食者吃掉其中一方后营养更充足、数量壮大，就会反过来对另一种猎物施加更猛烈的捕食压力——从结果上看，两种猎物彼此间表现出和“直接竞争”一样的负向影响，因此被称为【似然竞争（Apparent Competition）】。",
+      "In ecology, when two prey species share the same predator, feeding on one boosts the predator's population and puts heavier hunting pressure on the other. Because the two prey harm each other indirectly, it looks like competition—hence 'Apparent Competition.'"
+    ],
+    [
+      "后期（旱原决战）：R20 获得【羊膜卵】后，在旱原完成 2 次旱地繁殖，同时主动与大型离片椎类开展种间竞争压血将其淘汰；血量降至 ≤ 2 时务必活用【孵化】回复 +3 血。",
+      "Late (Arid Showdown): After unlocking the Amniotic Egg in Round 20, complete 2 dry-land reproductions while pressuring the Large Temnospondyl out via Interspecific Competition, and trigger Hatch (+3 HP) whenever you drop to ≤ 2 HP."
+    ],
+    [
+      "刚才你消耗了 1 次主动操作发动【自我清洁】，使自己在下一回合完全免疫寄生虫的捕食。",
+      "You spent 1 active action on Self-Cleaning, making you 100% immune to parasite feeding next round."
+    ],
+    [
+      "实战妙用：寄生虫只要连续 1 回合没吸到血就会因饥饿 -1 血！当寄生虫只剩下你这个宿主、或者血线危急时，点一次【自我清洁】就能直接把它饿残甚至饿死。",
+      "Pro tip: A Parasite loses 1 HP to starvation after just 1 round without feeding! Use Self-Cleaning when you're its only host or when it's low on HP to starve it out."
+    ],
+    [
+      "当动物被同一只寄生虫累计造成 ≥ 2 点伤害后，会自动习得【免疫防御】——此后每次被它吸食结算后，都有 50% 概率把它彻底清除出体内！",
+      "After an animal takes ≥ 2 cumulative damage from the same Parasite, it learns Immune Defense—giving a 50% chance to purge that Parasite after every future feed!"
+    ],
+    [
+      "现在点击下方按钮，亲自看看寄生虫再次来吸血时会发生什么。",
+      "Click below to see what happens when it feeds again."
+    ],
+    [
+      "植物被寄生虫捕食后，每次有 25% 概率自动习得【天然驱虫剂】！",
+      "Whenever a Plant is drained by a Parasite, it has a 25% chance to learn Natural Repellent!"
+    ],
+    [
+      "习得后，这只寄生虫再来吸你时，你只掉 -0.5 血，而它不仅加不到血，反而倒扣 -0.5 血！点击下方按钮实测看看。",
+      "Once learned, future drains only cost you -0.5 HP while the Parasite heals nothing and loses -0.5 HP instead! Click below to test it."
+    ],
+    [
+      "从第 3 回合起，如果植物发现“生态繁荣”已经无望，可在执行其他主动操作前发动【寄生特化】，直接转变阵营为寄生虫并立刻选定 1 名宿主。",
+      "From Round 3 onward, if Ecological Prosperity looks hopeless, a Plant can use Parasitic Specialization before other actions to transform into a Parasite and pick a host immediately."
+    ],
+    [
+      "注意：整场游戏只允许触发 1 次寄生特化，发动后植物生态繁荣永久失效。",
+      "Note: Usable once per match, permanently disabling Plant Ecological Prosperity."
+    ],
+    [
+      "只要寄生虫还有存活的中间宿主，原终宿主灭绝后下回合就能靠【宿主继任】扶正新终宿主继续存活（若所有宿主都灭绝，寄生虫才会立刻出局）。",
+      "As long as any Intermediate Host survives, Host Succession lets a Parasite promote a new Final Host next round (it only dies if ALL hosts go extinct)."
+    ],
+    [
+      "接下来进入进阶三：互利共生与似然竞争！",
+      "Next up: Adv. 3 — Mutualism & Apparent Competition!"
+    ],
+    [
+      "从第 3 回合起，植物可在执行其他主动操作前发动【寄生特化】转变为寄生虫（全场限 1 次，生态繁荣永久失效）。",
+      "From Round 3 onward, a Plant can use Parasitic Specialization before other actions to transform into a Parasite (once per match; permanently disables Plant Ecological Prosperity)."
+    ],
+    [
+      "⚠ 关键规则：发动当回合【只能指定另一株存活的植物】作为初始宿主；等到下一次执行【宿主转换】时，才可以选择动物作为新宿主！",
+      "⚠ Key Rule: On the turn you transform, you may ONLY pick another living Plant as your initial host—you can switch to an animal host only on your next Host Switch!"
+    ],
+    [
+      "机制说明：结盟后，你受到的陆地干燥伤害将显著降低，而互利共生又会带来每回合 0.5 血量的增益。但请注意：植物加入互利共生后，回合末虽仍进行光合作用 +1，但会因维持高成本的阴湿林冠与共生关系而触发【光合产物分流】-1 血（净收益为 0），请务必主动清除啃食鳞木的食草节肢动物，保护你的盟友！",
+      "Mechanic Note: Forming Mutualism sharply cuts your land desiccation damage and grants +0.5 HP each round. However, at turn end your plant ally triggers Photosynthate Partitioning (+1 Photosynthesis followed by -1 upkeep cost, net 0)—be sure to hunt the herbivorous arthropods to protect your ally!"
+    ],
+    [
+      "机制说明：结盟后，你受到的陆地干燥伤害将显著降低，而互利共生又会带来每回合 0.5 血量的增益。但请注意：植物加入互利共生后，回合末虽仍进行光合作用 +1，但会因维持高成本的湿润茎丛与共生关系而触发【光合产物分流】-1 血（净收益为 0），请务必主动清除啃食芦木的食草节肢动物，保护你的盟友！",
+      "Mechanic Note: Forming Mutualism sharply cuts your land desiccation damage and grants +0.5 HP each round. However, at turn end your plant ally triggers Photosynthate Partitioning (+1 Photosynthesis followed by -1 upkeep cost, net 0)—hunt down the arthropods to keep your ally alive!"
+    ],
+    [
+      "刚才你亲眼看到了完整过程：你的蕨类植物先通过【光合作用 +1】涨到 4.5 血，紧接着因为处于互利共生，又触发【光合产物分流 -1】回落到 3.5 血！",
+      "You just saw both steps in action: your Fern healed +1 HP via Photosynthesis (3.5 → 4.5), then immediately diverted -1 HP via Photosynthate Partitioning (4.5 → 3.5) to pay its symbiosis upkeep!"
+    ],
+    [
+      "植物结盟后并不会停止光合作用，而是把这部分光合盈余投入到维持共生关系与庇护盟友的开销中（每回合仍会在回合初获得 +0.5 的共生回血）。一旦解除共生，分流立刻停止！",
+      "Allied plants never stop photosynthesizing—they simply reallocate that surplus to support the pact (while still gaining +0.5 HP at round start). Once the pact breaks, partitioning stops immediately!"
+    ],
+    [
+      "在本关结束后，你将站上陆生脊椎动物演化史上最重要的十字路口，并自行决定未来的进化路线：你可以走向通往恐龙与鸟类的蜥形纲之路，也可以走向通往现代哺乳类的合弓纲之路。",
+      "At the end of this chapter, you will reach the greatest crossroads in terrestrial vertebrate history and choose your own evolutionary path: the Sauropsida road leading to dinosaurs and birds, or the Synapsida road leading to modern mammals."
+    ],
+    [
+      "两条路线将在下一关二叠纪分别展开独立剧本，你可以先体验其中一条，通关后也可随时切换体验另一条平行演化史。",
+      "Each path unfolds as its own standalone campaign in the Permian. Play one first, and switch at any time after clearing to experience the parallel history."
+    ],
+    [
+      "前期（第 1 至 9 回合）：以常规捕食与繁殖稳住血线即可，累计捕食或淘汰早二叠世对手以解锁三档结构；潜行伏击可作为可选续航手段，并非必需。",
+      "Early Game (Rounds 1–9): Maintain HP with steady Predation and Reproduction; land 4 hunts or eliminate your Early Permian rival to unlock all three trait tiers. Ambush is helpful for sustain but optional."
+    ],
+    [
+      "中期（第 10 至 20 回合）：遭遇负荷过载与狼蜥兽施压时，果断放弃三项特化构型，留住三项底层特征。",
+      "Mid Game (Rounds 10–20): When structural overload and Inostrancevia's pressure hit, decisively discard all three specialized traits and preserve the three foundational adaptations."
+    ],
+    [
+      "后期（第 21 至 28 回合）：大灭绝每回合持续掉血，交替使用繁殖（加两血）与常规捕食即可稳步维生（必要时配合潜行伏击或【羊膜卵】孵化），切勿将最后一只荒原甲虫吃绝种，完成两次灾变期繁殖即可通关。",
+      "Late Game (Rounds 21–28): During the Great Dying's continuous drain, alternate Reproduction (+2 HP) and standard Predation (using Ambush or [Amniotic Egg] Hatch when needed). Never wipe out the last Steppe Beetle, and complete 2 crisis-phase reproductions to win."
+    ],
+    [
+      "前期（第 1 至 9 回合）：以常规捕食与繁殖稳步发育即可解锁全部三档结构，潜行伏击并非必需。",
+      "Early Game (Rounds 1–9): Develop steadily with standard Predation and Reproduction to unlock all three trait tiers; Ambush is optional."
+    ],
+    [
+      "中期（第 10 至 20 回合）：在三次负荷过载后依次舍弃绑定于重甲、水域与林冠的三项特化构型，留住应对低氧与极旱的三项底层特征。",
+      "Mid Game (Rounds 10–20): Across the three overload trade-offs, discard the three specialized traits tied to heavy armor, shallow seas, and forest canopies, keeping the three foundational traits for hypoxia and arid survival."
+    ],
+    [
+      "后期（第 21 至 28 回合）：大灭绝期交替使用繁殖与常规捕食即可稳健续航，保住最后一只荒原甲虫不断链，完成两次灾变期繁殖并在危急时活用【羊膜卵】孵化即可通关。",
+      "Late Game (Rounds 21–28): Alternate Reproduction and standard Predation to sustain through the extinction drain, keep the last Steppe Beetle alive to preserve the food chain, complete 2 crisis reproductions, and trigger [Amniotic Egg] Hatch in emergencies to win."
+    ],
+    [
+      "石炭纪的煤林沼泽已渐渐沉入地底，分散的陆块拼合成了一整片盘古超大陆。你带着石炭纪开启的【单下颞颥孔】踏入内陆荒原，成为早期合弓纲先驱古窗龙。",
+      "The coal swamps of the Carboniferous have faded beneath the earth, and Earth's scattered landmasses have fused into the supercontinent Pangaea. Carrying the [Synapsid Fenestra] forged in the previous age, you step onto the dry interior as Archaeothyris, an early synapsid pioneer."
+    ],
+    [
+      "裸子植物正在取代高大蕨类，这片崭新的大陆上，第一场陆地生态位的激烈角逐刚刚拉开帷幕。",
+      "Gymnosperms are replacing the giant ferns, and the first great struggle for terrestrial dominance has begun."
+    ],
+    [
+      "你在石炭纪获得的【羊膜卵】濒死孵化能力依然可用。面对一旁虎视眈眈的竞争对手，请先稳健捕食、守住血量，在盘古大陆上确立你的地位，伺机行动。",
+      "Your [Amniotic Egg] emergency hatch from the Carboniferous remains ready. With a rival predator watching nearby, hunt steadily, protect your HP, and stake your claim on Pangaea."
+    ],
+    [
+      "本阶段暂定目标：淘汰 1 号位对手或累计成功捕食 4 次，确立主导权。",
+      "Current Objective: Eliminate the Slot 1 rival or complete 4 successful hunts to establish dominance."
+    ],
+    [
+      "稳定的生存状态促使你的身体分化出两项新特征：【血管背帆】与【分化齿列】。",
+      "Steady survival drives two new traits to emerge: [Vascularized Dorsal Sail] and [Heterodont Dentition]."
+    ],
+    [
+      "【血管背帆】让你在早中二叠世捕食遭对方防御时仍可擦伤 0.5 血并免计本次饥饿；【分化齿列】则让口腔对各类小型干燥食物的切割与吞咽更加从容。",
+      "[Vascularized Dorsal Sail] lets blocked Early–Mid Permian hunts still graze for 0.5 HP and ward off hunger; [Heterodont Dentition] refines how you shear and swallow small, dry prey."
+    ],
+    [
+      "持续成功的捕食为你带来了两项新特征：【长刃犬齿】与【骨质次生腭】。",
+      "Consistent kills unlock two more traits: [Saber Canines] and [Bony Secondary Palate]."
+    ],
+    [
+      "【长刃犬齿】让你在早中二叠世种间竞争打平时自身只扣 0.5 血；【骨质次生腭】则在口腔上方搭起骨板，使呼吸与进食得以同步进行。",
+      "[Saber Canines] cuts your HP loss to 0.5 on Early–Mid Permian competition ties; [Bony Secondary Palate] arches bone across the roof of your mouth so you can breathe and chew at once."
+    ],
+    [
+      "你的实战表现促使最后两项特征显现：【厚颅骨盾】与【触须与穴居】。",
+      "Your dominance unlocks the final pair of traits: [Pachyostotic Skull Shield] and [Whiskers & Burrowing]."
+    ],
+    [
+      "【厚颅骨盾】让你在早中二叠世遭遇主动种间竞争时减伤 0.5 血，并解锁啃食存活高大植物回 1 血；【触须与穴居】则赋予了体表微弱保温、感知与钻入地穴的习惯。",
+      "[Pachyostotic Skull Shield] trims incoming Early–Mid Permian competition damage by 0.5 and unlocks browsing living tall flora for +1 HP; [Whiskers & Burrowing] adds tactile sensing, light insulation, and underground refuge."
+    ],
+    [
+      "随着六项新特征陆续成形，你的支系迎来了早二叠世最意气风发的时刻。背帆、长刃犬齿、厚重骨盾与精细的口腔呼吸构造集于一身，让你的捕猎效率与领地统治力节节攀升，几乎已经摸到了盘古荒原霸主的位置。",
+      "With all six new traits in place, your lineage enters its Early Permian golden hour. Sail, saber canines, armored skull, and refined feeding-breathing anatomy combine to push your hunting efficiency and territorial dominance to the brink of continental supremacy."
+    ],
+    [
+      "然而，演化的账本从不轻易赊账。当你在正午的灼风里全速奔袭时，沉重的骨骼、高昂的代谢能耗与错综复杂的散热管网开始彼此掣肘——这副看似无所不能的躯体，正悄然暴露出难以长期维持的新隐患。",
+      "Yet evolution's ledger never forgives a debt. As you sprint through scorching midday winds, heavy bone, steep metabolic demand, and sprawling vascular networks begin working against one another—exposing hidden vulnerabilities inside this seemingly invincible frame."
+    ],
+    [
+      "随着中二叠世内陆愈发干热，依赖河岸浅水的早二叠世盘龙类蛇齿龙在生态洗牌中难以为继，悄然撤离了这片领地。",
+      "As Mid-Permian interiors grow hotter and drier, the riverbank pelycosaur Ophiacodon falters in the ecological reshuffle and withdraws from the territory."
+    ],
+    [
+      "取而代之的，是四肢更加直立、步幅更快的新一代兽孔目顶级掠食者狼蜥兽。它已锁定了这片荒原的猎物，并将对你发起猛烈的领地竞争。",
+      "In its place strides Inostrancevia—a faster, more erect-limbed therapsid apex predator that has claimed this steppe and will press you relentlessly in territorial competition."
+    ],
+    [
+      "本阶段目标：顶住干热损耗与狼蜥兽的压迫，守住血线。",
+      "Stage Objective: Endure the dry heat and Inostrancevia's pressure while holding your HP."
+    ],
+    [
+      "晚二叠世的荒原日渐严酷，你试图为种群孕育新一窝羊膜卵，却发现体内的钙质与卵黄脂质早已捉襟见肘。维系四套沉重的成体构造吸干了本该留给后代的营养储备，你在剧烈的生理反噬中损失了 1 点血量，且本回合无法进行繁殖。",
+      "As the Late Permian steppe hardens, you try to produce a fresh clutch of amniotic eggs—only to find your calcium and yolk lipids nearly exhausted. Sustaining four heavy adult structures has siphoned away the nutrients meant for offspring, costing you 1 HP and blocking reproduction this round."
+    ],
+    [
+      "在演化史上，活下来只是起点，繁衍延续才是终点。",
+      "In evolution, staying alive is only the beginning; passing life on is the finish line."
+    ],
+    [
+      "从本回合起，繁盛期物种补位彻底停止，场上生物每回合开始时将依次承受如下环境损耗：",
+      "Species refills cease permanently. At the start of each round, environmental drain strikes in order:"
+    ],
+    [
+      "1. 高大乔木（舌羊齿与沃尔茨杉）：受酸雨与野火重创，每回合 -1.5 血；低矮耐旱灌丛勉强撑住。",
+      "1. Tall Trees (Glossopteris & Walchia): -1.5 HP/round from acid rain and fire; Drought-Hardy Scrub hangs on."
+    ],
+    [
+      "2. 大型食草动物（基龙、盾甲龙与二齿兽）：每回合 -1 血，且无法靠低矮灌丛维生；小型荒原甲虫得以残存。",
+      "2. Large Herbivores (Edaphosaurus, Scutosaurus & Dicynodon): -1 HP/round and unable to subsist on low scrub; Permian Steppe Beetle endures."
+    ],
+    [
+      "3. 狼蜥兽（1号位）：每回合 -1 血，且庞大身躯无法靠微小甲虫饱腹。",
+      "3. Inostrancevia (Slot 1): -1 HP/round and too massive to feed on tiny beetles."
+    ],
+    [
+      "4. 寄生虫：受火山灰与酷热影响，每回合 -0.5 血。",
+      "4. Parasite: -0.5 HP/round from ash and heat."
+    ],
+    [
+      "5. 你自身：第 21 至 23 回合基础每回合 -1 血，第 24 至 26 回合进入灭绝峰值基础每回合 -1.5 血，第 27 回合 -1 血，第 28 回合 -0.5 血；若你保留了不适应酷热、低氧或荒原的构型，还将叠加额外的持续损耗。",
+      "5. You: Base drain of -1 HP (R21–R23), -1.5 HP at extinction peak (R24–R26), -1 HP (R27), and -0.5 HP (R28)—plus extra drain if you kept traits ill-suited to scorching, low-oxygen wasteland."
+    ],
+    [
+      "最终目标：熬过第 28 回合、保住场上至少 1 名食草物种不断链，并在第 21 至 28 回合期间完成 2 次繁殖，留住支系火种。",
+      "Final Goal: Survive through Round 28, keep at least 1 herbivore alive, and complete 2 reproductions during Rounds 21–28."
+    ],
+    [
+      "你亲手舍弃了昔日称霸荒原的背帆、长犬齿与厚重骨盾，以不起眼的小型犬齿兽原犬鳄龙之躯，熬过了西伯利亚火山与全球低氧的漫长黑夜。",
+      "You cast aside the sail, saber canines, and heavy skull shield that once ruled the steppe, enduring the Siberian Traps and global hypoxia as the modest cynodont Procynosuchus."
+    ],
+    [
+      "凭借【分化齿列】、【骨质次生腭】与【触须与穴居】，你守住了最后一份生机，并在焦土上顺利繁衍出两代幼体，为合弓纲留住了跨越纪元的火种。",
+      "With [Heterodont Dentition], [Bony Secondary Palate], and [Whiskers & Burrowing], you guarded the last spark of life and raised two generations on the scorched earth—carrying the synapsid ember into a new era."
+    ],
+    [
+      "那些曾经不可一世的合弓纲强力巨兽，为何没能挺过这场大灭绝？",
+      "Why did the mighty synapsid titans fail to cross the extinction?"
+    ],
+    [
+      "狼蜥兽败在了高代谢巨躯与大型猎物崩盘后的断粮绝境；异齿龙败在了暴露于酷热酸雨之下、无法钻穴避难的高耸背帆；安蒂欧兽则随着高大裸子植物林成片焦枯，困死在了干涸的河床之上。",
+      "Inostrancevia starved when megaherbivores collapsed beneath its high-metabolism bulk; Dimetrodon perished exposed to scalding acid rain, unable to shelter its towering sail underground; and Anteosaurus withered beside dry riverbeds once the tall gymnosperm forests burned away."
+    ],
+    [
+      "漫天烟尘终于散开一丝缝隙，空旷的早三叠世荒原正在前方苏醒。昔日属于合弓纲的陆地王座已经空悬，另一股来自蜥形纲的庞大力量正蓄势崛起。",
+      "A sliver of light breaks through the ash over an empty Early Triassic wasteland. The terrestrial throne once held by synapsids now stands vacant—and a rising sauropsid dynasty is gathering strength."
+    ],
+    [
+      "下一站，三叠纪——你将在巨龙的阴影下，开启通往真正哺乳动物的漫长蛰伏。",
+      "Next stop, the Triassic: beneath the shadow of great reptiles, your lineage begins its long, quiet journey toward the first true mammals."
+    ],
+    [
+      "石炭纪的雨林散去后，合弓纲巨兽率先占据了盘古超大陆的广阔腹地。你带着石炭纪开启的【双颞颥孔】踏上这片干热荒原，成为了轻盈敏捷的早期双孔类杨氏蜥。",
+      "After the Carboniferous rainforests retreated, giant synapsids seized Pangaea's vast interior. Bearing the [Diapsid Fenestrae] forged in the previous age, you step onto the arid steppe as Youngina—a nimble, lightweight early diapsid."
+    ],
+    [
+      "在体型远超自己的对手环伺之下，你必须寻找属于蜥形纲的立足之道。",
+      "Surrounded by rivals far larger than yourself, you must carve out Sauropsida's place on land."
+    ],
+    [
+      "你在石炭纪获得的【羊膜卵】濒死孵化能力依然可用。请先稳健捕食、守住血量，在合弓纲霸主的阴影下壮大自己的支系，伺机待变。",
+      "Your [Amniotic Egg] emergency hatch from the Carboniferous remains ready. Hunt steadily, protect your HP, and strengthen your lineage beneath the shadow of synapsid titans."
+    ],
+    [
+      "稳定的生存表现促使你的身体出现两项新特征：【皮内骨甲】与【尿酸排泄】。",
+      "Steady survival unlocks two new traits: [Dermal Osteoderms] and [Uric Acid Excretion]."
+    ],
+    [
+      "【皮内骨甲】让你在早中二叠世遭遇主动种间竞争时减少 0.5 点受伤；【尿酸排泄】则改用半固态尿酸结晶排泄，大幅节约干燥内陆中的宝贵水分。",
+      "[Dermal Osteoderms] trims incoming Early–Mid Permian competition damage by 0.5; [Uric Acid Excretion] expels nitrogenous waste as semi-solid paste, drastically conserving water inland."
+    ],
+    [
+      "接连成功的捕食为你带来了两项新特征：【划水桨肢】与【轻颅直立步态】。",
+      "Back-to-back hunts unlock two more traits: [Aquatic Paddle Limbs] and [Light Skull & Erect Gait]."
+    ],
+    [
+      "【划水桨肢】让你在早中二叠世免疫主动种间竞争伤害，并解锁浅海觅食（直接回复 1 点血量）；【轻颅直立步态】则减轻头骨负担、优化后肢步态，提升陆地持续机动能力。",
+      "[Aquatic Paddle Limbs] negates incoming Early–Mid Permian land competition damage and unlocks Shallow-Sea Forage (+1 HP); [Light Skull & Erect Gait] trims cranial weight and refines hind-limb stride for sustained land mobility."
+    ],
+    [
+      "持续的生存优势促使最后两项特征显现：【体侧翼膜】与【单向气囊呼吸】。",
+      "Sustained success unlocks the final two traits: [Lateral Gliding Membranes] and [Unidirectional Air Sacs]."
+    ],
+    [
+      "【体侧翼膜】让你在早中二叠世高大林冠尚存时，遭遇主动种间竞争有 50% 概率滑翔免伤；【单向气囊呼吸】则在肺部末端分化出辅助气囊，使新鲜空气得以单向流过气体交换面。",
+      "[Lateral Gliding Membranes] grants a 50% chance to glide past Early–Mid Permian competition while tall forests stand; [Unidirectional Air Sacs] channels fresh air in a continuous one-way loop through the lungs."
+    ],
+    [
+      "随着六项新特征陆续成形，你的支系早已不是合弓纲阴影下任人拿捏的小型爬虫。皮内骨甲、划水桨肢、林冠翼膜与高效的节水呼吸构造集于一身，让你的避险手段与捕猎统治力节节攀升，几乎已经摸到了与陆地霸主分庭抗礼的位置。",
+      "With all six traits in place, your lineage is no longer a timid reptile cowering in the synapsids' shadow. Dermal armor, aquatic paddles, gliding wings, and water-saving lungs combine to lift your agility and hunting power within reach of the continental titans."
+    ],
+    [
+      "然而，自然选择从不免费馈赠。当你在干热的红岩荒原上频繁周旋时，沉重的骨板、水栖桨肢与脆弱皮膜开始互相牵制，日夜消耗着宝贵的能量与水分——这副看似全能的躯体，正悄然暴露出难以长期维持的新隐患。",
+      "Yet natural selection hands out no free gifts. Across the parched red steppe, heavy bone plates, aquatic paddles, and fragile membranes begin working at cross-purposes, draining energy and water day and night—exposing dangerous cracks inside this jack-of-all-trades frame."
+    ],
+    [
+      "随着中二叠世气候愈发干热酷烈，早二叠世称雄一时的盘龙类异齿龙在残酷的动物群更替中渐趋衰落，悄然撤离了这片领地。",
+      "As Mid-Permian heat intensifies, the once-dominant pelycosaur Dimetrodon declines in the brutal faunal turnover and withdraws from the territory."
+    ],
+    [
+      "踏着红尘走来的，是步伐更迅猛、咬合更具毁灭性的兽孔目顶级掠食者狼蜥兽。它已将这片荒原视作猎场，并将对你发起猛烈的领地竞争。",
+      "Striding through the red dust comes Inostrancevia—a faster, harder-biting therapsid apex predator that has claimed this hunting ground and will press you relentlessly."
+    ],
+    [
+      "2. 大型食草动物（二齿兽与基龙）：每回合 -1 血，且无法靠低矮灌丛维生；小型荒原甲虫得以残存。",
+      "2. Large Herbivores (Dicynodon & Edaphosaurus): -1 HP/round and unable to subsist on low scrub; Permian Steppe Beetle endures."
+    ],
+    [
+      "5. 你自身：第 21 至 23 回合基础每回合 -1 血，第 24 至 26 回合进入灭绝峰值基础每回合 -1.5 血，第 27 回合 -1 血，第 28 回合 -0.5 血；若你保留了不适应酷热、低氧或焦土的构型，还将叠加额外的持续损耗。",
+      "5. You: Base drain of -1 HP (R21–R23), -1.5 HP at extinction peak (R24–R26), -1 HP (R27), and -0.5 HP (R28)—plus extra drain if you kept traits ill-suited to scorching, low-oxygen wasteland."
+    ],
+    [
+      "你主动卸下了皮甲、桨肢与滑翔翼膜，以轻盈克制的早期主龙形类古鳄之躯，独自走过西伯利亚火山与全球低氧的漫长黑夜。",
+      "You cast off heavy armor, aquatic paddles, and gliding wings, walking through the Siberian Traps and global hypoxia as the lean early archosauriform Archosaurus."
+    ],
+    [
+      "凭借【尿酸排泄】、【轻颅直立步态】与【单向气囊呼吸】，你守住了最后一份生机，并在焦土上顺利繁衍出两代幼体。",
+      "With [Uric Acid Excretion], [Light Skull & Erect Gait], and [Unidirectional Air Sacs], you guarded the last spark of life and raised two generations across the ash."
+    ],
+    [
+      "那些曾经风光无限的强力爬虫与合弓纲霸主，为何都没能熬过这场浩劫？",
+      "Why did both the flamboyant reptiles and the reigning synapsid titans fall?"
+    ],
+    [
+      "盾甲龙败在了酷热荒原上难以散热的厚重骨甲；中龙随无氧硫化氢毒海一同沉没；空尾蜥在森林燃尽后失去了赖以滑翔的天空；而昔日统治荒原的兽孔目巨兽，也在稀薄低氧与食物链断档中轰然倒塌。",
+      "Scutosaurus overheated inside its heavy armor; Mesosaurus sank with the toxic, anoxic seas; Coelurosauravus lost its skies when the forests burned away; and the mighty therapsids collapsed beneath thin air and shattered food webs."
+    ],
+    [
+      "漫天烟尘终于散去，空旷的早三叠世荒原正静候新的王者。",
+      "At last the ash clears over a wide-open Early Triassic world awaiting a new dynasty."
+    ],
+    [
+      "下一站，三叠纪——主龙类的伟大辐射即将开启，地球历史上最壮阔的恐龙与飞鸟时代，正由你亲手揭幕。",
+      "Next stop, the Triassic: the great archosaur radiation is about to begin, and the grand age of dinosaurs and birds opens by your hand."
+    ],
+    [
+      "异想天开的盟约",
+      "A Wishful Pact"
+    ],
+    [
+      "绝地反击的代价",
+      "Price of a Last Stand"
+    ],
+    [
+      "过早内卷的悲剧",
+      "Premature Competition"
+    ],
+    [
+      "沸腾的铁锅",
+      "Boiling Cauldron"
+    ],
+    [
+      "深海幽闭",
+      "Abyssal Claustrophobia"
+    ],
+    [
+      "浅滩鲨口",
+      "Shallows Ambush"
+    ],
+    [
+      "淡水渗透崩溃",
+      "Freshwater Osmotic Shock"
+    ],
+    [
+      "缺氧的河口",
+      "Anoxic Estuary"
+    ],
+    [
+      "水中困兽",
+      "Trapped in the Shallows"
+    ],
+    [
+      "泡汤的晚餐",
+      "Washed-Out Dinner"
+    ],
+    [
+      "心脏罢工",
+      "Cardiac Shutdown"
+    ],
+    [
+      "第 4 回合 · 海底浊流危机",
+      "Round 4 · Submarine Turbidity Crisis"
+    ],
+    [
+      "第 9 回合 · 互利共生抉择",
+      "Round 9 · Mutualism Choice"
+    ],
+    [
+      "第 4 回合 · 浅海礁盘突袭",
+      "Round 4 · Shallow Reef Raid"
+    ],
+    [
+      "开场投胎抉择",
+      "Opening Lineage Choice"
+    ],
+    [
+      "第 10 回合末 · 断舍离与终极三选一",
+      "End of Round 10 · Trait Pruning & Final Evolution"
+    ],
+    [
+      "第 3 次抉择 · 氧气利用革新",
+      "Choice 3 · Oxygenation Innovation"
+    ],
+    [
+      "第 1 次抉择 · 消化系统",
+      "Choice 1 · Digestive System"
+    ],
+    [
+      "第 2 次抉择 · 皮肤系统",
+      "Choice 2 · Integumentary System"
+    ],
+    [
+      "第 3 次抉择 · 循环系统",
+      "Choice 3 · Circulatory System"
+    ],
+    [
+      "第 4 次抉择 · 生殖系统",
+      "Choice 4 · Reproductive System"
+    ],
+    [
+      "终局分支 · 羊膜动物分道扬镳",
+      "Endgame Branch · Amniote Divergence"
+    ],
+    [
+      "奥陶纪繁盛底栖腕足滤食者；固着于海床，难以逃离环境剧变",
+      "Thriving Ordovician benthic brachiopod filter-feeder; anchored to the seafloor and unable to flee upheaval"
+    ],
+    [
+      "晚泥盆世肉鳍鱼；继承志留纪硬骨鱼黄金蓝图，K策略食肉每 4 回合可繁殖一次",
+      "Late Devonian lobe-finned fish; inherits the Silurian osteichthyan blueprint. K-strategy carnivore (breeds every 4 rounds)"
+    ],
+    [
+      "将体内的前肠气囊（鱼鳔）高度血管化特化为空气呼吸囊，把头探出水面直接吞咽空气中的氧气",
+      "Vascularize the foregut air sac (swim bladder) into an air-breathing lung and gulp atmospheric oxygen at the surface"
+    ],
+    [
+      "巨大的黑影骤然压下！这头体长数米、身披厚重骨甲的泥盆纪巨兽名为邓氏鱼。它没有真正的牙齿，取而代之的是两对会自行研磨锋利的巨型骨质颌板，咬合力足以剪断一切硬壳。",
+      "A massive shadow descends! This multi-meter, heavily armored Devonian giant is Dunkleosteus. Instead of true teeth, it wields two pairs of self-sharpening bony jaw plates capable of shearing through any shell."
+    ],
+    [
+      "当河水里的溶解氧跌至谷底时，你果断将体内的【鱼鳔】气囊高度血管化特化为【原始肺】，配合内鼻孔第一次把头探出水面吞咽空气！清新甘甜的空气进入了围心腔旁的呼吸囊，水体缺氧对你而言已经不是无法克服的生死难题。",
+      "As dissolved oxygen bottoms out, you vascularize your [Swim Bladder] air sac into [Primitive Lungs] and pair them with internal nostrils to gulp atmospheric air at the surface! Fresh oxygen fills the breathing sacs beside your pericardial cavity—aquatic hypoxia can no longer defeat you."
+    ],
+    [
+      "胸腔是哺乳动物演化出肌肉质膈肌之后才将体腔分隔出的独立空间。鱼类并没有膈肌，其心脏位于鳃部后方独立包被的围心腔内，而由前肠特化而来的原始肺与鱼鳔同源（在真实演化史上，早期硬骨鱼的原始肺甚至早于现代辐鳍鱼的静水鱼鳔出现），均紧邻围心腔后方的体腔背侧，与心脏紧密配合完成气体交换。",
+      "A true thoracic cavity only arose in mammals once a muscular diaphragm partitioned the body cavity. Fishes lack a diaphragm: their heart sits inside a dedicated pericardial cavity behind the gills, while primitive lungs and the swim bladder are homologous foregut outgrowths (in real evolutionary history, primitive lungs in early bony fishes even predate the hydrostatic swim bladder of modern ray-finned fishes), lying dorsally behind the pericardial cavity to work closely with the heart."
+    ],
+    [
+      "在泥盆纪海洋主动向体型庞大的盾皮鱼霸主邓氏鱼发起种间竞争，结果直接被对方当成了开胃点心。",
+      "Initiated Interspecific Competition against the massive armored placoderm Dunkleosteus in the Devonian ocean and promptly became an appetizer."
+    ],
+    [
+      "由前肠气囊特化而来的简易肺，可以浮出水面直接呼吸空气。",
+      "A simple air-breathing lung specialized from a foregut air sac, allowing you to gulp air at the surface."
+    ],
+    [
+      "由早期咽部气囊演化而来的简易肺，让你能在陆地上直接呼吸空气。",
+      "A simple lung evolved from an ancestral pharyngeal air sac, letting you breathe atmospheric air on land."
+    ],
+    [
+      "早石炭世最原始的陆生爬行形类四足动物；先天适应高氧、喜湿，r/K 策略不典型，每 2 回合可繁殖一次",
+      "Early Carboniferous basal reptiliomorph tetrapod; inherently High-Oxygen Adapted and Moisture-Loving, with an intermediate reproductive strategy (breeds every 2 rounds)"
+    ],
+    [
+      "你的身份 早期陆生四足动物",
+      "Your Identity · Early Terrestrial Tetrapod"
+    ],
+    [
+      "此刻的你是西洛锡安螈，属于最早踏上陆地的原始爬行形类四足动物之一（接近羊膜动物起源的基部支系）。你的身躯修长，身后拖着一条类似蝾螈的长尾，四肢向躯干两侧伸展贴地爬行。",
+      "You are Westlothiana—one of the earliest basal reptiliomorph tetrapods to walk on land, close to the ancestry of amniotes. Your slender body trails a long salamander-like tail, propelled by sprawling limbs low to the ground."
+    ],
+    [
+      "成倍铺开的毛细血管网让全身血管床容积骤然暴增，单循环心脏的泵血压力瞬间被摊薄，你的视线开始发黑、四肢发软，致命的低血压休克正在逼近……",
+      "Your exponentially expanded capillary beds suddenly balloon total vascular volume, diluting the pumping pressure of your single-circuit heart. Your vision darkens and your limbs go limp as fatal hypotensive shock closes in..."
+    ],
+    [
+      "路线 A：合弓纲（单弓类之路）",
+      "Path A: Synapsida (The Synapsid Lineage)"
+    ],
+    [
+      "踏上合弓纲之路的早期单弓类先驱，完整继承石炭纪全部进化特征",
+      "Early synapsid pioneer embarking on the synapsid lineage, inheriting every Carboniferous evolutionary trait"
+    ],
+    [
+      "尽管名字里带有一个龙字，异齿龙实际上属于合弓纲盘龙类，在演化树上与哺乳动物的亲缘关系远比任何恐龙或鸟类更近。",
+      "Despite its lizard-like name, Dimetrodon was a pelycosaur synapsid—far more closely related to modern mammals than to any dinosaur or bird."
+    ],
+    [
+      "狼蜥兽败在了高代谢巨躯与大型猎物崩盘后的断粮绝境；异齿龙败在了暴露于酷热酸雨之下、无法钻穴避难的高耸背帆；安蒂欧兽则随着高大裸子植物林成片焦枯与大型猎物崩盘，困死在了干涸的河床之上。",
+      "Inostrancevia fell to its towering metabolic demand once large prey vanished; Dimetrodon perished beneath blistering heat and acid rain with a dorsal sail that barred it from burrowing; Anteosaurus starved on parched riverbeds as tall gymnosperm forests burned and megafaunal prey collapsed."
+    ],
+    [
+      "熬过二叠纪末大灭绝后，早期主龙形类凭借节水代谢与高效单向呼吸迅速填补了兽孔目留下的陆地生态真空，在三叠纪演化出直立步态与多样生态位，最终在中晚三叠世孕育出最早的恐龙。",
+      "After surviving the End-Permian extinction, early archosauriforms used water-saving metabolism and efficient unidirectional airflow to fill the terrestrial vacuum left by therapsids, evolving upright posture and diverse niches until the earliest dinosaurs emerged in the Middle to Late Triassic."
+    ],
+    [
+      "第五关 石炭纪",
+      "Ch. 5 · Carboniferous"
+    ],
+    [
+      "唾液肌肉舌",
+      "Saliva & Tongue"
+    ],
+    [
+      "第六关 二叠纪合弓纲线",
+      "Ch. 6A · Permian Synapsida"
+    ],
+    [
+      "第六关 二叠纪蜥形纲线",
+      "Ch. 6B · Permian Sauropsida"
+    ],
+    [
+      "系统会在本关终局为你设立永久分叉存档点，无论先走哪一条路线，之后都可以随时返回体验另一条平行支系。",
+      "A permanent branching checkpoint will be saved at the finale—whichever lineage you choose first, you can always return to experience the parallel branch."
+    ],
+    [
+      "需对方同意。每回合开始双方各 +0.5 血；一方退场时另一方 -2 血；互攻即解除。植物共生期间触发【光合产物分流】（光合 +1 后分流 -1）并暂停寄生特化。",
+      "Requires partner consent. Both gain +0.5 HP at the start of each round; if one exits, the other takes -2 HP; attacking breaks the bond. Symbiotic plants trigger [Photosynthate Diversion] (+1 photosynthesis, -1 diversion) and pause parasitic specialization."
+    ],
+    [
+      "从志留纪开始，你携带的进化特征会越来越多。为保持角色卡片清晰整洁，卡面上的进化特征已统一简化为图标表示。你可以将鼠标悬停在任意图标上查看详情，手机端轻触图标即可查看。",
+      "Starting in the Silurian, you will carry many evolutionary traits. To keep character cards clean, traits are displayed as icons—hover over any icon on desktop (or tap on mobile) to inspect its details."
+    ],
+    [
+      "对方防御失败受到重创",
+      "defense failed — heavy hit"
+    ],
+    [
+      "对方防御未能完全挡住",
+      "defense partially breached"
+    ],
+    [
+      "开局前期主动向食草邻居或掠食者发起「种间竞争」，并在对抗中落败出局。",
+      "Initiate Interspecific Competition against a herbivore neighbor or predator in the early rounds and fall in the clash."
+    ],
+    [
+      "第 9 回合互利共生事件中，尝试与食肉动物（奇虾或全齿虫）建立兼性互利共生。",
+      "During the Round 9 Mutualism event, attempt to form Facultative Mutualism with a carnivore (Anomalocaris or Omnidens)."
+    ],
+    [
+      "在前 3 回合（第 4 回合礁盘突袭前）提前对其他食草动物发起「种间竞争」，最终率先出局。",
+      "Initiate Interspecific Competition against another herbivore during Rounds 1–3 (before the Round 4 Reef Raid) and be eliminated first."
+    ],
+    [
+      "第 2 回合房角石向你扑击时，故意不点击「防御」硬吃伤害。",
+      "When Cameroceras lunges at you in Round 2, deliberately skip Defend and take the full blow."
+    ],
+    [
+      "存活到最后一回合结束，但未能清空其他食草动物并饿死房角石。",
+      "Survive to the final round without eliminating the other herbivores and starving out Cameroceras."
+    ],
+    [
+      "第 10 回合末终极三选一中，选择包含【原始肺】的错误分支。",
+      "In the Round 10 final three-way evolution, choose the wrong branch containing [Primitive Lungs]."
+    ],
+    [
+      "第 10 回合末终极三选一中，选择【全身软骨化】分支。",
+      "In the Round 10 final three-way evolution, choose the [Cartilaginous Skeleton] branch."
+    ],
+    [
+      "第 7 回合末神经与感官跃迁中，选择【电感受器】与【强化脑叶】（未选【髓鞘】）。",
+      "In the Round 7 sensory evolution, pick [Electroreceptors] & [Enlarged Brain Lobes] instead of [Myelin Sheath]."
+    ],
+    [
+      "第 10 回合末断舍离时舍不得放弃【骨质甲胄】，或因前置特征缺失导致无法觉醒潜行伏击。",
+      "Keep [Bony Armor] during Round 10 trait pruning, or miss prerequisite traits needed to awaken Ambush."
+    ],
+    [
+      "前 10 回合未加固骨甲时，连续三次主动向海洋霸主发起「种间竞争」，激怒对方被持续反击致死。",
+      "Without reinforcing armor, initiate Interspecific Competition against the marine apex predator 3 times in Rounds 1–10, enraging it until it eliminates you."
+    ],
+    [
+      "第 10 回合末成功觉醒【潜行伏击】后，直到死亡都一次没有使用过【潜行伏击】。",
+      "Awaken [Ambush] at Round 10, then go the rest of the run without using [Ambush] even once before dying."
+    ],
+    [
+      "在 4 回合繁殖冷却期间连续未能成功捕食，最终因饥饿掉血致死。",
+      "Fail to land a successful hunt for consecutive rounds during the 4-round reproduction cooldown and die of starvation."
+    ],
+    [
+      "撑满 22 回合存活，但未同时完成「淘汰食肉竞争对手」和「用潜行伏击击穿 2 种不同超级食草动物」。",
+      "Survive all 22 rounds without both eliminating the rival carnivore slot and breaching 2 different super herbivores with Ambush."
+    ],
+    [
+      "第 4 回合末第一次演化抉择中，选择【骨甲再加固】与【厚重颌板】。",
+      "In the Round 4 first evolutionary choice, pick [Reinforced Armor] & [Heavy Jaw Plate]."
+    ],
+    [
+      "第 10 回合末断舍离时，选择舍弃【初生颌】或【颌齿】。",
+      "During Round 10 trait pruning, choose to discard [Primitive Jaw] or [Jaw Teeth]."
+    ],
+    [
+      "第 10 回合末断舍离时，选择舍弃【原始脊椎】。",
+      "During Round 10 trait pruning, choose to discard [Primitive Spine]."
+    ],
+    [
+      "第 10 回合末断舍离时，选择舍弃【髓鞘】或【侧线】。",
+      "During Round 10 trait pruning, choose to discard [Myelin Sheath] or [Lateral Line]."
+    ],
+    [
+      "第 10 回合末断舍离时舍弃了【骨质甲胄】，但留下【粗大前鳍棘】没有舍弃。",
+      "During Round 10 trait pruning, discard [Bony Armor] while keeping [Heavy Fin Spines]."
+    ],
+    [
+      "第 1 次生境迁徙抉择中，选择「海底热泉」。",
+      "In Choice 1 (Habitat Migration), choose Hydrothermal Vents."
+    ],
+    [
+      "第 1 次生境迁徙抉择中，选择「蔚蓝深海」。",
+      "In Choice 1 (Habitat Migration), choose the Deep Open Ocean."
+    ],
+    [
+      "第 1 次生境迁徙抉择中，选择「近海浅滩」。",
+      "In Choice 1 (Habitat Migration), choose Coastal Reef Shallows."
+    ],
+    [
+      "第 2 次淡水适应抉择中，未选【高效肾脏】，而是选择呼吸、运动或循环系统革新。",
+      "In Choice 2 (Freshwater Adaptation), pick respiration, locomotion, or circulation instead of [Efficient Kidneys]."
+    ],
+    [
+      "第 3 次氧气利用抉择中，未选【原始肺】，而是选择红细胞扩增、血红蛋白变异或强化心鳃泵水。",
+      "In Choice 3 (Oxygenation), pick RBC expansion, hemoglobin affinity, or turbo heart-gill pumping instead of [Primitive Lungs]."
+    ],
+    [
+      "第 4 次寻找食物来源抉择中，选择强化尾鳍或底栖滤食（未演化承重四肢）。",
+      "In Choice 4 (New Food Source), pick sprint tail fins or benthic detritus feeding instead of [Weight-Bearing Limbs]."
+    ],
+    [
+      "第 4 次寻找食物来源抉择中，选择「降低代谢并钻泥结茧休眠」。",
+      "In Choice 4 (New Food Source), choose metabolic dormancy and estivating in a mud cocoon."
+    ],
+    [
+      "第一阶段海洋中，主动向盾皮鱼霸主邓氏鱼发起「种间竞争」。",
+      "In Stage 1 (Ocean), initiate Interspecific Competition against the armored placoderm Dunkleosteus."
+    ],
+    [
+      "第一阶段海洋中未能稳住血线或防住邓氏鱼的猎杀与潜行伏击，血量归零。",
+      "In Stage 1 (Ocean), drop to 0 HP against Dunkleosteus's hunts and ambushes."
+    ],
+    [
+      "逃入淡水河口后，未能在限定回合内将血量回复至 5 点以上触发下一阶段。",
+      "After fleeing to the freshwater estuary, fail to recover to 5+ HP within the round limit to advance."
+    ],
+    [
+      "场上所有食草动物被清空且持续 3 回合未能恢复，触发食物链崩溃连带出局。",
+      "Wipe out all herbivores on the board for 3 consecutive rounds, triggering ecological collapse."
+    ],
+    [
+      "连续两回合未能成功捕食，最终因饥饿扣血致死。",
+      "Fail to land a hunt for 2 consecutive rounds and perish from starvation."
+    ],
+    [
+      "河口阶段主动向巨型肉鳍鱼霸主海纳鱼发起「种间竞争」并落败出局。",
+      "In the estuary stage, initiate Interspecific Competition against the giant lobe-finned predator Hyneria."
+    ],
+    [
+      "演化出【承重四肢】登岸后，拖到回合上限仍未完成捕食陆生节肢动物的目标。",
+      "After evolving [Weight-Bearing Limbs] and coming ashore, hit the round limit without completing the terrestrial arthropod hunting goal."
+    ],
+    [
+      "前期煤林阶段拒绝与任何植物建立互利共生，独自承受持续蒸腾干涸致死。",
+      "Refuse to bond with any plant in the early coal-forest phase and desiccate to death in dry air."
+    ],
+    [
+      "与【鳞木】或【芦木】建立「专性互利共生」（而非兼性），在第 11 回合雨林崩溃时连带出局。",
+      "Form Obligate Mutualism (instead of Facultative) with [Lepidodendron] or [Calamites], perishing with it in the Round 11 Rainforest Collapse."
+    ],
+    [
+      "与植物结盟后未能及时清除节肢动物，导致盟友植物在雨林崩溃前提前被吃光倒下。",
+      "After bonding with a plant, fail to clear grazing arthropods so your plant ally is eaten down to 0 HP before the Rainforest Collapse."
+    ],
+    [
+      "第 11 回合雨林崩溃前未保持足够血线，被雨林崩溃与盟友倒下的连环扣血带走。",
+      "Enter the Round 11 Rainforest Collapse at low HP and fall to the combined collapse and ally-loss damage."
+    ],
+    [
+      "第 1 次消化系统抉择中，选择「演化厚重碾碎齿板」。",
+      "In Choice 1 (Digestive System), choose Heavy Grinding Tooth Plates."
+    ],
+    [
+      "第 1 次消化系统抉择中，选择「加粗食道肌肉强力挤压」。",
+      "In Choice 1 (Digestive System), choose Reinforced Esophageal Muscles."
+    ],
+    [
+      "第 1 次消化系统抉择中，选择「抓到虫子叼回水塘泡软」。",
+      "In Choice 1 (Digestive System), choose dragging insects back to ponds to soak them."
+    ],
+    [
+      "第 2 次皮肤系统抉择中，选择「分泌高黏度多糖锁水膜」。",
+      "In Choice 2 (Integument), choose Thick Polysaccharide Mucus Coat."
+    ],
+    [
+      "第 2 次皮肤系统抉择中，选择「演化皮下汗腺与散热网」。",
+      "In Choice 2 (Integument), choose Subdermal Sweat Glands."
+    ],
+    [
+      "第 2 次皮肤系统抉择中，选择「把大量的水提前囤积在体内」。",
+      "In Choice 2 (Integument), choose Hoarding Internal Water Reserves."
+    ],
+    [
+      "第 3 次循环系统抉择中，选择「扩增全身毛细血管网密度」。",
+      "In Choice 3 (Circulation), choose Expanding Capillary Bed Density."
+    ],
+    [
+      "第 3 次循环系统抉择中，选择「动脉串联多座辅助肌泵」。",
+      "In Choice 3 (Circulation), choose Distributed Arterial Auxiliary Pumps."
+    ],
+    [
+      "第 3 次循环系统抉择中，选择「平时心脏停跳以极致省电」。",
+      "In Choice 3 (Circulation), choose Pausing the Heartbeat at Rest."
+    ],
+    [
+      "第 4 次生殖系统抉择中，选择「加强亲代抚育与持续护卵」或「改为地下深穴产卵与穴居」。",
+      "In Choice 4 (Reproduction), choose Enhanced Parental Brooding or Deep Underground Burrow Nesting."
+    ],
+    [
+      "第 4 次生殖系统抉择中，选择「转为体内滞留发育与胎生」。",
+      "In Choice 4 (Reproduction), choose Internal Egg Retention & Viviparity."
+    ],
+    [
+      "在三次演化权衡后仍保留【长刃犬齿】，演化为狼蜥兽并在二叠纪末大灭绝中耗尽血量。",
+      "Retain [Saber Canines] after all three trade-offs, evolving into Inostrancevia and perishing in the End-Permian extinction."
+    ],
+    [
+      "放弃【长刃犬齿】但保留【血管背帆】，演化为异齿龙并在二叠纪末大灭绝中耗尽血量。",
+      "Discard [Saber Canines] but retain [Vascularized Dorsal Sail], evolving into Dimetrodon and perishing in the End-Permian extinction."
+    ],
+    [
+      "放弃【血管背帆】与【长刃犬齿】但保留【厚颅骨盾】，演化为安蒂欧兽并在二叠纪末大灭绝中耗尽血量。",
+      "Discard [Vascularized Dorsal Sail] and [Saber Canines] but retain [Pachyostotic Skull Shield], evolving into Anteosaurus and perishing in the End-Permian extinction."
+    ],
+    [
+      "在第 10 回合前未凑齐全部 6 项特征（或未完成全部三次演化权衡）便在第 18 回合及以后耗尽血量。",
+      "Fail to unlock all 6 traits before Round 10 (or fail to finish all 3 trade-offs) and drop to 0 HP on Round 18 or later."
+    ],
+    [
+      "在第 10、14 或 19 回合的构型过载（代谢透支、热应激或繁衍储备枯竭）扣血中血量归零或被压至 1 点及以下。",
+      "Be reduced to 1 HP or less (or killed) by the structural overload damage on Round 10, 14, or 19."
+    ],
+    [
+      "在 1 号位对手（尤其是第 11 回合登场的狼蜥兽）的种间竞争中被打至血量归零。",
+      "Be reduced to 0 HP in Interspecific Competition against the Slot 1 rival (especially Inostrancevia from Round 11)."
+    ],
+    [
+      "连续两回合未能成功进食，触发饥饿扣血（或因饥饿血量归零）。",
+      "Go 2 consecutive rounds without feeding, triggering starvation damage (or starving to 0 HP)."
+    ],
+    [
+      "将场上所有食草动物清空并持续满 3 回合，触发食物链崩溃连带淘汰。",
+      "Wipe out all herbivores on the board for 3 consecutive rounds, triggering ecological collapse."
+    ],
+    [
+      "以原犬鳄龙形态存活至第 28 回合结束，但未在第 21 至 28 回合完成 2 次繁殖（或食草已全灭）。",
+      "Survive to the end of Round 28 as Procynosuchus without completing 2 reproductions during Rounds 21–28 (or with all herbivores extinct)."
+    ],
+    [
+      "主动向 1 号位食肉对手发起「种间竞争」并因此损血，且在该局最终以任意方式死亡。",
+      "Initiate Interspecific Competition against the Slot 1 carnivore rival, take damage, and subsequently die by any cause in that run."
+    ],
+    [
+      "推进至第 10 回合时，既未淘汰 1 号位对手，累计成功捕食次数也少于 4 次。",
+      "Reach Round 10 having neither eliminated the Slot 1 rival nor landed at least 4 successful hunts."
+    ],
+    [
+      "已正确演化为原犬鳄龙，但在第 21 至 28 回合的西伯利亚暗色岩与大灭绝持续损耗中血量归零。",
+      "Correctly evolve into Procynosuchus, then drop to 0 HP during the Siberian Traps and End-Permian drain in Rounds 21–28."
+    ],
+    [
+      "放弃【划水桨肢】但保留【皮内骨甲】，演化为盾甲龙并在二叠纪末大灭绝中耗尽血量。",
+      "Discard [Aquatic Paddle Limbs] but retain [Dermal Osteoderms], evolving into Scutosaurus and perishing in the End-Permian extinction."
+    ],
+    [
+      "在三次演化权衡后仍保留【划水桨肢】，演化为中龙并在二叠纪末大灭绝中耗尽血量。",
+      "Retain [Aquatic Paddle Limbs] after all three trade-offs, evolving into Mesosaurus and perishing in the End-Permian extinction."
+    ],
+    [
+      "放弃【皮内骨甲】与【划水桨肢】但保留【体侧翼膜】，演化为空尾蜥并在二叠纪末大灭绝中耗尽血量。",
+      "Discard [Dermal Osteoderms] and [Aquatic Paddle Limbs] but retain [Lateral Gliding Membranes], evolving into Coelurosauravus and perishing in the End-Permian extinction."
+    ],
+    [
+      "以古鳄形态存活至第 28 回合结束，但未在第 21 至 28 回合完成 2 次繁殖（或食草已全灭）。",
+      "Survive to the end of Round 28 as Archosaurus without completing 2 reproductions during Rounds 21–28 (or with all herbivores extinct)."
+    ],
+    [
+      "已正确演化为古鳄，但在第 21 至 28 回合的西伯利亚暗色岩与大灭绝持续损耗中血量归零。",
+      "Correctly evolve into Archosaurus, then drop to 0 HP during the Siberian Traps and End-Permian drain in Rounds 21–28."
     ]
   ],
   "patterns": [
@@ -31928,6 +33022,74 @@ window.addEventListener("DOMContentLoaded", () => {
     [
       "在西伯利亚火山与大灭绝焦土中坚持存活（第{v0}/{v1}回合）",
       "Survive the Siberian Traps & End-Permian wasteland (R{v0}/{v1})"
+    ],
+    [
+      "你熬到了第 {v0} 回合，却没能同时完成两次旱地独立繁殖并淘汰大型离片椎类。",
+      "You survived to Round {v0}, but failed to both complete two dry-land reproductions and eliminate the Large Temnospondyl."
+    ],
+    [
+      "📜 你的寒武纪演化日志（已存档至结局科普彩蛋）：历经 {v0} 次自然选择试错，{v1}这条 3 厘米的小鱼终于带着【原始脊椎】游向了奥陶纪的晨光。",
+      "📜 Your Cambrian Evolution Ledger (archived in the ending science note): after {v0} trials of natural selection, {v1}this 3 cm fish finally swam toward the Ordovician dawn with a [Primitive Spine]."
+    ],
+    [
+      "河口新角色 {v0}",
+      "New Estuary Species · {v0}"
+    ],
+    [
+      "🤝 你与 {v0} 建立了{v1}互利共生！陆地干燥伤害显著降低，{v2} 回合末将触发【光合产物分流】（光合 +1 后分流 -1）。",
+      "🤝 You formed {v1} Mutualism with {v0}! Terrestrial desiccation damage drops sharply, while {v2} will trigger [Photosynthate Diversion] (+1 photosynthesis, -1 diversion) at round end."
+    ],
+    [
+      "🌿 {v0} 回合末【光合作用】+1 血，随后因互利共生触发【光合产物分流】-1 血（维持阴湿林冠与共生开销，血量 → {v1}）",
+      "🌿 {v0} gained +1 HP from [Photosynthesis] at round end, then took -1 HP from [Photosynthate Diversion] to sustain its moist canopy and symbiosis (HP → {v1})"
+    ],
+    [
+      "🍖 捕食 {v0} 成功（{v1}，-{v2} → {v3}），你回复 +{v4} 血（→ {v5}）。",
+      "🍖 Hunted {v0} ({v1}, -{v2} → {v3}); you recovered +{v4} HP (→ {v5})."
+    ],
+    [
+      "（第{v0}/{v1}回合）",
+      "(R{v0}/{v1})"
+    ],
+    [
+      "目标：淘汰1号位对手或累计捕食四次（{v0}/4），确立主导权{v1}",
+      "Objective: Eliminate Slot 1 rival or land 4 hunts ({v0}/4) to claim dominance {v1}"
+    ],
+    [
+      "目标：解除构型过载损耗并在狼蜥兽压迫下守住血线{v0}",
+      "Objective: Relieve structural strain & hold HP under Inostrancevia's pressure {v0}"
+    ],
+    [
+      "目标：顶住干热损耗与狼蜥兽的压迫{v0}",
+      "Objective: Endure arid drain & Inostrancevia's pressure {v0}"
+    ],
+    [
+      "目标：火种留存（熬过第28回合 + 保住食草 + 灾变繁殖 {v0}/2）{v1}",
+      "Objective: Keep the Ember (Survive R28 + Keep Herbivore + Breed {v0}/2) {v1}"
+    ],
+    [
+      "目标：在西伯利亚火山与大灭绝焦土中坚持存活{v0}",
+      "Objective: Survive the Siberian Traps & End-Permian wasteland {v0}"
+    ],
+    [
+      "淘汰1号位对手或累计捕食四次（{v0}/4），确立主导权{v1}",
+      "Eliminate Slot 1 rival or land 4 hunts ({v0}/4) to claim dominance {v1}"
+    ],
+    [
+      "解除构型过载损耗并在狼蜥兽压迫下守住血线{v0}",
+      "Relieve structural strain & hold HP under Inostrancevia's pressure {v0}"
+    ],
+    [
+      "顶住干热损耗与狼蜥兽的压迫{v0}",
+      "Endure arid drain & Inostrancevia's pressure {v0}"
+    ],
+    [
+      "火种留存（熬过第28回合 + 保住食草 + 灾变繁殖 {v0}/2）{v1}",
+      "Keep the Ember (Survive R28 + Keep Herbivore + Breed {v0}/2) {v1}"
+    ],
+    [
+      "在西伯利亚火山与大灭绝焦土中坚持存活{v0}",
+      "Survive the Siberian Traps & End-Permian wasteland {v0}"
     ]
   ]
 };

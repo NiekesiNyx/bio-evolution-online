@@ -923,7 +923,7 @@
         }
         const herbNeighbors = [3, 4].filter(id => this.game.players[id].alive);
         const symTargets = me.facultativePartnerId == null && me.obligatePartnerId == null
-          ? this.game.players.filter(t => t.alive && t !== me && t.role !== "寄生虫"
+          ? this.game.players.filter(t => t.alive && t !== me && (global.GameIds ? !global.GameIds.isParasite(t) : t.role !== "寄生虫")
             && !(t.pid === 8 && (this.runState.mossDormant || this.runState.mossLanded))).map(t => t.pid)
           : [];
 
