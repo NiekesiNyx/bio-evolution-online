@@ -33,6 +33,8 @@
     id: "permian_sauropsid",
     branch: "sauropsid",
     era: "二叠纪",
+    eraEn: "二叠纪 · 两亿九千九百万年前",
+    copy: { deathReasons: {}, infAlgaeTip: "", parasiteLockOn: "" },
     title: "第六关 二叠纪蜥形纲线：阴影中的潜龙",
     chapterName: "二叠纪 蜥形纲线",
     chapterSubtitle: "阴影中的潜龙",

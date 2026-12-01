@@ -33,6 +33,8 @@
     id: "permian_synapsid",
     branch: "synapsid",
     era: "二叠纪",
+    eraEn: "二叠纪 · 两亿九千九百万年前",
+    copy: { deathReasons: {}, infAlgaeTip: "", parasiteLockOn: "" },
     title: "第六关 二叠纪合弓纲线：王座与地穴",
     chapterName: "二叠纪 合弓纲线",
     chapterSubtitle: "王座与地穴",
