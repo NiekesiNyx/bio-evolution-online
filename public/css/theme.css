@@ -2166,41 +2166,46 @@ body.short-landscape #tutorial-fold-banner {
 
 
 /* ============================================================================
-   v2.5 开放式博物学全景重设计：首页大厅 + 联机孤岛集结营地
+   v2.6 开放式博物学全景精修：简谐星盘、辉煌鎏金标题、宽敞输入框、全站字号放大与满屏等待室
    ============================================================================ */
 
-/* --- 1. 首页大厅：彻底解除外层大矩形，全景孤岛画卷 + 非对称双翼 --- */
+/* --- 1. 首页大厅：开放式全景画卷 + 明确留白 + 放大字号 --- */
 #view-lobby.lobby-redesign {
   max-width: min(1320px, 95vw);
+  font-size: 16px;
 }
 
 #view-lobby.lobby-redesign .lobby-hero-stage {
-  border-radius: 32px;
-  border: 1px solid rgba(232, 198, 134, 0.34);
+  border-radius: 28px;
+  border: 1.5px solid rgba(232, 198, 134, 0.42);
+  margin-bottom: clamp(22px, 2.8vw, 32px);
+  overflow: hidden;
   box-shadow:
-    0 28px 72px rgba(2, 10, 12, 0.65),
-    inset 0 1px 0 rgba(255, 242, 210, 0.22);
+    0 24px 64px rgba(2, 10, 12, 0.62),
+    inset 0 1px 0 rgba(255, 244, 214, 0.24);
 }
 
 #view-lobby.lobby-redesign .lobby-cover {
-  min-height: clamp(235px, 28vw, 330px);
-  padding: clamp(28px, 4.5vw, 52px) clamp(24px, 4.8vw, 56px) clamp(54px, 6.2vw, 76px);
+  min-height: clamp(220px, 26vw, 300px);
+  padding: clamp(28px, 4vw, 48px) clamp(26px, 4.6vw, 56px);
   align-items: center;
+  border-radius: inherit;
+  overflow: hidden;
 }
 
 #view-lobby.lobby-redesign .lobby-cover::after {
   background:
-    radial-gradient(75% 120% at 15% 48%, rgba(6, 20, 22, 0.86), rgba(8, 24, 26, 0.44) 56%, rgba(8, 22, 24, 0.14) 100%),
-    linear-gradient(180deg, rgba(7, 19, 21, 0.22) 0%, transparent 38%, rgba(10, 22, 23, 0.82) 86%, rgba(10, 22, 23, 0.96) 100%);
+    radial-gradient(75% 120% at 15% 48%, rgba(6, 20, 22, 0.84), rgba(8, 24, 26, 0.42) 56%, rgba(8, 22, 24, 0.14) 100%),
+    linear-gradient(180deg, rgba(7, 19, 21, 0.2) 0%, transparent 45%, rgba(8, 20, 22, 0.56) 100%);
 }
 
 #view-lobby.lobby-redesign .lobby-cover-glow {
   position: absolute;
-  inset: -14% -4% auto auto;
-  width: clamp(260px, 44vw, 560px);
-  height: clamp(240px, 38vw, 460px);
+  inset: -12% -4% auto auto;
+  width: clamp(260px, 42vw, 520px);
+  height: clamp(220px, 34vw, 420px);
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(248, 212, 138, 0.22) 0%, rgba(88, 188, 162, 0.1) 46%, transparent 72%);
+  background: radial-gradient(circle, rgba(255, 222, 148, 0.24) 0%, rgba(88, 188, 162, 0.1) 46%, transparent 72%);
   filter: blur(26px);
   pointer-events: none;
   z-index: 0;
@@ -2209,19 +2214,22 @@ body.short-landscape #tutorial-fold-banner {
 
 @keyframes lobby-sun-breathe {
   0% { opacity: 0.65; transform: translate(0, 0) scale(1); }
-  100% { opacity: 1; transform: translate(-18px, 12px) scale(1.09); }
+  100% { opacity: 1; transform: translate(-14px, 8px) scale(1.07); }
 }
 
-#view-lobby.lobby-redesign .lobby-cover .atlas-engraving {
-  opacity: 0.18;
-  color: #f2d292;
-  transform-origin: 64% 48%;
-  animation: lobby-dial-drift 130s linear infinite;
+/* 经纬仪/星盘：严格绕自身中心小范围简谐摆动，绝不乱飘 */
+#view-lobby.lobby-redesign .lobby-cover .atlas-engraving,
+#view-waiting.wait-redesign .wait-hero-banner .atlas-engraving {
+  opacity: 0.2;
+  color: #f4d698;
+  transform-origin: 50% 50%;
+  transform-box: fill-box;
+  animation: lobby-dial-harmonic 14s ease-in-out infinite alternate;
 }
 
-@keyframes lobby-dial-drift {
-  from { transform: rotate(0deg) scale(1.06); }
-  to { transform: rotate(360deg) scale(1.06); }
+@keyframes lobby-dial-harmonic {
+  0% { transform: rotate(-9deg); }
+  100% { transform: rotate(9deg); }
 }
 
 #view-lobby.lobby-redesign .lobby-hero-grid {
@@ -2232,87 +2240,97 @@ body.short-landscape #tutorial-fold-banner {
 
 @media (min-width: 900px) {
   #view-lobby.lobby-redesign .lobby-hero-grid {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
   }
 }
 
 #view-lobby.lobby-redesign .cover-kicker {
   display: inline-flex;
   align-items: center;
-  padding: 5px 15px;
+  padding: 6px 16px;
   border-radius: 999px;
-  background: rgba(214, 174, 104, 0.14);
-  border: 1px solid rgba(236, 200, 132, 0.38);
-  color: #f6daa0;
+  background: rgba(226, 184, 108, 0.16);
+  border: 1px solid rgba(246, 212, 140, 0.48);
+  color: #ffe4a8;
+  font-size: clamp(11px, 1.3vw, 13px);
   letter-spacing: 0.28em;
   backdrop-filter: blur(8px);
 }
 
+/* 更辉煌耀眼的鎏金“竞生岛”主标题 */
 #view-lobby.lobby-redesign .lobby-cover h2 {
-  margin: 12px 0 8px;
-  background: linear-gradient(180deg, #fffbf2 0%, #f7e1b4 56%, #d6aa60 100%);
+  margin: 12px 0 10px;
+  font-size: clamp(48px, 6.8vw, 78px);
+  background: linear-gradient(180deg, #ffffff 0%, #fff4cf 34%, #f7d27a 68%, #dfa442 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.58));
+  filter:
+    drop-shadow(0 0 22px rgba(255, 220, 132, 0.42))
+    drop-shadow(0 6px 18px rgba(0, 0, 0, 0.72));
+}
+
+#view-lobby.lobby-redesign .cover-copy p {
+  font-size: clamp(14px, 1.5vw, 17px);
+  color: #f0e4ca;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
 }
 
 .lobby-botanical-rule {
   display: flex;
   align-items: center;
   gap: 10px;
-  max-width: 240px;
-  margin: 10px 0 4px;
+  max-width: 260px;
+  margin: 10px 0 6px;
 }
 
 .lobby-botanical-rule span {
   flex: 1;
   height: 1px;
-  background: linear-gradient(90deg, rgba(238, 202, 134, 0.65), transparent);
+  background: linear-gradient(90deg, rgba(248, 214, 142, 0.78), transparent);
 }
 
 .lobby-botanical-rule span:first-child {
-  background: linear-gradient(90deg, transparent, rgba(238, 202, 134, 0.65));
+  background: linear-gradient(90deg, transparent, rgba(248, 214, 142, 0.78));
 }
 
 .lobby-botanical-rule i {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   transform: rotate(45deg);
-  border: 1px solid rgba(244, 210, 142, 0.85);
-  background: rgba(244, 210, 142, 0.3);
+  border: 1px solid rgba(255, 226, 158, 0.92);
+  background: rgba(255, 226, 158, 0.42);
 }
 
-.lobby-hero-wave {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  width: 100%;
-  height: clamp(36px, 5vw, 62px);
-  pointer-events: none;
-  z-index: 4;
+/* 封面右翼：四大阵营生态徽印（字体放大、清晰通透） */
+#view-lobby.lobby-redesign .lobby-hero-totems {
+  gap: 12px;
 }
 
-/* 封面右翼：悬浮四大阵营生态徽印 */
 #view-lobby.lobby-redesign .lobby-hero-totems > div {
   position: relative;
   overflow: hidden;
-  padding: 12px 10px 11px;
+  padding: 14px 12px 13px;
   border-radius: 20px;
-  border: 1px solid color-mix(in srgb, var(--faction) 34%, transparent);
+  font-size: 14px;
+  border: 1px solid color-mix(in srgb, var(--faction) 38%, transparent);
   background:
     radial-gradient(85% 65% at 50% 0%, color-mix(in srgb, var(--faction) 22%, transparent), transparent 72%),
-    rgba(10, 23, 25, 0.62);
+    rgba(10, 23, 25, 0.66);
   backdrop-filter: blur(10px);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.34), inset 0 1px 0 color-mix(in srgb, var(--faction) 28%, transparent);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.34), inset 0 1px 0 color-mix(in srgb, var(--faction) 30%, transparent);
   transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+}
+
+#view-lobby.lobby-redesign .lobby-hero-totems > div .text-\[11px\] {
+  font-size: 12.5px;
+  opacity: 0.86;
 }
 
 #view-lobby.lobby-redesign .lobby-hero-totems > div:hover {
   transform: translateY(-3px) scale(1.015);
-  border-color: color-mix(in srgb, var(--faction) 66%, transparent);
-  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.44), 0 0 22px color-mix(in srgb, var(--faction) 18%, transparent);
+  border-color: color-mix(in srgb, var(--faction) 68%, transparent);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.44), 0 0 22px color-mix(in srgb, var(--faction) 20%, transparent);
 }
 
 /* 开放式非对称双翼舞台 */
@@ -2322,34 +2340,40 @@ body.short-landscape #tutorial-fold-banner {
 
 #view-lobby.lobby-redesign .lobby-play-modes {
   display: grid;
-  gap: clamp(18px, 2.5vw, 28px);
-  margin-bottom: clamp(18px, 2.5vw, 28px);
+  gap: clamp(20px, 2.6vw, 28px);
+  margin-bottom: clamp(22px, 2.8vw, 32px);
   align-items: stretch;
 }
 
 @media (min-width: 960px) {
   #view-lobby.lobby-redesign .lobby-play-modes {
-    grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
   }
 }
 
-/* 右翼：经典 9 人局航海台 */
+/* 右翼：经典 9 人局航海台（彻底防止边框溢出，输入框宽敞醒目） */
 #view-lobby.lobby-redesign .lobby-online {
   position: relative;
   display: flex;
   flex-direction: column;
+  min-width: 0;
   overflow: hidden;
+  box-sizing: border-box;
   border-radius: 28px;
-  padding: clamp(1.25rem, 2.6vw, 1.85rem);
-  border: 1px solid rgba(226, 192, 130, 0.3);
+  padding: clamp(1.3rem, 2.6vw, 1.9rem);
+  border: 1px solid rgba(226, 192, 130, 0.34);
   background:
     radial-gradient(100% 65% at 95% 0%, rgba(224, 180, 102, 0.14), transparent 62%),
     radial-gradient(85% 65% at 5% 100%, rgba(56, 152, 130, 0.15), transparent 64%),
-    linear-gradient(164deg, rgba(20, 38, 38, 0.88), rgba(10, 21, 23, 0.94) 72%);
+    linear-gradient(164deg, rgba(20, 38, 38, 0.9), rgba(10, 21, 23, 0.95) 72%);
   box-shadow:
     0 22px 54px rgba(2, 10, 12, 0.5),
     inset 0 1px 0 rgba(255, 242, 212, 0.18);
   backdrop-filter: blur(12px);
+}
+
+#view-lobby.lobby-redesign .lobby-online * {
+  box-sizing: border-box;
 }
 
 #view-lobby.lobby-redesign .lobby-online-head h3 {
@@ -2357,7 +2381,7 @@ body.short-landscape #tutorial-fold-banner {
   align-items: center;
   gap: 10px;
   margin: 0 0 1.1rem;
-  font-size: clamp(1.25rem, 2.2vw, 1.55rem);
+  font-size: clamp(1.38rem, 2.2vw, 1.72rem);
   font-weight: 700;
   color: #fcf2dc;
   letter-spacing: 0.03em;
@@ -2373,55 +2397,89 @@ body.short-landscape #tutorial-fold-banner {
   flex-shrink: 0;
 }
 
+#view-lobby.lobby-redesign .lobby-nickname-field label {
+  font-size: 14px;
+}
+
 #view-lobby.lobby-redesign .lobby-online-cards {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   flex: 1;
+  min-width: 0;
 }
 
 #view-lobby.lobby-redesign .lobby-choice {
+  width: 100%;
+  min-width: 0;
   border-radius: 22px;
-  padding: 1.2rem 1.3rem;
-  border: 1px solid rgba(222, 188, 126, 0.24);
-  background: linear-gradient(150deg, rgba(30, 52, 50, 0.62), rgba(13, 25, 27, 0.78) 78%);
+  padding: 1.25rem 1.35rem;
+  border: 1px solid rgba(222, 188, 126, 0.28);
+  background: linear-gradient(150deg, rgba(30, 52, 50, 0.64), rgba(13, 25, 27, 0.8) 78%);
   box-shadow: inset 0 1px 0 rgba(255, 244, 216, 0.1);
   transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
 }
 
+#view-lobby.lobby-redesign .lobby-choice h3 {
+  font-size: 17px;
+}
+
+#view-lobby.lobby-redesign .lobby-choice p {
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
 #view-lobby.lobby-redesign .lobby-choice--primary {
   flex: 1;
-  border-color: rgba(234, 198, 132, 0.38);
+  border-color: rgba(234, 198, 132, 0.4);
   background:
     radial-gradient(90% 80% at 100% 0%, rgba(232, 192, 118, 0.14), transparent 65%),
-    linear-gradient(150deg, rgba(34, 58, 54, 0.72), rgba(14, 27, 29, 0.84) 78%);
+    linear-gradient(150deg, rgba(34, 58, 54, 0.74), rgba(14, 27, 29, 0.86) 78%);
 }
 
 #view-lobby.lobby-redesign .lobby-choice:hover {
   transform: translateY(-2px);
-  border-color: rgba(240, 206, 140, 0.48);
+  border-color: rgba(240, 206, 140, 0.5);
   box-shadow: 0 14px 30px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 244, 216, 0.18);
 }
 
 #view-lobby.lobby-redesign .lobby-speed-row {
-  padding: 8px 12px;
+  padding: 9px 14px;
   border-radius: 999px;
-  background: rgba(7, 17, 18, 0.55);
-  border: 1px solid rgba(214, 180, 118, 0.18);
+  font-size: 13.5px;
+  background: rgba(7, 17, 18, 0.58);
+  border: 1px solid rgba(214, 180, 118, 0.22);
 }
 
 #view-lobby.lobby-redesign #input-nickname,
-#view-lobby.lobby-redesign .lobby-choice :is(input, select) {
-  background: rgba(7, 17, 18, 0.78);
-  border: 1px solid rgba(218, 184, 122, 0.3);
+#view-lobby.lobby-redesign #input-room-code,
+#view-lobby.lobby-redesign .lobby-choice select {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  font-size: 15px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(7, 18, 20, 0.84);
+  color: #fcf3de;
+  border: 1.5px solid rgba(228, 194, 132, 0.42);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
+#view-lobby.lobby-redesign .lobby-choice select {
+  width: auto;
+  min-height: 36px;
+  padding: 5px 14px;
+  font-size: 13.5px;
+}
+
 #view-lobby.lobby-redesign #input-nickname:focus,
-#view-lobby.lobby-redesign .lobby-choice :is(input, select):focus {
-  background: rgba(9, 21, 23, 0.94);
-  border-color: rgba(244, 208, 138, 0.76);
-  box-shadow: 0 0 0 3px rgba(230, 194, 122, 0.16);
+#view-lobby.lobby-redesign #input-room-code:focus,
+#view-lobby.lobby-redesign .lobby-choice select:focus {
+  background: rgba(9, 23, 25, 0.96);
+  border-color: rgba(248, 214, 144, 0.85);
+  box-shadow: 0 0 0 3px rgba(236, 198, 126, 0.2);
 }
 
 /* 鎏金流光主按钮 */
@@ -2431,12 +2489,14 @@ button#btn-play-again {
   position: relative;
   overflow: hidden;
   border-radius: 999px;
-  background: linear-gradient(135deg, #f5dba2 0%, #d6a85e 52%, #b07f3a 100%);
+  font-size: 16px;
+  padding-block: 14px;
+  background: linear-gradient(135deg, #f7dfa6 0%, #d8aa60 52%, #b2803a 100%);
   color: #1c1306;
-  border: 1px solid rgba(255, 240, 198, 0.7);
+  border: 1px solid rgba(255, 242, 204, 0.72);
   box-shadow:
     0 10px 26px rgba(176, 127, 58, 0.36),
-    inset 0 1px 0 rgba(255, 250, 234, 0.7);
+    inset 0 1px 0 rgba(255, 250, 234, 0.72);
   transition: transform 0.2s ease, box-shadow 0.24s ease, filter 0.2s ease;
 }
 
@@ -2468,32 +2528,33 @@ button#btn-start-online-game:hover::after {
 
 button#btn-join-room {
   border-radius: 999px;
-  min-height: 42px;
-  padding-block: 10px;
-  background: rgba(255, 245, 220, 0.08);
-  border: 1px solid rgba(228, 194, 132, 0.4);
+  min-height: 46px;
+  font-size: 15px;
+  padding-block: 11px;
+  background: rgba(255, 245, 220, 0.09);
+  border: 1.5px solid rgba(228, 194, 132, 0.42);
   transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease;
 }
 
 button#btn-join-room:hover {
   transform: translateY(-1px);
-  background: rgba(255, 245, 220, 0.15);
-  border-color: rgba(244, 210, 148, 0.68);
+  background: rgba(255, 245, 220, 0.16);
+  border-color: rgba(244, 210, 148, 0.7);
 }
 
-/* 底部悬浮「田野考察手账」双栏教学区 */
+/* 底部悬浮「田野考察手账」双栏教学区（字号放大） */
 #view-lobby.lobby-redesign .lobby-tutorial-banner {
   display: grid;
-  gap: clamp(16px, 2.6vw, 32px);
+  gap: clamp(18px, 2.6vw, 34px);
   align-items: center;
   border-radius: 26px;
-  padding: clamp(1.15rem, 2.4vw, 1.65rem) clamp(1.25rem, 2.8vw, 2rem);
-  border: 1px solid rgba(102, 216, 178, 0.3);
+  padding: clamp(1.25rem, 2.6vw, 1.8rem) clamp(1.35rem, 2.8vw, 2.1rem);
+  border: 1px solid rgba(102, 216, 178, 0.34);
   background:
     radial-gradient(60% 130% at 0% 50%, rgba(24, 120, 96, 0.28), transparent 64%),
     radial-gradient(50% 130% at 100% 50%, rgba(202, 150, 68, 0.18), transparent 64%),
-    rgba(10, 26, 25, 0.84);
-  box-shadow: 0 18px 42px rgba(2, 10, 10, 0.4), inset 0 1px 0 rgba(167, 243, 208, 0.16);
+    rgba(10, 26, 25, 0.86);
+  box-shadow: 0 18px 42px rgba(2, 10, 10, 0.42), inset 0 1px 0 rgba(167, 243, 208, 0.18);
   backdrop-filter: blur(10px);
 }
 
@@ -2503,8 +2564,29 @@ button#btn-join-room:hover {
   }
 }
 
+#view-lobby.lobby-redesign .lobby-tutorial-banner .text-\[10px\] {
+  font-size: 12px;
+}
+
+#view-lobby.lobby-redesign .lobby-tutorial-banner p {
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+#view-lobby.lobby-redesign .lobby-tut-right {
+  font-size: 13px;
+}
+
 #view-lobby.lobby-redesign .lobby-tutorial-banner [data-tut-start] {
+  font-size: 13px;
+  padding: 6px 14px;
   transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#view-lobby.lobby-redesign #btn-start-tutorial,
+#view-lobby.lobby-redesign .lobby-tut-left button {
+  font-size: 14.5px;
+  padding: 9px 20px;
 }
 
 #view-lobby.lobby-redesign .lobby-tutorial-banner [data-tut-start]:hover {
@@ -2512,15 +2594,23 @@ button#btn-join-room:hover {
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
 }
 
-/* --- 2. 联机等待区：星盘营火 · 孤岛集结码头重设计 --- */
+/* --- 2. 联机等待区：充分利用整屏高度 + 更大字号与舒展席位 --- */
 #view-waiting.wait-redesign {
-  max-width: min(1220px, 95vw);
+  max-width: min(1260px, 95vw);
+  min-height: calc(100vh - 108px);
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+#view-waiting.wait-redesign.hidden {
+  display: none;
 }
 
 #view-waiting.wait-redesign .wait-hero-banner {
   border-radius: 28px;
-  border: 1px solid rgba(232, 198, 134, 0.38);
-  padding: clamp(20px, 3vw, 30px) clamp(22px, 3.6vw, 38px);
+  border: 1.5px solid rgba(232, 198, 134, 0.42);
+  padding: clamp(24px, 3.2vw, 38px) clamp(24px, 3.8vw, 44px);
   box-shadow:
     0 22px 54px rgba(2, 10, 12, 0.56),
     inset 0 1px 0 rgba(255, 244, 214, 0.22);
@@ -2530,33 +2620,50 @@ button#btn-join-room:hover {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(98deg, rgba(7, 22, 24, 0.92) 0%, rgba(10, 28, 29, 0.72) 52%, rgba(8, 22, 24, 0.84) 100%),
+    linear-gradient(98deg, rgba(7, 22, 24, 0.9) 0%, rgba(10, 28, 29, 0.68) 52%, rgba(8, 22, 24, 0.82) 100%),
     url('/assets/island_bg.webp') center 45% / cover;
   z-index: 0;
   animation: cover-drift 58s ease-in-out infinite alternate;
 }
 
-#view-waiting.wait-redesign .wait-hero-banner .atlas-engraving {
-  opacity: 0.2;
-  color: #f3d598;
-  z-index: 1;
+#view-waiting.wait-redesign .wait-pass-left > div:first-child {
+  font-size: 14px;
 }
 
 #view-waiting.wait-redesign #wait-room-code {
   display: inline-block;
-  padding: 5px 18px;
+  padding: 6px 22px;
   border-radius: 16px;
-  background: rgba(6, 16, 18, 0.72);
-  border: 1px solid rgba(244, 206, 126, 0.48);
-  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 244, 212, 0.2);
-  text-shadow: 0 0 18px rgba(244, 206, 126, 0.42);
-  letter-spacing: 0.22em;
+  font-size: clamp(30px, 3.6vw, 42px);
+  background: rgba(6, 16, 18, 0.76);
+  border: 1.5px solid rgba(244, 206, 126, 0.54);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 244, 212, 0.22);
+  text-shadow: 0 0 20px rgba(248, 212, 130, 0.48);
+  letter-spacing: 0.24em;
+}
+
+#view-waiting.wait-redesign #btn-copy-link {
+  font-size: 14px;
+  padding: 9px 18px;
+}
+
+#view-waiting.wait-redesign #wait-seat-summary {
+  font-size: clamp(18px, 2vw, 24px);
+}
+
+#view-waiting.wait-redesign #wait-ai-summary {
+  font-size: 14px;
+}
+
+#view-waiting.wait-redesign .wait-main-grid {
+  flex: 1;
+  min-height: clamp(480px, 56vh, 660px);
 }
 
 #view-waiting.wait-redesign .wait-camp-panel,
 #view-waiting.wait-redesign .wait-chat-panel {
   border-radius: 28px;
-  border: 1px solid rgba(226, 192, 130, 0.3);
+  border: 1px solid rgba(226, 192, 130, 0.34);
   background:
     radial-gradient(95% 65% at 10% 0%, rgba(42, 106, 94, 0.22), transparent 58%),
     radial-gradient(80% 60% at 92% 100%, rgba(212, 168, 92, 0.12), transparent 60%),
@@ -2567,13 +2674,19 @@ button#btn-join-room:hover {
   backdrop-filter: blur(12px);
 }
 
+#view-waiting.wait-redesign #wait-member-grid {
+  flex: 1;
+  gap: 14px;
+  align-content: stretch;
+}
+
 #view-waiting.wait-redesign .wait-seat {
   position: relative;
   overflow: hidden;
-  padding: 14px 14px 13px;
-  min-height: 104px;
+  padding: 16px 16px 15px;
+  min-height: 132px;
   border-radius: 20px;
-  border: 1px solid rgba(224, 190, 128, 0.34);
+  border: 1px solid rgba(224, 190, 128, 0.36);
   background:
     radial-gradient(95% 75% at 100% 0%, rgba(236, 198, 126, 0.16), transparent 65%),
     linear-gradient(152deg, rgba(28, 50, 50, 0.84), rgba(13, 26, 28, 0.92));
@@ -2583,45 +2696,58 @@ button#btn-join-room:hover {
   transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
 }
 
+#view-waiting.wait-redesign .wait-seat .text-xs {
+  font-size: 15px;
+}
+
+#view-waiting.wait-redesign .wait-seat .text-\[11px\] {
+  font-size: 13px;
+}
+
 #view-waiting.wait-redesign .wait-seat:hover {
   transform: translateY(-3px);
   border-color: rgba(244, 210, 144, 0.58);
 }
 
 #view-waiting.wait-redesign .wait-seat[data-self] {
-  border-color: rgba(246, 212, 136, 0.78);
+  border-color: rgba(246, 212, 136, 0.8);
   background:
     radial-gradient(95% 85% at 100% 0%, rgba(246, 208, 126, 0.26), transparent 65%),
     linear-gradient(152deg, rgba(40, 64, 56, 0.9), rgba(16, 30, 30, 0.95));
   box-shadow:
     0 14px 32px rgba(0, 0, 0, 0.38),
-    0 0 24px rgba(236, 194, 112, 0.2),
+    0 0 24px rgba(236, 194, 112, 0.22),
     inset 0 1px 0 rgba(255, 248, 224, 0.3);
 }
 
 #view-waiting.wait-redesign .wait-seat[data-empty] {
   border-style: solid;
-  border-color: rgba(164, 198, 190, 0.15);
-  background: linear-gradient(155deg, rgba(14, 29, 31, 0.48), rgba(8, 18, 20, 0.62));
+  border-color: rgba(164, 198, 190, 0.18);
+  background: linear-gradient(155deg, rgba(14, 29, 31, 0.52), rgba(8, 18, 20, 0.66));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 #view-waiting.wait-redesign .wait-seat[data-empty]:hover {
-  border-color: rgba(218, 184, 122, 0.32);
+  border-color: rgba(218, 184, 122, 0.34);
   transform: translateY(-1.5px);
 }
 
 #view-waiting.wait-redesign .seat-stamp {
   border-radius: 999px;
-  padding: 2px 9px;
-  background: rgba(218, 178, 106, 0.16);
-  border: 1px solid rgba(232, 196, 130, 0.45);
-  font-size: 10.5px;
+  padding: 3px 10px;
+  background: rgba(218, 178, 106, 0.18);
+  border: 1px solid rgba(232, 196, 130, 0.48);
+  font-size: 12px;
 }
 
 #view-waiting.wait-redesign #wait-guest-tip {
+  font-size: 15px;
   background: rgba(20, 44, 42, 0.6);
   border: 1px solid rgba(220, 186, 124, 0.26);
+}
+
+#view-waiting.wait-redesign .wait-chat-panel {
+  min-height: clamp(460px, 56vh, 660px);
 }
 
 #view-waiting.wait-redesign .wait-chat-head {
@@ -2629,12 +2755,46 @@ button#btn-join-room:hover {
   border-bottom: 1px solid rgba(228, 194, 132, 0.2);
 }
 
+#view-waiting.wait-redesign .wait-chat-head h3 {
+  font-size: 16px;
+}
+
+#view-waiting.wait-redesign #wait-chat-list {
+  font-size: 14px;
+}
+
 #view-waiting.wait-redesign .wait-chat-foot {
   background: rgba(6, 15, 17, 0.46);
   border-top: 1px solid rgba(226, 192, 130, 0.16);
 }
 
+#view-waiting.wait-redesign #wait-chat-target,
+#view-waiting.wait-redesign #wait-chat-input {
+  font-size: 14px;
+}
+
 #view-waiting.wait-redesign #wait-chat-send {
+  font-size: 14px;
+  padding: 9px 18px;
   background: linear-gradient(135deg, #efd08c, #be8d44);
   box-shadow: 0 4px 14px rgba(190, 141, 68, 0.34);
+}
+
+/* --- 3. 首页入口弹窗（规则速查、调音试听等）整体字号放大 --- */
+#rules-modal,
+#audio-studio-modal {
+  font-size: 15px;
+}
+
+#rules-modal p,
+#rules-modal li,
+#audio-studio-modal p {
+  font-size: 14.5px;
+  line-height: 1.72;
+}
+
+#rules-modal h3,
+#rules-modal h4,
+#audio-studio-modal h3 {
+  font-size: 17px;
 }
