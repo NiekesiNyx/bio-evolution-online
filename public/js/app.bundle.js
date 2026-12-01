@@ -1064,6 +1064,14 @@ window.__SPECIES_PACK_VER__ = "10b1e577";
       url: "/assets/audio/" + encodeURIComponent("The Emerald Age.mp3") + "?v=1",
       loop: true
     },
+    permian: {
+      key: "permian",
+      title: "Crown of Pangaea",
+      scene: "二叠纪剧情战役",
+      fastUrl: "/assets/audio/" + encodeURIComponent("Crown of Pangaea.m4a") + "?v=1",
+      url: "/assets/audio/" + encodeURIComponent("Crown of Pangaea.mp3") + "?v=1",
+      loop: true
+    },
     echoes: {
       key: "echoes",
       title: "Echoes of Life",
@@ -1086,7 +1094,7 @@ window.__SPECIES_PACK_VER__ = "10b1e577";
     }
     return (_canPlayM4aCached && meta.fastUrl) ? meta.fastUrl : meta.url;
   }
-  const BGM_ORDER = ["river", "natural", "predatory", "echoes", "cambrian", "ordovician", "silurian", "devonian", "carboniferous"];
+  const BGM_ORDER = ["river", "natural", "predatory", "echoes", "cambrian", "ordovician", "silurian", "devonian", "carboniferous", "permian"];
   const DEFAULT_CROSSFADE_SEC = 1.6;
 
   // 24 项技能完整目录（供程序路由与前端试听室使用）
@@ -19327,7 +19335,7 @@ window.addEventListener("DOMContentLoaded", () => {
       "Skill & Event Sounds (SFX)"
     ],
     [
-      "9首原创背景音乐",
+      "10首原创背景音乐",
       "Nine Original Music Tracks"
     ],
     [

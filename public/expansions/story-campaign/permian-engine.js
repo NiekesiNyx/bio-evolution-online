@@ -1,7 +1,7 @@
 // ============================================================================
-// 《竞生岛》单机剧情战役 第六关（双分支）：二叠纪 状态机与大厅双列插件
+// 《竞生岛》单机剧情战役 第六关（双分支）：二叠纪 状态机与大厅/日志/作弊插件
 // 路径：public/expansions/story-campaign/permian-engine.js
-// 严格遵守插件化规范：零修改 campaign-shared.js / campaign-core.js / audio-engine.js / main.js
+// 零侵入挂载：严禁修改 campaign-shared.js / campaign-core.js / main.js
 // ============================================================================
 
 (function (global) {
@@ -19,7 +19,6 @@
     saveLedger,
     getChapterLedger,
     copyRunState,
-    clampHp,
     safeSound,
     warmArt,
     buildSceneHtml
@@ -32,7 +31,17 @@
     cp_discard3: "回到第三次演化权衡"
   };
 
-  // 通用特征图标 SVG
+  // 全战役各关卡“失去的进化特征”映射表（供演化日志在“继承的进化特征”下方展示）
+  const CHAPTER_LOST_TRAITS = {
+    cambrian: [],
+    ordovician: ["脊索"],
+    silurian: ["骨质甲胄", "粗大前鳍棘"],
+    devonian: ["侧线", "灵活偶鳍", "鱼鳔"],
+    carboniferous: [],
+    permian_synapsid: ["巨型血管背帆", "巨型剑齿与巨躯", "重型骨盾与巨胃"],
+    permian_sauropsid: ["重型皮内骨甲", "水生桨肢与流线长吻", "肋骨滑翔翼膜"]
+  };
+
   const PERM_TRAIT_ICONS = {
     synapsid: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M5 15c1-4 4-8 10-9.5 4.5-1 10-1 14 1.5 2 1.3 2.8 4 2.5 7-.3 2.2-2.2 3-5.5 3H9.5c-2.8 0-4.8-.6-4.5-2z" fill="#e7d7b8" stroke="#92400e" stroke-width="1.2"/><circle cx="14.2" cy="10.2" r="2.6" fill="#1c1917"/><ellipse cx="24.2" cy="12.6" rx="3.4" ry="2.2" fill="#1c1917" stroke="#f59e0b" stroke-width="1"/></svg>`,
     sauropsid: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M5 15c1-4 4-8 10-9.5 4.5-1 10-1 14 1.5 2 1.3 2.8 4 2.5 7-.3 2.2-2.2 3-5.5 3H9.5c-2.8 0-4.8-.6-4.5-2z" fill="#e7d7b8" stroke="#92400e" stroke-width="1.2"/><circle cx="14.2" cy="10.4" r="2.5" fill="#1c1917"/><ellipse cx="23.8" cy="7.8" rx="2.9" ry="1.35" fill="#1c1917"/><ellipse cx="24.4" cy="13.3" rx="3.1" ry="1.65" fill="#1c1917"/></svg>`,
@@ -44,12 +53,6 @@
   }
   function isHerbivore(p) {
     return global.GameIds ? global.GameIds.isHerbivore(p) : p?.roleId === "herbivore";
-  }
-  function isCarnivore(p) {
-    return global.GameIds ? global.GameIds.isCarnivore(p) : p?.roleId === "carnivore";
-  }
-  function isParasite(p) {
-    return global.GameIds ? global.GameIds.isParasite(p) : p?.roleId === "parasite";
   }
 
   function shuffleArray(arr) {
@@ -67,6 +70,29 @@
 
   function getLevelByChapterId(chapterId) {
     return chapterId === "permian_sauropsid" ? sauLevel : synLevel;
+  }
+
+  function ensurePermBgm() {
+    if (global.Sound && typeof global.Sound.setBgmTrack === "function" && global.Sound.currentTrackKey !== "permian") {
+      global.Sound.setBgmTrack("permian", { fromGesture: true });
+    }
+  }
+
+  function warmPermAssets(level, portraits) {
+    if (typeof warmArt !== "function") return;
+    if (level && level.art) {
+      Object.values(level.art).forEach(url => {
+        if (typeof url === "string" && url) warmArt(url);
+      });
+    }
+    if (portraits) {
+      Object.values(portraits).forEach(url => {
+        if (typeof url === "string" && url) warmArt(url);
+      });
+    }
+    if (global.Sound && typeof global.Sound.preloadBgm === "function") {
+      global.Sound.preloadBgm("permian");
+    }
   }
 
   function isBranchUnlocked(ledger, branchKey) {
@@ -106,6 +132,17 @@
         filter: grayscale(0.35);
         border-style: dashed !important;
       }
+      .sc-collection-lost-traits {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px dashed rgba(255, 255, 255, 0.12);
+      }
+      .sc-lost-trait-pill {
+        opacity: 0.78;
+        border-color: rgba(244, 63, 94, 0.35) !important;
+        background: rgba(136, 19, 55, 0.25) !important;
+        color: #fecdd3 !important;
+      }
       .sc-perm-oil-volcano .sc-oil-fx-glint {
         background: linear-gradient(120deg, transparent 15%, rgba(239, 68, 68, 0.36) 50%, transparent 85%);
       }
@@ -114,20 +151,6 @@
       }
       .sc-perm-oil-morph .sc-oil-fx-glint {
         background: linear-gradient(120deg, transparent 15%, rgba(217, 119, 6, 0.32) 50%, transparent 85%);
-      }
-      .sc-perm-ash-layer {
-        position: fixed;
-        inset: 0;
-        pointer-events: none;
-        z-index: 92;
-        background:
-          radial-gradient(circle at 20% 25%, rgba(249, 115, 22, 0.16), transparent 45%),
-          radial-gradient(circle at 80% 70%, rgba(220, 38, 38, 0.18), transparent 50%);
-        animation: scPermAshPulse 2.4s ease-in-out infinite;
-      }
-      @keyframes scPermAshPulse {
-        0%, 100% { opacity: 0.38; }
-        50% { opacity: 0.72; }
       }
       .sc-perm-body-crisis {
         filter: sepia(0.14) contrast(1.03);
@@ -204,7 +227,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 零侵入大厅增强：二叠纪双分支锁定检查 + 双列并排显示
+  // 零侵入增强 1：大厅二叠纪双分支锁定检查 + 双列并排显示
   // --------------------------------------------------------------------------
   if (!StoryCampaign._permLobbyPatched && typeof StoryCampaign._refreshLobbyChapters === "function") {
     const origRefresh = StoryCampaign._refreshLobbyChapters;
@@ -261,7 +284,6 @@
       applyLock(synBtn, synUnlocked, "合弓纲路线");
       applyLock(sauBtn, sauUnlocked, "蜥形纲路线");
 
-      // 将二叠纪两关并排合并为双列展示行
       const rowLi = document.createElement("li");
       rowLi.className = "sc-perm-branch-row";
       const cellA = document.createElement("div");
@@ -279,12 +301,92 @@
   }
 
   // --------------------------------------------------------------------------
-  // 挂载二叠纪双分支共用核心方法到 StoryCampaign
+  // 零侵入增强 2：演化作弊手册追加二叠纪双分支攻略与模拟胜率
+  // --------------------------------------------------------------------------
+  if (!StoryCampaign._permCheatPatched && typeof StoryCampaign._getCheatGuideChapters === "function") {
+    const origCheat = StoryCampaign._getCheatGuideChapters;
+    StoryCampaign._permCheatPatched = true;
+    StoryCampaign._getCheatGuideChapters = function () {
+      const baseList = origCheat.call(this) || [];
+      if (baseList.some(c => c.id === "permian_synapsid")) return baseList;
+      return [
+        ...baseList,
+        {
+          id: "permian_synapsid",
+          era: "二叠纪 合弓纲线",
+          title: "第六关 合弓纲线：王座与地穴",
+          choices: [
+            { q: "三次演化权衡（第 10、15、20 回合）", a: "在三次强制放弃中，依次放弃【巨型血管背帆】、【巨型剑齿与巨躯】与【重型骨盾与巨胃】（顺序不限），最终只保留【精细异型齿】、【骨质次生腭】与【触须微毛与穴居本能】，演化定型为小型犬齿兽原犬鳄龙。" }
+          ],
+          strategy: "前期（第 1 至 14 回合）：稳健捕食食草动物、维持血量不低于四点并适度压制对手，顺畅解锁全部三档统治力赠技。\n中期（第 10 至 20 回合）：克制对高攻重甲面板的留恋，果断舍弃三项强力特化特征，守住三项底层生存特征。\n后期（第 21 至 28 回合）：定型为原犬鳄龙后，务必保护场上最后一只小型荒原甲虫不绝种（血线偏低时可交替繁殖或空过一回合让其回血），在灾变期完成至少一次繁殖，血量降至两点及以下时及时发动【羊膜卵】孵化。",
+          simRate: "真实引擎千次模拟数据：稳健发育精准舍弃三项强力特征并保护最后食草，通关胜率 100.0%（积极争霸打法 99.5%）；若保留任意强力特化特征演化为狼蜥兽、异齿龙或安蒂欧兽，大灭绝终局胜率均为 0.0%。"
+        },
+        {
+          id: "permian_sauropsid",
+          era: "二叠纪 蜥形纲线",
+          title: "第六关 蜥形纲线：阴影中的潜龙",
+          choices: [
+            { q: "三次演化权衡（第 10、15、20 回合）", a: "在三次强制放弃中，依次放弃【重型皮内骨甲】、【水生桨肢与流线长吻】与【肋骨滑翔翼膜】（顺序不限），最终只保留【半固态尿酸排泄】、【轻量化颅骨与直立步态雏形】与【气囊与单向气流雏形】，演化定型为早期主龙形类古鳄。" }
+          ],
+          strategy: "前期（第 1 至 14 回合）：稳健捕食与维持血线，解锁三档生态优势赠技，切忌与满血合弓纲对手硬拼致残。\n中期（第 10 至 20 回合）：依次舍弃绑定于重甲、水域与林冠的三项外挂特征，留住应对低氧与极旱焦土的三项底层特征。\n后期（第 21 至 28 回合）：定型为古鳄后免疫极旱与低氧损耗，只需控制节奏保住场上最后一只小型荒原甲虫不断链，并在灾变期完成至少一次繁殖即可通关。",
+          simRate: "真实引擎千次模拟数据：积极发育与稳健发育精准舍弃三项外挂特征，通关胜率均为 100.0%；若保留任意外挂特征演化为盾甲龙、中龙或空尾蜥，大灭绝终局胜率均为 0.0%。"
+        }
+      ];
+    };
+  }
+
+  // --------------------------------------------------------------------------
+  // 零侵入增强 3：演化日志“继承的进化特征”下方追加“失去的进化特征”
+  // --------------------------------------------------------------------------
+  if (!StoryCampaign._permLedgerPatched && typeof StoryCampaign._renderLedger === "function") {
+    const origRenderLedger = StoryCampaign._renderLedger;
+    StoryCampaign._permLedgerPatched = true;
+    StoryCampaign._renderLedger = function (chapterId, status, toolsOpen) {
+      origRenderLedger.call(this, chapterId, status, toolsOpen);
+      if (typeof document === "undefined") return;
+      injectPermStyleOnce();
+      const recordEl = document.getElementById("sc-collection-record");
+      if (!recordEl) return;
+      const traitsBox = recordEl.querySelector(".sc-collection-traits");
+      if (!traitsBox || recordEl.querySelector(".sc-collection-lost-traits")) return;
+
+      const ch = Shared.getChapter(chapterId) || Shared.getChapter("cambrian");
+      const cid = ch ? ch.id : chapterId;
+      const archive = ch && typeof ch.readArchive === "function" ? ch.readArchive(this.ledger) : {};
+      const cleared = Boolean(archive.cleared);
+      const attempts = Number(archive.attempts || 0);
+      const lostList = CHAPTER_LOST_TRAITS[cid] || [];
+
+      const lostDiv = document.createElement("div");
+      lostDiv.className = "sc-collection-traits sc-collection-lost-traits";
+      let pillsHtml = "";
+      if (!lostList.length) {
+        pillsHtml = `<span class="text-xs text-slate-400">本关无失去的进化特征</span>`;
+      } else if (cleared) {
+        pillsHtml = lostList.map(name =>
+          `<span class="sc-card-trait-pill sc-lost-trait-pill">${escapeHtml(name)}</span>`
+        ).join(" ");
+      } else if (attempts > 0) {
+        pillsHtml = `<span class="sc-card-trait-pill sc-trait-locked" aria-label="未解锁">🔒</span>`;
+      } else {
+        pillsHtml = `<span class="text-xs text-slate-400">通关后记录</span>`;
+      }
+      lostDiv.innerHTML = `<h4>失去的进化特征</h4>${pillsHtml}`;
+      traitsBox.insertAdjacentElement("afterend", lostDiv);
+    };
+  }
+
+  // --------------------------------------------------------------------------
+  // 挂载二叠纪双分支共用状态机方法到 StoryCampaign
   // --------------------------------------------------------------------------
   Object.assign(StoryCampaign, {
+    _permGetChapterId() {
+      return (this.activeChapter && this.activeChapter.id) || this.chapterId || "permian_synapsid";
+    },
+
     _permMaxHp() {
       const rs = this.runState || {};
-      if (this.chapterId === "permian_synapsid" && rs.permTraits?.has("S2") && !rs.permIsFireKeeper) {
+      if (this._permGetChapterId() === "permian_synapsid" && rs.permTraits?.has("S2") && !rs.permIsFireKeeper) {
         return 7;
       }
       return 6;
@@ -442,6 +544,7 @@
       const pick = choice && typeof choice === "object" ? (choice.actionType || choice.type) : choice;
       if (pick === "hatch_yes") {
         rs.permHatchUsed = true;
+        recordPermNote(this, this._permGetChapterId(), "used_hatch");
         this._permApplyHp(me, 3);
         safeSound("heal");
         this._addLog(`🥚 你发动了【羊膜卵】孵化，血量回复至 ${fmtHp(me.hp)}！`, "heal");
@@ -467,7 +570,7 @@
     _permTriggerFailure(level, failureType) {
       if (!this.active) return;
       const rs = this.runState;
-      const chId = this.chapterId;
+      const chId = this._permGetChapterId();
 
       if (failureType === "ecologicalCollapse") {
         recordPermNote(this, chId, "eco_collapse");
@@ -483,7 +586,6 @@
         return;
       }
 
-      // 统一进入共用二叠纪末大灭绝结局（动态插入当前演化物种碑文与大方向提示）
       const ext = level.sharedExtinction;
       const formId = rs.permFormId || (chId === "permian_synapsid" ? "archaeothyris" : "youngina");
       const epitaph = ext.epitaphs[formId] || ext.epitaphs[chId === "permian_synapsid" ? "incomplete_therapsid" : "incomplete_diapsid"];
@@ -506,6 +608,8 @@
 
     async _permCheckMilestones(level, roundNum) {
       const rs = this.runState;
+      const chId = this._permGetChapterId();
+      const isSyn = chId === "permian_synapsid";
       const me = this.game.players[level.playerPid];
       if (!me || !me.alive || roundNum > 14) return;
 
@@ -516,6 +620,7 @@
         rs.permM1 = true;
         rs.permTraits.add("S1");
         rs.permTraits.add("B1");
+        recordPermNote(this, chId, isSyn ? "syn_m1" : "sau_m1");
         this._permSyncPlayerTraits(level);
         this._addLog(`✨ 生态优势初显！获得【${level.giftTraits.S1.name}】与【${level.giftTraits.B1.name}】。`, "heal");
         this._pushState(true);
@@ -526,6 +631,7 @@
         rs.permM2 = true;
         rs.permTraits.add("S2");
         rs.permTraits.add("B2");
+        recordPermNote(this, chId, isSyn ? "syn_m2" : "sau_m2");
         this._permSyncPlayerTraits(level);
         this._addLog(`✨ 捕猎优势确立！获得【${level.giftTraits.S2.name}】与【${level.giftTraits.B2.name}】。`, "heal");
         this._pushState(true);
@@ -536,6 +642,7 @@
         rs.permM3 = true;
         rs.permTraits.add("S3");
         rs.permTraits.add("B3");
+        recordPermNote(this, chId, isSyn ? "syn_m3" : "sau_m3");
         this._permSyncPlayerTraits(level);
         this._addLog(`✨ 主导优势确立！获得【${level.giftTraits.S3.name}】与【${level.giftTraits.B3.name}】。`, "heal");
         this._pushState(true);
@@ -546,8 +653,9 @@
 
     async _permApplyFormMorph(level, isFinalStage) {
       const rs = this.runState;
+      const chId = this._permGetChapterId();
       const me = this.game.players[level.playerPid];
-      const isSyn = this.chapterId === "permian_synapsid";
+      const isSyn = chId === "permian_synapsid";
       const hasS1 = rs.permTraits.has("S1");
       const hasS2 = rs.permTraits.has("S2");
       const hasS3 = rs.permTraits.has("S3");
@@ -594,6 +702,7 @@
 
     async _permRunDiscard(level, discardIdx, roundNum) {
       const rs = this.runState;
+      const chId = this._permGetChapterId();
       const cpKey = `cp_discard${discardIdx}`;
       savePermCheckpoint(this, cpKey, roundNum, CP_LABELS[cpKey]);
 
@@ -603,7 +712,7 @@
         if (!this.active) return;
         rs.permTraits.delete(picked);
         rs.permDiscardsDone = Math.max(rs.permDiscardsDone, discardIdx);
-        recordPermChoice(this, this.chapterId, `d${discardIdx}_${picked}`);
+        recordPermChoice(this, chId, `d${discardIdx}_${picked}`);
         this._permSyncPlayerTraits(level);
         const me = this.game.players[level.playerPid];
         me.hp = clampVal(me.hp, 0, this._permMaxHp());
@@ -617,15 +726,16 @@
 
     async _permRunRound(roundNum) {
       if (!this.active) return;
-      const level = getLevelByChapterId(this.chapterId);
+      ensurePermBgm();
+      const chId = this._permGetChapterId();
+      const level = getLevelByChapterId(chId);
       const rs = this.runState;
-      const isSyn = this.chapterId === "permian_synapsid";
+      const isSyn = chId === "permian_synapsid";
       const me = this.game.players[level.playerPid];
 
       this.game.roundNum = roundNum;
       this.game.currentEraBuffs = [];
 
-      // 结算上回合繁殖回血（规则：下回合血量+2）
       if (rs.permPendingRepro && me.alive) {
         rs.permPendingRepro = false;
         this._permApplyHp(me, 2);
@@ -636,7 +746,6 @@
         }
       }
 
-      // 早中二叠世繁盛期（R1-R16）：食草席位被淘汰后自然补位
       if (roundNum <= 16) {
         for (const pid of [3, 4, 5]) {
           if (!this.game.players[pid].alive) {
@@ -651,7 +760,6 @@
         }
       }
 
-      // 生态崩溃检查（食草全灭满3回合，食肉连带淘汰）
       const aliveHerbsStart = this.game.players.filter(p => isHerbivore(p) && p.alive);
       if (aliveHerbsStart.length === 0) {
         if (rs.permHerbExtinctRound === null) rs.permHerbExtinctRound = roundNum;
@@ -665,7 +773,6 @@
         rs.permHerbExtinctRound = null;
       }
 
-      // 阶段节点：R9 中二叠世新对手登场；R21 西伯利亚火山大爆发与末日微生态
       if (roundNum === 9) {
         cloneSlotSpec(this.game.players[1], level.stageRosters.midBoss);
         this.game.currentEvent = "中二叠世气候干热化";
@@ -674,13 +781,12 @@
       }
 
       if (roundNum === 21) {
-        // 确保末日微生态存在（低矮耐旱灌丛与小型荒原甲虫）
         cloneSlotSpec(this.game.players[8], level.roster[8]);
         cloneSlotSpec(this.game.players[5], level.roster[5]);
         this.game.currentEvent = "西伯利亚火山大爆发";
         this.game.currentEventDesc = "火山灰遮蔽天空，酷热、酸雨与低氧全面降临。";
         setPermBodyTone("sc-perm-body-crisis");
-        recordPermNote(this, this.chapterId, "siberian_witness");
+        recordPermNote(this, chId, "siberian_witness");
         this._pushState(true);
         await this._permPlayFx("sc-perm-oil-volcano", level.art.siberianTraps, "两亿五千二百万年前", "西伯利亚火山大爆发", "熔岩撕裂大地，二叠纪末大灭绝全面降临", 2500);
         if (!this.active) return;
@@ -688,7 +794,6 @@
         if (!this.active) return;
       }
 
-      // 三次强制断舍离（R10, R15, R20）
       if (roundNum === 10 && !rs.permD1Done) {
         rs.permD1Done = true;
         await this._permRunDiscard(level, 1, roundNum);
@@ -703,7 +808,6 @@
         if (!this.active) return;
       }
 
-      // 阶段三/四环境与生理代价结算（无任何联机地质年代/属性加成，完全由身体特征与真实危机驱动）
       if (roundNum >= 17 && roundNum <= 20) {
         this.game.currentEvent = "晚二叠世前奏 气候恶化";
         this.game.currentEventDesc = "高大乔木与大型物种开始承受干旱与缺氧损耗。";
@@ -767,13 +871,11 @@
 
       this._pushState(true);
 
-      // ==================== 1. 寄生虫行动（第 1 顺位） ====================
+      // 1. 寄生虫行动
       const para = this.game.players[0];
-      if (para && para.alive) {
-        if (roundNum >= 23) {
-          this._permApplyHp(para, -0.5);
-          if (para.hp <= 0) this._permRemoveTarget(para, "已崩溃");
-        }
+      if (para && para.alive && roundNum >= 23) {
+        this._permApplyHp(para, -0.5);
+        if (para.hp <= 0) this._permRemoveTarget(para, "已崩溃");
       }
       if (para && para.alive) {
         if (roundNum - (rs.permParaSwitchRound || 1) >= 3) {
@@ -809,7 +911,7 @@
         if (!this.active) return;
       }
 
-      // ==================== 2. AI 食肉动物行动（第 2 顺位·1号位） ====================
+      // 2. AI 食肉动物行动
       const aiCarn = this.game.players[1];
       if (aiCarn && aiCarn.alive) {
         const herbs = this.game.players.filter(p => isHerbivore(p) && p.alive && (roundNum < 21 || p.size === "large"));
@@ -859,14 +961,13 @@
         if (!this.active) return;
       }
 
-      // ==================== 3. 玩家回合（第 2 顺位·2号位） ====================
+      // 3. 玩家回合
       if (rs.permReproCd > 0) rs.permReproCd -= 1;
       if (rs.permMigrateCd > 0) rs.permMigrateCd -= 1;
 
       let fedThisTurn = false;
       let skipMainActions = false;
 
-      // 回合开始：繁殖与迁徙选择（严格遵循《游戏规则》）
       const canRepro = rs.permReproCd === 0 && !rs.permPendingRepro;
       const canMigrate = rs.permMigrateCd === 0;
       if (canRepro || canMigrate) {
@@ -1058,7 +1159,6 @@
               continue;
             }
 
-            // 标准防御概率：25% 免伤（捕食失败）、50% -1 血、25% -2 血
             const roll = Math.random();
             if (roll < 0.25) {
               this._addLog(`💨 ${target.name} 成功防御了你的捕食。`, "warn");
@@ -1105,21 +1205,22 @@
         }
       }
 
-      // 饥饿结算（标准规则：连续2回合未捕食扣1血；狼蜥兽末期高代谢单回合未食扣1.5血）
       if (fedThisTurn) me.roundsSinceFed = 0;
       else me.roundsSinceFed += 1;
 
       if (me.alive) {
         if (isSyn && rs.permTraits.has("S2") && roundNum >= 21 && !fedThisTurn) {
+          recordPermNote(this, chId, "starve_hit");
           await this._permHurtPlayer(level, 1.5, "🩸 庞大高代谢身躯未能及时进食，饥饿令你损失 1.5 点血量。");
         } else if (me.roundsSinceFed >= 2) {
+          recordPermNote(this, chId, "starve_hit");
           await this._permHurtPlayer(level, 1, "🩸 连续两回合未成功进食，饥饿令你损失 1 点血量。");
         }
         if (!this.active) return;
         if (!me.alive) { this._permTriggerFailure(level, roundNum >= 18 ? "sharedExtinction" : "earlyCombatDeath"); return; }
       }
 
-      // ==================== 4. 食草动物行动（第 3 顺位） ====================
+      // 4. 食草动物行动
       for (const h of this.game.players) {
         if (!isHerbivore(h) || !h.alive) continue;
         const edible = this.game.players.filter(p => isPlant(p) && p.alive && !(roundNum >= 21 && h.size === "large" && !p.tall));
@@ -1139,24 +1240,23 @@
         }
       }
 
-      // ==================== 5. 植物光合作用（第 4 顺位） ====================
+      // 5. 植物光合作用
       for (const pl of this.game.players) {
         if (!isPlant(pl) || !pl.alive) continue;
         this._permApplyHp(pl, 1);
       }
 
-      // 检查统治力里程碑（R1-R14）
       await this._permCheckMilestones(level, roundNum);
       if (!this.active) return;
 
       this._pushState(true);
 
-      // 终局第 28 回合胜利结算
       if (roundNum >= level.maxRounds) {
         const herbAlive = this.game.players.some(p => isHerbivore(p) && p.alive);
         if (me.alive && rs.permIsFireKeeper && herbAlive && rs.permPostCrisisRepro >= 1) {
-          const ch = getChapterLedger(this.ledger, this.chapterId);
+          const ch = getChapterLedger(this.ledger, chId);
           ch.cleared = true;
+          recordPermNote(this, chId, isSyn ? "syn_cleared" : "sau_cleared");
           saveLedger(this.ledger);
           this._refreshLobbyChapters();
           await this._permPlayFx("sc-perm-oil-dawn", level.art.firekeeper, "早三叠世黎明", level.victoryCopy.title, "大灭绝后的火种得以延续", 2400);
@@ -1179,11 +1279,11 @@
     const cp = engine.checkpoints && engine.checkpoints[key];
     if (!cp) return;
     engine._clearTimers();
+    ensurePermBgm();
     clearPermFxOverlays();
     pruneLaterCheckpoints(engine, key);
     engine.game = JSON.parse(JSON.stringify(cp.game));
     engine.runState = copyRunState(cp.runState);
-    const level = getLevelByChapterId(engine.chapterId);
     engine._addLog(`⏪ 已回溯至检查点：${cp.label}。`, "round");
     engine._pushState(true);
     const idx = key === "cp_discard1" ? 1 : (key === "cp_discard2" ? 2 : 3);
@@ -1200,7 +1300,7 @@
       dlcId: null,
       storeUrl: "",
       branch: level.branch,
-      bgmTrack: "carboniferous",
+      bgmTrack: "permian",
       bodyClasses: ["sc-campaign-carboniferous"],
       transientBodyClasses: ["sc-perm-body-arid", "sc-perm-body-crisis"],
       level,
@@ -1240,13 +1340,25 @@
         permLastAmbushRound: -9,
         permAmbushArmed: null
       }),
-      start: (engine) => {
+      start: (engine, skipIntro = false) => {
         if (!isBranchUnlocked(engine.ledger, level.branch)) return;
-        Object.values(level.art || {}).forEach(u => { if (typeof warmArt === "function" && u) warmArt(u); });
+        warmPermAssets(level, portraits);
         engine._prepareChapterStart(chapterId, { recordGenericAttempt: true });
+        engine.chapterId = chapterId;
+        ensurePermBgm();
+        if (skipIntro) {
+          engine._beginMatch();
+        } else {
+          engine._playIntroSlide(0);
+        }
       },
       onBeginMatch: (engine) => {
+        warmPermAssets(level, portraits);
+        ensurePermBgm();
+        setPermBodyTone("sc-perm-body-arid");
         engine._addLog(`🌍 ${level.title} 正式开始！`, "round");
+        engine._emitBanner("era", level.chapterName, level.chapterSubtitle, level.goalShort);
+        engine._pushState(true);
         engine._permRunRound(1);
       },
       getGoalText: (engine) => {

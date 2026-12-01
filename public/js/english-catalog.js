@@ -9934,7 +9934,7 @@
       "Skill & Event Sounds (SFX)"
     ],
     [
-      "9首原创背景音乐",
+      "10首原创背景音乐",
       "Nine Original Music Tracks"
     ],
     [
