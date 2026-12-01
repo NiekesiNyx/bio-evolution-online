@@ -196,6 +196,8 @@
       .sc-perm-oil-dawn .sc-oil-fx-glint { background: linear-gradient(120deg, transparent 15%, rgba(251, 191, 36, 0.38) 50%, transparent 85%); }
       .sc-perm-oil-morph .sc-oil-fx-glint { background: linear-gradient(120deg, transparent 15%, rgba(217, 119, 6, 0.32) 50%, transparent 85%); }
       .sc-perm-body-crisis { filter: sepia(0.14) contrast(1.03); }
+      .sc-perm-hurt-flash { position: fixed; inset: 0; pointer-events: none; z-index: 98; background: radial-gradient(circle at center, rgba(220,38,38,0.08), rgba(185,28,28,0.42)); animation: scPermHurtFlash 0.85s ease-out forwards; }
+      @keyframes scPermHurtFlash { 0% { opacity: 0; } 22% { opacity: 1; } 100% { opacity: 0; } }
     `;
     document.head.appendChild(style);
   }
@@ -583,6 +585,24 @@
       }
     },
 
+    async _permPlayOverloadHit(level, dmg, badgeText, logText, failTag) {
+      const me = this.game.players[level.playerPid];
+      if (!me || !me.alive || dmg <= 0) return;
+      if (typeof document !== "undefined" && document.body && document.createElement) {
+        injectPermStyleOnce();
+        const flash = document.createElement("div");
+        flash.className = "sc-perm-hurt-flash";
+        flash.setAttribute("aria-hidden", "true");
+        document.body.appendChild(flash);
+        setTimeout(() => { if (flash.parentNode) flash.remove(); }, 900);
+      }
+      if (typeof this._shakeBoard === "function") this._shakeBoard();
+      if (typeof this._emitAction === "function") this._emitAction(me.pid, me.pid, "attack", "dmg", badgeText, "predation");
+      await this._permHurtPlayer(level, dmg, logText, failTag);
+      this._pushState(false);
+      await this._sleep(820);
+    },
+
     async _permHurtPlayer(level, dmg, logText, failTag = null) {
       const me = this.game.players[level.playerPid];
       if (!me || !me.alive || dmg <= 0) return;
@@ -593,7 +613,7 @@
         me.alive = false;
         me.deathRound = this.game.roundNum;
         me.exitLabel = "已崩溃";
-        if (failTag) recordPermNote(this, this._permGetChapterId(), failTag);
+        if (failTag) { this.runState.permLastFailTag = failTag; recordPermNote(this, this._permGetChapterId(), failTag); }
         return;
       }
       await this._permMaybeHatch(level);
@@ -603,39 +623,45 @@
       if (!this.active) return;
       const rs = this.runState;
       const chId = this._permGetChapterId();
+      const noteTitle = (id, fallback) => {
+        const hit = (level.archiveNotes || []).find(n => n.id === id);
+        return hit ? hit.title : fallback;
+      };
+      if (rs.permCompetedRivalHurt) recordPermNote(this, chId, "obsessed_rival_death");
 
       if (failureType === "ecologicalCollapse") {
         recordPermNote(this, chId, "eco_collapse");
-        this._showFailureScreen(level.deathReasons.ecologicalCollapse, { permDiscardLevel: rs.permDiscardsDone });
+        this._showFailureScreen({ ...level.deathReasons.ecologicalCollapse, title: noteTitle("eco_collapse", level.deathReasons.ecologicalCollapse.title) }, { permDiscardLevel: rs.permDiscardsDone });
         return;
       }
       if (failureType === "missedFireGoal") {
         recordPermNote(this, chId, "missed_fire_goal");
-        this._showFailureScreen(level.deathReasons.missedFireGoal, { permDiscardLevel: rs.permDiscardsDone });
+        this._showFailureScreen({ ...level.deathReasons.missedFireGoal, title: noteTitle("missed_fire_goal", level.deathReasons.missedFireGoal.title) }, { permDiscardLevel: rs.permDiscardsDone });
         return;
       }
       if (failureType === "earlyCombatDeath" && this.game.roundNum < 18) {
-        this._showFailureScreen(level.deathReasons.earlyCombatDeath, { permDiscardLevel: rs.permDiscardsDone });
+        const primaryNote = rs.permLastFailTag || (rs.permCompetedRivalHurt ? "obsessed_rival_death" : "starve_hit");
+        recordPermNote(this, chId, primaryNote);
+        this._showFailureScreen({ ...level.deathReasons.earlyCombatDeath, title: noteTitle(primaryNote, level.deathReasons.earlyCombatDeath.title) }, { permDiscardLevel: rs.permDiscardsDone });
         return;
       }
 
-      if (rs.permIsFireKeeper) {
-        recordPermNote(this, chId, "siberian_fail");
-      }
       const ext = level.sharedExtinction;
       const formId = rs.permFormId || (chId === "permian_synapsid" ? "archaeothyris" : "youngina");
       const epitaph = ext.epitaphs[formId] || ext.epitaphs[chId === "permian_synapsid" ? "incomplete_therapsid" : "incomplete_diapsid"];
-      if (formId === "inostrancevia") recordPermNote(this, chId, "form_inostrancevia");
-      else if (formId === "dimetrodon") recordPermNote(this, chId, "form_dimetrodon");
-      else if (formId === "anteosaurus") recordPermNote(this, chId, "form_anteosaurus");
-      else if (formId === "scutosaurus") recordPermNote(this, chId, "form_scutosaurus");
-      else if (formId === "mesosaurus") recordPermNote(this, chId, "form_mesosaurus");
-      else if (formId === "coelurosauravus") recordPermNote(this, chId, "form_coelurosauravus");
-      else if (!rs.permIsFireKeeper) recordPermNote(this, chId, "form_incomplete");
+      let finalNoteId = "form_incomplete";
+      if (rs.permIsFireKeeper) finalNoteId = "siberian_fail";
+      else if (formId === "inostrancevia") finalNoteId = "form_inostrancevia";
+      else if (formId === "dimetrodon") finalNoteId = "form_dimetrodon";
+      else if (formId === "anteosaurus") finalNoteId = "form_anteosaurus";
+      else if (formId === "scutosaurus") finalNoteId = "form_scutosaurus";
+      else if (formId === "mesosaurus") finalNoteId = "form_mesosaurus";
+      else if (formId === "coelurosauravus") finalNoteId = "form_coelurosauravus";
+      recordPermNote(this, chId, finalNoteId);
 
       this._showFailureScreen({
         kicker: ext.kicker,
-        title: ext.title,
+        title: noteTitle(finalNoteId, ext.title),
         body: `${ext.bodyPrefix}\n\n${epitaph}\n\n${ext.directionHint}`,
         scienceTitle: ext.scienceTitle,
         scienceBody: ext.scienceBody
@@ -739,9 +765,9 @@
         if (!this.active) return;
         rs.permTraits.delete(picked);
         rs.permDiscardsDone = Math.max(rs.permDiscardsDone, discardIdx);
-        if ((picked === "B1" || picked === "B2" || picked === "B3") && !rs.permFirstWrongCp) {
-          rs.permFirstWrongCp = cpKey;
-        }
+        if (!rs.permDiscardHistory) rs.permDiscardHistory = {};
+        rs.permDiscardHistory[cpKey] = picked;
+        rs.permFirstWrongCp = CP_ORDER.find(k => ["B1", "B2", "B3"].includes(rs.permDiscardHistory[k])) || null;
         recordPermChoice(this, chId, `d${discardIdx}_${picked}`);
         this._permSyncPlayerTraits(level);
         this._addLog(`🧬 你在演化权衡中放弃了【${level.giftTraits[picked].name}】，解除了本阶段的负荷损耗。`, "info");
@@ -836,26 +862,32 @@
         rs.permHerbExtinctRound = null;
       }
 
-      // ==================== 重大节点与 Debuff 驱动的演化权衡 ====================
-      // R10：第一次放弃前的真实过载 Debuff（实扣 1.0 血，让玩家切身感到必须精简）
+      // ==================== 重大节点与可见视觉冲击驱动的演化权衡 ====================
+      // R10：检查是否漏做第一阶段目标（彩蛋吐槽）+ 代谢透支视觉重击 + 第一次强制放弃（与 R15 拉开 5 回合间距！）
+      if (roundNum === 10 && !rs.permMissedFourChecked) {
+        rs.permMissedFourChecked = true;
+        if ((rs.permTotalFeeds || 0) < 4 && (rs.permKills || 0) < 1) {
+          recordPermNote(this, chId, "missed_four_feeds");
+          await this._permShowScienceModal(level.missedFourFeedsModal);
+          if (!this.active) return;
+        }
+      }
       if (roundNum === 10 && !rs.permO1Done && rs.permTraits.size > 3) {
         rs.permO1Done = true;
-        await this._permHurtPlayer(level, 1, "⚠️ 代谢负荷过载：同时维持过多身体结构令你损失 1 点血量！", "overload_fail");
+        await this._permPlayOverloadHit(level, 1, "代谢透支 -1", "⚠️ 代谢负荷过载：同时维持过多身体结构令你损失 1 点血量！", "overload_fail");
         if (!this.active) return;
         if (!me.alive) { this._permTriggerFailure(level, "earlyCombatDeath"); return; }
         await this._permShowScienceModal(level.overloadModals.o1);
         if (!this.active) return;
       }
-
-      // R11：第一次强制放弃
-      if (roundNum === 11 && !rs.permD1Done) {
+      if (roundNum === 10 && !rs.permD1Done) {
         rs.permD1Done = true;
         await this._permRunDiscard(level, 1, roundNum);
         if (!this.active) return;
       }
 
-      // R12：狼蜥兽入场剧情征兆 + 新角色介绍
-      if (roundNum === 12 && !rs.permBossArrived) {
+      // R11：狼蜥兽入场剧情征兆 + 新角色介绍（本回合与 R12 连发压迫竞争！）
+      if (roundNum === 11 && !rs.permBossArrived) {
         rs.permBossArrived = true;
         await this._permShowScienceModal(level.midBossArrivalModal);
         if (!this.active) return;
@@ -878,10 +910,10 @@
         }
       }
 
-      // R14：第二次放弃前的真实干热过载 Debuff（实扣 1.0 血）
+      // R14：第二次放弃前的干热季风热应激视觉重击（红闪+震屏+扣1血+本回合操作限1次）
       if (roundNum === 14 && !rs.permO2Done && rs.permTraits.size > 3) {
         rs.permO2Done = true;
-        await this._permHurtPlayer(level, 1, "🔥 干热季风叠加高强度竞争，五套构型过载令你损失 1 点血量！", "overload_fail");
+        await this._permPlayOverloadHit(level, 1, "热应激 -1", "🔥 干热季风引发热应激，你损失 1 点血量且本回合主动操作降至 1 次！", "overload_fail");
         if (!this.active) return;
         if (!me.alive) { this._permTriggerFailure(level, "earlyCombatDeath"); return; }
         await this._permShowScienceModal(level.overloadModals.o2);
@@ -920,10 +952,10 @@
         }
       }
 
-      // R19：第三次放弃前的低氧前奏过载 Debuff（实扣 1.0 血）
+      // R19：第三次放弃前的繁衍储备枯竭视觉重击（红闪+震屏+扣1血+本回合繁殖受阻）
       if (roundNum === 19 && !rs.permO3Done && rs.permTraits.size > 3) {
         rs.permO3Done = true;
-        await this._permHurtPlayer(level, 1, "🏜️ 漫长干季令荒原日渐贫瘠，维持多余构型令你在疲惫中损失 1 点血量！", "overload_fail");
+        await this._permPlayOverloadHit(level, 1, "繁衍储备受阻 -1", "🥚 沉重成体构型抽干了卵黄与钙质储备，你损失 1 点血量且本回合无法繁殖！", "overload_fail");
         if (!this.active) return;
         if (!me.alive) { this._permTriggerFailure(level, "sharedExtinction"); return; }
         await this._permShowScienceModal(level.overloadModals.o3);
@@ -1041,9 +1073,9 @@
         await this._sleep(240);
         if (!this.active) return;
 
-        // 狼蜥兽登场首回合（R12）必然对玩家发动一次压制性种间竞争且玩家必输；其余回合按标准6面骰定期施压
-        const isBossDebutStrike = roundNum === 12 && rs.permBossArrived;
-        const shouldCompete = isBossDebutStrike || (roundNum >= 14 && roundNum <= 20 && roundNum % 2 === 0 && aiCarn.hp >= 3.5) || (roundNum >= 5 && roundNum <= 11 && roundNum % 3 === 0 && aiCarn.hp >= 4);
+        // 狼蜥兽登场首回合（R11）必然发动压制性竞争且玩家必输，R12 紧接施压，后期仅 R17 发动一次以保持总体平衡
+        const isBossDebutStrike = roundNum === 11 && rs.permBossArrived;
+        const shouldCompete = isBossDebutStrike || (roundNum === 12 && aiCarn.hp >= 3.5) || (roundNum === 17 && aiCarn.hp >= 3.5) || (roundNum >= 5 && roundNum <= 9 && roundNum % 3 === 0 && aiCarn.hp >= 4);
         if (shouldCompete) {
           const aiRoll = isBossDebutStrike ? 6 : (Math.floor(Math.random() * 6) + 1);
           const myRoll = isBossDebutStrike ? (1 + Math.floor(Math.random() * 3)) : (Math.floor(Math.random() * 6) + 1);
@@ -1110,7 +1142,7 @@
       let fedThisTurn = false;
       let skipMainActions = false;
 
-      const canRepro = rs.permReproCd === 0 && !rs.permPendingRepro;
+      const canRepro = rs.permReproCd === 0 && !rs.permPendingRepro && !(roundNum === 19 && rs.permO3Done);
       if (canRepro) {
         const startRes = await this._waitPrompt({
           pid: me.pid,
@@ -1311,20 +1343,22 @@
               continue;
             }
 
-            // 严格遵守《游戏规则》防御概率：25% 免伤（捕食失败）、50% -1 血、25% -2 血，捕食者 +1 血
-            const roll = Math.random();
+            // 严格遵守《游戏规则》防御概率（连续被防御 2 次后触发防极端非酋保底命中）
+            const roll = (rs.permConsecutivePreyMiss >= 2) ? (0.25 + Math.random() * 0.75) : Math.random();
             if (roll < 0.25) {
+              rs.permConsecutivePreyMiss = (rs.permConsecutivePreyMiss || 0) + 1;
               if (isSyn && rs.permTraits.has("S1") && roundNum <= 18) {
                 this._permApplyHp(target, -0.5);
                 fedThisTurn = true;
                 if (typeof this._emitPredation === "function") this._emitPredation(me.pid, target.pid, "背帆擦伤 -0.5", "attack");
                 if (target.hp <= 0) { this._permRemoveTarget(target, "已淘汰"); rs.permKills += 1; }
-                this._addLog(`💨 ${target.name} 挡住了正面扑击，但你凭【血管背帆】晨间先手擦伤对方 0.5 血（免计本次饥饿）。`, "info");
+                this._addLog(`💨 ${target.name} 防御成功挡住正面扑击，但你凭【血管背帆】晨间先手擦伤对方 0.5 血（免计本次饥饿）。`, "info");
               } else {
                 if (typeof this._emitAction === "function") this._emitAction(target.pid, me.pid, "defense", "shield", "防御成功", "defend");
                 this._addLog(`💨 ${target.name} 防御成功，本次捕食未造成伤害。`, "warn");
               }
             } else {
+              rs.permConsecutivePreyMiss = 0;
               let dmg = roll < 0.75 ? 1 : 2;
               if (rs.permIsFireKeeper && roundNum >= 21 && target.size === "small") dmg = 1;
               let healVal = 1;
@@ -1337,7 +1371,8 @@
               rs.permTotalFeeds += 1;
               if (typeof this._emitPredation === "function") this._emitPredation(me.pid, target.pid, `捕食 -${dmg}`, "attack");
               if (target.hp <= 0) { this._permRemoveTarget(target, "已淘汰"); rs.permKills += 1; }
-              this._addLog(`🍖 捕食 ${target.name} 成功（-${dmg} → ${fmtHp(target.hp)}），你回复 +${fmtHp(healVal)} 血（→ ${fmtHp(me.hp)}）。`, "heal");
+              const defDesc = dmg >= 2 ? "对方防御失败受到重创" : "对方防御未能完全挡住";
+              this._addLog(`🍖 捕食 ${target.name} 成功（${defDesc}，-${dmg} → ${fmtHp(target.hp)}），你回复 +${fmtHp(healVal)} 血（→ ${fmtHp(me.hp)}）。`, "heal");
             }
             this._pushState(false);
             continue;
@@ -1366,6 +1401,7 @@
             if (typeof this._emitCompetition === "function") this._emitCompetition(me.pid, rival.pid, `种间竞争 ${myRoll}:${aiRoll}`, myRoll, aiRoll);
             this._permApplyHp(rival, -aiDmg);
             if (rival.hp <= 0) { this._permRemoveTarget(rival, "已淘汰"); rs.permKills += 1; }
+            if (myDmg > 0) rs.permCompetedRivalHurt = true;
             await this._permHurtPlayer(level, myDmg, `🎲 你向 ${rival.name} 发起种间竞争（你 ${myRoll} vs 对手 ${aiRoll}）：对手 -${fmtHp(aiDmg)}（→ ${fmtHp(rival.hp)}），你 -${fmtHp(myDmg)}（→ ${fmtHp(Math.max(0, me.hp - myDmg))}）。`, "boss_compete_fail");
             if (!this.active) return;
             if (!me.alive) { this._permTriggerFailure(level, roundNum >= 18 ? "sharedExtinction" : "earlyCombatDeath"); return; }
@@ -1379,10 +1415,10 @@
 
       if (me.alive) {
         if (isSyn && rs.permTraits.has("S2") && roundNum >= 21 && !fedThisTurn) {
-          recordPermNote(this, chId, "starve_hit");
+          rs.permLastFailTag = "starve_hit"; recordPermNote(this, chId, "starve_hit");
           await this._permHurtPlayer(level, 1.5, "🩸 庞大高代谢身躯未能及时进食，饥饿令你损失 1.5 点血量。");
         } else if (me.roundsSinceFed >= 2) {
-          recordPermNote(this, chId, "starve_hit");
+          rs.permLastFailTag = "starve_hit"; recordPermNote(this, chId, "starve_hit");
           await this._permHurtPlayer(level, 1, "🩸 连续两回合未成功进食，饥饿令你损失 1 点血量。");
         }
         if (!this.active) return;
@@ -1459,9 +1495,12 @@
     engine._addLog(`⏪ 已回溯至检查点：${cp.label}。`, "round");
     engine._pushState(true);
     const idx = key === "cp_discard1" ? 1 : (key === "cp_discard2" ? 2 : 3);
-    if (idx === 1) engine.runState.permD1Done = false;
-    if (idx === 2) engine.runState.permD2Done = false;
-    if (idx === 3) engine.runState.permD3Done = false;
+    if (!engine.runState.permDiscardHistory) engine.runState.permDiscardHistory = {};
+    for (let i = idx - 1; i < CP_ORDER.length; i++) delete engine.runState.permDiscardHistory[CP_ORDER[i]];
+    engine.runState.permFirstWrongCp = CP_ORDER.find(k => ["B1", "B2", "B3"].includes(engine.runState.permDiscardHistory[k])) || null;
+    if (idx <= 1) { engine.runState.permD1Done = false; engine.runState.permO2Done = false; engine.runState.permD2Done = false; engine.runState.permO3Done = false; engine.runState.permD3Done = false; }
+    if (idx === 2) { engine.runState.permD2Done = false; engine.runState.permO3Done = false; engine.runState.permD3Done = false; }
+    if (idx === 3) { engine.runState.permD3Done = false; }
     engine._permRunRound(cp.roundNum);
   }
 
@@ -1507,6 +1546,10 @@
         permCrisisIntroDone: false,
         permDiscardsDone: 0,
         permFirstWrongCp: null,
+        permDiscardHistory: {},
+        permConsecutivePreyMiss: 0,
+        permCompetedRivalHurt: false,
+        permMissedFourChecked: false,
         permTotalFeeds: 0,
         permKills: 0,
         permHatchUsed: false,
@@ -1545,9 +1588,9 @@
         const r = engine.game?.roundNum || 1;
         const rs = engine.runState || {};
         const tag = `（第${r}/${level.maxRounds}回合）`;
-        if (r <= 9) return `目标：淘汰1号位对手或累计捕食(${Math.min(4, rs.permTotalFeeds || 0)}/4)确立主导权${tag}`;
+        if (r <= 9) return `目标：淘汰1号位对手或累计捕食四次（${Math.min(4, rs.permTotalFeeds || 0)}/4），确立主导权${tag}`;
         if (r <= 15) return `目标：解除构型过载损耗并在狼蜥兽压迫下守住血线${tag}`;
-        if (r <= 20) return `目标：顶住干热损耗与狼蜥兽竞争，稳住血线迎战末日${tag}`;
+        if (r <= 20) return `目标：顶住干热损耗与狼蜥兽的压迫${tag}`;
         if (rs.permIsFireKeeper) {
           return `目标：火种留存（熬过第28回合 + 保住食草 + 灾变繁殖 ${rs.permPostCrisisRepro || 0}/2）${tag}`;
         }
@@ -1590,8 +1633,10 @@
           : (engine.runState.permDiscardsDone || 0);
         const eligible = CP_ORDER.filter((key, idx) => (idx + 1) <= maxLevel && engine.checkpoints && engine.checkpoints[key]);
         const rs = engine.runState || {};
-        const isChoiceFail = Boolean(rs.permFirstWrongCp && !rs.permIsFireKeeper);
-        const recommended = (isChoiceFail && eligible.includes(rs.permFirstWrongCp)) ? rs.permFirstWrongCp : null;
+        const hist = rs.permDiscardHistory || {};
+        const computedFirstWrong = CP_ORDER.find(k => ["B1", "B2", "B3"].includes(hist[k])) || rs.permFirstWrongCp || null;
+        const isChoiceFail = Boolean(computedFirstWrong && !rs.permIsFireKeeper);
+        const recommended = (isChoiceFail && eligible.includes(computedFirstWrong)) ? computedFirstWrong : null;
         const customRetryHtml = eligible.map(key => {
           const label = CP_LABELS[key] || key;
           if (key === recommended) {
