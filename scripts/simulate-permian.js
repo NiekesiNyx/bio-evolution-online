@@ -190,7 +190,7 @@ function playOne(chapterId, st) {
       if (prompt.kind === "opening") {
         const herbs = run.game.players.filter(p => p.roleId === "herbivore" && p.alive);
         const canRepro = !prompt.options.find(o => o.value === "reproduce")?.disabled;
-        const needRepro = rs.permIsFireKeeper && r >= 21 && r <= 27 && rs.permPostCrisisRepro < 1;
+        const needRepro = rs.permIsFireKeeper && r >= 21 && r <= 27 && rs.permPostCrisisRepro < 2;
         const lowHp = me.hp <= 3.5 && me.roundsSinceFed === 0;
         const onlyWeakHerb = herbs.length === 1 && herbs[0].hp <= 2.5;
         if (canRepro && ((needRepro && me.hp >= 2) || lowHp || (st.protectLastHerb && r >= 21 && onlyWeakHerb))) {
@@ -212,6 +212,12 @@ function playOne(chapterId, st) {
         const aqua = findOpt("aquatic_forage");
         if (aqua && r <= 18) return Promise.resolve({ type: "aquatic_forage" });
 
+        // Smart strategy uses stealth_ambush in R21+ or when HP <= 4.5 to get +2 HP unblockable recovery!
+        const ambush = findOpt("stealth_ambush");
+        if (st.useAmbush && ambush && ambush.validTargets.length && r >= 18 && me.hp <= 4.5 && me.roundsSinceFed === 0) {
+          const sortedA = [...ambush.validTargets].sort((a, b) => run.game.players[b].hp - run.game.players[a].hp);
+          return Promise.resolve({ type: "stealth_ambush", targetId: sortedA[0] });
+        }
         // Hunt herbivore
         const prey = findOpt("animal_prey");
         if (prey && prey.validTargets.length) {
@@ -262,20 +268,22 @@ async function runBranch(chapterId, label, strategies) {
 
 (async () => {
   await runBranch("permian_synapsid", "第六关A 二叠纪合弓纲线（哺乳类分支）", [
-    { name: "【正确打法A】积极争霸 + 精准舍弃S1/S2/S3 + 保护最后食草 + 活用孵化", discardOrder: ["S1", "S2", "S3"], aggressiveEarly: true, protectLastHerb: true, useHatch: true },
-    { name: "【正确打法B】稳健发育 + 精准舍弃S2/S1/S3 + 保护最后食草 + 活用孵化", discardOrder: ["S2", "S1", "S3"], aggressiveEarly: false, protectLastHerb: true, useHatch: true },
-    { name: "【错误路线1】留巨型剑齿(S2) → 狼蜥兽实战战死", discardOrder: ["S1", "S3", "B1"], aggressiveEarly: true, protectLastHerb: true, useHatch: true },
-    { name: "【错误路线2】留巨型背帆(S1) → 异齿龙实战战死", discardOrder: ["S2", "S3", "B3"], aggressiveEarly: true, protectLastHerb: true, useHatch: true },
-    { name: "【错误路线3】留重型骨盾(S3) → 安蒂欧兽实战战死", discardOrder: ["S1", "S2", "B2"], aggressiveEarly: true, protectLastHerb: true, useHatch: true },
-    { name: "【错误路线4】三神技全留（全丢B1/B2/B3）→ 终极巨兽战死", discardOrder: ["B1", "B2", "B3"], aggressiveEarly: true, protectLastHerb: true, useHatch: true }
+    { name: "【正确打法A】积极争霸 + 精准舍弃S1/S2/S3 + 保护最后食草 + 活用孵化", discardOrder: ["S1", "S2", "S3"], aggressiveEarly: true, protectLastHerb: true, useHatch: true, useAmbush: true },
+    { name: "【正确打法B】稳健发育 + 精准舍弃S2/S1/S3 + 潜行伏击 + 活用孵化", discardOrder: ["S2", "S1", "S3"], aggressiveEarly: false, protectLastHerb: true, useHatch: true, useAmbush: true },
+    { name: "【消极无脑打法】选对特征但不用潜行伏击也不开孵化", discardOrder: ["S1", "S2", "S3"], aggressiveEarly: false, protectLastHerb: true, useHatch: false, useAmbush: false },
+    { name: "【错误路线1】留巨型剑齿(S2) → 狼蜥兽实战战死", discardOrder: ["S1", "S3", "B1"], aggressiveEarly: true, protectLastHerb: true, useHatch: true, useAmbush: true },
+    { name: "【错误路线2】留巨型背帆(S1) → 异齿龙实战战死", discardOrder: ["S2", "S3", "B3"], aggressiveEarly: true, protectLastHerb: true, useHatch: true, useAmbush: true },
+    { name: "【错误路线3】留重型骨盾(S3) → 安蒂欧兽实战战死", discardOrder: ["S1", "S2", "B2"], aggressiveEarly: true, protectLastHerb: true, useHatch: true, useAmbush: true },
+    { name: "【错误路线4】三神技全留（全丢B1/B2/B3）→ 终极巨兽战死", discardOrder: ["B1", "B2", "B3"], aggressiveEarly: true, protectLastHerb: true, useHatch: true, useAmbush: true }
   ]);
 
   await runBranch("permian_sauropsid", "第六关B 二叠纪蜥形纲线（恐龙分支）", [
-    { name: "【正确打法A】积极发育 + 精准舍弃S1/S2/S3 + 保护最后食草 + 活用孵化", discardOrder: ["S1", "S2", "S3"], aggressiveEarly: true, protectLastHerb: true, useHatch: true },
-    { name: "【正确打法B】稳健发育 + 精准舍弃S3/S2/S1 + 保护最后食草 + 活用孵化", discardOrder: ["S3", "S2", "S1"], aggressiveEarly: false, protectLastHerb: true, useHatch: true },
-    { name: "【错误路线1】留重型骨甲(S1) → 盾甲龙实战战死", discardOrder: ["S2", "S3", "B1"], aggressiveEarly: true, protectLastHerb: true, useHatch: true },
-    { name: "【错误路线2】留水生桨肢(S2) → 中龙实战战死", discardOrder: ["S1", "S3", "B3"], aggressiveEarly: true, protectLastHerb: true, useHatch: true },
-    { name: "【错误路线3】留滑翔翼膜(S3) → 空尾蜥实战战死", discardOrder: ["S1", "S2", "B2"], aggressiveEarly: true, protectLastHerb: true, useHatch: true },
-    { name: "【错误路线4】三外挂全留（全丢B1/B2/B3）→ 终极爬虫战死", discardOrder: ["B1", "B2", "B3"], aggressiveEarly: true, protectLastHerb: true, useHatch: true }
+    { name: "【正确打法A】积极发育 + 精准舍弃S1/S2/S3 + 保护最后食草 + 活用孵化", discardOrder: ["S1", "S2", "S3"], aggressiveEarly: true, protectLastHerb: true, useHatch: true, useAmbush: true },
+    { name: "【正确打法B】稳健发育 + 精准舍弃S3/S2/S1 + 潜行伏击 + 活用孵化", discardOrder: ["S3", "S2", "S1"], aggressiveEarly: false, protectLastHerb: true, useHatch: true, useAmbush: true },
+    { name: "【消极无脑打法】选对特征但不用潜行伏击也不开孵化", discardOrder: ["S1", "S2", "S3"], aggressiveEarly: false, protectLastHerb: true, useHatch: false, useAmbush: false },
+    { name: "【错误路线1】留重型骨甲(S1) → 盾甲龙实战战死", discardOrder: ["S2", "S3", "B1"], aggressiveEarly: true, protectLastHerb: true, useHatch: true, useAmbush: true },
+    { name: "【错误路线2】留水生桨肢(S2) → 中龙实战战死", discardOrder: ["S1", "S3", "B3"], aggressiveEarly: true, protectLastHerb: true, useHatch: true, useAmbush: true },
+    { name: "【错误路线3】留滑翔翼膜(S3) → 空尾蜥实战战死", discardOrder: ["S1", "S2", "B2"], aggressiveEarly: true, protectLastHerb: true, useHatch: true, useAmbush: true },
+    { name: "【错误路线4】三外挂全留（全丢B1/B2/B3）→ 终极爬虫战死", discardOrder: ["B1", "B2", "B3"], aggressiveEarly: true, protectLastHerb: true, useHatch: true, useAmbush: true }
   ]);
 })();
