@@ -1082,7 +1082,7 @@
             {
               value: "migrate",
               label: canMigrate ? "迁徙 (三回合免寄生 冷却2回合)" : "迁徙（冷却中）",
-              color: canMigrate ? "sky" : "dark",
+              color: canMigrate ? "default" : "dark",
               disabled: !canMigrate,
               tip: "放弃本回合主动操作，未来三回合免受寄生指定，已被寄生时额外回复三点血量。"
             },
@@ -1143,7 +1143,7 @@
               type: "aquatic_forage",
               label: "浅海觅食",
               tip: "凭借【水生桨肢与流线长吻】潜入水域觅食，回复一点血量。",
-              color: "sky",
+              color: "emerald",
               needsTarget: false,
               enabled: true
             }] : []),
@@ -1151,7 +1151,7 @@
               type: "plant_browse",
               label: "啃食高大植物",
               tip: "凭借【重型骨盾与巨胃】直接啃食裸子植物，回复一点血量。",
-              color: "amber",
+              color: "emerald",
               needsTarget: true,
               validTargets: tallPlantPids,
               enabled: true
@@ -1202,7 +1202,7 @@
           this.game.myPrompt = null;
           if (!this.active) return;
 
-          const actType = res && typeof res === "object" ? (res.actionType || res.type) : res;
+          const actType = res && typeof res === "object" ? (res.actionType || res.type || res.value) : res;
           const targetId = res && typeof res === "object" && res.targetId != null ? Number(res.targetId) : null;
           if (actType === "end_turn" || !actType) break;
 
@@ -1336,6 +1336,7 @@
       // 4. 食草动物行动
       for (const h of this.game.players) {
         if (!isHerbivore(h) || !h.alive) continue;
+        this.game.activePid = h.pid;
         const edible = this.game.players.filter(p => isPlant(p) && p.alive && !(roundNum >= 21 && h.size === "large" && !p.tall));
         if (edible.length) {
           edible.sort((a, b) => b.hp - a.hp);
@@ -1356,6 +1357,7 @@
       // 5. 植物光合作用
       for (const pl of this.game.players) {
         if (!isPlant(pl) || !pl.alive) continue;
+        this.game.activePid = pl.pid;
         this._permApplyHp(pl, 1);
       }
 
