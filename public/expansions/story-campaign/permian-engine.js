@@ -42,6 +42,52 @@
     permian_sauropsid: ["重型皮内骨甲", "水生桨肢与流线长吻", "肋骨滑翔翼膜"]
   };
 
+
+  // 二叠纪全物种开场与入场介绍专属进化特征（各两项，仅展示于介绍弹窗）
+  const PERM_CALLOUT_TRAITS = {
+    "二叠纪硬蜱": ["倒钩刺吸口器", "革质抗旱背盾"],
+    "二叠纪古螨": ["螯肢刺吸口器", "四对攀附钩足"],
+    "蛇齿龙": ["单下颞颥孔", "细长锥形颌齿"],
+    "古窗龙": ["单下颞颥孔", "羊膜卵生殖"],
+    "狼蜥兽": ["弧形长剑犬齿", "半直立强健四肢"],
+    "异齿龙": ["神经棘血管背帆", "异型分化尖齿"],
+    "安蒂欧兽": ["极厚骨质颅顶", "粗壮承重躯干"],
+    "原犬鳄龙": ["骨质次生腭", "吻部触须与微毛"],
+    "基龙": ["钉状研磨齿列", "宽大桶状消化腔"],
+    "二齿兽": ["角质啃咬喙", "一对下弯上犬齿"],
+    "原始直翅目": ["强健跳跃后足", "咀嚼式口器"],
+    "二叠纪荒原甲虫": ["厚实革质鞘翅", "节水封闭气门"],
+    "舌羊齿": ["舌状网脉叶片", "耐旱木质枝干"],
+    "沃尔茨杉": ["蜡质鳞片针叶", "抗旱球果结构"],
+    "低矮耐旱灌丛": ["深扎耐旱根系", "贴地低耗株型"],
+    "杨氏蜥": ["上下双颞颥孔", "轻盈敏捷骨骼"],
+    "盾甲龙": ["全身皮内骨甲", "宽阔骨质颊突"],
+    "中龙": ["细长滤食长吻", "划水桨状四肢"],
+    "空尾蜥": ["体侧骨棒翼膜", "林冠攀爬利爪"],
+    "古鳄": ["槽生锋利尖齿", "轻量化直立潜能"]
+  };
+
+  function permOrderBadge(p) {
+    if (p.isSelf) return "第 2 顺位 你（玩家）";
+    if (global.GameIds ? global.GameIds.isParasite(p) : p.roleId === "parasite") return "第 1 顺位 寄生虫";
+    if (global.GameIds ? global.GameIds.isCarnivore(p) : p.roleId === "carnivore") return "第 2 顺位 食肉动物";
+    if (global.GameIds ? global.GameIds.isHerbivore(p) : p.roleId === "herbivore") return "第 3 顺位 食草动物";
+    return "第 4 顺位 植物";
+  }
+
+  function permHydrateRosterFields(game, level) {
+    if (!game || !Array.isArray(game.players) || !level || !Array.isArray(level.roster)) return;
+    level.roster.forEach((spec, idx) => {
+      const p = game.players[idx];
+      if (!p) return;
+      if (spec.roleId) p.roleId = spec.roleId;
+      if (spec.size) p.size = spec.size;
+      if (spec.tall !== undefined) p.tall = spec.tall;
+      if (spec.maxPlantHp) p.maxPlantHp = spec.maxPlantHp;
+      if (spec.finalHostId !== undefined && p.finalHostId == null) p.finalHostId = spec.finalHostId;
+    });
+  }
+
   const PERM_TRAIT_ICONS = {
     synapsid: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M5 15c1-4 4-8 10-9.5 4.5-1 10-1 14 1.5 2 1.3 2.8 4 2.5 7-.3 2.2-2.2 3-5.5 3H9.5c-2.8 0-4.8-.6-4.5-2z" fill="#e7d7b8" stroke="#92400e" stroke-width="1.2"/><circle cx="14.2" cy="10.2" r="2.6" fill="#1c1917"/><ellipse cx="24.2" cy="12.6" rx="3.4" ry="2.2" fill="#1c1917" stroke="#f59e0b" stroke-width="1"/></svg>`,
     sauropsid: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M5 15c1-4 4-8 10-9.5 4.5-1 10-1 14 1.5 2 1.3 2.8 4 2.5 7-.3 2.2-2.2 3-5.5 3H9.5c-2.8 0-4.8-.6-4.5-2z" fill="#e7d7b8" stroke="#92400e" stroke-width="1.2"/><circle cx="14.2" cy="10.4" r="2.5" fill="#1c1917"/><ellipse cx="23.8" cy="7.8" rx="2.9" ry="1.35" fill="#1c1917"/><ellipse cx="24.4" cy="13.3" rx="3.1" ry="1.65" fill="#1c1917"/></svg>`,
@@ -532,16 +578,17 @@
       if (!me || !me.alive || rs.permHatchUsed || me.hp <= 0 || me.hp > 2) return;
       const choice = await this._waitPrompt({
         pid: me.pid,
-        kind: "hatch_egg",
-        title: "血量降至两点及以下，是否发动【羊膜卵】孵化（血量加三，全场限一次）？",
+        kind: "modal",
+        title: "触发【羊膜卵】濒死孵化",
+        desc: "你的血量已降至两点及以下，是否立刻发动【羊膜卵】孵化回复三点血量（全场限一次）？",
         options: [
-          { type: "hatch_yes", label: "发动孵化（回复三点血量）", color: "emerald" },
-          { type: "hatch_no", label: "暂不发动", color: "dark" }
+          { value: "hatch_yes", label: "发动孵化（血量加三）", primary: true },
+          { value: "hatch_no", label: "暂不发动" }
         ]
       });
       this.game.myPrompt = null;
       if (!this.active) return;
-      const pick = choice && typeof choice === "object" ? (choice.actionType || choice.type) : choice;
+      const pick = choice && typeof choice === "object" ? (choice.value || choice.actionType || choice.type) : choice;
       if (pick === "hatch_yes") {
         rs.permHatchUsed = true;
         recordPermNote(this, this._permGetChapterId(), "used_hatch");
@@ -735,6 +782,26 @@
 
       this.game.roundNum = roundNum;
       this.game.currentEraBuffs = [];
+      permHydrateRosterFields(this.game, level);
+
+      // 第 1 回合开场：仿照石炭纪逐一展示全部 9 个角色的简单介绍窗口（含两项专属进化特征）
+      if (roundNum === 1 && !rs.permIntroCalloutsDone) {
+        rs.permIntroCalloutsDone = true;
+        this._pushState(true);
+        await this._sleep(400);
+        if (typeof this._showCardCalloutQueue === "function") {
+          const introQueue = this.game.players.map(p => ({
+            pid: p.pid,
+            name: p.name,
+            emoji: p.emoji,
+            badge: permOrderBadge(p),
+            traits: PERM_CALLOUT_TRAITS[p.species] || [],
+            desc: p.talent
+          }));
+          await this._showCardCalloutQueue(introQueue);
+          if (!this.active) return;
+        }
+      }
 
       if (rs.permPendingRepro && me.alive) {
         rs.permPendingRepro = false;
@@ -778,6 +845,19 @@
         this.game.currentEvent = "中二叠世气候干热化";
         this.game.currentEventDesc = "内陆季风加剧，大型兽孔目霸主登场。";
         this._addLog(`⚠️ 中二叠世到来！新的竞争对手 ${this.game.players[1].name} 踏入荒原。`, "warn");
+        this._pushState(true);
+        if (typeof this._showCardCalloutQueue === "function") {
+          const boss = this.game.players[1];
+          await this._showCardCalloutQueue([{
+            pid: boss.pid,
+            name: boss.name,
+            emoji: boss.emoji,
+            badge: "新角色入场 第 2 顺位 食肉动物",
+            traits: PERM_CALLOUT_TRAITS[boss.species] || [],
+            desc: boss.talent
+          }]);
+          if (!this.active) return;
+        }
       }
 
       if (roundNum === 21) {
@@ -871,8 +951,14 @@
 
       this._pushState(true);
 
-      // 1. 寄生虫行动
+      // 1. 寄生虫行动（第 1 顺位）
       const para = this.game.players[0];
+      if (para && para.alive) {
+        this.game.activePid = para.pid;
+        this._pushState(false);
+        await this._sleep(260);
+        if (!this.active) return;
+      }
       if (para && para.alive && roundNum >= 23) {
         this._permApplyHp(para, -0.5);
         if (para.hp <= 0) this._permRemoveTarget(para, "已崩溃");
@@ -904,16 +990,23 @@
           } else if (!(roundNum >= 21 && host.pid === 5 && host.hp <= 2)) {
             this._permApplyHp(host, -0.5);
             this._permApplyHp(para, 0.5);
+            if (typeof this._emitPredation === "function") this._emitPredation(para.pid, host.pid, "寄生吸取", "attack");
+            this._addLog(`🕷️ ${para.name} 吸取了 ${host.name} 0.5 点血量（${host.name} → ${fmtHp(host.hp)}，${para.name} → ${fmtHp(para.hp)}）。`, "info");
             if (host.hp <= 0) this._permRemoveTarget(host, "已淘汰");
           }
         }
-        await this._sleep(AI_PARASITE_RESULT_MS || 240);
+        this._pushState(false);
+        await this._sleep(AI_PARASITE_RESULT_MS || 320);
         if (!this.active) return;
       }
 
-      // 2. AI 食肉动物行动
+      // 2. AI 食肉动物行动（第 2 顺位）
       const aiCarn = this.game.players[1];
       if (aiCarn && aiCarn.alive) {
+        this.game.activePid = aiCarn.pid;
+        this._pushState(false);
+        await this._sleep(240);
+        if (!this.active) return;
         const herbs = this.game.players.filter(p => isHerbivore(p) && p.alive && (roundNum < 21 || p.size === "large"));
         if (roundNum >= 5 && roundNum <= 18 && Math.random() < 0.3) {
           const aiRoll = Math.floor(Math.random() * 6) + 1 + (roundNum >= 9 ? 1 : 0);
@@ -948,6 +1041,8 @@
             this._permApplyHp(target, -dmg);
             this._permApplyHp(aiCarn, 1);
             aiCarn.roundsSinceFed = 0;
+            if (typeof this._emitPredation === "function") this._emitPredation(aiCarn.pid, target.pid, "捕食", "attack");
+            this._addLog(`${aiCarn.emoji} ${aiCarn.name} 捕食了 ${target.name}（-${fmtHp(dmg)} → ${fmtHp(target.hp)}）。`, "info");
             if (target.hp <= 0) this._permRemoveTarget(target, "已淘汰");
           }
         } else if (aiCarn.alive) {
@@ -961,7 +1056,8 @@
         if (!this.active) return;
       }
 
-      // 3. 玩家回合
+      // 3. 玩家回合（第 2 顺位）
+      this.game.activePid = me.pid;
       if (rs.permReproCd > 0) rs.permReproCd -= 1;
       if (rs.permMigrateCd > 0) rs.permMigrateCd -= 1;
 
@@ -973,17 +1069,34 @@
       if (canRepro || canMigrate) {
         const startRes = await this._waitPrompt({
           pid: me.pid,
-          kind: "turn_start_choice",
-          title: `第 ${roundNum} 回合 开始选择（繁殖或迁徙将直接结束本回合）`,
+          kind: "opening",
+          title: `第 ${roundNum} 回合 ${me.name}（开局抉择）`,
           options: [
-            { type: "reproduce", label: "繁殖（下回合血量加二）", enabled: canRepro, color: "emerald" },
-            { type: "migrate", label: "迁徙（三回合免寄生）", enabled: canMigrate, color: "sky" },
-            { type: "skip_start", label: "进入常规行动", enabled: true, color: "dark" }
+            {
+              value: "reproduce",
+              label: canRepro ? "繁殖 (+2血/下回合 冷却2回合)" : "繁殖（冷却中）",
+              color: canRepro ? "emerald" : "dark",
+              disabled: !canRepro,
+              tip: "放弃本回合主动操作，下回合开始时血量加二（每两回合可执行一次）。"
+            },
+            {
+              value: "migrate",
+              label: canMigrate ? "迁徙 (三回合免寄生 冷却2回合)" : "迁徙（冷却中）",
+              color: canMigrate ? "sky" : "dark",
+              disabled: !canMigrate,
+              tip: "放弃本回合主动操作，未来三回合免受寄生指定，已被寄生时额外回复三点血量。"
+            },
+            {
+              value: "skip",
+              label: "进入主动操作",
+              color: "default",
+              tip: "跳过繁殖与迁徙，进入本回合主动操作。"
+            }
           ]
         });
         this.game.myPrompt = null;
         if (!this.active) return;
-        const startPick = startRes && typeof startRes === "object" ? (startRes.actionType || startRes.type) : startRes;
+        const startPick = startRes && typeof startRes === "object" ? (startRes.value || startRes.actionType || startRes.type) : startRes;
         if (startPick === "reproduce" && canRepro) {
           rs.permPendingRepro = true;
           rs.permReproCd = 2;
@@ -1317,6 +1430,7 @@
         currentEventDesc: "干热辽阔的新大陆，生态角逐刚刚开始。"
       },
       createRunState: () => ({
+        permIntroCalloutsDone: false,
         permTraits: new Set(),
         permM1: false,
         permM2: false,
@@ -1353,6 +1467,7 @@
         }
       },
       onBeginMatch: (engine) => {
+        permHydrateRosterFields(engine.game, level);
         warmPermAssets(level, portraits);
         ensurePermBgm();
         setPermBodyTone("sc-perm-body-arid");

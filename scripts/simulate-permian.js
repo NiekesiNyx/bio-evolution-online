@@ -115,6 +115,10 @@ function playOne(chapterId, st) {
     run._hideCinema = () => {};
     run._refreshLobbyChapters = () => {};
     run._permPlayFx = () => Promise.resolve();
+    run._showCardCalloutQueue = () => Promise.resolve();
+    run._emitPredation = () => {};
+    run._emitCompetition = () => {};
+    run._emitAction = () => {};
 
     run._showCinemaHtml = (html) => {
       const s = String(html);
@@ -180,19 +184,19 @@ function playOne(chapterId, st) {
       const rs = run.runState;
       const r = run.game.roundNum;
 
-      if (prompt.kind === "hatch_egg") {
-        return Promise.resolve({ type: st.useHatch ? "hatch_yes" : "hatch_no" });
+      if (prompt.kind === "modal") {
+        return Promise.resolve(st.useHatch ? "hatch_yes" : "hatch_no");
       }
-      if (prompt.kind === "turn_start_choice") {
+      if (prompt.kind === "opening") {
         const herbs = run.game.players.filter(p => p.roleId === "herbivore" && p.alive);
-        const canRepro = prompt.options.find(o => o.type === "reproduce")?.enabled;
+        const canRepro = !prompt.options.find(o => o.value === "reproduce")?.disabled;
         const needRepro = rs.permIsFireKeeper && r >= 21 && r <= 27 && rs.permPostCrisisRepro < 1;
         const lowHp = me.hp <= 3.5 && me.roundsSinceFed === 0;
         const onlyWeakHerb = herbs.length === 1 && herbs[0].hp <= 2.5;
         if (canRepro && ((needRepro && me.hp >= 2) || lowHp || (st.protectLastHerb && r >= 21 && onlyWeakHerb))) {
-          return Promise.resolve({ type: "reproduce" });
+          return Promise.resolve("reproduce");
         }
-        return Promise.resolve({ type: "skip_start" });
+        return Promise.resolve("skip");
       }
       if (prompt.kind === "action") {
         const opts = prompt.options;
