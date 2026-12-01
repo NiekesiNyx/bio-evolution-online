@@ -18625,8 +18625,8 @@
       "You Evolve into Inostrancevia"
     ],
     [
-      "你的体格愈发魁梧，一对弯曲锋利的上犬齿完全成形。你已步入晚二叠世陆地顶级掠食者的行列，以狼蜥兽的姿态继续巡视荒原。",
-      "Your frame swells with power as twin curved saber canines lock into place. You now stalk the Late Permian steppe as Inostrancevia, a premier terrestrial apex predator."
+      "你的体格愈发魁梧，一对弯曲锋利的上犬齿完全成形。你已步入晚二叠世陆地顶级掠食者的行列，以狼蜥兽的姿态继续巡视荒原。但这副高能耗的庞大躯体也把基础代谢推到了极限——一旦荒原陷入长期匮乏，你将很难再腾出多余能量去孕育后代。",
+      "Your frame swells with power as twin curved saber canines lock into place. You now stalk the Late Permian steppe as Inostrancevia, a premier terrestrial apex predator. Yet this energy-hungry colossus pushes your basal metabolism to the brink—once famine settles over the steppe, little energy will remain to rear offspring."
     ],
     [
       "古生物科普 丽齿兽类的巅峰时代",
@@ -18649,8 +18649,8 @@
       "You Evolve into Dimetrodon"
     ],
     [
-      "你背部的棘突彻底舒展为高耸醒目的背帆，上下颌布满长短错落的尖齿。你以异齿龙的姿态继续活跃在干热荒原之上。",
-      "Your dorsal spines rise into an unmistakable sail above jaws bristling with differentiated fangs. You stride across the arid steppe as Dimetrodon."
+      "你背部的棘突彻底舒展为高耸醒目的背帆，上下颌布满长短错落的尖齿。你以异齿龙的姿态继续活跃在干热荒原之上。不过，庞大的背帆血管网每时每刻都在剧烈蒸发水分与消耗热量，一旦遭遇持久酷热与荒原断档，这副身躯甚至难以挤出维持繁衍的生理储备。",
+      "Your dorsal spines rise into an unmistakable sail above jaws bristling with differentiated fangs. You stride across the arid steppe as Dimetrodon. Yet the vast vascular network across your sail bleeds moisture and heat around the clock—leaving virtually no physiological reserves for reproduction once relentless heat and famine hit."
     ],
     [
       "古生物科普 异齿龙并不是恐龙",
@@ -18669,8 +18669,8 @@
       "You Evolve into Anteosaurus"
     ],
     [
-      "你的颅骨与肩部愈发厚重如磐石，庞大的身躯赋予了你稳健的对抗底气。你以安蒂欧兽的姿态扎根荒原，迎战中晚二叠世的残酷竞争。",
-      "Your skull roof and shoulders thicken into living stone, grounding a massive frame built for brutal Mid-to-Late Permian rivalries. You stand your ground as Anteosaurus."
+      "你的颅骨与肩部愈发厚重如磐石，庞大的身躯赋予了你稳健的对抗底气。你以安蒂欧兽的姿态扎根荒原，迎战中晚二叠世的残酷竞争。只是沉重的骨骼早已大幅挤压了体内的钙质与卵黄储备，在贫瘠与低氧加剧时，繁殖几乎成为奢望。",
+      "Your skull roof and shoulders thicken into living stone, grounding a massive frame built for brutal Mid-to-Late Permian rivalries. You stand your ground as Anteosaurus. Still, such massive bone growth drains calcium and yolk reserves—making reproduction nearly impossible as scarcity and hypoxia deepen."
     ],
     [
       "古生物科普 恐头兽类的厚颅特征",
@@ -18761,8 +18761,8 @@
       "Every Species on the Board Faces Relentless Drain"
     ],
     [
-      "从本回合起，繁盛期物种补位彻底停止，场上生物每回合开始时将依次承受如下环境损耗：\n1. 高大乔木（舌羊齿与沃尔茨杉）：受酸雨与野火重创，每回合 -1.5 血；低矮耐旱灌丛勉强撑住。\n2. 大型食草动物（基龙、盾甲龙与二齿兽）：每回合 -1 血，且无法靠低矮灌丛维生；小型荒原甲虫得以残存。\n3. 狼蜥兽（1号位）：每回合 -1 血，且庞大身躯无法靠微小甲虫饱腹。\n4. 寄生虫：受火山灰与酷热影响，每回合 -0.5 血。\n5. 你自身：第 21 至 23 回合基础每回合 -1 血，第 24 至 26 回合进入灭绝峰值基础每回合 -1.5 血，第 27 回合 -1 血，第 28 回合 -0.5 血；若你保留了不适应酷热、低氧或荒原的构型，还将叠加额外的持续损耗。\n\n最终目标：熬过第 28 回合、保住场上至少 1 名食草物种不断链，并在第 21 至 28 回合期间完成 2 次繁殖，留住支系火种。",
-      "Species refills cease permanently. At the start of each round, environmental drain strikes in order:\n1. Tall Trees (Glossopteris & Walchia): -1.5 HP/round from acid rain and fire; Drought-Hardy Scrub hangs on.\n2. Large Herbivores (Edaphosaurus, Scutosaurus & Dicynodon): -1 HP/round and unable to subsist on low scrub; Permian Steppe Beetle endures.\n3. Inostrancevia (Slot 1): -1 HP/round and too massive to feed on tiny beetles.\n4. Parasite: -0.5 HP/round from ash and heat.\n5. You: Base drain of -1 HP (R21–R23), -1.5 HP at extinction peak (R24–R26), -1 HP (R27), and -0.5 HP (R28)—plus extra drain if you kept traits ill-suited to scorching, low-oxygen wasteland.\n\nFinal Goal: Survive through Round 28, keep at least 1 herbivore alive, and complete 2 reproductions during Rounds 21–28."
+      "从本回合起，繁盛期物种补位彻底停止，场上生物每回合开始时将依次承受如下环境损耗：\n1. 高大乔木（舌羊齿与沃尔茨杉）：受酸雨与野火重创，每回合 -1.5 血；低矮耐旱灌丛勉强撑住。\n2. 大型食草动物（基龙、盾甲龙与二齿兽）：每回合 -1 血，且无法靠低矮灌丛维生；小型荒原甲虫得以残存。\n3. 狼蜥兽（1号位）：每回合 -1 血，且庞大身躯无法靠微小甲虫饱腹。\n4. 寄生虫：受火山灰与酷热影响，每回合 -0.5 血。\n5. 你自身：第 21 至 23 回合基础每回合 -1 血，第 24 至 26 回合进入灭绝峰值基础每回合 -1.5 血，第 27 回合 -1 血，第 28 回合 -0.5 血；若你保留了不适应酷热、低氧或荒原的特化/残缺构型，还将叠加额外的持续损耗（且因能量代谢与钙质储备已被压榨殆尽，仅完成全部底层演化的火种形态原犬鳄龙仍可在灾变期保留繁衍余力，其余构型第 21 回合起将无法再执行繁殖）。\n\n最终目标：熬过第 28 回合、保住场上至少 1 名食草物种不断链，并在第 21 至 28 回合期间完成 2 次繁殖，留住支系火种。",
+      "Species refills cease permanently. At the start of each round, environmental drain strikes in order:\n1. Tall Trees (Glossopteris & Walchia): -1.5 HP/round from acid rain and fire; Drought-Hardy Scrub hangs on.\n2. Large Herbivores (Edaphosaurus, Scutosaurus & Dicynodon): -1 HP/round and unable to subsist on low scrub; Permian Steppe Beetle endures.\n3. Inostrancevia (Slot 1): -1 HP/round and too massive to feed on tiny beetles.\n4. Parasite: -0.5 HP/round from ash and heat.\n5. You: Base drain of -1 HP (R21–R23), -1.5 HP at extinction peak (R24–R26), -1 HP (R27), and -0.5 HP (R28)—plus extra drain if you kept specialized or incomplete traits ill-suited to scorching, low-oxygen wasteland (because energy metabolism and calcium reserves are exhausted, only the fully adapted Fire-Keeper form Procynosuchus can still reproduce during the crisis; all other forms lose reproduction from Round 21 onward).\n\nFinal Goal: Survive through Round 28, keep at least 1 herbivore alive, and complete 2 reproductions during Rounds 21–28."
     ],
     [
       "进入火种留存决战",
@@ -19257,8 +19257,8 @@
       "You Evolve into Scutosaurus"
     ],
     [
-      "你的皮肤之下布满了密实的骨质瘤甲，四肢粗壮如柱，化身为晚二叠世最厚重的陆地装甲巨兽盾甲龙。",
-      "Dense bony bosses lock beneath your skin over pillar-like limbs, transforming you into Scutosaurus—the heaviest armored titan of the Late Permian."
+      "你的皮肤之下布满了密实的骨质瘤甲，四肢粗壮如柱，化身为晚二叠世最厚重的陆地装甲巨兽盾甲龙。但这副厚重骨甲不仅阻碍体表散热，也长期抽干了卵壳与骨骼所需的钙质储备，一旦生态彻底恶化，你将再难腾出余力繁衍后代。",
+      "Dense bony bosses lock beneath your skin over pillar-like limbs, transforming you into Scutosaurus—the heaviest armored titan of the Late Permian. Yet this heavy armor traps body heat and drains the calcium reserves needed for eggshells and growth, leaving no capacity to reproduce once the ecosystem collapses."
     ],
     [
       "古生物科普 盾甲龙的皮内骨甲",
@@ -19277,8 +19277,8 @@
       "You Evolve into Mesosaurus"
     ],
     [
-      "你的吻部愈发细长，四肢与长尾彻底适应了水中推进。你滑入内陆浅海，以中龙的姿态在广阔水域中自由穿梭。",
-      "Your snout elongates into a fine sieve as limbs and tail reshape for swimming. You slip into the inland sea as Mesosaurus, gliding freely beneath the waves."
+      "你的吻部愈发细长，四肢与长尾彻底适应了水中推进。你滑入内陆浅海，以中龙的姿态在广阔水域中自由穿梭。然而高度水生特化让你几乎丧失了陆地与荒原的适应余地，一旦水域恶化，紧绷的代谢将彻底锁死繁衍的可能。",
+      "Your snout elongates into a fine sieve as limbs and tail reshape for swimming. You slip into the inland sea as Mesosaurus, gliding freely beneath the waves. Yet extreme aquatic specialization strips away your tolerance for arid land—once the waters turn hostile, strained metabolism shuts down reproduction altogether."
     ],
     [
       "古生物科普 见证大陆漂移的中龙",
@@ -19297,8 +19297,8 @@
       "You Evolve into Coelurosauravus"
     ],
     [
-      "你体侧延长的骨棒撑起了宽阔轻盈的滑翔翼膜，得以在数十米高的沃尔茨杉与舌羊齿林冠间优雅滑行，成为二叠纪天空的先行者空尾蜥。",
-      "Elongated lateral rods unfurl broad, gossamer gliding membranes, letting you soar gracefully between towering Walchia and Glossopteris crowns as Coelurosauravus."
+      "你体侧延长的骨棒撑起了宽阔轻盈的滑翔翼膜，得以在数十米高的沃尔茨杉与舌羊齿林冠间优雅滑行，成为二叠纪天空的先行者空尾蜥。不过，依赖高大林冠与额外骨棒翼膜的生存方式极其脆弱，一旦森林焦枯、低氧来袭，这副特化躯体将无力再支撑卵黄与繁殖消耗。",
+      "Elongated lateral rods unfurl broad, gossamer gliding membranes, letting you soar gracefully between towering Walchia and Glossopteris crowns as Coelurosauravus. Still, this lifestyle depends precariously on tall canopies and extra wing-rod upkeep—once forests burn and oxygen plunges, your specialized body can no longer spare yolk or energy for breeding."
     ],
     [
       "古生物科普 依赖林冠的滑翔生态",
@@ -19349,8 +19349,8 @@
       "Known as the Great Dying, the End-Permian extinction far surpassed the later K-Pg event. It devastated the oceans and drove atmospheric oxygen down near 15%, rewriting the rules of terrestrial vertebrate competition."
     ],
     [
-      "从本回合起，繁盛期物种补位彻底停止，场上生物每回合开始时将依次承受如下环境损耗：\n1. 高大乔木（舌羊齿与沃尔茨杉）：受酸雨与野火重创，每回合 -1.5 血；低矮耐旱灌丛勉强撑住。\n2. 大型食草动物（二齿兽与基龙）：每回合 -1 血，且无法靠低矮灌丛维生；小型荒原甲虫得以残存。\n3. 狼蜥兽（1号位）：每回合 -1 血，且庞大身躯无法靠微小甲虫饱腹。\n4. 寄生虫：受火山灰与酷热影响，每回合 -0.5 血。\n5. 你自身：第 21 至 23 回合基础每回合 -1 血，第 24 至 26 回合进入灭绝峰值基础每回合 -1.5 血，第 27 回合 -1 血，第 28 回合 -0.5 血；若你保留了不适应酷热、低氧或焦土的构型，还将叠加额外的持续损耗。\n\n最终目标：熬过第 28 回合、保住场上至少 1 名食草物种不断链，并在第 21 至 28 回合期间完成 2 次繁殖，留住支系火种。",
-      "Species refills cease permanently. At the start of each round, environmental drain strikes in order:\n1. Tall Trees (Glossopteris & Walchia): -1.5 HP/round from acid rain and fire; Drought-Hardy Scrub hangs on.\n2. Large Herbivores (Dicynodon & Edaphosaurus): -1 HP/round and unable to subsist on low scrub; Permian Steppe Beetle endures.\n3. Inostrancevia (Slot 1): -1 HP/round and too massive to feed on tiny beetles.\n4. Parasite: -0.5 HP/round from ash and heat.\n5. You: Base drain of -1 HP (R21–R23), -1.5 HP at extinction peak (R24–R26), -1 HP (R27), and -0.5 HP (R28)—plus extra drain if you kept traits ill-suited to scorching, low-oxygen wasteland.\n\nFinal Goal: Survive through Round 28, keep at least 1 herbivore alive, and complete 2 reproductions during Rounds 21–28."
+      "从本回合起，繁盛期物种补位彻底停止，场上生物每回合开始时将依次承受如下环境损耗：\n1. 高大乔木（舌羊齿与沃尔茨杉）：受酸雨与野火重创，每回合 -1.5 血；低矮耐旱灌丛勉强撑住。\n2. 大型食草动物（二齿兽与基龙）：每回合 -1 血，且无法靠低矮灌丛维生；小型荒原甲虫得以残存。\n3. 狼蜥兽（1号位）：每回合 -1 血，且庞大身躯无法靠微小甲虫饱腹。\n4. 寄生虫：受火山灰与酷热影响，每回合 -0.5 血。\n5. 你自身：第 21 至 23 回合基础每回合 -1 血，第 24 至 26 回合进入灭绝峰值基础每回合 -1.5 血，第 27 回合 -1 血，第 28 回合 -0.5 血；若你保留了不适应酷热、低氧或焦土的特化/残缺构型，还将叠加额外的持续损耗（且因能量代谢与卵黄储备已被压榨殆尽，仅完成全部底层演化的火种形态古鳄仍可在灾变期保留繁衍余力，其余构型第 21 回合起将无法再执行繁殖）。\n\n最终目标：熬过第 28 回合、保住场上至少 1 名食草物种不断链，并在第 21 至 28 回合期间完成 2 次繁殖，留住支系火种。",
+      "Species refills cease permanently. At the start of each round, environmental drain strikes in order:\n1. Tall Trees (Glossopteris & Walchia): -1.5 HP/round from acid rain and fire; Drought-Hardy Scrub hangs on.\n2. Large Herbivores (Dicynodon & Edaphosaurus): -1 HP/round and unable to subsist on low scrub; Permian Steppe Beetle endures.\n3. Inostrancevia (Slot 1): -1 HP/round and too massive to feed on tiny beetles.\n4. Parasite: -0.5 HP/round from ash and heat.\n5. You: Base drain of -1 HP (R21–R23), -1.5 HP at extinction peak (R24–R26), -1 HP (R27), and -0.5 HP (R28)—plus extra drain if you kept specialized or incomplete traits ill-suited to scorching, low-oxygen wasteland (because energy metabolism and yolk reserves are exhausted, only the fully adapted Fire-Keeper form Archosaurus can still reproduce during the crisis; all other forms lose reproduction from Round 21 onward).\n\nFinal Goal: Survive through Round 28, keep at least 1 herbivore alive, and complete 2 reproductions during Rounds 21–28."
     ],
     [
       "二叠纪末大灭绝 巨兽与奇观的共同墓碑",
@@ -23641,6 +23641,22 @@
     [
       "{v0} 全部彩蛋解锁方法（共 {v1} 项）",
       "{v0} · All Easter Egg Unlocks ({v1} total)"
+    ],
+    [
+      "⚠️ 早中二叠世未能完成关键底层结构的演化积累，残缺的生理构型在极端酷热与低氧下加速衰竭，且已无法支撑繁衍。",
+      "⚠️ Having missed key basal adaptations in the Early–Mid Permian, your incomplete physiology rapidly breaks down under extreme heat and hypoxia and can no longer sustain reproduction."
+    ],
+    [
+      "🥚 极端低氧与荒原匮乏彻底压垮了当前特化构型的能量代谢，第 21 回合起已无法再腾出卵黄与钙质储备执行繁殖。",
+      "🥚 Extreme hypoxia and steppe scarcity overwhelm your specialized metabolism—from Round 21 onward, you can no longer spare yolk or calcium reserves to reproduce."
+    ],
+    [
+      "繁殖（已锁定：繁衍储备枯竭）",
+      "Reproduce (Locked: Reserves Exhausted)"
+    ],
+    [
+      "极端低氧与荒原匮乏已压榨殆尽当前构型的卵黄与钙质储备，当前无法繁殖。",
+      "Extreme hypoxia and steppe scarcity have exhausted your form's yolk and calcium reserves—reproduction is unavailable."
     ],
     [
       "🥚 你发动了【羊膜卵】孵化，血量回复至 {v0}！",

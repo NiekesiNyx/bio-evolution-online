@@ -616,8 +616,13 @@ function renderControlsAndModal(g) {
       b.dataset.tutValue = String(opt.value);
       setActionLabel(b, stripLeadingEmoji(opt.label), { reproduce: "egg", migrate: "shield", skip: "end" }[opt.value]);
       const cls = opt.color === "emerald" ? "bg-emerald-800 hover:bg-emerald-700 text-emerald-50 border border-emerald-500/40"
-        : (opt.color === "sky" ? "bg-sky-800 hover:bg-sky-700 text-sky-50 border border-sky-500/40" : "bg-[#c9a66b] hover:bg-[#dbb97e] text-[#0f1614]");
+        : (opt.color === "sky" ? "bg-sky-800 hover:bg-sky-700 text-sky-50 border border-sky-500/40"
+        : (opt.color === "dark" ? "bg-slate-800 text-slate-400 border border-slate-600/40" : "bg-[#c9a66b] hover:bg-[#dbb97e] text-[#0f1614]"));
       b.className = `px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${cls}`;
+      if (opt.disabled) {
+        b.disabled = true;
+        b.classList.add("opacity-45", "cursor-not-allowed");
+      }
       if (opt.tip) bindPopover(b, stripLeadingEmoji(opt.label), escapeHtml(opt.tip));
       bindActionPreviewTriggers(b, opt.value, []);
       b.addEventListener("click", async () => {

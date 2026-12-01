@@ -1268,20 +1268,23 @@
         });
 
         let crisisDmg = (roundNum >= 24 && roundNum <= 26) ? 1.5 : (roundNum === 28 ? 0.5 : 1.0);
+        const bPen = roundNum <= 23 ? 0.5 : 1.0;
+        const sPen = roundNum <= 23 ? 0.5 : 1.5;
+        const s2Pen = roundNum <= 23 ? 1.0 : 2.0;
         if (isSyn) {
-          if (!rs.permTraits.has("B1")) crisisDmg += 1.0;
-          if (!rs.permTraits.has("B2")) crisisDmg += 1.0;
-          if (!rs.permTraits.has("B3")) crisisDmg += 1.0;
-          if (rs.permTraits.has("S1")) crisisDmg += 1.0;
-          if (rs.permTraits.has("S3")) crisisDmg += 1.0;
-          if (rs.permTraits.has("S2") && roundNum >= 22) crisisDmg += 1.0;
+          if (!rs.permTraits.has("B1")) crisisDmg += bPen;
+          if (!rs.permTraits.has("B2")) crisisDmg += bPen;
+          if (!rs.permTraits.has("B3")) crisisDmg += bPen;
+          if (rs.permTraits.has("S1")) crisisDmg += sPen;
+          if (rs.permTraits.has("S3")) crisisDmg += sPen;
+          if (rs.permTraits.has("S2") && roundNum >= 22) crisisDmg += s2Pen;
         } else {
-          if (!rs.permTraits.has("B1")) crisisDmg += 1.0;
-          if (!rs.permTraits.has("B2")) crisisDmg += 1.0;
-          if (!rs.permTraits.has("B3")) crisisDmg += 1.0;
-          if (rs.permTraits.has("S1")) crisisDmg += 1.0;
-          if (rs.permTraits.has("S2")) crisisDmg += 1.5;
-          if (rs.permTraits.has("S3")) crisisDmg += 1.0;
+          if (!rs.permTraits.has("B1")) crisisDmg += bPen;
+          if (!rs.permTraits.has("B2")) crisisDmg += bPen;
+          if (!rs.permTraits.has("B3")) crisisDmg += bPen;
+          if (rs.permTraits.has("S1")) crisisDmg += sPen;
+          if (rs.permTraits.has("S2")) crisisDmg += s2Pen;
+          if (rs.permTraits.has("S3")) crisisDmg += sPen;
         }
         if (!rs.permIsFireKeeper && roundNum >= 24 && roundNum <= 26) {
           crisisDmg += 1.0;
@@ -1418,6 +1421,10 @@
       // ==================== 3. 玩家回合（2号位，删除迁徙；繁殖冷却时不显示） ====================
       this.game.activePid = me.pid;
       if (rs.permReproCd > 0) rs.permReproCd -= 1;
+      if (!rs.permAmbushArmed || rs.permAmbushArmed.activeRound < roundNum) {
+        me.stealthAmbushTargetId = null;
+        me.stealthAmbushRound = null;
+      }
 
       let fedThisTurn = false;
       let skipMainActions = false;
@@ -1429,8 +1436,8 @@
           this._addLog("🥚 极端低氧与荒原匮乏彻底压垮了当前特化构型的能量代谢，第 21 回合起已无法再腾出卵黄与钙质储备执行繁殖。", "warn");
         }
       }
-      const fireKeeperCanRepro = roundNum < 21 || rs.permIsFireKeeper;
-      const canRepro = fireKeeperCanRepro && rs.permReproCd === 0 && !rs.permPendingRepro && !(roundNum === 19 && rs.permO3Done);
+      const reproLocked = roundNum >= 21 && !rs.permIsFireKeeper;
+      const canRepro = rs.permReproCd === 0 && !rs.permPendingRepro && !(roundNum === 19 && rs.permO3Done);
       if (canRepro) {
         const startRes = await this._waitPrompt({
           pid: me.pid,
@@ -1439,10 +1446,12 @@
           options: [
             {
               value: "reproduce",
-              label: "繁殖 (+2血/下回合 冷却2回合)",
-              color: "emerald",
-              disabled: false,
-              tip: "放弃本回合主动操作，下回合开始时血量加二（每两回合可执行一次）。"
+              label: reproLocked ? "繁殖（已锁定：繁衍储备枯竭）" : "繁殖 (+2血/下回合 冷却2回合)",
+              color: reproLocked ? "dark" : "emerald",
+              disabled: reproLocked,
+              tip: reproLocked
+                ? "极端低氧与荒原匮乏已压榨殆尽当前构型的卵黄与钙质储备，当前无法繁殖。"
+                : "放弃本回合主动操作，下回合开始时血量加二（每两回合可执行一次）。"
             },
             {
               value: "skip",
@@ -1455,7 +1464,7 @@
         this.game.myPrompt = null;
         if (!this.active) return;
         const startPick = startRes && typeof startRes === "object" ? (startRes.value || startRes.actionType || startRes.type) : startRes;
-        if (startPick === "reproduce") {
+        if (startPick === "reproduce" && !reproLocked) {
           rs.permPendingRepro = true;
           rs.permReproCd = 2;
           skipMainActions = true;
@@ -1478,6 +1487,9 @@
           const tallPlantPids = this.game.players.filter(p => isPlant(p) && p.alive && p.tall && p.hp >= 2).map(p => p.pid);
           const rivalAlive = this.game.players[1] && this.game.players[1].alive;
           const ambushReady = Boolean(rs.permAmbushArmed && rs.permAmbushArmed.activeRound === roundNum);
+          const armedName = ambushReady && this.game.players[rs.permAmbushArmed.targetId]
+            ? this.game.players[rs.permAmbushArmed.targetId].name
+            : "";
           const canAmbush = !usedPred && !ambushReady && herbPids.length > 0 && (roundNum - (rs.permLastAmbushRound || -9)) >= 2;
           const canPlantFeed = isSyn && rs.permTraits.has("S3") && roundNum <= 20 && !usedPred && tallPlantPids.length > 0;
           const canAquaFeed = !isSyn && rs.permTraits.has("S2") && roundNum <= 18 && !usedPred;
@@ -1485,7 +1497,7 @@
           const options = [
             {
               type: "animal_prey",
-              label: ambushReady ? "捕食（触发潜行伏击）" : "捕食",
+              label: ambushReady ? (armedName ? `捕食 (伏击${armedName}就绪)` : "捕食（触发潜行伏击）") : "捕食",
               tip: ambushReady ? "对锁定目标发动不可防御的潜行伏击（造成三点伤害，自身回血加二）。" : "指定一名食草动物进行标准捕食结算（成功回血加一）。",
               color: "emerald",
               needsTarget: true,
@@ -1603,6 +1615,8 @@
             actionsLeft -= 1;
             rs.permLastAmbushRound = roundNum;
             rs.permAmbushArmed = { targetId: target.pid, activeRound: roundNum + 1 };
+            me.stealthAmbushTargetId = target.pid;
+            me.stealthAmbushRound = roundNum + 1;
             if (typeof this._emitAction === "function") this._emitAction(me.pid, target.pid, "buff", "ambush", "潜行伏击蓄势", "stealth_ambush");
             this._addLog(`🥷 你隐蔽锁定了 ${target.name}，下回合捕食将发动不可防御的潜行伏击（-3 血，回 +2 血）。`, "info");
             this._pushState(false);
@@ -1618,6 +1632,8 @@
             const isAmbushHit = rs.permAmbushArmed && rs.permAmbushArmed.activeRound === roundNum && rs.permAmbushArmed.targetId === target.pid;
             if (isAmbushHit) {
               rs.permAmbushArmed = null;
+              me.stealthAmbushTargetId = null;
+              me.stealthAmbushRound = null;
               const dmg = 3;
               const healVal = (isSyn && roundNum >= 21 && target.size === "small" && (rs.permTraits.has("S2") || !rs.permTraits.has("B1"))) ? 1 : 2;
               this._permApplyHp(target, -dmg);
