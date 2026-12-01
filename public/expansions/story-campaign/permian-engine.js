@@ -401,16 +401,14 @@
       const lostDiv = document.createElement("div");
       lostDiv.className = "sc-collection-traits sc-collection-lost-traits";
       let pillsHtml = "";
-      if (!lostList.length) {
-        pillsHtml = `<span class="text-xs text-slate-400">本关无失去的进化特征</span>`;
-      } else if (cleared) {
-        pillsHtml = lostList.map(name =>
-          `<span class="sc-card-trait-pill sc-lost-trait-pill">${escapeHtml(name)}</span>`
-        ).join(" ");
+      if (cleared) {
+        pillsHtml = lostList.length
+          ? lostList.map(name => `<span class="sc-card-trait-pill sc-lost-trait-pill">${escapeHtml(name)}</span>`).join(" ")
+          : `<span class="text-xs text-slate-400">本关无失去的进化特征</span>`;
       } else if (attempts > 0) {
         pillsHtml = `<span class="sc-card-trait-pill sc-trait-locked" aria-label="未解锁">🔒</span>`;
       } else {
-        pillsHtml = `<span class="text-xs text-slate-400">通关后记录</span>`;
+        pillsHtml = "";
       }
       lostDiv.innerHTML = `<h4>失去的进化特征</h4>${pillsHtml}`;
       traitsBox.insertAdjacentElement("afterend", lostDiv);
@@ -741,6 +739,9 @@
         if (!this.active) return;
         rs.permTraits.delete(picked);
         rs.permDiscardsDone = Math.max(rs.permDiscardsDone, discardIdx);
+        if ((picked === "B1" || picked === "B2" || picked === "B3") && !rs.permFirstWrongCp) {
+          rs.permFirstWrongCp = cpKey;
+        }
         recordPermChoice(this, chId, `d${discardIdx}_${picked}`);
         this._permSyncPlayerTraits(level);
         this._addLog(`🧬 你在演化权衡中放弃了【${level.giftTraits[picked].name}】，解除了本阶段的负荷损耗。`, "info");
@@ -922,7 +923,7 @@
       // R19：第三次放弃前的低氧前奏过载 Debuff（实扣 1.0 血）
       if (roundNum === 19 && !rs.permO3Done && rs.permTraits.size > 3) {
         rs.permO3Done = true;
-        await this._permHurtPlayer(level, 1, "💨 空气含氧量下滑，四套构型高耗氧负荷令你损失 1 点血量！", "overload_fail");
+        await this._permHurtPlayer(level, 1, "🏜️ 漫长干季令荒原日渐贫瘠，维持多余构型令你在疲惫中损失 1 点血量！", "overload_fail");
         if (!this.active) return;
         if (!me.alive) { this._permTriggerFailure(level, "sharedExtinction"); return; }
         await this._permShowScienceModal(level.overloadModals.o3);
@@ -1040,11 +1041,12 @@
         await this._sleep(240);
         if (!this.active) return;
 
-        // 狼蜥兽/对手在 R6+ 定期向玩家施压（严格执行标准6面骰种间竞争！）
-        const shouldCompete = (roundNum >= 13 && roundNum <= 20 && roundNum % 2 === 0 && aiCarn.hp >= 3.5) || (roundNum >= 5 && roundNum <= 11 && roundNum % 3 === 0 && aiCarn.hp >= 4);
+        // 狼蜥兽登场首回合（R12）必然对玩家发动一次压制性种间竞争且玩家必输；其余回合按标准6面骰定期施压
+        const isBossDebutStrike = roundNum === 12 && rs.permBossArrived;
+        const shouldCompete = isBossDebutStrike || (roundNum >= 14 && roundNum <= 20 && roundNum % 2 === 0 && aiCarn.hp >= 3.5) || (roundNum >= 5 && roundNum <= 11 && roundNum % 3 === 0 && aiCarn.hp >= 4);
         if (shouldCompete) {
-          const aiRoll = Math.floor(Math.random() * 6) + 1;
-          const myRoll = Math.floor(Math.random() * 6) + 1;
+          const aiRoll = isBossDebutStrike ? 6 : (Math.floor(Math.random() * 6) + 1);
+          const myRoll = isBossDebutStrike ? (1 + Math.floor(Math.random() * 3)) : (Math.floor(Math.random() * 6) + 1);
           let myDmg = 0;
           let aiDmg = 0;
           if (aiRoll === myRoll) {
@@ -1145,7 +1147,8 @@
       }
 
       if (!skipMainActions) {
-        let actionsLeft = 3;
+        let actionsLeft = (roundNum === 14 && rs.permO2Done) ? 1 : 3;
+        if (actionsLeft === 1) this._addLog("🥵 热应激发作！你本回合的主动操作上限骤降至 1 次。", "warn");
         let usedPred = false;
         let usedComp = false;
         let usedClean = false;
@@ -1503,6 +1506,7 @@
         permBossArrived: false,
         permCrisisIntroDone: false,
         permDiscardsDone: 0,
+        permFirstWrongCp: null,
         permTotalFeeds: 0,
         permKills: 0,
         permHatchUsed: false,
@@ -1585,9 +1589,16 @@
           ? retryMode.permDiscardLevel
           : (engine.runState.permDiscardsDone || 0);
         const eligible = CP_ORDER.filter((key, idx) => (idx + 1) <= maxLevel && engine.checkpoints && engine.checkpoints[key]);
-        const customRetryHtml = eligible.map(key =>
-          `<button type="button" data-perm-cp="${escapeHtml(key)}" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-100 text-xs transition">${escapeHtml(CP_LABELS[key])}</button>`
-        ).join("");
+        const rs = engine.runState || {};
+        const isChoiceFail = Boolean(rs.permFirstWrongCp && !rs.permIsFireKeeper);
+        const recommended = (isChoiceFail && eligible.includes(rs.permFirstWrongCp)) ? rs.permFirstWrongCp : null;
+        const customRetryHtml = eligible.map(key => {
+          const label = CP_LABELS[key] || key;
+          if (key === recommended) {
+            return `<button type="button" data-perm-cp="${escapeHtml(key)}" class="sc-lobby-btn-primary px-4 py-2 rounded-xl text-xs sm:text-sm">${escapeHtml(label)}（推荐）</button>`;
+          }
+          return `<button type="button" data-perm-cp="${escapeHtml(key)}" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-100 text-xs transition">${escapeHtml(label)}</button>`;
+        }).join("");
         return {
           scene: "perm_fossil",
           logSummary: `📜 演化日志已记录：第 ${ch.attempts} 次二叠纪试错，已解锁记录 ${ch.notes.length} 项`,
