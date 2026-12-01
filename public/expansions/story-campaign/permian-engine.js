@@ -1356,7 +1356,7 @@
           || (roundNum === 20 && aiCarn.hp >= bossHpFloor)
           || (roundNum >= 5 && roundNum <= 9 && roundNum % 3 === 0 && aiCarn.hp >= 4);
         if (shouldCompete) {
-          const aiRoll = isBossDebutStrike ? 6 : Math.min(6, Math.floor(Math.random() * 6) + (rs.permBossArrived ? 2 : 1));
+          const aiRoll = isBossDebutStrike ? 6 : Math.min(6, Math.floor(Math.random() * 6) + (rs.permBossArrived ? 3 : 1));
           const myRoll = isBossDebutStrike ? (1 + Math.floor(Math.random() * 3)) : (Math.floor(Math.random() * 6) + 1);
           let myDmg = 0;
           let aiDmg = 0;
@@ -1674,19 +1674,19 @@
             if (!rival || !rival.alive) continue;
             usedComp = true;
             actionsLeft -= 1;
-            // 狼蜥兽登场后具备顶级兽孔目掠食者体型与咬合压制
+            // 狼蜥兽登场后具备顶级兽孔目掠食者掷骰压制（+2 修正，上限 6），伤害维持标准 0.5/1.5 与 1/1
             const myRoll = Math.floor(Math.random() * 6) + 1;
-            const aiRoll = Math.min(6, Math.floor(Math.random() * 6) + (rs.permBossArrived ? 2 : 1));
+            const aiRoll = Math.min(6, Math.floor(Math.random() * 6) + (rs.permBossArrived ? 3 : 1));
             let myDmg = 0;
             let aiDmg = 0;
             if (myRoll === aiRoll) {
               myDmg = (isSyn && rs.permTraits.has("S2") && roundNum <= 20) ? 0.5 : 1;
-              aiDmg = rs.permBossArrived ? 0.5 : 1;
+              aiDmg = 1;
             } else if (myRoll > aiRoll) {
               myDmg = 0.5;
-              aiDmg = rs.permBossArrived ? 0.5 : 1.5;
+              aiDmg = 1.5;
             } else {
-              myDmg = rs.permBossArrived ? 2 : 1.5;
+              myDmg = 1.5;
               aiDmg = 0.5;
             }
             if (typeof this._emitCompetition === "function") this._emitCompetition(me.pid, rival.pid, `种间竞争 ${myRoll}:${aiRoll}`, myRoll, aiRoll);
