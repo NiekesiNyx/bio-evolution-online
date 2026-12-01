@@ -103,8 +103,8 @@
       { title: "剑齿帅不过三秒", how: "在三次演化权衡后仍保留【长刃犬齿】，演化为狼蜥兽并在二叠纪末大灭绝中耗尽血量。" },
       { title: "自带太阳能板", how: "放弃【长刃犬齿】但保留【血管背帆】，演化为异齿龙并在二叠纪末大灭绝中耗尽血量。" },
       { title: "头铁是真的铁", how: "放弃【血管背帆】与【长刃犬齿】但保留【厚颅骨盾】，演化为安蒂欧兽并在二叠纪末大灭绝中耗尽血量。" },
-      { title: "差点就差那么一点", how: "未能完整保留【分化齿列】、【骨质次生腭】与【触须与穴居】，在终局大灭绝中倒下。" },
-      { title: "贪多嚼不烂", how: "在第 10、14 或 19 回合的构型过载（代谢透支、热应激或繁衍储备枯竭）扣血中直接血量归零。" },
+      { title: "差点就差那么一点", how: "在第 10 回合前未凑齐全部 6 项特征（或未完成全部三次演化权衡）便在第 18 回合及以后耗尽血量。" },
+      { title: "贪多嚼不烂", how: "在第 10、14 或 19 回合的构型过载（代谢透支、热应激或繁衍储备枯竭）扣血中血量归零或被压至 1 点及以下。" },
       { title: "硬碰硬的教训", how: "在 1 号位对手（尤其是第 11 回合登场的狼蜥兽）的种间竞争中被打至血量归零。" },
       { title: "饿到怀疑人生", how: "连续两回合未能成功进食，触发饥饿扣血（或因饥饿血量归零）。" },
       { title: "竭泽而渔的代价", how: "将场上所有食草动物清空并持续满 3 回合，触发食物链崩溃连带淘汰。" },
@@ -117,8 +117,8 @@
       { title: "行走的滚烫铁锅", how: "放弃【划水桨肢】但保留【皮内骨甲】，演化为盾甲龙并在二叠纪末大灭绝中耗尽血量。" },
       { title: "下水一时爽", how: "在三次演化权衡后仍保留【划水桨肢】，演化为中龙并在二叠纪末大灭绝中耗尽血量。" },
       { title: "风太大我飞不动", how: "放弃【皮内骨甲】与【划水桨肢】但保留【体侧翼膜】，演化为空尾蜥并在二叠纪末大灭绝中耗尽血量。" },
-      { title: "差点就差那么一点", how: "未能完整保留【尿酸排泄】、【轻颅直立步态】与【单向气囊呼吸】，在终局大灭绝中倒下。" },
-      { title: "贪多嚼不烂", how: "在第 10、14 或 19 回合的构型过载（代谢透支、热应激或繁衍储备枯竭）扣血中直接血量归零。" },
+      { title: "差点就差那么一点", how: "在第 10 回合前未凑齐全部 6 项特征（或未完成全部三次演化权衡）便在第 18 回合及以后耗尽血量。" },
+      { title: "贪多嚼不烂", how: "在第 10、14 或 19 回合的构型过载（代谢透支、热应激或繁衍储备枯竭）扣血中血量归零或被压至 1 点及以下。" },
       { title: "硬碰硬的教训", how: "在 1 号位对手（尤其是第 11 回合登场的狼蜥兽）的种间竞争中被打至血量归零。" },
       { title: "饿到怀疑人生", how: "连续两回合未能成功进食，触发饥饿扣血（或因饥饿血量归零）。" },
       { title: "竭泽而渔的代价", how: "将场上所有食草动物清空并持续满 3 回合，触发食物链崩溃连带淘汰。" },
@@ -298,6 +298,7 @@
       .sc-egg-guide-badge.is-done { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
       .sc-egg-guide-badge.is-todo { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
       .sc-egg-guide-how { margin-top: 4px; font-size: 12px; color: #d6e4e1; line-height: 1.55; }
+      #sc-cinema-overlay .sc-cinema-stage { max-height: 100vh; max-height: 100dvh; }
     `;
     document.head.appendChild(style);
   }
@@ -695,20 +696,29 @@
                 </div>
               ` : ""}
             </div>
-            <div class="sc-cinema-footer flex items-center justify-end">
+            <div class="sc-cinema-footer flex items-center justify-end gap-2 flex-wrap">
+              ${cfg.showLedgerBtn ? `<button type="button" id="sc-perm-sci-ledger" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-100 text-xs sm:text-sm transition">查看演化日志</button>` : ""}
               <button type="button" id="sc-perm-sci-ok" class="sc-lobby-btn-primary px-5 py-2 rounded-xl text-sm">${escapeHtml(cfg.btnText || "继续")}</button>
             </div>
           </div>
         `);
+        const ledgerBtn = document.getElementById("sc-perm-sci-ledger");
+        if (ledgerBtn) {
+          ledgerBtn.onclick = () => {
+            safeSound("click");
+            this._hideCinema();
+            resolve("ledger");
+          };
+        }
         const btn = document.getElementById("sc-perm-sci-ok");
         if (btn) {
           btn.onclick = () => {
             safeSound("click");
             this._hideCinema();
-            resolve();
+            resolve("ok");
           };
         } else {
-          resolve();
+          resolve("ok");
         }
       });
     },
@@ -802,8 +812,12 @@
       if (typeof this._shakeBoard === "function") this._shakeBoard();
       if (typeof this._emitAction === "function") this._emitAction(me.pid, me.pid, "attack", "dmg", badgeText, "predation");
       await this._permHurtPlayer(level, dmg, logText, failTag);
+      if (failTag && me.hp <= 1) {
+        this.runState.permLastFailTag = failTag;
+        recordPermNote(this, this._permGetChapterId(), failTag);
+      }
       this._pushState(false);
-      await this._sleep(820);
+      await this._sleep(1250);
     },
 
     async _permHurtPlayer(level, dmg, logText, failTag = null) {
@@ -860,6 +874,7 @@
       const epitaph = ext.epitaphs[formId] || ext.epitaphs[chId === "permian_synapsid" ? "incomplete_therapsid" : "incomplete_diapsid"];
       let finalNoteId = "form_incomplete";
       if (rs.permIsFireKeeper) finalNoteId = "siberian_fail";
+      else if (!rs.permM3 || (rs.permDiscardsDone || 0) < 3) finalNoteId = "form_incomplete";
       else if (formId === "inostrancevia") finalNoteId = "form_inostrancevia";
       else if (formId === "dimetrodon") finalNoteId = "form_dimetrodon";
       else if (formId === "anteosaurus") finalNoteId = "form_anteosaurus";
@@ -891,6 +906,8 @@
         this._permSyncPlayerTraits(level);
         this._addLog(`✨ 生态优势初显！获得【${level.giftTraits.S1.name}】与【${level.giftTraits.B1.name}】。`, "heal");
         this._pushState(true);
+        await this._sleep(950);
+        if (!this.active) return;
         await this._permShowScienceModal({ ...level.milestones.m1, scene: "perm_pangaea" });
         return;
       }
@@ -901,6 +918,8 @@
         this._permSyncPlayerTraits(level);
         this._addLog(`✨ 捕猎优势确立！获得【${level.giftTraits.S2.name}】与【${level.giftTraits.B2.name}】。`, "heal");
         this._pushState(true);
+        await this._sleep(950);
+        if (!this.active) return;
         await this._permShowScienceModal({ ...level.milestones.m2, scene: "perm_pangaea" });
         return;
       }
@@ -911,6 +930,8 @@
         this._permSyncPlayerTraits(level);
         this._addLog(`✨ 主导优势确立！获得【${level.giftTraits.S3.name}】与【${level.giftTraits.B3.name}】。`, "heal");
         this._pushState(true);
+        await this._sleep(950);
+        if (!this.active) return;
         await this._permShowScienceModal({ ...level.milestones.m3, scene: "perm_pangaea" });
       }
     },
@@ -957,6 +978,8 @@
           const imgUrl = (portraits && portraits[nextName]) || level.art.pangaea;
           await this._permPlayFx("sc-perm-oil-morph", imgUrl, trans.kicker, trans.title, "新的演化形态已经定型", 2000);
           if (!this.active) return;
+          await this._sleep(480);
+          if (!this.active) return;
           await this._permShowScienceModal({ ...trans, scene: "perm_pangaea" });
           if (!this.active) return;
         }
@@ -970,6 +993,8 @@
       savePermCheckpoint(this, cpKey, roundNum, CP_LABELS[cpKey]);
 
       if (rs.permTraits.size > 3) {
+        await this._sleep(650);
+        if (!this.active) return;
         const cfg = level.discardModals[`d${discardIdx}`];
         const picked = await this._permShowDiscardModal(cfg, [...rs.permTraits], level);
         if (!this.active) return;
@@ -1077,17 +1102,23 @@
         rs.permMissedFourChecked = true;
         if ((rs.permTotalFeeds || 0) < 4 && (rs.permKills || 0) < 1) {
           recordPermNote(this, chId, "missed_four_feeds");
+          await this._sleep(750);
+          if (!this.active) return;
           await this._permShowScienceModal(level.missedFourFeedsModal);
           if (!this.active) return;
         }
       }
       if (roundNum === 10 && !rs.permPeakModalDone && rs.permTraits.size >= 6 && level.dominancePeakModal) {
         rs.permPeakModalDone = true;
+        await this._sleep(750);
+        if (!this.active) return;
         await this._permShowScienceModal(level.dominancePeakModal);
         if (!this.active) return;
       }
       if (roundNum === 10 && !rs.permO1Done && rs.permTraits.size > 3) {
         rs.permO1Done = true;
+        await this._sleep(600);
+        if (!this.active) return;
         await this._permPlayOverloadHit(level, 1, "代谢透支 -1", "⚠️ 代谢负荷过载：同时维持过多身体结构令你损失 1 点血量！", "overload_fail");
         if (!this.active) return;
         if (!me.alive) { this._permTriggerFailure(level, "earlyCombatDeath"); return; }
@@ -1103,6 +1134,8 @@
       // R11：狼蜥兽入场剧情征兆 + 新角色介绍（本回合与 R12 连发压迫竞争！）
       if (roundNum === 11 && !rs.permBossArrived) {
         rs.permBossArrived = true;
+        await this._sleep(750);
+        if (!this.active) return;
         await this._permShowScienceModal(level.midBossArrivalModal);
         if (!this.active) return;
         cloneSlotSpec(this.game.players[1], level.stageRosters.midBoss);
@@ -1127,6 +1160,8 @@
       // R14：第二次放弃前的干热季风热应激视觉重击（红闪+震屏+扣1血+本回合操作限1次）
       if (roundNum === 14 && !rs.permO2Done && rs.permTraits.size > 3) {
         rs.permO2Done = true;
+        await this._sleep(600);
+        if (!this.active) return;
         await this._permPlayOverloadHit(level, 1, "热应激 -1", "🔥 干热季风引发热应激，你损失 1 点血量且本回合主动操作降至 1 次！", "overload_fail");
         if (!this.active) return;
         if (!me.alive) { this._permTriggerFailure(level, "earlyCombatDeath"); return; }
@@ -1169,6 +1204,8 @@
       // R19：第三次放弃前的繁衍储备枯竭视觉重击（红闪+震屏+扣1血+本回合繁殖受阻）
       if (roundNum === 19 && !rs.permO3Done && rs.permTraits.size > 3) {
         rs.permO3Done = true;
+        await this._sleep(600);
+        if (!this.active) return;
         await this._permPlayOverloadHit(level, 1, "繁衍储备受阻 -1", "🥚 沉重成体构型抽干了卵黄与钙质储备，你损失 1 点血量且本回合无法繁殖！", "overload_fail");
         if (!this.active) return;
         if (!me.alive) { this._permTriggerFailure(level, "sharedExtinction"); return; }
@@ -1187,18 +1224,30 @@
       if (roundNum === 21 && !rs.permCrisisIntroDone) {
         rs.permCrisisIntroDone = true;
         cloneSlotSpec(this.game.players[8], level.roster[8]);
-        cloneSlotSpec(this.game.players[5], level.roster[5]);
+        if (rs.permHerbExtinctRound === null && !this.game.players[5].alive) {
+          cloneSlotSpec(this.game.players[5], level.roster[5]);
+        }
         this.game.currentEvent = "西伯利亚暗色岩与二叠纪末大灭绝";
         this.game.currentEventDesc = "火山酸雨、酷热与低氧全面降临，场上生物持续掉血。";
         setPermBodyTone("sc-perm-body-crisis");
         this._pushState(true);
+        await this._sleep(500);
+        if (!this.active) return;
         await this._permPlayFx("sc-perm-oil-volcano", level.art.siberianTraps, "两亿五千二百万年前 第一幕", "西伯利亚暗色岩火山喷发", "玄武岩浆撕裂大地，酸雨与毒雾笼罩林冠", 2400);
+        if (!this.active) return;
+        await this._sleep(420);
         if (!this.active) return;
         await this._permShowScienceModal(level.siberianTrapsModal);
         if (!this.active) return;
+        await this._sleep(360);
+        if (!this.active) return;
         await this._permPlayFx("sc-perm-oil-dying", level.art.greatDying, "两亿五千二百万年前 第二幕", "二叠纪末大灭绝", "海洋缺氧毒化，大气含氧量骤降，全球生态级联崩盘", 2400);
         if (!this.active) return;
+        await this._sleep(420);
+        if (!this.active) return;
         await this._permShowScienceModal(level.greatDyingModal);
+        if (!this.active) return;
+        await this._sleep(320);
         if (!this.active) return;
         await this._permShowScienceModal(level.crisisImpactModal);
         if (!this.active) return;
@@ -1287,9 +1336,15 @@
         await this._sleep(240);
         if (!this.active) return;
 
-        // 狼蜥兽登场首回合（R11）必然发动压制性竞争且玩家必输，R12 紧接施压，后期仅 R17 发动一次以保持总体平衡
+        // 狼蜥兽登场首回合（R11）必然发动压制性竞争且玩家必输，后续只要血量充沛就会多次主动施压
         const isBossDebutStrike = roundNum === 11 && rs.permBossArrived;
-        const shouldCompete = isBossDebutStrike || (roundNum === 12 && aiCarn.hp >= 3.5) || (roundNum === 17 && aiCarn.hp >= 3.5) || (roundNum >= 5 && roundNum <= 9 && roundNum % 3 === 0 && aiCarn.hp >= 4);
+        const shouldCompete = isBossDebutStrike
+          || (roundNum === 12 && aiCarn.hp >= 3.5)
+          || (roundNum === 13 && aiCarn.hp >= 5)
+          || (roundNum === 15 && aiCarn.hp >= 4)
+          || (roundNum === 17 && aiCarn.hp >= 3.5)
+          || (roundNum === 20 && aiCarn.hp >= 4)
+          || (roundNum >= 5 && roundNum <= 9 && roundNum % 3 === 0 && aiCarn.hp >= 4);
         if (shouldCompete) {
           const aiRoll = isBossDebutStrike ? 6 : (Math.floor(Math.random() * 6) + 1);
           const myRoll = isBossDebutStrike ? (1 + Math.floor(Math.random() * 3)) : (Math.floor(Math.random() * 6) + 1);
@@ -1544,7 +1599,7 @@
             const isAmbushHit = rs.permAmbushArmed && rs.permAmbushArmed.activeRound === roundNum && rs.permAmbushArmed.targetId === target.pid;
             if (isAmbushHit) {
               rs.permAmbushArmed = null;
-              const dmg = (rs.permIsFireKeeper && roundNum >= 21 && target.size === "small" && target.hp <= 3) ? Math.max(1, target.hp - 1) : 3;
+              const dmg = 3;
               const healVal = (isSyn && roundNum >= 21 && target.size === "small" && (rs.permTraits.has("S2") || !rs.permTraits.has("B1"))) ? 1 : 2;
               this._permApplyHp(target, -dmg);
               this._permApplyHp(me, healVal);
@@ -1554,6 +1609,8 @@
               if (target.hp <= 0) { this._permRemoveTarget(target, "已淘汰"); rs.permKills += 1; }
               this._addLog(`⚡ 潜行伏击命中 ${target.name}（-${fmtHp(dmg)} → ${fmtHp(target.hp)}），你回复 +${fmtHp(healVal)} 血（→ ${fmtHp(me.hp)}）！`, "heal");
               this._pushState(false);
+              await this._sleep(420);
+              if (!this.active) return;
               continue;
             }
 
@@ -1573,8 +1630,7 @@
               }
             } else {
               rs.permConsecutivePreyMiss = 0;
-              let dmg = roll < 0.75 ? 1 : 2;
-              if (rs.permIsFireKeeper && roundNum >= 21 && target.size === "small") dmg = 1;
+              const dmg = roll < 0.75 ? 1 : 2;
               let healVal = 1;
               if (isSyn && roundNum >= 21 && target.size === "small" && (rs.permTraits.has("S2") || !rs.permTraits.has("B1"))) {
                 healVal = 0.5;
@@ -1589,6 +1645,8 @@
               this._addLog(`🍖 捕食 ${target.name} 成功（${defDesc}，-${dmg} → ${fmtHp(target.hp)}），你回复 +${fmtHp(healVal)} 血（→ ${fmtHp(me.hp)}）。`, "heal");
             }
             this._pushState(false);
+            await this._sleep(420);
+            if (!this.active) return;
             continue;
           }
 
@@ -1681,10 +1739,35 @@
           ch.cleared = true;
           saveLedger(this.ledger);
           this._refreshLobbyChapters();
+          await this._sleep(500);
+          if (!this.active) return;
           await this._permPlayFx("sc-perm-oil-dawn", level.art.firekeeper, "早三叠世黎明", level.victoryCopy.title, "大灭绝后的火种得以延续", 2400);
           if (!this.active) return;
-          await this._permShowScienceModal({ ...level.victoryCopy, btnText: "返回大厅" });
-          this.exit();
+          await this._sleep(450);
+          if (!this.active) return;
+          const pages = Array.isArray(level.victoryPages) && level.victoryPages.length
+            ? level.victoryPages
+            : [{ ...level.victoryCopy, btnText: "返回大厅" }];
+          let lastAction = "ok";
+          for (let i = 0; i < pages.length; i++) {
+            const isLast = i === pages.length - 1;
+            lastAction = await this._permShowScienceModal({
+              ...pages[i],
+              showLedgerBtn: isLast,
+              btnText: isLast ? "返回大厅" : (pages[i].btnText || "继续")
+            });
+            if (!this.active) return;
+            if (!isLast) {
+              await this._sleep(260);
+              if (!this.active) return;
+            }
+          }
+          if (lastAction === "ledger") {
+            this.exit();
+            if (typeof this.openLedger === "function") this.openLedger();
+          } else {
+            this.exit();
+          }
           return;
         }
         this._permTriggerFailure(level, rs.permIsFireKeeper ? "missedFireGoal" : "sharedExtinction");
