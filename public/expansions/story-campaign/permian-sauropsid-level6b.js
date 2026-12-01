@@ -36,7 +36,7 @@
     eraEn: "二叠纪 · 两亿九千九百万年前",
     copy: { deathReasons: {}, infAlgaeTip: "", parasiteLockOn: "" },
     title: "第六关 二叠纪蜥形纲线：阴影中的潜龙",
-    chapterName: "二叠纪 蜥形纲线",
+    chapterName: "二叠纪荒原 · 蜥形纲线",
     chapterSubtitle: "阴影中的潜龙",
     maxRounds: MAX_ROUNDS,
     playerPid: 2,
@@ -552,6 +552,21 @@
       "trait.gliding_ribs.short": "体侧翼膜",
       "trait.proto_air_sacs": "单向气囊呼吸",
       "trait.proto_air_sacs.short": "气囊呼吸"
+    });
+    global.I18n.registerDict("en-US", {
+      "perm_sau.title": "Ch. 6 · Permian Sauropsida",
+      "trait.heavy_osteoderms": "Dermal Osteoderms",
+      "trait.heavy_osteoderms.short": "Osteoderms",
+      "trait.uric_acid_excretion": "Uric Acid Excretion",
+      "trait.uric_acid_excretion.short": "Uric Acid",
+      "trait.aquatic_flippers": "Aquatic Paddle Limbs",
+      "trait.aquatic_flippers.short": "Paddle Limbs",
+      "trait.proto_erect_gait": "Light Skull & Erect Gait",
+      "trait.proto_erect_gait.short": "Erect Gait",
+      "trait.gliding_ribs": "Lateral Gliding Membranes",
+      "trait.gliding_ribs.short": "Gliding Wing",
+      "trait.proto_air_sacs": "Unidirectional Air Sacs",
+      "trait.proto_air_sacs.short": "Air Sacs"
     });
   }
 

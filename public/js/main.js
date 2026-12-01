@@ -337,7 +337,7 @@ window.addEventListener("DOMContentLoaded", () => {
       if (window.StoryCampaign && typeof window.StoryCampaign._refreshLobbyChapters === "function") {
         window.StoryCampaign._refreshLobbyChapters();
       }
-      showToast(next === "en-US" ? "Switched to English (Beta)" : "已切换为简体中文");
+      showToast(next === "en-US" ? "Switched to English" : "已切换为简体中文");
     });
   }
 

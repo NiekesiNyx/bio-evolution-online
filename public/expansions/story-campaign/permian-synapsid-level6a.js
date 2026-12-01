@@ -36,7 +36,7 @@
     eraEn: "二叠纪 · 两亿九千九百万年前",
     copy: { deathReasons: {}, infAlgaeTip: "", parasiteLockOn: "" },
     title: "第六关 二叠纪合弓纲线：王座与地穴",
-    chapterName: "二叠纪 合弓纲线",
+    chapterName: "二叠纪荒原 · 合弓纲线",
     chapterSubtitle: "王座与地穴",
     maxRounds: MAX_ROUNDS,
     playerPid: 2,
@@ -554,6 +554,21 @@
       "trait.bony_boss.short": "厚颅骨盾",
       "trait.burrow_whiskers": "触须与穴居",
       "trait.burrow_whiskers.short": "触须穴居"
+    });
+    global.I18n.registerDict("en-US", {
+      "perm_syn.title": "Ch. 6 · Permian Synapsida",
+      "trait.neural_sail": "Vascularized Dorsal Sail",
+      "trait.neural_sail.short": "Dorsal Sail",
+      "trait.fine_heterodont": "Heterodont Dentition",
+      "trait.fine_heterodont.short": "Heterodonty",
+      "trait.saber_giant": "Saber Canines",
+      "trait.saber_giant.short": "Saber Canines",
+      "trait.secondary_palate": "Bony Secondary Palate",
+      "trait.secondary_palate.short": "Bony Palate",
+      "trait.bony_boss": "Pachyostotic Skull Shield",
+      "trait.bony_boss.short": "Skull Shield",
+      "trait.burrow_whiskers": "Whiskers & Burrowing",
+      "trait.burrow_whiskers.short": "Burrowing"
     });
   }
 
