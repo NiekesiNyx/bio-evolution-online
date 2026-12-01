@@ -40,6 +40,94 @@
     permian_synapsid: ["血管背帆", "长刃犬齿", "厚颅骨盾"],
     permian_sauropsid: ["皮内骨甲", "划水桨肢", "体侧翼膜"]
   };
+  // 全战役七个章节的观察笔记与彩蛋解锁指南（逐条对应各关演化日志）
+  const CHAPTER_EGG_GUIDES = {
+    cambrian: [
+      { title: "初生小鱼不怕虾", how: "开局前期主动向食草邻居或掠食者发起「种间竞争」，并在对抗中落败出局。" },
+      { title: "上门送餐服务", how: "第 9 回合互利共生事件中，尝试与食肉动物（奇虾或全齿虫）建立兼性互利共生。" }
+    ],
+    ordovician: [
+      { title: "激进的战争狂魔", how: "在前 3 回合（第 4 回合礁盘突袭前）提前对其他食草动物发起「种间竞争」，最终率先出局。" },
+      { title: "铠甲白长了", how: "第 2 回合房角石向你扑击时，故意不点击「防御」硬吃伤害。" },
+      { title: "帮霸主渡过难关", how: "存活到最后一回合结束，但未能清空其他食草动物并饿死房角石。" }
+    ],
+    silurian: [
+      { title: "远视主义进化路线", how: "第 10 回合末终极三选一中，选择包含【原始肺】的错误分支。" },
+      { title: "高速巡航却难熬饥荒", how: "第 10 回合末终极三选一中，选择【全身软骨化】分支。" },
+      { title: "脑子够用，就是手慢半拍", how: "第 7 回合末神经与感官跃迁中，选择【电感受器】与【强化脑叶】（未选【髓鞘】）。" },
+      { title: "路径依赖的代价", how: "第 10 回合末断舍离时舍不得放弃【骨质甲胄】，或因前置特征缺失导致无法觉醒潜行伏击。" },
+      { title: "寻衅滋事犯", how: "前 10 回合未加固骨甲时，连续三次主动向海洋霸主发起「种间竞争」，激怒对方被持续反击致死。" },
+      { title: "神技在手，到死不用", how: "第 10 回合末成功觉醒【潜行伏击】后，直到死亡都一次没有使用过【潜行伏击】。" },
+      { title: "K策略掠食者的饥荒", how: "在 4 回合繁殖冷却期间连续未能成功捕食，最终因饥饿掉血致死。" },
+      { title: "平庸地活着", how: "撑满 22 回合存活，但未同时完成「淘汰食肉竞争对手」和「用潜行伏击击穿 2 种不同超级食草动物」。" },
+      { title: "重甲坦克的黄昏", how: "第 4 回合末第一次演化抉择中，选择【骨甲再加固】与【厚重颌板】。" },
+      { title: "自废武功：扔掉吃饭家伙", how: "第 10 回合末断舍离时，选择舍弃【初生颌】或【颌齿】。" },
+      { title: "抽掉自己的主心骨", how: "第 10 回合末断舍离时，选择舍弃【原始脊椎】。" },
+      { title: "刚装上的光纤说剪就剪", how: "第 10 回合末断舍离时，选择舍弃【髓鞘】或【侧线】。" },
+      { title: "背着沉重鱼刺去潜行", how: "第 10 回合末断舍离时舍弃了【骨质甲胄】，但留下【粗大前鳍棘】没有舍弃。" }
+    ],
+    devonian: [
+      { title: "古生代原味水煮鱼", how: "第 1 次生境迁徙抉择中，选择「海底热泉」。" },
+      { title: "黑页岩里的无声墓碑", how: "第 1 次生境迁徙抉择中，选择「蔚蓝深海」。" },
+      { title: "回马枪", how: "第 1 次生境迁徙抉择中，选择「近海浅滩」。" },
+      { title: "水肿患者", how: "第 2 次淡水适应抉择中，未选【高效肾脏】，而是选择呼吸、运动或循环系统革新。" },
+      { title: "无氧黑水的窒息陷阱", how: "第 3 次氧气利用抉择中，未选【原始肺】，而是选择红细胞扩增、血红蛋白变异或强化心鳃泵水。" },
+      { title: "在水里溺死的鱼", how: "第 4 次寻找食物来源抉择中，选择强化尾鳍或底栖滤食（未演化承重四肢）。" },
+      { title: "睡美鱼", how: "第 4 次寻找食物来源抉择中，选择「降低代谢并钻泥结茧休眠」。" },
+      { title: "以卵击石：叫板邓氏鱼", how: "第一阶段海洋中，主动向盾皮鱼霸主邓氏鱼发起「种间竞争」。" },
+      { title: "铡刀颌板下的亡魂", how: "第一阶段海洋中未能稳住血线或防住邓氏鱼的猎杀与潜行伏击，血量归零。" },
+      { title: "慢了一步的河口休整", how: "逃入淡水河口后，未能在限定回合内将血量回复至 5 点以上触发下一阶段。" },
+      { title: "吃绝户的代价", how: "场上所有食草动物被清空且持续 3 回合未能恢复，触发食物链崩溃连带出局。" },
+      { title: "挑食的肉鳍鱼", how: "连续两回合未能成功捕食，最终因饥饿扣血致死。" },
+      { title: "和海纳鱼抢饭碗", how: "河口阶段主动向巨型肉鳍鱼霸主海纳鱼发起「种间竞争」并落败出局。" },
+      { title: "站在岸边却忘了捕猎", how: "演化出【承重四肢】登岸后，拖到回合上限仍未完成捕食陆生节肢动物的目标。" }
+    ],
+    carboniferous: [
+      { title: "风干标本", how: "前期煤林阶段拒绝与任何植物建立互利共生，独自承受持续蒸腾干涸致死。" },
+      { title: "煤层葬礼", how: "与【鳞木】或【芦木】建立「专性互利共生」（而非兼性），在第 11 回合雨林崩溃时连带出局。" },
+      { title: "牢不可破的联盟", how: "与植物结盟后未能及时清除节肢动物，导致盟友植物在雨林崩溃前提前被吃光倒下。" },
+      { title: "雨林重击", how: "第 11 回合雨林崩溃前未保持足够血线，被雨林崩溃与盟友倒下的连环扣血带走。" },
+      { title: "石炭纪干噎冠军", how: "第 1 次消化系统抉择中，选择「演化厚重碾碎齿板」。" },
+      { title: "硬核吞咽", how: "第 1 次消化系统抉择中，选择「加粗食道肌肉强力挤压」。" },
+      { title: "石炭纪浣熊", how: "第 1 次消化系统抉择中，选择「抓到虫子叼回水塘泡软」。" },
+      { title: "原味叫花蜥", how: "第 2 次皮肤系统抉择中，选择「分泌高黏度多糖锁水膜」。" },
+      { title: "荒原加湿器", how: "第 2 次皮肤系统抉择中，选择「演化皮下汗腺与散热网」。" },
+      { title: "骆驼式的生存智慧", how: "第 2 次皮肤系统抉择中，选择「把大量的水提前囤积在体内」。" },
+      { title: "管网失压", how: "第 3 次循环系统抉择中，选择「扩增全身毛细血管网密度」。" },
+      { title: "同步崩溃", how: "第 3 次循环系统抉择中，选择「动脉串联多座辅助肌泵」。" },
+      { title: "省电关机", how: "第 3 次循环系统抉择中，选择「平时心脏停跳以极致省电」。" },
+      { title: "守不住的胶质卵", how: "第 4 次生殖系统抉择中，选择「加强亲代抚育与持续护卵」或「改为地下深穴产卵与穴居」。" },
+      { title: "在肠子里孕育胎儿", how: "第 4 次生殖系统抉择中，选择「转为体内滞留发育与胎生」。" }
+    ],
+    permian_synapsid: [
+      { title: "剑齿帅不过三秒", how: "在三次演化权衡后仍保留【长刃犬齿】，演化为狼蜥兽并在二叠纪末大灭绝中耗尽血量。" },
+      { title: "自带太阳能板", how: "放弃【长刃犬齿】但保留【血管背帆】，演化为异齿龙并在二叠纪末大灭绝中耗尽血量。" },
+      { title: "头铁是真的铁", how: "放弃【血管背帆】与【长刃犬齿】但保留【厚颅骨盾】，演化为安蒂欧兽并在二叠纪末大灭绝中耗尽血量。" },
+      { title: "差点就差那么一点", how: "未能完整保留【分化齿列】、【骨质次生腭】与【触须与穴居】，在终局大灭绝中倒下。" },
+      { title: "贪多嚼不烂", how: "在第 10、14 或 19 回合的构型过载（代谢透支、热应激或繁衍储备枯竭）扣血中直接血量归零。" },
+      { title: "硬碰硬的教训", how: "在 1 号位对手（尤其是第 11 回合登场的狼蜥兽）的种间竞争中被打至血量归零。" },
+      { title: "饿到怀疑人生", how: "连续两回合未能成功进食，触发饥饿扣血（或因饥饿血量归零）。" },
+      { title: "竭泽而渔的代价", how: "将场上所有食草动物清空并持续满 3 回合，触发食物链崩溃连带淘汰。" },
+      { title: "光顾着活忘了生娃", how: "以原犬鳄龙形态存活至第 28 回合结束，但未在第 21 至 28 回合完成 2 次繁殖（或食草已全灭）。" },
+      { title: "头铁非要单挑大哥", how: "主动向 1 号位食肉对手发起「种间竞争」并因此损血，且在该局最终以任意方式死亡。" },
+      { title: "荒原减肥冠军", how: "推进至第 10 回合时，既未淘汰 1 号位对手，累计成功捕食次数也少于 4 次。" },
+      { title: "倒在黎明前的灰烬里", how: "已正确演化为原犬鳄龙，但在第 21 至 28 回合的西伯利亚暗色岩与大灭绝持续损耗中血量归零。" }
+    ],
+    permian_sauropsid: [
+      { title: "行走的滚烫铁锅", how: "放弃【划水桨肢】但保留【皮内骨甲】，演化为盾甲龙并在二叠纪末大灭绝中耗尽血量。" },
+      { title: "下水一时爽", how: "在三次演化权衡后仍保留【划水桨肢】，演化为中龙并在二叠纪末大灭绝中耗尽血量。" },
+      { title: "风太大我飞不动", how: "放弃【皮内骨甲】与【划水桨肢】但保留【体侧翼膜】，演化为空尾蜥并在二叠纪末大灭绝中耗尽血量。" },
+      { title: "差点就差那么一点", how: "未能完整保留【尿酸排泄】、【轻颅直立步态】与【单向气囊呼吸】，在终局大灭绝中倒下。" },
+      { title: "贪多嚼不烂", how: "在第 10、14 或 19 回合的构型过载（代谢透支、热应激或繁衍储备枯竭）扣血中直接血量归零。" },
+      { title: "硬碰硬的教训", how: "在 1 号位对手（尤其是第 11 回合登场的狼蜥兽）的种间竞争中被打至血量归零。" },
+      { title: "饿到怀疑人生", how: "连续两回合未能成功进食，触发饥饿扣血（或因饥饿血量归零）。" },
+      { title: "竭泽而渔的代价", how: "将场上所有食草动物清空并持续满 3 回合，触发食物链崩溃连带淘汰。" },
+      { title: "光顾着活忘了生娃", how: "以古鳄形态存活至第 28 回合结束，但未在第 21 至 28 回合完成 2 次繁殖（或食草已全灭）。" },
+      { title: "头铁非要单挑大哥", how: "主动向 1 号位食肉对手发起「种间竞争」并因此损血，且在该局最终以任意方式死亡。" },
+      { title: "荒原减肥冠军", how: "推进至第 10 回合时，既未淘汰 1 号位对手，累计成功捕食次数也少于 4 次。" },
+      { title: "倒在黎明前的灰烬里", how: "已正确演化为古鳄，但在第 21 至 28 回合的西伯利亚暗色岩与大灭绝持续损耗中血量归零。" }
+    ]
+  };
 
   // 12 项二叠纪新增进化特征专属独立 SVG 图标
   const ICON_SAIL = `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M5 18 Q18 1 31 18 Z" fill="#b45309" stroke="#fde68a" stroke-width="1.2"/><path d="M12 17V9M18 17V5M24 17V9" stroke="#fef3c7" stroke-width="1.1"/></svg>`;
@@ -198,6 +286,18 @@
       .sc-perm-body-crisis { filter: sepia(0.14) contrast(1.03); }
       .sc-perm-hurt-flash { position: fixed; inset: 0; pointer-events: none; z-index: 98; background: radial-gradient(circle at center, rgba(220,38,38,0.08), rgba(185,28,28,0.42)); animation: scPermHurtFlash 0.85s ease-out forwards; }
       @keyframes scPermHurtFlash { 0% { opacity: 0; } 22% { opacity: 1; } 100% { opacity: 0; } }
+      .sc-ledger-notes-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+      .sc-egg-guide-btn { margin-left: auto; padding: 3px 9px; border-radius: 8px; border: 1px solid rgba(251, 191, 36, 0.42); background: rgba(120, 53, 15, 0.28); color: #fde68a; font-size: 11px; font-weight: 600; cursor: pointer; transition: background 0.16s, border-color 0.16s; }
+      .sc-egg-guide-btn:hover { background: rgba(180, 83, 9, 0.42); border-color: rgba(251, 191, 36, 0.72); }
+      .sc-egg-guide-modal { max-width: 620px; width: min(92vw, 620px); max-height: 82vh; display: flex; flex-direction: column; }
+      .sc-egg-guide-list { overflow-y: auto; margin-top: 12px; display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
+      .sc-egg-guide-item { padding: 9px 11px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(15, 23, 42, 0.55); }
+      .sc-egg-guide-item.is-unlocked { border-color: rgba(52, 211, 153, 0.35); background: rgba(6, 78, 59, 0.24); }
+      .sc-egg-guide-item-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: #fef3c7; font-weight: 600; }
+      .sc-egg-guide-badge { font-size: 11px; padding: 1px 7px; border-radius: 999px; font-weight: 500; }
+      .sc-egg-guide-badge.is-done { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
+      .sc-egg-guide-badge.is-todo { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
+      .sc-egg-guide-how { margin-top: 4px; font-size: 12px; color: #d6e4e1; line-height: 1.55; }
     `;
     document.head.appendChild(style);
   }
@@ -414,7 +514,110 @@
       }
       lostDiv.innerHTML = `<h4>失去的进化特征</h4>${pillsHtml}`;
       traitsBox.insertAdjacentElement("afterend", lostDiv);
+
+      // 在每个“XXX观察笔记”标题旁追加彩蛋解锁方法小框（点击后 3 秒倒计时方可继续）
+      const notesHeading = recordEl.querySelector(".sc-ledger-notes-heading");
+      const guideItems = CHAPTER_EGG_GUIDES[cid] || [];
+      if (notesHeading && guideItems.length && !notesHeading.querySelector(".sc-egg-guide-btn")) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sc-egg-guide-btn";
+        btn.textContent = "🥚 彩蛋解锁方法";
+        btn.title = "查看本关全部彩蛋与观察笔记的解锁方式";
+        const chapterTitle = (ch && ch.level && ch.level.chapterName) ? ch.level.chapterName : "本关";
+        const unlockedTitles = new Set((archive.notes || []).filter(n => n.unlocked).map(n => n.title));
+        btn.onclick = () => {
+          safeSound("click");
+          openEggGuideWarning(chapterTitle, guideItems, unlockedTitles);
+        };
+        notesHeading.appendChild(btn);
+      }
     };
+  }
+
+  function openEggGuideWarning(chapterTitle, guideItems, unlockedTitles) {
+    const existing = document.getElementById("sc-egg-warn-backdrop");
+    if (existing) existing.remove();
+    const wrap = document.createElement("div");
+    wrap.id = "sc-egg-warn-backdrop";
+    wrap.className = "sc-mini-notice-backdrop";
+    wrap.innerHTML = `
+      <div class="sc-mini-notice-card" role="dialog" aria-modal="true" aria-labelledby="sc-egg-warn-title">
+        <div class="text-[11px] tracking-[0.12em] text-amber-300">彩蛋解锁指南</div>
+        <h3 id="sc-egg-warn-title" class="text-base text-[#fbf4e4] font-serif-title mt-1">查看「${escapeHtml(chapterTitle)}」彩蛋解锁方法前请稍候</h3>
+        <p class="mt-2.5 text-xs sm:text-sm text-[#dfe9e6] leading-relaxed">这里收录了本关全部观察笔记与隐藏彩蛋的触发条件。亲自试错、意外撞出意料之外的死法也是探索演化史的乐趣之一，请确认是否继续查看。</p>
+        <div class="mt-4 flex items-center justify-end gap-2">
+          <button type="button" id="sc-egg-warn-cancel" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 text-xs sm:text-sm transition">暂不查看</button>
+          <button type="button" id="sc-egg-warn-ok" disabled class="sc-lobby-btn-primary px-4 py-1.5 rounded-xl text-xs sm:text-sm opacity-45 cursor-not-allowed">下一步（3s）</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(wrap);
+    let left = 3;
+    const okBtn = document.getElementById("sc-egg-warn-ok");
+    const timer = setInterval(() => {
+      left -= 1;
+      if (left > 0) {
+        if (okBtn) okBtn.textContent = `下一步（${left}s）`;
+      } else {
+        clearInterval(timer);
+        if (okBtn) {
+          okBtn.disabled = false;
+          okBtn.classList.remove("opacity-45", "cursor-not-allowed");
+          okBtn.textContent = "下一步";
+        }
+      }
+    }, 1000);
+    const cleanup = () => { clearInterval(timer); wrap.remove(); };
+    document.getElementById("sc-egg-warn-cancel").onclick = () => { safeSound("click"); cleanup(); };
+    wrap.onclick = (e) => { if (e.target === wrap) { safeSound("click"); cleanup(); } };
+    okBtn.onclick = () => {
+      if (okBtn.disabled) return;
+      safeSound("click");
+      cleanup();
+      openEggGuideListModal(chapterTitle, guideItems, unlockedTitles);
+    };
+  }
+
+  function openEggGuideListModal(chapterTitle, guideItems, unlockedTitles) {
+    const existing = document.getElementById("sc-egg-list-backdrop");
+    if (existing) existing.remove();
+    const wrap = document.createElement("div");
+    wrap.id = "sc-egg-list-backdrop";
+    wrap.className = "sc-mini-notice-backdrop";
+    wrap.innerHTML = `
+      <div class="sc-mini-notice-card sc-egg-guide-modal" role="dialog" aria-modal="true" aria-labelledby="sc-egg-list-title">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="text-[11px] tracking-[0.12em] text-amber-300">彩蛋解锁指南</div>
+            <h3 id="sc-egg-list-title" class="text-base sm:text-lg text-[#fbf4e4] font-serif-title mt-0.5">${escapeHtml(chapterTitle)} 全部彩蛋解锁方法（共 ${guideItems.length} 项）</h3>
+          </div>
+          <button type="button" id="sc-egg-list-close-x" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-xs transition" aria-label="关闭">✕</button>
+        </div>
+        <div class="sc-egg-guide-list">
+          ${guideItems.map((item, idx) => {
+            const done = unlockedTitles.has(item.title);
+            return `
+              <div class="sc-egg-guide-item ${done ? "is-unlocked" : ""}">
+                <div class="sc-egg-guide-item-head">
+                  <span>${idx + 1}. ${escapeHtml(item.title)}</span>
+                  <span class="sc-egg-guide-badge ${done ? "is-done" : "is-todo"}">${done ? "已解锁" : "未解锁"}</span>
+                </div>
+                <div class="sc-egg-guide-how">解锁方法：${escapeHtml(item.how)}</div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+        <div class="mt-4 flex items-center justify-end">
+          <button type="button" id="sc-egg-list-close" class="sc-lobby-btn-primary px-5 py-1.5 rounded-xl text-xs sm:text-sm">关闭</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(wrap);
+    const close = () => { safeSound("click"); wrap.remove(); };
+    document.getElementById("sc-egg-list-close").onclick = close;
+    document.getElementById("sc-egg-list-close-x").onclick = close;
+    wrap.onclick = (e) => { if (e.target === wrap) close(); };
   }
 
   // --------------------------------------------------------------------------
@@ -628,6 +831,12 @@
         return hit ? hit.title : fallback;
       };
       if (rs.permCompetedRivalHurt) recordPermNote(this, chId, "obsessed_rival_death");
+      // 一局结束后，将该局中误弃的底层特征（B1/B2/B3）记入演化记录（0~3/3，无固定顺序）
+      if (rs.permDiscardHistory) {
+        Object.values(rs.permDiscardHistory).forEach(k => {
+          if (["B1", "B2", "B3"].includes(k)) recordPermChoice(this, chId, `wrong_${k}`);
+        });
+      }
 
       if (failureType === "ecologicalCollapse") {
         recordPermNote(this, chId, "eco_collapse");
@@ -659,10 +868,11 @@
       else if (formId === "coelurosauravus") finalNoteId = "form_coelurosauravus";
       recordPermNote(this, chId, finalNoteId);
 
+      const isWrongTraitDeath = !rs.permIsFireKeeper;
       this._showFailureScreen({
         kicker: ext.kicker,
         title: noteTitle(finalNoteId, ext.title),
-        body: `${ext.bodyPrefix}\n\n${epitaph}\n\n${ext.directionHint}`,
+        body: isWrongTraitDeath ? `${ext.bodyPrefix}\n\n${epitaph}\n\n${ext.directionHint}` : `${ext.bodyPrefix}\n\n${epitaph}`,
         scienceTitle: ext.scienceTitle,
         scienceBody: ext.scienceBody
       }, { permDiscardLevel: rs.permDiscardsDone });
@@ -694,7 +904,7 @@
         await this._permShowScienceModal({ ...level.milestones.m2, scene: "perm_pangaea" });
         return;
       }
-      if (!rs.permM3 && rs.permM2 && roundNum >= 9 && (rs.permKills >= 1 || rs.permTotalFeeds >= 4)) {
+      if (!rs.permM3 && rs.permM2 && roundNum >= 8 && (rs.permKills >= 1 || rs.permTotalFeeds >= 4)) {
         rs.permM3 = true;
         rs.permTraits.add("S3");
         rs.permTraits.add("B3");
@@ -768,7 +978,6 @@
         if (!rs.permDiscardHistory) rs.permDiscardHistory = {};
         rs.permDiscardHistory[cpKey] = picked;
         rs.permFirstWrongCp = CP_ORDER.find(k => ["B1", "B2", "B3"].includes(rs.permDiscardHistory[k])) || null;
-        recordPermChoice(this, chId, `d${discardIdx}_${picked}`);
         this._permSyncPlayerTraits(level);
         this._addLog(`🧬 你在演化权衡中放弃了【${level.giftTraits[picked].name}】，解除了本阶段的负荷损耗。`, "info");
         this._pushState(true);
@@ -871,6 +1080,11 @@
           await this._permShowScienceModal(level.missedFourFeedsModal);
           if (!this.active) return;
         }
+      }
+      if (roundNum === 10 && !rs.permPeakModalDone && rs.permTraits.size >= 6 && level.dominancePeakModal) {
+        rs.permPeakModalDone = true;
+        await this._permShowScienceModal(level.dominancePeakModal);
+        if (!this.active) return;
       }
       if (roundNum === 10 && !rs.permO1Done && rs.permTraits.size > 3) {
         rs.permO1Done = true;
@@ -1536,6 +1750,7 @@
         permM1: false,
         permM2: false,
         permM3: false,
+        permPeakModalDone: false,
         permO1Done: false,
         permO2Done: false,
         permO3Done: false,
@@ -1667,15 +1882,32 @@
       },
       readArchive: (ledger) => {
         const ch = getChapterLedger(ledger, chapterId);
+        const savedChoices = Array.isArray(ch.choices) ? ch.choices : [];
+        const wrongChoiceDefs = isSyn
+          ? [
+              { id: "wrong_B1", traitKey: "B1", key: "误弃", label: "放弃【分化齿列】", deathTitle: "失去精细咀嚼分工，末日微小型猎物难以消化吸收" },
+              { id: "wrong_B2", traitKey: "B2", key: "误弃", label: "放弃【骨质次生腭】", deathTitle: "口鼻通道未能分隔，低氧焦土中进食与换气顾此失彼" },
+              { id: "wrong_B3", traitKey: "B3", key: "误弃", label: "放弃【触须与穴居】", deathTitle: "失去钻穴避难能力，酷热酸雨降临时无处藏身" }
+            ]
+          : [
+              { id: "wrong_B1", traitKey: "B1", key: "误弃", label: "放弃【尿酸排泄】", deathTitle: "失去极度节水的排泄通路，在干热内陆加速脱水" },
+              { id: "wrong_B2", traitKey: "B2", key: "误弃", label: "放弃【轻颅直立步态】", deathTitle: "失去轻盈敏捷的奔袭步态，在稀薄空气中寸步难行" },
+              { id: "wrong_B3", traitKey: "B3", key: "误弃", label: "放弃【单向气囊呼吸】", deathTitle: "停留在低效双向潮汐呼吸，难以熬过二叠纪末低氧大气" }
+            ];
+        const allChoices = wrongChoiceDefs.map(item => ({
+          ...item,
+          unlocked: savedChoices.some(c => c === item.id || c.endsWith(`_${item.traitKey}`))
+        }));
+        const collected = allChoices.filter(c => c.unlocked);
         return {
           attempts: ch.attempts,
           cleared: ch.cleared,
-          allChoices: [],
-          collected: [],
-          totalChoices: 0,
+          allChoices,
+          collected,
+          totalChoices: allChoices.length,
           choiceTitle: `${level.chapterName} 演化记录`,
-          choiceCountLabel: "已探索记录",
-          notesTitle: `${level.chapterName} 失败与试错笔记`,
+          choiceCountLabel: "已解锁错误选项",
+          notesTitle: isSyn ? "二叠纪合弓纲演化观察笔记" : "二叠纪蜥形纲演化观察笔记",
           notes: (level.archiveNotes || []).map(item => ({
             title: item.title,
             unlocked: (ch.notes || []).includes(item.id),
