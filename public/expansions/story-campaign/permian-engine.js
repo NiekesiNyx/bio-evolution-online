@@ -1139,6 +1139,10 @@
         await this._permShowScienceModal(level.midBossArrivalModal);
         if (!this.active) return;
         cloneSlotSpec(this.game.players[1], level.stageRosters.midBoss);
+        if (this.game.players[0] && this.game.players[0].finalHostId === 1) {
+          const altHost = this.game.players.find(p => p.alive && p.pid !== 0 && p.pid !== 1);
+          if (altHost) this.game.players[0].finalHostId = altHost.pid;
+        }
         this.game.currentEvent = "中二叠世生态更替";
         this.game.currentEventDesc = "兽孔目霸主狼蜥兽统领荒原，竞争压力骤增。";
         this._addLog(`⚠️ ${this.game.players[1].name} 正式踏入荒原接管 1 号位！`, "warn");
@@ -1265,6 +1269,7 @@
 
         let crisisDmg = (roundNum >= 24 && roundNum <= 26) ? 1.5 : (roundNum === 28 ? 0.5 : 1.0);
         if (isSyn) {
+          if (!rs.permTraits.has("B1")) crisisDmg += 1.0;
           if (!rs.permTraits.has("B2")) crisisDmg += 1.0;
           if (!rs.permTraits.has("B3")) crisisDmg += 1.0;
           if (rs.permTraits.has("S1")) crisisDmg += 1.0;
@@ -1272,11 +1277,14 @@
           if (rs.permTraits.has("S2") && roundNum >= 22) crisisDmg += 1.0;
         } else {
           if (!rs.permTraits.has("B1")) crisisDmg += 1.0;
-          if (!rs.permTraits.has("B2")) crisisDmg += 0.5;
+          if (!rs.permTraits.has("B2")) crisisDmg += 1.0;
           if (!rs.permTraits.has("B3")) crisisDmg += 1.0;
           if (rs.permTraits.has("S1")) crisisDmg += 1.0;
           if (rs.permTraits.has("S2")) crisisDmg += 1.5;
           if (rs.permTraits.has("S3")) crisisDmg += 1.0;
+        }
+        if (!rs.permIsFireKeeper && roundNum >= 24 && roundNum <= 26) {
+          crisisDmg += 1.0;
         }
         await this._permHurtPlayer(level, crisisDmg, `🌋 二叠纪末大灭绝持续炙烤荒原，你本回合承受 -${fmtHp(crisisDmg)} 血损耗（→ ${fmtHp(Math.max(0, me.hp - crisisDmg))}）。`);
         if (!this.active) return;
@@ -1301,7 +1309,8 @@
         let host = this.game.players[para.finalHostId];
         // 仅在原宿主已离开/淘汰时才按规则重新锁定新目标
         if (!host || !host.alive) {
-          host = this.game.players.find(p => p.alive && p.pid !== 0 && !(roundNum >= 21 && p.pid === 5));
+          host = this.game.players.find(p => p.alive && p.pid !== 0 && p.pid !== 1 && !(roundNum >= 21 && p.pid === 5));
+          if (!host) host = this.game.players.find(p => p.alive && p.pid !== 0 && p.pid !== 1);
           if (!host) host = this.game.players.find(p => p.alive && p.pid !== 0);
           if (host) para.finalHostId = host.pid;
           else this._permRemoveTarget(para, "已淘汰");
@@ -1338,15 +1347,16 @@
 
         // 狼蜥兽登场首回合（R11）必然发动压制性竞争且玩家必输，后续只要血量充沛就会多次主动施压
         const isBossDebutStrike = roundNum === 11 && rs.permBossArrived;
+        const bossHpFloor = rs.permBossArrived ? 5 : 3.5;
         const shouldCompete = isBossDebutStrike
-          || (roundNum === 12 && aiCarn.hp >= 3.5)
+          || (roundNum === 12 && aiCarn.hp >= bossHpFloor)
           || (roundNum === 13 && aiCarn.hp >= 5)
-          || (roundNum === 15 && aiCarn.hp >= 4)
-          || (roundNum === 17 && aiCarn.hp >= 3.5)
-          || (roundNum === 20 && aiCarn.hp >= 4)
+          || (roundNum === 15 && aiCarn.hp >= bossHpFloor)
+          || (roundNum === 17 && aiCarn.hp >= bossHpFloor)
+          || (roundNum === 20 && aiCarn.hp >= bossHpFloor)
           || (roundNum >= 5 && roundNum <= 9 && roundNum % 3 === 0 && aiCarn.hp >= 4);
         if (shouldCompete) {
-          const aiRoll = isBossDebutStrike ? 6 : (Math.floor(Math.random() * 6) + 1);
+          const aiRoll = isBossDebutStrike ? 6 : Math.min(6, Math.floor(Math.random() * 6) + (rs.permBossArrived ? 2 : 1));
           const myRoll = isBossDebutStrike ? (1 + Math.floor(Math.random() * 3)) : (Math.floor(Math.random() * 6) + 1);
           let myDmg = 0;
           let aiDmg = 0;
@@ -1380,7 +1390,8 @@
           herbs.sort((a, b) => b.hp - a.hp);
           const target = herbs[0];
           const r = Math.random();
-          if (r < 0.25) {
+          const missRate = rs.permBossArrived ? 0.1 : 0.25;
+          if (r < missRate) {
             aiCarn.roundsSinceFed += 1;
             this._addLog(`💨 ${aiCarn.name} 捕食 ${target.name} 未果。`, "info");
           } else {
@@ -1411,7 +1422,15 @@
       let fedThisTurn = false;
       let skipMainActions = false;
 
-      const canRepro = rs.permReproCd === 0 && !rs.permPendingRepro && !(roundNum === 19 && rs.permO3Done);
+      if (roundNum === 21 && !rs.permIsFireKeeper) {
+        if (["archaeothyris", "youngina", "incomplete_therapsid", "incomplete_diapsid"].includes(rs.permFormId)) {
+          this._addLog("⚠️ 早中二叠世未能完成关键底层结构的演化积累，残缺的生理构型在极端酷热与低氧下加速衰竭，且已无法支撑繁衍。", "warn");
+        } else {
+          this._addLog("🥚 极端低氧与荒原匮乏彻底压垮了当前特化构型的能量代谢，第 21 回合起已无法再腾出卵黄与钙质储备执行繁殖。", "warn");
+        }
+      }
+      const fireKeeperCanRepro = roundNum < 21 || rs.permIsFireKeeper;
+      const canRepro = fireKeeperCanRepro && rs.permReproCd === 0 && !rs.permPendingRepro && !(roundNum === 19 && rs.permO3Done);
       if (canRepro) {
         const startRes = await this._waitPrompt({
           pid: me.pid,
@@ -1655,19 +1674,19 @@
             if (!rival || !rival.alive) continue;
             usedComp = true;
             actionsLeft -= 1;
-            // 严格标准 6 面骰，绝不篡改骰子点数
+            // 狼蜥兽登场后具备顶级兽孔目掠食者体型与咬合压制
             const myRoll = Math.floor(Math.random() * 6) + 1;
-            const aiRoll = Math.floor(Math.random() * 6) + 1;
+            const aiRoll = Math.min(6, Math.floor(Math.random() * 6) + (rs.permBossArrived ? 2 : 1));
             let myDmg = 0;
             let aiDmg = 0;
             if (myRoll === aiRoll) {
               myDmg = (isSyn && rs.permTraits.has("S2") && roundNum <= 20) ? 0.5 : 1;
-              aiDmg = 1;
+              aiDmg = rs.permBossArrived ? 0.5 : 1;
             } else if (myRoll > aiRoll) {
               myDmg = 0.5;
-              aiDmg = 1.5;
+              aiDmg = rs.permBossArrived ? 0.5 : 1.5;
             } else {
-              myDmg = 1.5;
+              myDmg = rs.permBossArrived ? 2 : 1.5;
               aiDmg = 0.5;
             }
             if (typeof this._emitCompetition === "function") this._emitCompetition(me.pid, rival.pid, `种间竞争 ${myRoll}:${aiRoll}`, myRoll, aiRoll);
