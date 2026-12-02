@@ -16,14 +16,60 @@
   const {
     AI_CARNIVORE_MS,
     AI_HERBIVORE_MS,
-    AI_PARASITE_MS,
-    AI_PLANT_MS,
+    AI_PARASITE_RESULT_MS,
     safeSound,
-    escapeHtml,
     buildSceneHtml,
     getChapterLedger,
     saveLedger
   } = Shared;
+
+  const AI_PARASITE_MS = AI_PARASITE_RESULT_MS || 260;
+  const AI_PLANT_MS = 180;
+
+  function escapeHtml(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  // 三叠纪全物种开场与新角色入场专属介绍特征（每物种各两项，仅作角色卡展示）
+  const TRI_SPECIES_CALLOUT_TRAITS = {
+    "三叠纪硬蜱": ["【倒刺口器】", "【革质背盾】"],
+    "三叠纪古螨": ["【螯肢刺吸】", "【耐旱角质膜】"],
+    "犬颌兽": ["【宽厚颧弓】", "【高冠裂齿】"],
+    "波斯特鳄": ["【双排背甲】", "【柱状直立肢】"],
+    "腔骨龙": ["【细长尾平衡】", "【三指抓握爪】"],
+    "三尖叉齿兽": ["【腰肋退化】", "【敏锐鼻甲骨】"],
+    "摩尔根兽": ["【精准臼齿咬合】", "【细密绒毛】"],
+    "派克鳄": ["【细长胫骨】", "【微脊背鳞】"],
+    "始盗龙": ["【异型双功能齿】", "【轻巧五指前肢】"],
+    "水龙兽": ["【双獠牙掘根】", "【桶状深胸腔】"],
+    "喙头龙": ["【弯钩角质喙】", "【宽板研磨齿】"],
+    "板龙": ["【强壮拇指爪】", "【高位长颈】"],
+    "板龙幼体": ["【轻捷奔跑后肢】", "【叶状锯齿颊齿】"],
+    "三叠纪古蟋蟀": ["【长丝触角】", "【锯齿跳跃后足】"],
+    "叉叶": ["【二叉分枝叶轴】", "【厚蜡质叶表】"],
+    "沃尔茨杉": ["【螺旋短针叶】", "【木质松果鳞片】"],
+    "三叠纪苏铁": ["【鳞铠粗壮树干】", "【羽状革质叶冠】"],
+    "本内苏铁": ["【簇生羽状硬叶】", "【木质球果苞片】"],
+    "三叠纪真蕨": ["【卷曲嫩叶芽】", "【羽裂孢子叶】"]
+  };
+
+  function buildTriCalloutItem(p, customBadge) {
+    const roleMap = { parasite: "寄生虫", carnivore: "食肉动物", herbivore: "食草动物", plant: "植物" };
+    const badge = customBadge || (p.isSelf ? "你（玩家）" : (roleMap[p.roleId] || p.role || "河谷居民"));
+    const traits = TRI_SPECIES_CALLOUT_TRAITS[p.species] || TRI_SPECIES_CALLOUT_TRAITS[p.name] || ["【三叠纪演化构型】", "【河谷生境适应】"];
+    return {
+      pid: p.pid,
+      badge,
+      title: `${p.emoji || ""} ${p.name}`,
+      traits,
+      desc: p.talent || `${p.name}正栖息在三叠纪河谷之中。`
+    };
+  }
 
   const GameIds = global.GameIds;
   const isPlant = (p) => GameIds ? GameIds.isPlant(p) : (p && p.roleId === "plant");
@@ -50,7 +96,7 @@
       { title: "不合时宜的切磋", how: "演化路线正确的情况下，在白昼回合主动向波斯特鳄或腔骨龙发起种间竞争并因此血量归零。" },
       { title: "独行至黎明", how: "四轮全对演化为摩尔根兽并存活至第 28 回合结束，但累计完成的夜间育幼次数不足 3 次。" },
       { title: "空转的引擎", how: "连续 2 回合未成功进食，在回合末因饥饿扣血致死。" },
-      { title: "静悄悄的荒原", how: "场上全部食草动物连续 3 回合归零，触发食物链崩溃淘汰。" }
+      { title: "静悄悄的河谷", how: "场上全部食草动物连续 3 回合归零，触发食物链崩溃淘汰。" }
     ],
     triassic_sauropsid: [
       { title: "镜子里的对手", how: "在第一次演化抉择（第 6 回合）选择【柱状直立四足】，与波斯特鳄路线重叠而在中后期落败。" },
@@ -359,7 +405,7 @@
         ...baseList,
         {
           id: "triassic_synapsid",
-          era: "三叠纪荒原 · 合弓纲线",
+          era: "三叠纪河谷 · 合弓纲线",
           title: "第七关 合弓纲线：暗夜薪火",
           choices: [
             { q: "第一次抉择（第 5 回合）", a: "选择 C【致密毛发与内温恒温】" },
@@ -372,7 +418,7 @@
         },
         {
           id: "triassic_sauropsid",
-          era: "三叠纪荒原 · 蜥形纲线",
+          era: "三叠纪河谷 · 蜥形纲线",
           title: "第七关 蜥形纲线：双足黎明",
           choices: [
             { q: "第一次抉择（第 6 回合）", a: "选择 C【穿孔髋臼与双足直立】" },
@@ -621,7 +667,7 @@
     },
 
     async _triShowStoryModal(cfg) {
-      await this._sleep(cfg.preDelayMs || 480);
+      await this._sleep(cfg.preDelayMs || 780);
       if (!this.active) return;
       this._ensureDomScaffold();
       const sciHtml = cfg.scienceBody
@@ -670,7 +716,7 @@
       const rs = this.runState;
       const me = this.game.players[level.playerPid];
       saveTriCheckpoint(this, choiceSpec.cpKey, this.game.roundNum, choiceSpec.cpLabel);
-      await this._sleep(520);
+      await this._sleep(780);
       if (!this.active) return null;
 
       const picked = await new Promise((resolve) => {
@@ -836,15 +882,20 @@
       const bodyText = customBody || note.text;
       const hintLine = isChoiceFail ? `\n\n方向提示：${note.hint}` : "";
 
-      if (typeof this._triggerFailure === "function") {
-        this._triggerFailure({
-          title: note.title,
-          body: `${bodyText}${hintLine}`,
-          scienceTitle: note.scienceTitle || "",
-          scienceBody: note.scienceBody || "",
-          reason: note.id,
-          retryMode: { triFirstWrongCp: isChoiceFail ? rs.triFirstWrongCp : null }
-        });
+      const reasonObj = {
+        kicker: level.branch === "synapsid" ? "三叠纪合弓纲线 演化终结" : "三叠纪蜥形纲线 演化终结",
+        title: note.title,
+        body: `${bodyText}${hintLine}`,
+        scienceTitle: note.scienceTitle || "",
+        scienceBody: note.scienceBody || "",
+        reason: note.id
+      };
+      const retryMode = { triFirstWrongCp: isChoiceFail ? rs.triFirstWrongCp : null };
+      if (typeof this._showFailureScreen === "function") {
+        await this._sleep(680);
+        this._showFailureScreen(reasonObj, retryMode);
+      } else if (typeof this._triggerFailure === "function") {
+        this._triggerFailure({ ...reasonObj, retryMode });
       }
     },
 
@@ -897,6 +948,18 @@
       const roundNum = this.game.roundNum;
 
       // ==================== 0. 回合初环境、生态更替与演化抉择 ====================
+      // 第 1 回合开场：依次展示全部 9 位角色的简介卡片（含两项专属进化特征）
+      if (roundNum === 1 && !rs.triIntroCalloutsDone) {
+        rs.triIntroCalloutsDone = true;
+        this._pushState(true);
+        await this._sleep(420);
+        if (typeof this._showCardCalloutQueue === "function") {
+          const introQueue = this.game.players.map(p => buildTriCalloutItem(p));
+          await this._showCardCalloutQueue(introQueue);
+          if (!this.active) return;
+        }
+      }
+
       // 7a 昼夜交替更新（第 7 回合起：单数白昼、双数黑夜）
       if (isSyn && roundNum >= 7) {
         rs.triIsNight = (roundNum % 2 === 0);
@@ -963,8 +1026,9 @@
           if (!this.active) return;
           cloneSlotSpec(this.game.players[1], level.replacements.postosuchus);
           this._addLog("🐊 犬颌兽退场，伪鳄霸主波斯特鳄接管 1 号位！", "warn");
-          this._pushState(true);
-          await this._sleep(420);
+          this._pushState(false);
+          await this._sleep(650);
+          if (typeof this._showCardCalloutQueue === "function") { await this._showCardCalloutQueue([buildTriCalloutItem(this.game.players[1], "新入场霸主")]); if (!this.active) return; }
         }
         if (roundNum === 11 && !rs.triChoices.q2) {
           await this._triRunChoice(level, level.choices.q2);
@@ -982,8 +1046,9 @@
           this._triRemoveTarget(this.game.players[3], "已撤离");
           cloneSlotSpec(this.game.players[3], level.replacements.plateosaurus);
           this._addLog("🦕 水龙兽难以适应暴雨撤离，新兴植食恐龙板龙幼体补位 3 号位。", "info");
-          this._pushState(true);
-          await this._sleep(360);
+          this._pushState(false);
+          await this._sleep(620);
+          if (typeof this._showCardCalloutQueue === "function") { await this._showCardCalloutQueue([buildTriCalloutItem(this.game.players[3], "新入场物种")]); if (!this.active) return; }
         }
         if (roundNum === 16 && !rs.triChoices.q3) {
           await this._triRunChoice(level, level.choices.q3);
@@ -1010,7 +1075,9 @@
           if (!this.active) return;
           cloneSlotSpec(this.game.players[1], level.replacements.coelophysis);
           this._addLog("🦖 波斯特鳄在寒潮中退场，早期恐龙腔骨龙接管 1 号位白昼王座！", "warn");
-          this._pushState(true);
+          this._pushState(false);
+          await this._sleep(650);
+          if (typeof this._showCardCalloutQueue === "function") { await this._showCardCalloutQueue([buildTriCalloutItem(this.game.players[1], "白昼新王入场")]); if (!this.active) return; }
           if (allCorrect) {
             await this._triShowStoryModal(level.storyEvents.coelophysisCameo);
             if (!this.active) return;
@@ -1024,7 +1091,9 @@
           if (!this.active) return;
           cloneSlotSpec(this.game.players[1], level.replacements.postosuchus);
           this._addLog("🐊 犬颌兽退场，伪鳄霸主波斯特鳄强势登场 1 号位！", "warn");
-          this._pushState(true);
+          this._pushState(false);
+          await this._sleep(650);
+          if (typeof this._showCardCalloutQueue === "function") { await this._showCardCalloutQueue([buildTriCalloutItem(this.game.players[1], "新入场霸主")]); if (!this.active) return; }
           await this._triRunChoice(level, level.choices.q1);
           if (!this.active) return;
         }
@@ -1032,7 +1101,7 @@
           rs.triCarnianDone = true;
           setTriBodyTone("sc-tri-body-rain");
           this.game.currentEvent = "🌧️ 卡尼期洪积事件";
-          this.game.currentEventDesc = "特大暴雨席卷荒原，旧食草动物迅速衰退，松柏苏铁繁盛";
+          this.game.currentEventDesc = "特大暴雨席卷河谷，旧食草动物迅速衰退，松柏苏铁繁盛";
           await this._triPlayFx("sc-tri-oil-rain", level.art.carnian, "两亿三千四百万年前", "卡尼期洪积事件", "持续百万年的暴雨重塑盘古生态", 2300);
           await this._triShowStoryModal(level.storyEvents.carnianPluvial);
           if (!this.active) return;
@@ -1048,7 +1117,9 @@
           this.game.currentEventDesc = "目标：第 21 回合前达成连续 2 回合血量严格高于波斯特鳄";
           cloneSlotSpec(this.game.players[3], level.replacements.plateosaurus);
           this._addLog("🦕 雨季退去，植食恐龙亲族板龙登场 3 号位！", "info");
-          this._pushState(true);
+          this._pushState(false);
+          await this._sleep(650);
+          if (typeof this._showCardCalloutQueue === "function") { await this._showCardCalloutQueue([buildTriCalloutItem(this.game.players[3], "新入场物种")]); if (!this.active) return; }
           await this._triShowStoryModal(level.storyEvents.lateTriassicSurpass);
           if (!this.active) return;
         }
@@ -1064,7 +1135,9 @@
             cloneSlotSpec(slot5, level.replacements.morganucodon);
             slot5.hp = keepHp;
             this._addLog("🐭 石缝间的三尖叉齿兽悄然演化为警觉的摩尔根兽。", "info");
-            this._pushState(true);
+            this._pushState(false);
+            await this._sleep(620);
+            if (typeof this._showCardCalloutQueue === "function") { await this._showCardCalloutQueue([buildTriCalloutItem(slot5, "演化更替")]); if (!this.active) return; }
           }
         }
       }
@@ -1115,7 +1188,7 @@
           } else {
             this._triApplyHp(host, -0.5);
             this._triApplyHp(para, 0.5);
-            if (typeof this._emitPredation === "function") this._emitPredation(0, host.pid, "寄生 -0.5", "parasite");
+            if (typeof this._emitAction === "function") this._emitAction(0, host.pid, "attack", "parasite", "寄生汲取 -0.5", null, null, "parasite_feed");
             this._addLog(`🕷️ ${para.name} 吸取了 ${host.name}（-0.5 → ${fmtHp(host.hp)}）。`, "info");
             if (host.hp <= 0) this._triRemoveTarget(host, "已淘汰");
           }
@@ -1297,7 +1370,7 @@
           rs.triBurrowedForNextNight = true;
           skipMainActions = true;
           if (typeof this._emitAction === "function") this._emitAction(me.pid, me.pid, "heal", "shield", "地穴蛰伏", "clean");
-          this._addLog("🕳️ 你留在温暖的地下洞穴休整，避开了白昼荒原上的正面冲突。", "info");
+          this._addLog("🕳️ 你留在温暖的地下洞穴休整，避开了白昼河谷上的正面冲突。", "info");
           this._pushState(false);
           await this._sleep(320);
         } else if (startPick === "reproduce" && canRepro) {
@@ -1440,7 +1513,7 @@
             rs.triAmbushArmed = { targetId, activeRound: roundNum + 1 };
             rs.triLastAmbushRound = roundNum;
             const tgt = this.game.players[targetId];
-            if (typeof this._emitAction === "function") this._emitAction(me.pid, targetId, "ambush", "eye", "潜行伏击", "ambush");
+            if (typeof this._emitAction === "function") this._emitAction(me.pid, targetId, "buff", "ambush", "潜行伏击蓄势", "stealth_ambush");
             this._addLog(`🐾 你悄悄伏低身形，锁定了 ${tgt ? tgt.name : "猎物"}，下回合可发动潜行伏击。`, "info");
             this._pushState(false);
             await this._sleep(360);
@@ -1477,7 +1550,7 @@
               this._triApplyHp(me, 0.5);
               this._addLog("💨 【中空含气骨骼】助力高效代谢，额外回复 0.5 点血量。", "heal");
             }
-            if (typeof this._emitPredation === "function") this._emitPredation(me.pid, plant.pid, `啃食 -${fmtHp(pDmg)}`, "prey");
+            if (typeof this._emitPredation === "function") this._emitPredation(me.pid, plant.pid, `啃食 -${fmtHp(pDmg)}`, "attack");
             this._addLog(`🌿 你啃食了 ${plant.name}（-${fmtHp(pDmg)} → ${fmtHp(plant.hp)}，你 +${fmtHp(heal)} → ${fmtHp(me.hp)}）。`, "heal");
             if (plant.hp <= 0) this._triRemoveTarget(plant, "已崩溃");
             this._pushState(false);
@@ -1501,7 +1574,7 @@
               rs.triTotalFeeds += 1;
               if (isSyn && rs.triIsNight) rs.triNightFeeds += 1;
               rs.triConsecMiss = 0;
-              if (typeof this._emitPredation === "function") this._emitPredation(me.pid, target.pid, "伏击 -3", "ambush");
+              if (typeof this._emitPredation === "function") this._emitPredation(me.pid, target.pid, "潜行伏击 -3", "attack");
               this._addLog(`⚡ 潜行伏击命中 ${target.name}（-3 → ${fmtHp(target.hp)}，你 +2 → ${fmtHp(me.hp)}）！`, "heal");
               if (target.hp <= 0) this._triRemoveTarget(target, "已淘汰");
             } else {
@@ -1517,12 +1590,16 @@
                   this._triApplyHp(target, -0.5);
                   fedThisTurn = true;
                   me.roundsSinceFed = 0;
-                  this._addLog(`🦷 ${target.name} 勉强格挡，但仍被你擦伤 0.5 点血量，免计本次饥饿。`, "info");
+                  if (typeof this._emitPredation === "function") this._emitPredation(me.pid, target.pid, "擦伤 -0.5", "attack");
+                  this._addLog(`💨 ${target.name} 防御成功挡住正面扑击，但仍被你擦伤 0.5 血（免计本次饥饿）。`, "info");
                   if (target.hp <= 0) this._triRemoveTarget(target, "已淘汰");
                 } else {
+                  if (typeof this._emitAction === "function") {
+                    this._emitAction(target.pid, me.pid, "defense", "shield", burrowEvaded ? "钻穴避伤" : "防御成功", "defend");
+                  }
                   this._addLog(burrowEvaded
-                    ? `🕳️ ${target.name} 警觉地钻入石缝洞穴，躲开了你的捕食。`
-                    : `🛡️ ${target.name} 防御成功，你的本次捕食无功而返。`, "info");
+                    ? `💨 ${target.name} 钻入石缝洞穴避开扑击，本次捕食未造成伤害。`
+                    : `💨 ${target.name} 防御成功，本次捕食未造成伤害。`, "warn");
                 }
               } else {
                 rs.triConsecMiss = 0;
@@ -1545,9 +1622,9 @@
                 me.roundsSinceFed = 0;
                 rs.triTotalFeeds += 1;
                 if (isSyn && rs.triIsNight) rs.triNightFeeds += 1;
-                if (typeof this._emitPredation === "function") this._emitPredation(me.pid, target.pid, `捕食 -${fmtHp(totalDmg)}`, "prey");
-                const hitLabel = baseDmg === 2 ? "防御失败受到重创" : "防御未能完全挡住";
-                this._addLog(`🍖 你捕食了 ${target.name}（${hitLabel} -${fmtHp(totalDmg)} → ${fmtHp(target.hp)}，你 +${fmtHp(heal)} → ${fmtHp(me.hp)}）。`, "heal");
+                if (typeof this._emitPredation === "function") this._emitPredation(me.pid, target.pid, `捕食 -${fmtHp(totalDmg)}`, "attack");
+                const defDesc = baseDmg >= 2 ? "对方防御失败受到重创" : "对方防御未能完全挡住";
+                this._addLog(`🍖 捕食 ${target.name} 成功（${defDesc}，-${fmtHp(totalDmg)} → ${fmtHp(target.hp)}），你回复 +${fmtHp(heal)} 血（→ ${fmtHp(me.hp)}）。`, "heal");
                 if (target.hp <= 0) this._triRemoveTarget(target, "已淘汰");
               }
             }
@@ -1735,7 +1812,8 @@
 
       // 推进至下一回合
       this.game.roundNum += 1;
-      this._pushState(true);
+      this._pushState(false);
+      await this._sleep(420);
       await this._triRunRound(level);
     }
   });
@@ -1774,11 +1852,12 @@
       traitIcons: TRI_TRAIT_ICONS,
       transientBodyClasses: ["sc-tri-body-day", "sc-tri-body-night", "sc-tri-body-rain", "sc-tri-body-winter"],
       initialGameConfig: {
-        currentEraBuffs: ["三叠纪荒原"],
-        currentEvent: isSyn ? "☀️ 早三叠世白昼" : "☀️ 早三叠世荒原",
+        currentEraBuffs: ["三叠纪河谷"],
+        currentEvent: "早三叠世河谷",
         currentEventDesc: level.goalShort
       },
       createRunState: () => ({
+        triIntroCalloutsDone: false,
         triChoices: {},
         triPickedTraits: [],
         triFirstWrongCp: null,
