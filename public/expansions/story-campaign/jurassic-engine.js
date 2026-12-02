@@ -146,50 +146,50 @@
 
   // 为每个新增侏罗纪进化特征配备专属 SVG 图标
   const JUR_TRAIT_ICONS = {
-    jur_m_q1_A: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 17c2-7 5-10 8-10s6 3 8 10"/><path d="M3 17h18M9 17v-4h6v4"/></svg>`,
-    jur_m_q1_B: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 15c3-2 6 2 9 0s6 2 9 0"/><path d="M7 11l5-5 5 5"/></svg>`,
-    jur_m_q1_C: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 19c2-6 5-10 12-13"/><path d="M10 13l4-1M12 10l4-1M8 16l4-1"/></svg>`,
-    jur_m_q1_D: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M8 10h8M9 14h6"/></svg>`,
-    jur_m_q2_A: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 14a6 6 0 1 1-8-8 5 5 0 0 0 8 8z"/></svg>`,
-    jur_m_q2_B: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><path d="M12 8v8M8 12h8"/></svg>`,
-    jur_m_q2_C: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 8c4 4 10 4 14 0M5 14c4 4 10 4 14 0"/></svg>`,
-    jur_m_q2_D: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12h16M15 7l5 5-5 5"/></svg>`,
-    jur_m_q3_A: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8l4 9 4-8 4 8 4-9"/></svg>`,
-    jur_m_q3_B: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="8" width="16" height="8" rx="3"/><path d="M8 8v8M16 8v8"/></svg>`,
-    jur_m_q3_C: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 14l14-6-4 10-10-4z"/></svg>`,
-    jur_m_q3_D: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 10l4 6 4-5 4 5 4-6"/><circle cx="12" cy="16" r="2.2"/></svg>`,
-    jur_m_q4_A: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="8" cy="13" rx="3" ry="4.5"/><ellipse cx="16" cy="13" rx="3" ry="4.5"/></svg>`,
-    jur_m_q4_B: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 18c3-7 13-7 16 0z"/><path d="M12 7v4"/></svg>`,
-    jur_m_q4_C: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/><circle cx="12" cy="12" r="2"/></svg>`,
-    jur_m_q4_D: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="13" r="7"/><path d="M8 13h8M12 9v8"/></svg>`,
-    jur_d_q1_A: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><polygon points="12,3 20,8 20,16 12,21 4,16 4,8"/></svg>`,
-    jur_d_q1_B: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 14l4-7 6 3 6-4-2 11H4z"/><path d="M8 11l2 3M13 11l2 3"/></svg>`,
-    jur_d_q1_C: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M19 5C11 6 6 11 5 19c6-2 12-7 14-14z"/><path d="M5 19l9-9"/></svg>`,
-    jur_d_q1_D: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 13c5-4 11-4 16 0-5 4-11 4-16 0z"/><path d="M19 13l2-3M19 13l2 3"/></svg>`,
-    jur_d_q2_A: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 18c2-6 6-10 12-12M9 18c2-4 5-7 9-9"/></svg>`,
-    jur_d_q2_B: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><path d="M12 3v4M12 17v4"/></svg>`,
-    jur_d_q2_C: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 17l4-10 3 7 4-9 3 12"/></svg>`,
-    jur_d_q2_D: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12c5-6 13-6 18 0M5 16c4-4 10-4 14 0"/></svg>`,
-    jur_d_q3_A: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12h16M12 5v14"/></svg>`,
-    jur_d_q3_B: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 4C10 5 5 11 4 20c8-2 14-7 16-16z"/><path d="M8 16l8-8M6 12l5-1"/></svg>`,
-    jur_d_q3_C: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 6c0 6 4 10 10 10M11 6c0 4 3 7 6 7"/></svg>`,
-    jur_d_q3_D: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 16c6-6 10-6 16-8"/></svg>`,
-    jur_d_q4_A: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 15L12 5l9 10-9-3-9 3z"/></svg>`,
-    jur_d_q4_B: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 4v14M7 13l5 5 5-5"/></svg>`,
-    jur_d_q4_C: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 13c4-5 7-5 10 0 3-5 6-5 10 0"/><path d="M6 17c3-2 9-2 12 0"/></svg>`,
-    jur_d_q4_D: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 17l7-9 7 9"/></svg>`,
-    jur_c_q2_A: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="7" width="14" height="10" rx="2"/></svg>`,
-    jur_c_q2_B: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 7l4 10 3-8 3 8 4-10"/></svg>`,
-    jur_c_q2_C: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18l3-12M15 18l-3-12"/></svg>`,
-    jur_c_q2_D: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 16h18M6 16l3-5h6l3 5"/></svg>`,
-    jur_c_q3_A: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4v6c0 5-3.5 7.5-8 8-4.5-.5-8-3-8-8V7l8-4z"/></svg>`,
-    jur_c_q3_B: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12h16M16 8l4 4-4 4"/></svg>`,
-    jur_c_q3_C: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3l4 8H8l4-8z"/><path d="M5 19l7-6 7 6"/></svg>`,
-    jur_c_q3_D: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><path d="M9 12h6"/></svg>`,
-    jur_c_q4_A: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 17c4-3 12-3 16 0"/></svg>`,
-    jur_c_q4_B: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 18l6-12 6 12M9 14h6"/></svg>`,
-    jur_c_q4_C: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12l5-6 3 4 3-4 5 6-8 8-8-8z"/></svg>`,
-    jur_c_q4_D: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><path d="M12 8v4l3 2"/></svg>`
+    jur_m_q1_A: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M6 18c3-8 7-12 12-12s9 4 12 12z" fill="#57534e" stroke="#fde68a" stroke-width="1.2"/><path d="M12 18l3-5M18 18v-6M24 18l-3-5" stroke="#fef3c7" stroke-width="1.3" stroke-linecap="round"/></svg>`,
+    jur_m_q1_B: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M4 15c5-2 9 2 14 0s9 2 14 0" fill="none" stroke="#7dd3fc" stroke-width="1.5" stroke-linecap="round"/><path d="M10 12c4-5 12-5 16 0z" fill="#0d9488" stroke="#99f6e4" stroke-width="1.1"/></svg>`,
+    jur_m_q1_C: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M7 18c4-6 9-10 21-13" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round"/><path d="M14 13l5-1.5M17 10l5-1.5M11 16l5-1.5" stroke="#fde68a" stroke-width="1.3" stroke-linecap="round"/></svg>`,
+    jur_m_q1_D: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M18 3l11 4v5.5c0 4-5 6.5-11 8-6-1.5-11-4-11-8V7z" fill="#78716c" stroke="#fde68a" stroke-width="1.2"/><path d="M11 10h14M13 14h10" stroke="#fef3c7" stroke-width="1"/></svg>`,
+    jur_m_q2_A: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M22 4a7 7 0 1 0 6 11 6 6 0 0 1-6-11z" fill="#7dd3fc" stroke="#e0f2fe" stroke-width="1.1"/></svg>`,
+    jur_m_q2_B: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><circle cx="18" cy="11" r="7.5" fill="#065f46" stroke="#34d399" stroke-width="1.2"/><path d="M18 7v8M14 11h8" stroke="#fef3c7" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+    jur_m_q2_C: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M7 8c6 4 16 4 22 0M7 14c6 4 16 4 22 0" fill="none" stroke="#fde68a" stroke-width="1.6" stroke-linecap="round"/><circle cx="13" cy="8" r="1.4" fill="#fca5a5"/><circle cx="23" cy="14" r="1.4" fill="#fca5a5"/></svg>`,
+    jur_m_q2_D: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M6 11h22" stroke="#fca5a5" stroke-width="2" stroke-linecap="round"/><path d="M23 6l6 5-6 5" fill="none" stroke="#fde68a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    jur_m_q3_A: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M6 7h24" stroke="#fde68a" stroke-width="1.4"/><path d="M8 7l3 10 3-10M15 7l3 11 3-11M22 7l3 10 3-10" fill="#fef3c7" stroke="#b45309" stroke-width="1"/></svg>`,
+    jur_m_q3_B: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><rect x="7" y="7" width="22" height="8" rx="3" fill="#fef3c7" stroke="#78716c" stroke-width="1.2"/><path d="M13 7v8M18 7v8M23 7v8" stroke="#92400e" stroke-width="1.1"/></svg>`,
+    jur_m_q3_C: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M7 14l21-7-6 10z" fill="#d97706" stroke="#fde68a" stroke-width="1.2"/></svg>`,
+    jur_m_q3_D: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M6 8l4 8 4-7 4 7 4-8" fill="#fef3c7" stroke="#b45309" stroke-width="1.1"/><circle cx="27" cy="13" r="3.5" fill="#34d399" stroke="#a7f3d0" stroke-width="1.1"/></svg>`,
+    jur_m_q4_A: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><ellipse cx="12" cy="12" rx="4" ry="5.5" fill="#fef3c7" stroke="#b45309" stroke-width="1.1"/><ellipse cx="24" cy="12" rx="4" ry="5.5" fill="#fef3c7" stroke="#b45309" stroke-width="1.1"/></svg>`,
+    jur_m_q4_B: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M6 18c4-8 20-8 24 0z" fill="#78350f" stroke="#fde68a" stroke-width="1.2"/><path d="M18 6v5" stroke="#fca5a5" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+    jur_m_q4_C: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M18 19s-9-5-9-11a4.5 4.5 0 0 1 9-2.2A4.5 4.5 0 0 1 27 8c0 6-9 11-9 11z" fill="#be123c" stroke="#fda4af" stroke-width="1.2"/><circle cx="18" cy="10.5" r="2.4" fill="#fef3c7"/></svg>`,
+    jur_m_q4_D: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><circle cx="18" cy="11" r="7.5" fill="#44403c" stroke="#fde68a" stroke-width="1.2"/><path d="M13 11h10M18 6v10" stroke="#fef3c7" stroke-width="1.2"/></svg>`,
+    jur_d_q1_A: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><polygon points="18,3 28,7 28,15 18,19 8,15 8,7" fill="#78716c" stroke="#fde68a" stroke-width="1.2"/></svg>`,
+    jur_d_q1_B: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M6 14l6-8 8 4 9-5-3 12H6z" fill="#b45309" stroke="#fde68a" stroke-width="1.2"/><path d="M12 10l2.5 4M20 10l2.5 4" stroke="#fef3c7" stroke-width="1.3" stroke-linecap="round"/></svg>`,
+    jur_d_q1_C: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M27 3C16 4 9 10 7 19c9-2 17-7 20-16z" fill="#0d9488" stroke="#99f6e4" stroke-width="1.2"/><path d="M7 19L21 9" stroke="#fef3c7" stroke-width="1.3" stroke-linecap="round"/></svg>`,
+    jur_d_q1_D: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M5 11c7-5 15-5 22 0-7 5-15 5-22 0z" fill="#0284c7" stroke="#7dd3fc" stroke-width="1.2"/><path d="M27 11l5-4v8z" fill="#38bdf8"/></svg>`,
+    jur_d_q2_A: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M9 18c3-7 8-11 18-13M14 18c3-5 7-8 13-10" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-linecap="round"/><circle cx="24" cy="7" r="2" fill="#fda4af"/></svg>`,
+    jur_d_q2_B: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><circle cx="18" cy="11" r="5.5" fill="#78716c" stroke="#fde68a" stroke-width="1.2"/><path d="M18 2v4M18 16v4" stroke="#fef3c7" stroke-width="1.4"/></svg>`,
+    jur_d_q2_C: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M7 17l6-11 5 8 6-10 5 13z" fill="#57534e" stroke="#fde68a" stroke-width="1.2"/></svg>`,
+    jur_d_q2_D: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M5 13c7-8 19-8 26 0-7 4-19 4-26 0z" fill="#d97706" stroke="#fef3c7" stroke-width="1.2"/><path d="M9 15c6-3 12-3 18 0" fill="none" stroke="#fde68a" stroke-width="1.1"/></svg>`,
+    jur_d_q3_A: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M6 11h24" stroke="#fde68a" stroke-width="1.6"/><path d="M18 4v14" stroke="#7dd3fc" stroke-width="1.6"/></svg>`,
+    jur_d_q3_B: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M29 3C16 4 8 10 6 19c10-2 19-7 23-16z" fill="#b45309" stroke="#fde68a" stroke-width="1.2"/><path d="M12 16l12-8M9 12l7-1" stroke="#fef3c7" stroke-width="1.2" stroke-linecap="round"/></svg>`,
+    jur_d_q3_C: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M10 5c0 7 6 12 16 12M16 5c0 5 4 8 10 8" fill="none" stroke="#fde68a" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+    jur_d_q3_D: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M6 16c9-6 15-6 24-9" fill="none" stroke="#ecd29a" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+    jur_d_q4_A: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M5 15L18 4l13 11-13-3.5L5 15z" fill="#7c2d12" stroke="#fca5a5" stroke-width="1.2"/></svg>`,
+    jur_d_q4_B: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M18 4v14M11 12l7 6 7-6" fill="none" stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    jur_d_q4_C: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M4 13c5-6 9-6 14 0 5-6 9-6 14 0" fill="none" stroke="#fef3c7" stroke-width="2" stroke-linecap="round"/><path d="M9 17c5-2.5 13-2.5 18 0" fill="none" stroke="#34d399" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+    jur_d_q4_D: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M8 17l10-11 10 11z" fill="#57534e" stroke="#fde68a" stroke-width="1.2"/></svg>`,
+    jur_c_q2_A: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><rect x="8" y="6" width="20" height="10" rx="2" fill="#78716c" stroke="#fde68a" stroke-width="1.2"/></svg>`,
+    jur_c_q2_B: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M7 6l6 11 5-9 5 9 6-11z" fill="#fef3c7" stroke="#b45309" stroke-width="1.1"/></svg>`,
+    jur_c_q2_C: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M13 18l4-13M23 18l-4-13" stroke="#fde68a" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+    jur_c_q2_D: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M6 16h24l-5-6H11l-5 6z" fill="#44403c" stroke="#d6d3d1" stroke-width="1.2"/></svg>`,
+    jur_c_q3_A: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M18 3l11 4v5.5c0 4-5 6.5-11 8-6-1.5-11-4-11-8V7z" fill="#57534e" stroke="#fde68a" stroke-width="1.2"/></svg>`,
+    jur_c_q3_B: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M6 11h23M23 7l6 4-6 4" fill="none" stroke="#fde68a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    jur_c_q3_C: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M18 3l5 7H13l5-7z" fill="#fde68a" stroke="#b45309" stroke-width="1.1"/><path d="M8 18l10-6 10 6" fill="none" stroke="#fca5a5" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+    jur_c_q3_D: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><circle cx="18" cy="11" r="7" fill="#44403c" stroke="#d6d3d1" stroke-width="1.2"/><path d="M13 11h10" stroke="#fde68a" stroke-width="1.4"/></svg>`,
+    jur_c_q4_A: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M6 16c6-4 18-4 24 0" fill="none" stroke="#fca5a5" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+    jur_c_q4_B: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M9 17l9-12 9 12M13 13h10" fill="none" stroke="#fde68a" stroke-width="1.7" stroke-linecap="round"/></svg>`,
+    jur_c_q4_C: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M6 11l6-6 6 4 6-4 6 6-12 8z" fill="#b45309" stroke="#fde68a" stroke-width="1.2"/></svg>`,
+    jur_c_q4_D: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><circle cx="18" cy="11" r="7" fill="#1e293b" stroke="#7dd3fc" stroke-width="1.2"/><path d="M18 7v4l4 2" stroke="#fde68a" stroke-width="1.5" stroke-linecap="round"/></svg>`
   };
 
   [mamLevel, dinLevel].forEach(lvl => {
@@ -910,8 +910,8 @@
     const r = engine.game.roundNum;
     const rs = engine.runState;
     if (level.id === "jurassic_mammal") {
-      const rainyRounds = [10, 11, 12, 19, 20, 23, 24];
-      const dryRounds = [14, 15, 16, 21, 22];
+      const rainyRounds = [10, 11, 12, 13, 14, 21, 22, 25, 26];
+      const dryRounds = [16, 17, 18, 23, 24];
       rs.jurCicadaInfected = rainyRounds.includes(r);
       rs.jurCicadaDormant = dryRounds.includes(r);
       if (rs.jurCicadaDormant) {
@@ -923,7 +923,7 @@
         engine.game.currentEventDesc = "林间湿热多雨，水汽弥漫，觅食与栖息需格外留心";
         setJurBodyTone("sc-jur-body-rain");
       } else {
-        engine.game.currentEvent = r >= 19 ? "生活史决战期" : "侏罗纪温带森林";
+        engine.game.currentEvent = r >= 21 ? "生活史决战期" : "侏罗纪温带森林";
         engine.game.currentEventDesc = level.goalShort;
         setJurBodyTone("sc-jur-body-forest");
       }
@@ -1107,7 +1107,7 @@
             rs.jurFirstWrongOpt === "jur_m_q1_B" ||
             (r <= 11 && (rs.jurParasiteClears || 0) < 2) ||
             (r >= 12 && r < 19 && Math.random() < 0.55) ||
-            (r >= 19 && !rs.jurPlacentaUnlocked)
+            (r >= 21 && !rs.jurPlacentaUnlocked)
           );
           if (canRelockPlayer) {
             para.intermediateHostIds.push(2);
@@ -1146,7 +1146,7 @@
 
     // 8a 终局阶段（R19+ 且获得【早期胎盘与体内孕育】且狸尾兽已退场）：若无中间宿主，生活史断裂！
     const castorAlive = isMam && this.game.players[4] && this.game.players[4].alive;
-    if (isMam && r >= 19 && rs.jurPlacentaUnlocked && !rs.jurFirstWrongKey && !castorAlive && para.intermediateHostIds.length === 0) {
+    if (isMam && r >= 21 && rs.jurPlacentaUnlocked && !rs.jurFirstWrongKey && !castorAlive && para.intermediateHostIds.length === 0) {
       this._jurApplyHp(para, -2);
       this._addLog(`💥 失去全部中间宿主，侏罗纪吸虫【生活史断裂】，本回合流失 -2 血（剩余 ${fmtHp(para.hp)}）！`, "good");
       this._emitAction(0, null, "starve", "💔", "生活史断裂-2", "damage");
@@ -1842,8 +1842,8 @@
                 if (!para.intermediateHostIds.includes(2)) para.intermediateHostIds.push(2);
                 rs.jurMigrateImmuneRounds = 0;
                 rs.jurMigrateSkipParasite = false;
-                this._jurApplyHp(para, r >= 19 ? 2 : 1);
-                if (r >= 19 && para.hp < 6) para.hp = 6;
+                this._jurApplyHp(para, r >= 21 ? 2 : 1);
+                if (r >= 21 && para.hp < 6) para.hp = 6;
                 this._addLog("🪱 剧痛袭来！雨季古蝉体内潜伏的吸虫囊蚴在你消化道内脱囊并定居脏器，迁徙已无法甩脱体内成虫！", "dmg");
               }
               this._pushState(false);
@@ -2025,26 +2025,26 @@
         await this._jurShowStoryModal(level.storyEvents.rainyCicadaWarning);
         if (!this.active) return;
       }
-      if (r === 13 && !rs.jurRainClearNoticeDone) {
+      if (r === 15 && !rs.jurRainClearNoticeDone && level.storyEvents.rainClearCicadaSafe) {
         rs.jurRainClearNoticeDone = true;
-        this._addLog("🌤️ 连续数日的季风雨终于暂歇，树冠间重现晴朗，枝头再次传来清脆的古蝉鸣声。", "info");
-        this._emitBanner("era", "季风雨暂歇", "林间放晴，古蝉在枝头恢复活跃", "抓住晴朗窗口稳住血线");
-        this._pushState(false);
-        await this._sleep(420);
+        this._addLog("🌤️ 季风雨彻底消散，林间放晴，新一代洁净的古蝉重回枝头，现在可以放心捕食古蝉了。", "info");
+        await this._sleep(450);
+        await this._jurShowStoryModal(level.storyEvents.rainClearCicadaSafe);
+        if (!this.active) return;
       }
-      if (r === 14 && !rs.jurDryWarnDone) {
+      if (r === 16 && !rs.jurDryWarnDone) {
         rs.jurDryWarnDone = true;
         await this._sleep(450);
         await this._jurShowStoryModal(level.storyEvents.dryDormancyWarning);
         if (!this.active) return;
       }
-      if (r === 17 && !rs.jurCanopyDivDone && level.storyEvents.canopyDivergenceR17) {
+      if (r === 19 && !rs.jurCanopyDivDone && level.storyEvents.canopyDivergenceR17) {
         rs.jurCanopyDivDone = true;
         await this._sleep(450);
         await this._jurShowStoryModal(level.storyEvents.canopyDivergenceR17);
         if (!this.active) return;
       }
-      if (r === 18 && !rs.jurCastorExitDone) {
+      if (r === 20 && !rs.jurCastorExitDone) {
         rs.jurCastorExitDone = true;
         const castor = this.game.players[4];
         if (castor && castor.alive) {
@@ -2209,11 +2209,11 @@
       if (!this.active) return;
       if (!rs.jurFirstWrongKey) await runChoiceIfAt(9, "q2");
       if (!this.active) return;
-      await runChoiceIfAt(13, "q3");
+      await runChoiceIfAt(12, "q3");
       if (!this.active) return;
-      await runChoiceIfAt(18, "q4");
+      await runChoiceIfAt(20, "q4");
       if (!this.active) return;
-      if (r === 18 && rs.jurPlacentaUnlocked && !rs.jurRuptureIntroDone) {
+      if (r === 20 && rs.jurPlacentaUnlocked && !rs.jurRuptureIntroDone) {
         rs.jurRuptureIntroDone = true;
         await this._sleep(450);
         await this._jurShowStoryModal(level.storyEvents.lifeCycleRuptureIntro);
@@ -2331,6 +2331,7 @@
           jur_first_flight: level.art.firstFlight
         },
       traitIcons: JUR_TRAIT_ICONS,
+      bodyClasses: [isMam ? "sc-campaign-jurassic-mammal" : "sc-campaign-jurassic-dinosaur"],
       transientBodyClasses: ["sc-jur-body-forest", "sc-jur-body-rain", "sc-jur-body-dry", "sc-jur-body-apex"],
       initialGameConfig: {
         currentEraBuffs: [isMam ? "侏罗纪温带森林" : "侏罗纪河谷与林缘"],
@@ -2426,7 +2427,7 @@
         const tag = `（第 ${r}/${level.maxRounds} 回合）`;
         if (isMam) {
           if (r <= 4) return `目标：在潮湿林下捕食古蝉稳住血线，抵御体内吸虫消耗${tag}`;
-          if (r <= 18) return `目标：善用迁徙与免疫防线周旋于吸虫与干湿季之间${tag}`;
+          if (r <= 20) return `目标：善用迁徙与免疫防线周旋于吸虫与干湿季之间${tag}`;
           const para = engine.game?.players?.[0];
           const pHp = para && para.alive ? fmtHp(para.hp) : "0";
           return `目标：保持体内洁净并取食树冠球果，切断 0 号位吸虫生活史（吸虫剩余 ${pHp} 血）${tag}`;

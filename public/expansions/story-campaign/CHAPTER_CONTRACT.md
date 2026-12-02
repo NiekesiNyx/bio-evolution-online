@@ -12,7 +12,7 @@
 2. **进化特征（`traits`）继承与写入**
    - 玩家初始 `roster[playerPid].traits` 必须是完整继承自上一关通关状态的**对象数组** `[{ id, name, desc }, ...]`，**严禁**简写成 3 个字符串占位符。
    - 抉择获得新特征时必须 push 对象 `{ id: opt.traitId, name: opt.name, desc: opt.desc }`；移除旧特征（如胎盘取代羊膜卵）须同时兼容 `id` 与 `name` 匹配。
-   - 本关新增的每一个 `traitId` 必须在引擎的 `*_TRAIT_ICONS` 中配置专属 SVG 图标，并通过 `registerChapter({ traitIcons })` 注册。
+   - 本关新增的每一个 `traitId` 必须在引擎的 `*_TRAIT_ICONS` 中配置专属 SVG 图标，并通过 `registerChapter({ traitIcons })` 注册。所有特征图标必须统一采用 **`class="sc-jaw-icon" viewBox="0 0 36 22"` 的多色填色+描边徽章风格**（`#fde68a`、`#fef3c7`、`#b45309`、`#0d9488` 等），严禁使用 `24x24` `currentColor` 单色线框。
 
 ---
 

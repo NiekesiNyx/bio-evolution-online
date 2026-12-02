@@ -1476,7 +1476,7 @@
     id: "silurian",
     dlcId: null,
     bgmTrack: "silurian",
-    bodyClasses: ["sc-campaign-ordovician"],
+    bodyClasses: ["sc-campaign-silurian"],
     level: silurian,
     portraits: global.SILURIAN_PORTRAITS || {},
     sceneArt: {

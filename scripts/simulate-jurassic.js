@@ -283,7 +283,7 @@ function mamDecideSmart({ me, rs, r, findAct, players, cheeseHeal = false, greed
   // R1-R5 优先确保完成 2 次有效进食，之后再视血线与阶段目标迁徙
   const needEarlyFeeds = r <= 5 && ((rs.jurTotalFeeds || 0) < 2 || me.hp < 5);
   const mig = findAct("migrate");
-  if (mig && r >= 6 && ((r <= 11 && rs.jurCanopyUnlocked && (rs.jurStage2Migrates || 0) < 2 && rs.jurConsecMiss === 0) || (isParasitized && (r < 19 || !rs.jurPlacentaUnlocked || me.hp <= 2.5) && (rs.jurCanopyUnlocked || me.hp <= 3.0 || cheeseHeal)))) {
+  if (mig && r >= 6 && ((r <= 11 && rs.jurCanopyUnlocked && (rs.jurStage2Migrates || 0) < 2 && rs.jurConsecMiss === 0) || (isParasitized && (r < 21 || !rs.jurPlacentaUnlocked || me.hp <= 2.5) && (rs.jurCanopyUnlocked || me.hp <= 3.0 || cheeseHeal)))) {
     if (true) {
       return { id: "migrate" };
     }
@@ -302,7 +302,7 @@ function mamDecideSmart({ me, rs, r, findAct, players, cheeseHeal = false, greed
       return { id: "predate", targetPid: 5 };
     }
     // 有磨楔齿时优先吃洁净银杏/松柏（尤其雨季或终局断链期）
-    if (cleanPlants.length > 0 && (rs.jurCicadaInfected || r >= 19 || rs.jurCicadaDormant)) {
+    if (cleanPlants.length > 0 && (rs.jurCicadaInfected || r >= 21 || rs.jurCicadaDormant)) {
       return { id: "predate", targetPid: cleanPlants[0].pid };
     }
     if (cleanPlants.length > 0) {

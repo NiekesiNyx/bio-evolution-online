@@ -147,6 +147,9 @@ for (const file of allFiles) {
     if (!src.includes("getFailureView")) {
       err(file, "缺少 `getFailureView` 失败界面配置钩子");
     }
+    if (file !== "cambrian-engine.js" && !src.includes("bodyClasses:")) {
+      err(file, "缺少 `bodyClasses` 棋盘背景样式类（会导致对局棋盘退回寒武纪海洋背景）");
+    }
   }
 }
 

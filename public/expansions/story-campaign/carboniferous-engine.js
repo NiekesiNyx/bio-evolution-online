@@ -1921,7 +1921,7 @@
     storeUrl: "",
     branch: null,
     bgmTrack: "carboniferous",
-    bodyClasses: ["sc-campaign-ordovician"],
+    bodyClasses: ["sc-campaign-carboniferous"],
     transientBodyClasses: ["sc-carb-coal", "sc-carb-crc", "sc-carb-arid", "sc-carb-amniote"],
     parasiteHighHpLock: false,
     competitiveRelease: false,

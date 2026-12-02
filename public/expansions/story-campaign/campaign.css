@@ -3297,3 +3297,31 @@ body.sc-dev-landing #view-game {
 #sc-egg-list-backdrop .sc-egg-guide-item-head {
   font-size: 1.02rem;
 }
+
+/* ============================================================================
+ * 各章节专属对战棋盘背景（覆盖默认寒武纪海洋 scene-habitat.webp）
+ * ============================================================================ */
+.sc-campaign-silurian .island-relief {
+  background: #0d2b2e url("scene-sil-xiushan.webp?v=1") center 50% / cover;
+}
+.sc-campaign-carboniferous .island-relief {
+  background: #14261a url("scene-carb-coalforest.webp?v=1") center 50% / cover;
+}
+.sc-campaign-carboniferous.sc-carb-body-arid .island-relief {
+  background: #2b2114 url("scene-carb-arid-island.webp?v=1") center 50% / cover;
+}
+.sc-campaign-permian .island-relief {
+  background: #2c1d13 url("scene-perm-pangaea.webp?v=1") center 50% / cover;
+}
+.sc-campaign-triassic .island-relief {
+  background: #2b1d12 url("scene-tri-pangaea-day.webp?v=1") center 50% / cover;
+}
+.sc-campaign-triassic.sc-tri-body-night .island-relief {
+  background: #0c1322 url("scene-tri-night.webp?v=1") center 50% / cover;
+}
+.sc-campaign-jurassic-mammal .island-relief {
+  background: #102418 url("scene-jur-forest.webp?v=1") center 50% / cover;
+}
+.sc-campaign-jurassic-dinosaur .island-relief {
+  background: #1b2416 url("scene-jur-valley.webp?v=1") center 50% / cover;
+}

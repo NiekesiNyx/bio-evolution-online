@@ -1845,7 +1845,7 @@
       storeUrl: "",
       branch: level.branch,
       bgmTrack: "permian",
-      bodyClasses: ["sc-campaign-carboniferous"],
+      bodyClasses: ["sc-campaign-permian"],
       transientBodyClasses: ["sc-perm-body-arid", "sc-perm-body-crisis"],
       level,
       portraits: portraits || {},
