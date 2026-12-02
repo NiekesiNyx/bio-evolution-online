@@ -192,6 +192,10 @@ async function runOneGame(chapterId, policy) {
         return { actionType: "end_turn" };
       } else {
         // Sauropsid
+        if (policy.mode === "obsessed_cyno" && r <= 5) {
+          const comp = find("compete");
+          if (comp) return { actionType: "compete", targetId: 1 };
+        }
         if (policy.mode === "no_compete") {
           const browse = find("plant_browse");
           if (browse && browse.validTargets.length && me.hp <= 5.5) return { actionType: "plant_browse", targetId: browse.validTargets[0] };
@@ -274,6 +278,7 @@ async function bench(chapterId, label, policy, runs = 300) {
   const sauOpt = { q1: "C", q2: "D", q3: "C", q4: "B" };
   await bench("triassic_sauropsid", "最优策略(C,D,C,B + 杂食逼退)", { choices: sauOpt, mode: "optimal" });
   await bench("triassic_sauropsid", "最优路线但不用羊膜卵", { choices: sauOpt, mode: "optimal", useEgg: false });
+  await bench("triassic_sauropsid", "错误打法：开局执着硬刚犬颌兽", { choices: sauOpt, mode: "obsessed_cyno" });
   await bench("triassic_sauropsid", "错误打法：终局不敢主动竞争", { choices: sauOpt, mode: "no_compete" });
   await bench("triassic_sauropsid", "错选 Q1=A (柱状四足)", { choices: { ...sauOpt, q1: "A" }, mode: "optimal" });
   await bench("triassic_sauropsid", "错选 Q1=B (侧扁桨尾)", { choices: { ...sauOpt, q1: "B" }, mode: "optimal" });

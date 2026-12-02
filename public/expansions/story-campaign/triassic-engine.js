@@ -138,7 +138,8 @@
       { title: "自律过头", how: "连续 2 回合（或低耗特化下连续 3 回合）未进食，触发饥饿扣血致死。" },
       { title: "最后的晚餐", how: "场上全部食草动物连续 3 回合归零，触发食物链崩溃淘汰。" },
       { title: "起跑慢半拍", how: "截至第 8 回合结束，既未击败犬颌兽，累计捕食次数又不足 3 次。" },
-      { title: "雨季失速", how: "第 9 至 13 回合卡尼期暴雨期间累计进食次数不足 2 次。" }
+      { title: "雨季失速", how: "第 13 回合卡尼期暴雨结束时，自身血量低于 4 点。" },
+      { title: "冤家路窄", how: "第 1 至 5 回合执着于与 1 号位犬颌兽种间竞争并因此血量归零。" }
     ]
   };
 
@@ -784,7 +785,6 @@
           ledgerBtn.onclick = () => {
             safeSound("click");
             this._hideCinema();
-            if (typeof this.openCollection === "function") this.openCollection(this._triGetChapterId());
             resolve("ledger");
           };
         }
@@ -1001,9 +1001,10 @@
       );
 
       const pages = level.victoryPages || [];
+      let lastAction = "ok";
       for (let i = 0; i < pages.length; i++) {
         const pg = pages[i];
-        const res = await this._triShowStoryModal({
+        lastAction = await this._triShowStoryModal({
           kicker: pg.kicker,
           title: pg.title,
           body: pg.body,
@@ -1014,9 +1015,14 @@
           btnText: pg.btnText || (i === pages.length - 1 ? "返回大厅" : "继续"),
           preDelayMs: i === 0 ? 350 : 200
         });
-        if (res === "ledger") return;
+        if (!this.active) return;
       }
-      if (typeof this.openLobby === "function") this.openLobby();
+      if (lastAction === "ledger") {
+        if (typeof this.exit === "function") this.exit();
+        if (typeof this.openLedger === "function") this.openLedger();
+      } else {
+        if (typeof this.exit === "function") this.exit();
+      }
     },
 
     // ------------------------------------------------------------------------
@@ -1032,6 +1038,25 @@
       ensureTriBgm();
       this._triHydrateCustomFields(level);
       const roundNum = this.game.roundNum;
+
+      // 卡尼期洪积事件真实生态衰退：暴雨期水龙兽与喙头龙每回合受泥石流与湿热损耗 -1.5 血
+      const inCarnianStorm = (isSyn && roundNum >= 13 && roundNum <= 15) || (!isSyn && roundNum >= 9 && roundNum <= 12);
+      if (inCarnianStorm) {
+        let declinedNames = [];
+        for (const pid of [3, 4]) {
+          const h = this.game.players[pid];
+          if (h && h.alive && (h.species === "水龙兽" || h.species === "喙头龙")) {
+            const stormDrop = h.species === "水龙兽" ? 1.5 : 0.5;
+            this._triApplyHp(h, -stormDrop);
+            declinedNames.push(`${h.name}(${fmtHp(h.hp)})`);
+            if (h.hp <= 0) this._triRemoveTarget(h, "已撤离");
+          }
+        }
+        if (declinedNames.length) {
+          this._addLog(`🌧️ 持续暴雨冲垮泥滩，旧食草动物明显衰退：${declinedNames.join("、")}。`, "warn");
+          this._pushState(false);
+        }
+      }
 
       // 卡尼期洪积事件自然气候前兆铺垫（不再突兀出现）
       if ((isSyn && roundNum === 11) || (!isSyn && roundNum === 7)) {
@@ -1080,6 +1105,12 @@
           this._addLog(`🍼 幼体在白昼安然无恙！你成功育成第 ${rs.triNurtureCount} 代幼体，血量回复至 ${fmtHp(me.hp)} 点。`, "heal");
         } else {
           this._addLog("⚠️ 上个白昼遭遇惊扰，本次夜间育幼未能顺利完成。", "warn");
+          if (!rs.triNurtureFailModalShown && level.storyEvents && level.storyEvents.nurtureFailModal) {
+            rs.triNurtureFailModalShown = true;
+            this._pushState(false);
+            await this._triShowStoryModal(level.storyEvents.nurtureFailModal);
+            if (!this.active) return;
+          }
         }
         rs.triNurturePending = false;
         rs.triHurtDuringGuardDay = false;
@@ -1239,7 +1270,7 @@
         }
         if (envDmg >= 1.5 && !rs.triColdExplainerShown && level.wrongColdExplainers) {
           rs.triColdExplainerShown = true;
-          const expKey = rs.triFirstWrongKey === "q1" ? `syn_q1_${rs.triFirstWrongOpt}` : `syn_${rs.triFirstWrongKey}_wrong`;
+          const expKey = `syn_${rs.triFirstWrongKey}_${rs.triFirstWrongOpt}`;
           const expCfg = level.wrongColdExplainers[expKey];
           if (expCfg) {
             await this._triShowStoryModal({ ...expCfg, scene: "tri_winter", btnText: "明白了", preDelayMs: 320 });
@@ -1272,7 +1303,7 @@
           }
           if (coldDmg >= 1.5 && !rs.triColdExplainerShown && level.wrongColdExplainers) {
             rs.triColdExplainerShown = true;
-            const expKey = rs.triFirstWrongKey === "q1" ? `sau_q1_${rs.triFirstWrongOpt}` : `sau_${rs.triFirstWrongKey || "q4"}_wrong`;
+            const expKey = `sau_${rs.triFirstWrongKey || "q4"}_${rs.triFirstWrongOpt || "A"}`;
             const expCfg = level.wrongColdExplainers[expKey];
             if (expCfg) {
               await this._triShowStoryModal({ ...expCfg, scene: "tri_winter", btnText: "明白了", preDelayMs: 320 });
@@ -1387,7 +1418,7 @@
               if (myDmg > 0 && isSyn && rs.triNurturePending) rs.triHurtDuringGuardDay = true;
               await this._triHurtFlashAndPause(me.pid, myDmg, `🎲 ${aiCarn.name} 向你发起种间竞争（对手 ${aiRoll} vs 你 ${myRoll}）：你 -${fmtHp(myDmg)} 血，对手 -${fmtHp(aiDmg)} 血。`, 650);
               if (!me.alive) {
-                const failId = rs.triFirstWrongCp ? this._triResolveWrongChoiceNoteId(level) : (isSyn ? "syn_day_clash" : "sau_compete_loss");
+                const failId = rs.triFirstWrongCp ? this._triResolveWrongChoiceNoteId(level) : (isSyn ? "syn_day_clash" : (roundNum <= 5 ? "sau_obsessed_cynognathus" : "sau_compete_loss"));
                 await this._triTriggerFailure(level, failId);
                 return;
               }
@@ -1402,7 +1433,8 @@
             herbs.sort((a, b) => b.hp - a.hp);
             const target = herbs[0];
             const lateWeak = !isSyn && roundNum >= 14;
-            const missChance = lateWeak ? 0.48 : 0.25;
+            const missChance = lateWeak ? 0.58 : 0.25;
+            if (lateWeak && roundNum <= 20 && aiCarn.hp >= 5.5) this._triApplyHp(aiCarn, -0.5);
             if (Math.random() < missChance) {
               aiCarn.roundsSinceFed += 1;
               this._addLog(`💨 ${aiCarn.name} 捕食 ${target.name} 未能得手。`, "info");
@@ -1704,6 +1736,7 @@
             const pDmg = heal >= 1 ? 1 : 0.5;
             this._triApplyHp(plant, -pDmg);
             this._triApplyHp(me, heal);
+            if (!isSyn && rs.triPickedTraits.includes("sau_q4_B") && me.hp <= 4.5) { this._triApplyHp(me, 0.5); }
             if (!isSyn && rs.triPickedTraits.includes("sau_q3_C") && me.hp <= 4 && Math.random() < 0.5) {
               this._triApplyHp(me, 0.5);
               this._addLog("💨 【中空含气骨骼】助力高效代谢，额外回复 0.5 点血量。", "heal");
@@ -1774,7 +1807,8 @@
                   rs.triBurrowedForNextNight = false;
                 }
                 this._triApplyHp(me, heal);
-                if (!isSyn && rs.triPickedTraits.includes("sau_q3_C") && me.hp <= 4 && Math.random() < 0.5) {
+                if (!isSyn && rs.triPickedTraits.includes("sau_q4_B") && me.hp <= 4.5) { this._triApplyHp(me, 0.5); }
+            if (!isSyn && rs.triPickedTraits.includes("sau_q3_C") && me.hp <= 4 && Math.random() < 0.5) {
                   this._triApplyHp(me, 0.5);
                 }
                 fedThisTurn = true;
@@ -1804,7 +1838,6 @@
             let aiDmg = myRoll === aiRoll ? 1 : (myRoll > aiRoll ? 1.5 : 0.5);
 
             if (isSyn && rs.triPickedTraits.includes("syn_q1_A") && myRoll === aiRoll) myDmg = Math.max(0, myDmg - 0.5);
-            if (!isSyn && rs.triPickedTraits.includes("sau_q4_B")) myDmg = Math.max(0, myDmg - 0.5);
             if (!isSyn && rs.triPickedTraits.includes("sau_q4_A") && myRoll >= 5) aiDmg += 0.5;
 
             if (!isSyn && rs.triFinalPhase) rs.triFinalCompeteCount += 1;
@@ -1816,7 +1849,7 @@
             if (!me.alive) {
               this._pushState(false);
               await this._sleep(420);
-              const failId = rs.triFirstWrongCp ? this._triResolveWrongChoiceNoteId(level) : (isSyn ? "syn_day_clash" : "sau_compete_loss");
+              const failId = rs.triFirstWrongCp ? this._triResolveWrongChoiceNoteId(level) : (isSyn ? "syn_day_clash" : (roundNum <= 5 ? "sau_obsessed_cynognathus" : "sau_compete_loss"));
               await this._triTriggerFailure(level, failId);
               return;
             }
@@ -1884,7 +1917,8 @@
         if (!h || !h.alive) continue;
         this.game.activePid = pid;
         const plants = this.game.players.filter(p => isPlant(p) && p.alive);
-        if (h.hp <= 4.5 && plants.length) {
+        const stormWeak = ((isSyn && roundNum >= 13 && roundNum <= 15) || (!isSyn && roundNum >= 9 && roundNum <= 12)) && (h.species === "水龙兽" || h.species === "喙头龙");
+        if (!stormWeak && h.hp <= 4.5 && plants.length) {
           plants.sort((a, b) => b.hp - a.hp);
           const pl = plants[0];
           this._triApplyHp(pl, -0.5);
@@ -1942,31 +1976,40 @@
         await this._triTriggerFailure(level, "sau_missed_stage1");
         return;
       }
-      if (!isSyn && roundNum === 13 && (rs.triStage2Feeds || 0) < 2) {
+      if (!isSyn && roundNum === 13 && me.hp < 4) {
         await this._triTriggerFailure(level, "sau_missed_stage2");
         return;
       }
 
-      // 7b 第三幕倒数第二个阶段性目标检测：连续 2 回合结束时血量严格高于波斯特鳄
+      // 7b 第三幕倒数第二个阶段性目标检测：连续 2 回合结束时血量严格高于波斯特鳄（最早第 20 回合开启终局决战，避免 18 回合速通）
       if (!isSyn && roundNum >= 14 && !rs.triFinalPhase) {
         const posto = this.game.players[1];
-        if (posto && posto.alive && me.hp > posto.hp) {
-          rs.triSurpassStreak += 1;
-          this._addLog(`📈 本回合结束时你的血量（${fmtHp(me.hp)}）高于波斯特鳄（${fmtHp(posto.hp)}），连续反超 ${rs.triSurpassStreak}/2 回合！`, "heal");
-        } else {
-          rs.triSurpassStreak = 0;
+        if (!rs.triSurpassAchieved) {
+          if (posto && posto.alive && me.hp > posto.hp) {
+            rs.triSurpassStreak += 1;
+            this._addLog(`📈 本回合结束时你的血量（${fmtHp(me.hp)}）高于波斯特鳄（${fmtHp(posto.hp)}），连续反超 ${rs.triSurpassStreak}/2 回合！`, "heal");
+          } else {
+            rs.triSurpassStreak = 0;
+          }
+          if (rs.triSurpassStreak >= 2) {
+            rs.triSurpassAchieved = true;
+            if (roundNum < 20) {
+              this._addLog("🌟 你已连续 2 回合血量压过波斯特鳄！河谷的掌控权天平正在倾斜，终局角逐即将于第 20 回合后打响。", "heal");
+            }
+          }
         }
 
-        if (rs.triSurpassStreak >= 2) {
+        if (rs.triSurpassAchieved && roundNum >= 20) {
           rs.triFinalPhase = true;
-          this._pushState(true);
+          if (posto && posto.alive && posto.hp < 5) posto.hp = 5;
+          this._pushState(false);
           await this._triRunChoice(level, level.choices.q4);
           if (!this.active) return;
-          setTriBodyTone("sc-tri-body-winter");
+          setTriBodyTone("sc-tri-body-winter", false);
           await this._triPlayFx("sc-tri-oil-winter", level.art.winter, "两亿零一百万年前", "中大西洋岩浆省与晚三叠世寒潮", "火山寒潮席卷内陆，王座决战正式打响", 2300);
           await this._triShowStoryModal(level.storyEvents.campWinterDriveOff);
           if (!this.active) return;
-        } else if (roundNum >= 21 && !rs.triFinalPhase) {
+        } else if (roundNum >= 21 && !rs.triSurpassAchieved) {
           const failId = rs.triFirstWrongCp ? this._triResolveWrongChoiceNoteId(level) : "sau_missed_surpass";
           await this._triTriggerFailure(level, failId);
           return;
@@ -2076,6 +2119,8 @@
         triNurturePending: false,
         triHurtDuringGuardDay: false,
         triNurtureCount: 0,
+        triNurtureFailModalShown: false,
+        triSurpassAchieved: false,
         triNurtureCd: 0,
         triAmbushArmed: null,
         triLastAmbushRound: -9,
@@ -2127,8 +2172,8 @@
           return `目标：熬过晚三叠世严寒至第 30 回合，延续族群血脉${tag}`;
         }
         if (r <= 8) return `目标：捕食 3 次或击败犬颌兽，在河谷站稳脚跟（${Math.min(3, rs.triTotalFeeds || 0)}/3）${tag}`;
-        if (r <= 13) return `目标：熬过卡尼期暴雨并完成 2 次进食（${Math.min(2, rs.triStage2Feeds || 0)}/2）${tag}`;
-        if (!rs.triFinalPhase) return `目标：第 21 回合前连续 2 回合血量高于波斯特鳄（${rs.triSurpassStreak || 0}/2）${tag}`;
+        if (r <= 13) return `目标：熬过卡尼期暴雨，第 13 回合雨歇时保持血量 ≥ 4 点${tag}`;
+        if (!rs.triFinalPhase) return rs.triSurpassAchieved ? `目标：已证明族群更繁荣，稳住血线迎接第 20 回合终局决战${tag}` : `目标：第 21 回合前连续 2 回合血量高于波斯特鳄（${rs.triSurpassStreak || 0}/2）${tag}`;
         return `目标：主动向波斯特鳄发起竞争至少 2 次（${rs.triFinalCompeteCount || 0}/2）并将其压至 2 血及以下逼退${tag}`;
       },
       getBarTraitState: (engine) => {
