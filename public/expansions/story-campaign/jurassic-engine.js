@@ -1186,7 +1186,12 @@
       if (actualParaLoss > 0) this._jurApplyHp(target, -actualParaLoss);
       this._jurApplyHp(para, 0.5);
       this._emitPredation(0, targetPid, `吸虫啃食-${fmtHp(dmg)}`, "attack");
-      this._addLog(`🪱 侏罗纪吸虫重点啃食中间宿主【${target.name}】（-${fmtHp(dmg)} 血），自身恢复 +0.5 血。`, target.isSelf ? "bad" : "info");
+      const extraParaReason = (target.isSelf && dmg > 1)
+        ? (rs.jurOralCystInfected
+          ? "（因经口囊蚴在脏器大量定居，单次寄生消耗加剧）"
+          : "（因先前演化短板导致体内抵抗/营养失衡，寄生消耗持续加剧）")
+        : "";
+      this._addLog(`🪱 侏罗纪吸虫重点啃食中间宿主【${target.name}】（-${fmtHp(dmg)} 血）${extraParaReason}，自身恢复 +0.5 血。`, target.isSelf ? "bad" : "info");
       this._pushState(false);
       await this._sleep(AI_PARASITE_MS);
 
@@ -1544,7 +1549,20 @@
       } else if (startPick === "migrate" && canMigrate) {
         rs.jurMigrateCd = 3;
         skipMainActions = true;
-        if (isMam && (rs.jurFirstWrongKey === "q1" || rs.jurOralCystInfected)) {
+        if (isMam && rs.jurOralCystInfected) {
+          // 8a 经口吞下囊蚴定居脏器：即使已上树冠，换境也无法甩脱体内定居成虫
+          rs.jurMigrateImmuneRounds = 0;
+          rs.jurMigrateSkipParasite = false;
+          this._addLog("🧭 你纵身跃向高处树冠试图换境避虫，但随雨季古蝉吞下的囊蚴已在脏器深处定居，体内寄生照旧持续！", "warn");
+          this._emitAction(me.pid, me.pid, "damage", "warn", "体内定居", "env");
+          this._pushState(false);
+          await this._sleep(420);
+          if (!rs.jurWrongMigrateModalShown && level.storyEvents && level.storyEvents.oralCystMigrateFail) {
+            rs.jurWrongMigrateModalShown = true;
+            await this._jurShowStoryModal({ ...level.storyEvents.oralCystMigrateFail, preDelayMs: 260 });
+            if (!this.active) return { fedThisTurn };
+          }
+        } else if (isMam && rs.jurFirstWrongKey === "q1") {
           // 8a Q1 错选：仍在潮湿地面/积水地穴/水体中，处处皆是吸虫尾蚴，迁徙无法避虫也无法回血
           rs.jurMigrateImmuneRounds = 0;
           rs.jurMigrateSkipParasite = false;
@@ -1567,8 +1585,14 @@
             rs.jurMigrateSkipParasite = true;
             const healed = this._jurApplyHp(me, 1.5);
             rs.jurParasiteClears = (rs.jurParasiteClears || 0) + 1;
-            this._addLog(`🧭 你发动迁徙转移微生境，下回合吸虫无法啃食你并小幅恢复 +${fmtHp(healed)} 血，未来 3 回合免受新锁定。`, "heal");
+            this._addLog(`🧭 你发动迁徙转移微生境，下回合吸虫无法啃食你并小幅恢复 +${fmtHp(healed)} 血，未来 2 回合免受新锁定。`, "heal");
             this._emitAction(me.pid, me.pid, "heal", "cross", `迁徙 +${fmtHp(healed)}`, "migrate");
+            if (isMam && !rs.jurFirstMigrateRespiteShown && level.storyEvents && level.storyEvents.firstMigrateRespite) {
+              rs.jurFirstMigrateRespiteShown = true;
+              this._pushState(false);
+              await this._jurShowStoryModal({ ...level.storyEvents.firstMigrateRespite, preDelayMs: 420 });
+              if (!this.active) return { fedThisTurn };
+            }
           } else {
             this._addLog("🧭 你发动迁徙转移微生境，未来 3 回合免受吸虫新锁定。", "info");
             this._emitAction(me.pid, me.pid, "heal", "shield", "迁徙避虫", "migrate");
@@ -1774,6 +1798,12 @@
                 return { fedThisTurn };
               }
               await this._jurCheckAmnioticEgg(level);
+              if (!this.active) return { fedThisTurn };
+              if (!rs.jurStegoSpikeModalShown && me.alive && level.storyEvents && level.storyEvents.stegoTailSpike) {
+                rs.jurStegoSpikeModalShown = true;
+                await this._jurShowStoryModal({ ...level.storyEvents.stegoTailSpike, preDelayMs: 360 });
+                if (!this.active) return { fedThisTurn };
+              }
               continue;
             }
           }
@@ -1796,7 +1826,14 @@
             rs.jurTotalFeeds = (rs.jurTotalFeeds || 0) + 1;
             if (r <= 5) rs.jurStage1PreyDmg = (rs.jurStage1PreyDmg || 0) + dmg;
             this._emitPredation(me.pid, target.pid, `捕食-${dmg}`, "attack");
-            this._addLog(`🍖 你成功捕食【${target.name}】（猎物 -${dmg}，你 +${fmtHp(healAmt)} 血）。`, "heal");
+            const gutNote = (isMam && !hadAmbush && rs.jurFirstWrongOpt === "jur_m_q2_D") ? "（因短肠排空过快，营养吸收减半）" : "";
+            this._addLog(`🍖 你成功捕食【${target.name}】（猎物 -${dmg}，你 +${fmtHp(healAmt)} 血）${gutNote}。`, "heal");
+            if (isMam && !hadAmbush && rs.jurFirstWrongOpt === "jur_m_q2_D" && !rs.jurShortGutModalShown && level.storyEvents && level.storyEvents.shortGutHalfHeal) {
+              rs.jurShortGutModalShown = true;
+              this._pushState(false);
+              await this._jurShowStoryModal({ ...level.storyEvents.shortGutHalfHeal, preDelayMs: 420 });
+              if (!this.active) return { fedThisTurn };
+            }
 
             if (isMam && target.pid === 5 && rs.jurCicadaInfected) {
               rs.jurOralCystInfected = true;
@@ -1849,6 +1886,12 @@
               return { fedThisTurn };
             }
             await this._jurCheckAmnioticEgg(level);
+            if (!this.active) return { fedThisTurn };
+            if (!rs.jurFeatherVsAlloModalShown && me.alive && level.storyEvents && level.storyEvents.featherVsAlloShock) {
+              rs.jurFeatherVsAlloModalShown = true;
+              await this._jurShowStoryModal({ ...level.storyEvents.featherVsAlloShock, preDelayMs: 360 });
+              if (!this.active) return { fedThisTurn };
+            }
             continue;
           }
 
@@ -1862,7 +1905,7 @@
             const alloCapLoss = Math.min(oppDmg, Math.max(0, target.hp - 2));
             if (alloCapLoss > 0) this._jurApplyHp(target, -alloCapLoss);
             this._emitPredation(me.pid, target.pid, `重创竞争-${fmtHp(alloCapLoss)}`, "attack");
-            this._addLog(`⚔️ 重创竞争骰子（你 ${myRoll} vs 异特龙 ${oppRoll}）：你 -${fmtHp(myDmg)} 血，异特龙 -${fmtHp(alloCapLoss)} 血！`, "dmg");
+            this._addLog(`⚔️ 重创竞争骰子（你 ${myRoll} vs 异特龙 ${oppRoll}${r >= 15 ? "，旱季攻势+1" : ""}）：你 -${fmtHp(myDmg)} 血，异特龙 -${fmtHp(alloCapLoss)} 血！`, "dmg");
             this._pushState(false);
             await this._sleep(420);
             if (!me.alive) {
@@ -1981,6 +2024,13 @@
         await this._sleep(450);
         await this._jurShowStoryModal(level.storyEvents.rainyCicadaWarning);
         if (!this.active) return;
+      }
+      if (r === 13 && !rs.jurRainClearNoticeDone) {
+        rs.jurRainClearNoticeDone = true;
+        this._addLog("🌤️ 连续数日的季风雨终于暂歇，树冠间重现晴朗，枝头再次传来清脆的古蝉鸣声。", "info");
+        this._emitBanner("era", "季风雨暂歇", "林间放晴，古蝉在枝头恢复活跃", "抓住晴朗窗口稳住血线");
+        this._pushState(false);
+        await this._sleep(420);
       }
       if (r === 14 && !rs.jurDryWarnDone) {
         rs.jurDryWarnDone = true;
@@ -2132,7 +2182,8 @@
         const penDmg = (r - startR >= 2) ? 2 : 1.5;
         this._jurApplyHp(me, -penDmg);
         this._emitAction(me.pid, null, "damage", "⚠️", `演化受阻-${fmtHp(penDmg)}`, "damage");
-        this._addLog(`⚠️ 先前的演化选择与当前侏罗纪环境产生剧烈冲突，本回合额外流失 -${fmtHp(penDmg)} 血！`, "bad");
+        const penTitle = (level.storyEvents.wrongExplainers && level.storyEvents.wrongExplainers[rs.jurFirstWrongOpt] && level.storyEvents.wrongExplainers[rs.jurFirstWrongOpt].title) || "生态适应受阻";
+        this._addLog(`⚠️ 【${penTitle}】持续拖累你的生存效率，本回合额外流失 -${fmtHp(penDmg)} 血！`, "bad");
         this._pushState(false);
         await this._sleep(420);
         if (!me.alive) {
@@ -2324,7 +2375,12 @@
         jurWrongMigrateModalShown: false,
         jurOralCystInfected: false,
         jurOralCystModalShown: false,
+        jurFirstMigrateRespiteShown: false,
+        jurShortGutModalShown: false,
+        jurStegoSpikeModalShown: false,
+        jurFeatherVsAlloModalShown: false,
         jurCanopyDivDone: false,
+        jurRainClearNoticeDone: false,
         jurStage2ModalDone: false,
         jurRainyWarnDone: false,
         jurDryWarnDone: false,
