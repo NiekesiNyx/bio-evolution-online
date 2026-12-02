@@ -122,7 +122,9 @@
       { title: "不合时宜的切磋", how: "演化路线正确的情况下，在白昼回合主动向波斯特鳄或腔骨龙发起种间竞争并因此血量归零。" },
       { title: "独行至黎明", how: "四轮全对演化为摩尔根兽并存活至第 28 回合结束，但累计完成的夜间育幼次数不足 3 次。" },
       { title: "空转的引擎", how: "连续 2 回合未成功进食，在回合末因饥饿扣血致死。" },
-      { title: "静悄悄的河谷", how: "场上全部食草动物连续 3 回合归零，触发食物链崩溃淘汰。" }
+      { title: "静悄悄的河谷", how: "场上全部食草动物连续 3 回合归零，触发食物链崩溃淘汰。" },
+      { title: "河谷过客", how: "截至第 6 回合结束，早三叠世累计成功捕食次数不足 3 次。" },
+      { title: "节奏失衡", how: "第 7 至 19 回合期间累计进食次数不足 2 次。" }
     ],
     triassic_sauropsid: [
       { title: "镜子里的对手", how: "在第一次演化抉择（第 6 回合）选择【柱状直立四足】，与波斯特鳄路线重叠而在中后期落败。" },
@@ -134,7 +136,9 @@
       { title: "礼让三分", how: "四轮全对演化为腔骨龙并存活至第 28 回合结束，但未完成主动竞争至少 2 次并逼退波斯特鳄。" },
       { title: "骰运欠佳", how: "终局阶段主动向波斯特鳄发起种间竞争时，因投骰战损导致自身血量归零。" },
       { title: "自律过头", how: "连续 2 回合（或低耗特化下连续 3 回合）未进食，触发饥饿扣血致死。" },
-      { title: "最后的晚餐", how: "场上全部食草动物连续 3 回合归零，触发食物链崩溃淘汰。" }
+      { title: "最后的晚餐", how: "场上全部食草动物连续 3 回合归零，触发食物链崩溃淘汰。" },
+      { title: "起跑慢半拍", how: "截至第 8 回合结束，既未击败犬颌兽，累计捕食次数又不足 3 次。" },
+      { title: "雨季失速", how: "第 9 至 13 回合卡尼期暴雨期间累计进食次数不足 2 次。" }
     ]
   };
 
@@ -1224,6 +1228,15 @@
           await this._triTriggerFailure(level, this._triResolveWrongChoiceNoteId(level));
           return;
         }
+        if (envDmg >= 1.5 && !rs.triColdExplainerShown && level.wrongColdExplainers) {
+          rs.triColdExplainerShown = true;
+          const expKey = rs.triFirstWrongKey === "q1" ? `syn_q1_${rs.triFirstWrongOpt}` : `syn_${rs.triFirstWrongKey}_wrong`;
+          const expCfg = level.wrongColdExplainers[expKey];
+          if (expCfg) {
+            await this._triShowStoryModal({ ...expCfg, scene: "tri_winter", btnText: "明白了", preDelayMs: 320 });
+            if (!this.active) return;
+          }
+        }
         await this._triWaitForHatchIfNeeded(level);
         if (!this.active) return;
       }
@@ -1247,6 +1260,15 @@
           if (!me.alive || me.hp <= 0) {
             await this._triTriggerFailure(level, this._triResolveWrongChoiceNoteId(level) || "sau_q4_wrong");
             return;
+          }
+          if (coldDmg >= 1.5 && !rs.triColdExplainerShown && level.wrongColdExplainers) {
+            rs.triColdExplainerShown = true;
+            const expKey = rs.triFirstWrongKey === "q1" ? `sau_q1_${rs.triFirstWrongOpt}` : `sau_${rs.triFirstWrongKey || "q4"}_wrong`;
+            const expCfg = level.wrongColdExplainers[expKey];
+            if (expCfg) {
+              await this._triShowStoryModal({ ...expCfg, scene: "tri_winter", btnText: "明白了", preDelayMs: 320 });
+              if (!this.active) return;
+            }
           }
           await this._triWaitForHatchIfNeeded(level);
           if (!this.active) return;
@@ -1596,7 +1618,8 @@
           const res = await this._waitPrompt({
             pid: me.pid,
             kind: "action",
-            title: `第 ${roundNum} 回合 ${me.name}（剩余 ${actionsLeft} 次主动操作）`,
+            title: `第 ${roundNum} 回合 你的回合（${me.name}）`,
+            actionsLeft,
             options
           });
           this.game.myPrompt = null;
@@ -1640,7 +1663,8 @@
             me.roundsSinceFed = 0;
             actionsLeft -= 1;
             this._triApplyHp(me, 0.5);
-            if (typeof this._emitAction === "function") this._emitAction(me.pid, me.pid, "heal", "cross", "浅水觅食 +0.5", "prey");
+            if (isSyn && roundNum >= 7 && roundNum <= 19) rs.triStage2Feeds += 1;
+            if (typeof this._emitAction === "function") this._emitAction(me.pid, me.pid, "heal", "cross", "浅水觅食 +0.5", "predation");
             this._addLog(`🌊 你在浅溪中觅得水生猎物，血量回复至 ${fmtHp(me.hp)} 点。`, "heal");
             this._pushState(false);
             await this._sleep(360);
@@ -1654,6 +1678,7 @@
             fedThisTurn = true;
             me.roundsSinceFed = 0;
             rs.triPlantFeeds += 1;
+            if ((isSyn && roundNum >= 7 && roundNum <= 19) || (!isSyn && roundNum >= 9 && roundNum <= 13)) rs.triStage2Feeds += 1;
             actionsLeft -= 1;
             let heal = (!isSyn && rs.triPickedTraits.includes("sau_q2_A")) ? 1 : 0.5;
             if (!isSyn && rs.triPickedTraits.includes("sau_q3_B") && plant.tall) heal = 1;
@@ -1686,6 +1711,7 @@
               fedThisTurn = true;
               me.roundsSinceFed = 0;
               rs.triTotalFeeds += 1;
+              if ((isSyn && roundNum >= 7 && roundNum <= 19) || (!isSyn && roundNum >= 9 && roundNum <= 13)) rs.triStage2Feeds += 1;
               if (isSyn && rs.triIsNight) rs.triNightFeeds += 1;
               rs.triConsecMiss = 0;
               if (typeof this._emitPredation === "function") this._emitPredation(me.pid, target.pid, "潜行伏击 -3", "attack");
@@ -1735,6 +1761,7 @@
                 fedThisTurn = true;
                 me.roundsSinceFed = 0;
                 rs.triTotalFeeds += 1;
+                if ((isSyn && roundNum >= 7 && roundNum <= 19) || (!isSyn && roundNum >= 9 && roundNum <= 13)) rs.triStage2Feeds += 1;
                 if (isSyn && rs.triIsNight) rs.triNightFeeds += 1;
                 if (typeof this._emitPredation === "function") this._emitPredation(me.pid, target.pid, `捕食 -${fmtHp(totalDmg)}`, "attack");
                 const defDesc = baseDmg >= 2 ? "对方防御失败受到重创" : "对方防御未能完全挡住";
@@ -1791,6 +1818,7 @@
               // 非终局阶段保底拦截波斯特鳄不死
               rival.hp = 1.5;
             } else if (rival.hp <= 0) {
+              if (rival.species === "犬颌兽") rs.triKilledCynognathus = true;
               this._triRemoveTarget(rival, "已淘汰");
               this._addLog(`⚔️ ${rival.name} 在竞争中落败退场！`, "heal");
             }
@@ -1873,6 +1901,24 @@
         }
       } else {
         rs.triZeroHerbRounds = 0;
+      }
+
+      // 第一、二阶段目标达标检验（未达标则淘汰并记录对应观察笔记）
+      if (isSyn && roundNum === 6 && (rs.triTotalFeeds || 0) < 3) {
+        await this._triTriggerFailure(level, "syn_missed_stage1");
+        return;
+      }
+      if (isSyn && roundNum === 19 && (rs.triStage2Feeds || 0) < 2) {
+        await this._triTriggerFailure(level, "syn_missed_stage2");
+        return;
+      }
+      if (!isSyn && roundNum === 8 && (rs.triTotalFeeds || 0) < 3 && !rs.triKilledCynognathus) {
+        await this._triTriggerFailure(level, "sau_missed_stage1");
+        return;
+      }
+      if (!isSyn && roundNum === 13 && (rs.triStage2Feeds || 0) < 2) {
+        await this._triTriggerFailure(level, "sau_missed_stage2");
+        return;
       }
 
       // 7b 第三幕倒数第二个阶段性目标检测：连续 2 回合结束时血量严格高于波斯特鳄
@@ -1986,7 +2032,10 @@
         triWinterDone: false,
         triMorgCameoDone: false,
         triTotalFeeds: 0,
+        triStage2Feeds: 0,
         triNightFeeds: 0,
+        triKilledCynognathus: false,
+        triColdExplainerShown: false,
         triPlantFeeds: 0,
         triConsecMiss: 0,
         triReproCd: 0,
@@ -2036,14 +2085,17 @@
         const rs = engine.runState || {};
         const tag = `（第 ${r}/${level.maxRounds} 回合）`;
         if (isSyn) {
-          if (r <= 6) return `目标：早三叠世累计捕食 3 次（${Math.min(3, rs.triTotalFeeds || 0)}/3）${tag}`;
-          if (r <= 19) return `目标：昼夜错峰存活，黑夜累计捕食 2 次（${Math.min(2, rs.triNightFeeds || 0)}/2）${tag}`;
-          return `目标：以摩尔根兽活至第 28 回合，完成夜间育幼（${rs.triNurtureCount || 0}/3）${tag}`;
+          if (r <= 6) return `目标：捕食 3 次，在早三叠世河谷站稳脚跟（${Math.min(3, rs.triTotalFeeds || 0)}/3）${tag}`;
+          if (r <= 19) return `目标：再捕食 2 次，适应昼夜交替的生存节奏（${Math.min(2, rs.triStage2Feeds || 0)}/2）${tag}`;
+          if (rs.triPickedTraits && rs.triPickedTraits.includes("syn_q4_D")) {
+            return `目标：熬过严寒至第 28 回合，护住 3 代幼体成长（${rs.triNurtureCount || 0}/3）${tag}`;
+          }
+          return `目标：熬过晚三叠世严寒至第 28 回合，延续族群血脉${tag}`;
         }
-        if (r <= 8) return `目标：早中三叠世累计捕食 3 次（${Math.min(3, rs.triTotalFeeds || 0)}/3）${tag}`;
-        if (r <= 13) return `目标：熬过卡尼期暴雨并稳住血线${tag}`;
+        if (r <= 8) return `目标：捕食 3 次或击败犬颌兽，在河谷站稳脚跟（${Math.min(3, rs.triTotalFeeds || 0)}/3）${tag}`;
+        if (r <= 13) return `目标：熬过卡尼期暴雨并完成 2 次进食（${Math.min(2, rs.triStage2Feeds || 0)}/2）${tag}`;
         if (!rs.triFinalPhase) return `目标：第 21 回合前连续 2 回合血量高于波斯特鳄（${rs.triSurpassStreak || 0}/2）${tag}`;
-        return `目标：主动竞争≥2次（${rs.triFinalCompeteCount || 0}/2）并将波斯特鳄压至≤2血逼退${tag}`;
+        return `目标：主动向波斯特鳄发起竞争至少 2 次（${rs.triFinalCompeteCount || 0}/2）并将其压至 2 血及以下逼退${tag}`;
       },
       getBarTraitState: (engine) => {
         const me = engine.game.players[level.playerPid];
