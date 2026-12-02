@@ -131,6 +131,7 @@
     jurassic_dinosaur: [
       { title: "王座的亚军", how: "第 1 次抉择选 B 演进为角鼻龙并顺势打完中盘，在晚侏罗世最后几回合与异特龙的重创骰子血战中力竭战死。" },
       { title: "退居边缘", how: "走角鼻龙路线硬撑至第 26 回合结束，仍未能将异特龙淘汰出河谷。" },
+      { title: "双脊未退", how: "选入角鼻龙路线后，第 10 回合结束时自身血量低于 4 点或双脊龙血量仍高于 4 点。" },
       { title: "折戟中盘", how: "走角鼻龙路线但在专属第 2 或第 3 次抉择中选偏，未能撑到晚侏罗世便在中盘倒下。" },
       { title: "沉壳难行", how: "第 1 次抉择选择【背侧密集骨板】或【深水桨尾转向】，在中盘争夺中淘汰。" },
       { title: "落叶归尘", how: "第 1 题选对演进为赫氏近鸟龙后，第 2 次抉择（第 10 回合）选择非【片状正羽滑翔】的任意一项并淘汰。" },
@@ -214,7 +215,7 @@
   }
 
   function clampVal(v, lo, hi) {
-    return Math.max(lo, Math.min(hi, Math.round(v * 10) / 10));
+    return Math.max(lo, Math.min(hi, Math.round(v * 2) / 2));
   }
 
   function copyRunState(rs) {
@@ -583,13 +584,16 @@
     if (!p || !p.alive) return 0;
     const cap = isPlant(p) ? (p.maxPlantHp || 9) : (p.maxHp || 6);
     const before = p.hp;
-    p.hp = clampVal(p.hp + delta, 0, cap);
+    const isAlloBoss = (this._jurGetChapterId && this._jurGetChapterId() === "jurassic_dinosaur" && p.pid === 1 && p.species === "异特龙");
+    const minHp = isAlloBoss ? 2 : 0;
+    p.hp = clampVal(p.hp + delta, minHp, cap);
     if (p.hp <= 0) {
       p.hp = 0;
       p.alive = false;
-      if (!p.isSelf && !p.exitLabel) p.exitLabel = "已淘汰";
+      p.deathRound = this.game?.roundNum || 1;
+      if (!p.isSelf && !p.exitLabel) p.exitLabel = "已退场";
     }
-    return Math.round((p.hp - before) * 10) / 10;
+    return Math.round((p.hp - before) * 2) / 2;
   };
 
   StoryCampaign._jurCheckAmnioticEgg = async function (level) {
@@ -783,6 +787,7 @@
             const isCerSub = (level.id === "jurassic_dinosaur" && qKey.startsWith("cer_"));
             if (isCerSub) {
               if (pickedKey !== q.correctKey) {
+                rs.jurCeratoSubWrong = true;
                 rs.jurFirstWrongCp = q.checkpointKey;
                 rs.jurFirstWrongKey = qKey;
                 rs.jurFirstWrongOpt = opt.traitId;
@@ -1059,15 +1064,15 @@
       return "jm_drained";
     }
 
-    // 8b 恐龙线
+    // 8b 恐龙线：角鼻龙支线只要子题全对（!jurCeratoSubWrong），无论以何种方式战死/饿死，均统一判定为角鼻龙终局败北并仅返回第 1 题！
+    if (rs.jurDinoPath === "ceratosaurus") {
+      if (rs.jurCeratoSubWrong) return "jd_cerato_mid";
+      return "jd_cerato_runnerup";
+    }
     if (causeTag === "stego") return "jd_stego_spike";
     if (causeTag === "starve") {
       if (rs.jurFirstWrongKey === "q1" && rs.jurDinoPath === "other_wrong") return "jd_q1_other";
       return "jd_starve";
-    }
-    if (rs.jurDinoPath === "ceratosaurus") {
-      if (rs.jurCeratoSubWrong || this.game.roundNum < 17) return "jd_cerato_mid";
-      return "jd_cerato_runnerup";
     }
     if (rs.jurDinoPath === "other_wrong") return "jd_q1_other";
     if (rs.jurFirstWrongKey === "q2") return "jd_q2_wrong";
@@ -1482,7 +1487,7 @@
       if (plants.length > 0 && h.hp < 5.5) {
         const pt = plants[Math.floor(Math.random() * plants.length)];
         this._jurApplyHp(pt, -0.5);
-        const gain = (!isMam && (pid === 3 || pid === 5)) ? (h.hp <= 2.5 ? 2 : 1.3) : 1;
+        const gain = (!isMam && (pid === 3 || pid === 5)) ? (h.hp <= 2.5 ? 2 : 1.5) : 1;
         this._jurApplyHp(h, gain);
       }
       if (!isMam && pid === 3 && h.hp <= 1.5) {
@@ -1817,7 +1822,7 @@
               this._pushState(false);
               await this._sleep(420);
               if (!me.alive) {
-                this._jurTriggerFailure(level, "jd_stego_spike");
+                this._jurTriggerFailure(level, this._jurResolveDeathNoteId(level, "stego"));
                 return { fedThisTurn };
               }
               await this._jurCheckAmnioticEgg(level);
@@ -2241,7 +2246,7 @@
       const dilo = this.game.players[1];
       if (me.hp < 4 || (dilo && dilo.alive && dilo.hp > 4)) {
         await this._sleep(450);
-        this._jurTriggerFailure(level, "jd_cerato_mid");
+        this._jurTriggerFailure(level, "jd_cerato_dilo_fail");
         return;
       }
     }
@@ -2273,18 +2278,18 @@
       await runChoiceIfAt(4, "q1");
       if (!this.active) return;
       if (rs.jurDinoPath === "ceratosaurus") {
-        await runChoiceIfAt(8, "cer_q2");
+        if (!rs.jurCeratoSubWrong) await runChoiceIfAt(8, "cer_q2");
         if (!this.active) return;
-        await runChoiceIfAt(12, "cer_q3");
+        if (!rs.jurCeratoSubWrong) await runChoiceIfAt(12, "cer_q3");
         if (!this.active) return;
-        await runChoiceIfAt(15, "cer_q4");
+        if (!rs.jurCeratoSubWrong) await runChoiceIfAt(15, "cer_q4");
         if (!this.active) return;
       } else {
-        await runChoiceIfAt(8, "q2");
+        if (!rs.jurFirstWrongKey) await runChoiceIfAt(8, "q2");
         if (!this.active) return;
-        await runChoiceIfAt(12, "q3");
+        if (!rs.jurFirstWrongKey) await runChoiceIfAt(12, "q3");
         if (!this.active) return;
-        await runChoiceIfAt(15, "q4");
+        if (!rs.jurFirstWrongKey) await runChoiceIfAt(15, "q4");
         if (!this.active) return;
       }
     }
@@ -2537,9 +2542,11 @@
         if (isCeratoFinalDeath) {
           eligible = eligible.filter(k => k === "choice1");
         }
-        const recommended = (retryMode && retryMode.jurFirstWrongCp && eligible.includes(retryMode.jurFirstWrongCp))
-          ? retryMode.jurFirstWrongCp
-          : null;
+        const recommended = isCeratoFinalDeath
+          ? (eligible.includes("choice1") ? "choice1" : null)
+          : ((retryMode && retryMode.jurFirstWrongCp && eligible.includes(retryMode.jurFirstWrongCp))
+            ? retryMode.jurFirstWrongCp
+            : null);
         const customRetryHtml = eligible.map(key => {
           const label = engine.checkpoints[key].label || key;
           if (key === recommended) {

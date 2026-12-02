@@ -5812,16 +5812,18 @@ function renderIslandBoard(g, hpDeltas = {}, deferPlague = false) {
         card._renderedSpecies = p.species;
       }
       parts.auraSlot.innerHTML = auraHtml;
-      parts.fossilSlot.innerHTML = p.alive ? "" : `<span class="fossil-stamp" aria-hidden="true">R${p.deathRound} 灭绝</span>`;
+      const exitWord = state.code === "CAMPAIGN" ? "退场" : "灭绝";
+      const dRound = p.deathRound || g.roundNum || 1;
+      parts.fossilSlot.innerHTML = p.alive ? "" : `<span class="fossil-stamp" aria-hidden="true">R${dRound} ${exitWord}</span>`;
       parts.seat.textContent = `#${p.pid + 1}`;
       parts.nickname.textContent = cardSubtitle;
       parts.identity.textContent = identity;
       parts.identity.toggleAttribute("data-self", Boolean(p.isSelf));
       parts.identity.toggleAttribute("data-takeover", Boolean(p.aiTakeover));
       parts.speciesName.textContent = p.species;
-      parts.hpNumber.textContent = p.alive ? `${fmtHp(p.hp)}/6` : "已灭绝";
+      parts.hpNumber.textContent = p.alive ? `${fmtHp(p.hp)}/6` : `已${exitWord}`;
       parts.hpSlot.innerHTML = renderHealth(p, delta);
-      parts.attrs.textContent = p.alive ? details : `第${p.deathRound}回合灭绝`;
+      parts.attrs.textContent = p.alive ? details : `第${dRound}回合${exitWord}`;
       parts.statusSlot.innerHTML = (tagHtml || takeover)
         ? `<div class="status-strip">${tagHtml}${takeover
           ? `<button type="button" class="takeover-btn px-1.5 rounded bg-amber-600 text-white font-semibold hover:bg-amber-500">AI接管</button>` : ""}</div>`
