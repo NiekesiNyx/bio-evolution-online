@@ -160,7 +160,7 @@
       element.matches(".card-nickname, figcaption, #dice-p1-name, #dice-p2-name");
     let display = english && !isNickname ? translate(source, names) : source;
     if (english && element.matches(".species-name, .sc-callout-name")) {
-      display = catalog.compact[display.trim()] || display;
+      display = (catalog.compact && catalog.compact[display.trim()]) || display;
     }
     if (display !== node.data) node.data = display;
     if (display !== source) textSources.set(node, { source, display });

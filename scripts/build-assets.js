@@ -27,6 +27,7 @@ const JS_SOURCES = [
   "js/tutorial.js",
   "js/main.js",
   "js/english-catalog.js",
+  "js/english-catalog-extra.js",
   "js/english-presentation.js"
 ];
 
