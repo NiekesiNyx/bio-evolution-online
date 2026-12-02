@@ -26891,7 +26891,7 @@ window.addEventListener("DOMContentLoaded", () => {
       "Drought-Hardy Cones"
     ],
     [
-      "基础篇快速上手操控、胜利、核心技能、天赋与属性；进阶篇（4 关）演练习得防线、寄生反制、共生与残局研判",
+      "基础篇快速上手操控、胜利、核心技能、天赋与属性；进阶篇演练习得防线、寄生反制、共生与残局研判",
       "Basics cover controls, victory, core skills, talents & traits; Advanced (4 lessons) practices learned defenses, anti-parasite play, mutualism & endgame tactics"
     ],
     [

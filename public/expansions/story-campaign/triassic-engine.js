@@ -352,10 +352,11 @@
     }
   }
 
-  function saveTriCheckpoint(engine, key, roundNum, label) {
+  function saveTriCheckpoint(engine, key, roundNum, label, choiceKey) {
     if (!engine.checkpoints) engine.checkpoints = {};
     engine.checkpoints[key] = {
       key,
+      choiceKey: choiceKey || null,
       roundNum,
       label,
       game: JSON.parse(JSON.stringify(engine.game)),
@@ -491,8 +492,8 @@
             { q: "第三次抉择（第 16 回合）", a: "选择 C【肌肉膈膜与直立轻躯】" },
             { q: "第四次抉择（第 20 回合）", a: "选择 D【泌乳育幼与亲代守巢】" }
           ],
-          strategy: "前期（第 1 至 6 回合）：常规捕食稳住血线。\n中期（第 7 至 20 回合）：开启昼夜交替后，白昼优先执行地穴蛰伏避开波斯特鳄，黑夜大胆捕食三叠纪古蟋蟀或繁殖回血。\n后期（第 20 至 28 回合）：在黑夜回合发动夜间育幼，紧接着的白昼回合执行地穴蛰伏护住幼体，累计完成三次夜间育幼护航并活到第 30 回合，即可与腔骨龙达成白昼归龙黑夜归兽的共存结局。",
-          simRate: "模拟引擎胜率参考：正确路线配合昼夜错峰与夜间育幼护航，通关胜率约 92%；若白昼贸然与霸主硬拼或忽视夜间育幼，胜率极低；任一抉择选错胜率均为 0%。"
+          strategy: "前期（第 1 至 6 回合）：常规捕食 3 次稳住根基。\n中期（第 7 至 19 回合）：开启昼夜交替后，白昼执行地穴蛰伏可完全躲过下个白昼波斯特鳄的直接捕食与竞争，黑夜捕食三叠纪古蟋蟀累计 2 次并适时繁殖。\n后期（第 20 至 30 回合）：在 5 个黑夜窗口中完成 3 次夜间育幼（发动夜间育幼前的白昼先地穴蛰伏可护住幼体平安），熬过寒潮至第 30 回合即可与腔骨龙达成错峰共存。",
+          simRate: "模拟引擎胜率参考：正确路线配合昼夜错峰与夜间育幼护航，通关胜率约 93%（全程不用羊膜卵约 65%）；白昼硬拼或忽视育幼胜率极低；任一抉择选错胜率均为 0%。"
         },
         {
           id: "triassic_sauropsid",
@@ -504,8 +505,8 @@
             { q: "第三次抉择（第 15 回合）", a: "选择 C【中空含气骨骼】" },
             { q: "第四次抉择（血线反超后）", a: "选择 B【原始丝状羽与高速奔袭】" }
           ],
-          strategy: "前期（第 1 至 9 回合）：稳步捕食水龙兽与喙头龙，避免与刚登场的波斯特鳄正面硬拼。\n中期（第 10 至 21 回合）：卡尼期暴雨期间活用始盗龙的啃食植物功能稳血并重置饥饿，配合繁殖与捕食在第 15 至 21 回合达成连续两回合血量严格高于波斯特鳄，触发最终演化突破。\n后期（血线反超至第 28 回合）：演化为腔骨龙后，凭借主动竞争减伤 0.5 与杂食续航，主动向波斯特鳄发起至少两次种间竞争并将其压至 2 血及以下，即可逼退波斯特鳄通关。",
-          simRate: "模拟引擎胜率参考：正确路线结合杂食稳血反超与终局主动竞争逼退，通关胜率约 88%；若忽视杂食稳血或终局不敢主动竞争，胜率大幅下降；任一抉择选错胜率均为 0%。"
+          strategy: "前期（第 1 至 8 回合）：稳步捕食 3 次站稳脚跟，避免过早与犬颌兽或刚登场的波斯特鳄死磕。\n中期（第 9 至 20 回合）：卡尼期暴雨期间活用始盗龙的啃食植物功能，在第 13 回合雨歇时稳住血量不低于 4 点；随后在第 14 至 21 回合达成连续 2 回合血量严格高于波斯特鳄。\n后期（第 20 至 28 回合）：演化为腔骨龙后免疫寒潮并获进食高代谢续航，以标准六面骰主动向波斯特鳄发起至少 2 次种间竞争并将其压至 2 血及以下，即可将其逼退至水岸通关。",
+          simRate: "模拟引擎胜率参考：正确路线结合杂食稳血反超与终局主动竞争逼退，通关胜率约 94%（不用羊膜卵约 92%）；终局不敢主动竞争或任一抉择选错胜率均为 0%。"
         }
       ];
     };
@@ -804,7 +805,7 @@
       const chId = this._triGetChapterId();
       const rs = this.runState;
       const me = this.game.players[level.playerPid];
-      saveTriCheckpoint(this, choiceSpec.cpKey, this.game.roundNum, choiceSpec.cpLabel);
+      saveTriCheckpoint(this, choiceSpec.cpKey, this.game.roundNum, choiceSpec.cpLabel, choiceSpec.key);
       await this._sleep(780);
       if (!this.active) return null;
 
@@ -1480,8 +1481,8 @@
       const reproExhausted = Boolean(rs.triFirstWrongCp && (roundNum >= 23 || (!isSyn && rs.triFinalPhase)));
       const sleepNightLock = isSyn && rs.triIsNight && rs.triPickedTraits.includes("syn_q1_B");
       const canRepro = !sleepNightLock && !reproExhausted && rs.triReproCd === 0 && !rs.triPendingRepro;
-      const canMigrate = isSyn && rs.triPickedTraits.includes("syn_q3_D") && rs.triMigrateCd === 0;
-      const canNurture = isSyn && rs.triPickedTraits.includes("syn_q4_D") && rs.triIsNight && rs.triNurtureCd === 0 && !rs.triNurturePending;
+      const canMigrate = !sleepNightLock && isSyn && rs.triPickedTraits.includes("syn_q3_D") && rs.triMigrateCd === 0;
+      const canNurture = !sleepNightLock && isSyn && rs.triPickedTraits.includes("syn_q4_D") && rs.triIsNight && rs.triNurtureCd === 0 && !rs.triNurturePending;
 
       if (canRepro || canBurrow || canMigrate || canNurture) {
         const openingOpts = [];
@@ -1591,7 +1592,11 @@
           const herbPids = this.game.players.filter(p => isHerbivore(p) && p.alive).map(p => p.pid);
           const plantPids = this.game.players.filter(p => isPlant(p) && p.alive && p.hp >= 1.5).map(p => p.pid);
           const rivalAlive = this.game.players[1] && this.game.players[1].alive;
+          if (rs.triAmbushArmed && (!this.game.players[rs.triAmbushArmed.targetId] || !this.game.players[rs.triAmbushArmed.targetId].alive || rs.triAmbushArmed.activeRound < roundNum)) {
+            rs.triAmbushArmed = null;
+          }
           const ambushReady = Boolean(rs.triAmbushArmed && rs.triAmbushArmed.activeRound === roundNum);
+          const armedName = ambushReady && this.game.players[rs.triAmbushArmed.targetId] ? this.game.players[rs.triAmbushArmed.targetId].name : "";
           const canAmbush = !ambushDisabled && !sleepBlocked && !usedPred && !ambushReady && herbPids.length > 0 && (roundNum - (rs.triLastAmbushRound || -9)) >= 2;
 
           const options = sleepNightLock ? [
@@ -1606,7 +1611,7 @@
           ] : [
             {
               type: "animal_prey",
-              label: ambushReady ? "捕食（触发潜行伏击）" : "捕食",
+              label: ambushReady ? (armedName ? `捕食（伏击${armedName}就绪）` : "捕食（触发潜行伏击）") : "捕食",
               tip: sleepBlocked ? "当前处于黑夜低温蛰伏状态，无法主动捕食。" : "指定一名食草动物进行标准捕食结算（成功回血 +1）。",
               color: "emerald",
               needsTarget: true,
@@ -1888,7 +1893,8 @@
           this._triApplyHp(me, -1);
           await this._triHurtFlashAndPause(me.pid, 1, `🥀 你已连续 ${me.roundsSinceFed} 回合未进食，饥饿扣除 1 点血量（剩余 ${fmtHp(me.hp)}）。`, 700);
           if (!me.alive) {
-            await this._triTriggerFailure(level, isSyn ? "syn_starve" : "sau_starve");
+            const starveNote = (isSyn && rs.triPickedTraits.includes("syn_q1_B") && roundNum >= 8) ? "syn_q1_sleep" : (isSyn ? "syn_starve" : "sau_starve");
+            await this._triTriggerFailure(level, starveNote);
             return;
           }
           await this._triWaitForHatchIfNeeded(level);
@@ -2048,18 +2054,37 @@
     }
   });
 
-  function resumeTriCheckpoint(engine, cpKey) {
+  async function resumeTriCheckpoint(engine, cpKey) {
     if (!engine.checkpoints || !engine.checkpoints[cpKey]) return;
     const snap = engine.checkpoints[cpKey];
     pruneLaterCheckpoints(engine, cpKey);
+    clearTriFxOverlays();
     engine.game = JSON.parse(JSON.stringify(snap.game));
     engine.runState = copyRunState(snap.runState);
     engine.active = true;
     const chId = engine._triGetChapterId();
     const level = chId === "triassic_synapsid" ? synLevel : sauLevel;
+    const isSyn = level.branch === "synapsid";
     engine._triHydrateCustomFields(level);
     syncTriVisualState(engine, level);
+    ensureTriBgm();
     engine._pushState(true);
+
+    // 直接精准定位回该次演化选择题（无论 7a 还是 7b、包括 R6 与终局 Q4 均 100% 弹出对应选择题）
+    if (snap.choiceKey && level.choices && level.choices[snap.choiceKey]) {
+      delete engine.runState.triChoices[snap.choiceKey];
+      await engine._triRunChoice(level, level.choices[snap.choiceKey]);
+      if (!engine.active) return;
+      if (!isSyn && snap.choiceKey === "q4") {
+        setTriBodyTone("sc-tri-body-winter", false);
+        await engine._triPlayFx("sc-tri-oil-winter", level.art.winter, "两亿零一百万年前", "中大西洋岩浆省与晚三叠世寒潮", "火山寒潮席卷内陆，王座决战正式打响", 2300);
+        await engine._triShowStoryModal(level.storyEvents.campWinterDriveOff);
+        if (!engine.active) return;
+        engine.game.roundNum += 1;
+        syncTriVisualState(engine, level);
+        engine._pushState(false);
+      }
+    }
     engine._triRunRound(level);
   }
 
