@@ -634,56 +634,67 @@
       },
       wrongExplainers: {
         jur_d_q1_A: {
+          scene: "jur_valley",
           badge: "演化困境",
           title: "沉重骨板拖垮了捕猎节奏",
           body: "当年选择的【背侧密集骨板】让你失去了双足冲刺优势，河谷猎物屡屡脱逃，双脊龙的步步紧逼让血线难以维系。"
         },
         jur_d_q1_D: {
+          scene: "jur_valley",
           badge: "演化困境",
           title: "旱季浅滩断绝了生路",
           body: "当年选择的【深水桨尾转向】在河谷水位下降后彻底失灵，陆地奔跑能力退化让你进退两难。"
         },
         jur_d_q2_A: {
+          scene: "jur_valley",
           badge: "演化困境",
           title: "炫彩丝羽换不来半寸升力",
           body: "当年选择的【颈尾炫彩长鬃羽】毫无气动滑翔能力，你只能滞留地面硬吃掠食者施压。"
         },
         jur_d_q2_B: {
+          scene: "jur_valley",
           badge: "演化困境",
           title: "光秃四肢无法滑翔脱身",
           body: "当年选择的【核心保温光肢】断送了林冠滑翔之路，让你在地面竞争中孤立无援。"
         },
         jur_d_q2_C: {
+          scene: "jur_valley",
           badge: "演化困境",
           title: "硬棘羽毛挡不住巨兽獠牙",
           body: "当年选择的【背尾硬化羽棘】既飞不起来又扛不住正面猛攻，局面已彻底失控。"
         },
         jur_d_q3_A: {
+          scene: "jur_valley",
           badge: "演化困境",
           title: "对称羽片在强风中失速",
           body: "当年选择的【宽幅对称飘羽】无法提供向前扑翼升力，晚侏罗世双霸主入场后你无力升空破局。"
         },
         jur_d_q3_C: {
+          scene: "jur_valley",
           badge: "演化困境",
           title: "倒挂守株难敌空域强敌",
           body: "当年选择的【弯钩倒挂伏击爪】让你放弃了主动飞行，既打不过地面霸主又上不去天空。"
         },
         jur_d_q3_D: {
+          scene: "jur_valley",
           badge: "演化困境",
           title: "缺少尾羽舵面频频失衡",
           body: "当年选择的【细鞭光秃尾】让你在空中难以配平转向，始终跨不过动力飞行的门槛。"
         },
         jur_d_q4_A: {
+          scene: "jur_valley",
           badge: "演化困境",
           title: "皮膜翼在密林中屡屡受创",
           body: "当年选择的【单指宽幅皮膜翼】在复杂林冠中极易受损，空域争夺完全不是喙嘴龙的对手。"
         },
         jur_d_q4_B: {
+          scene: "jur_valley",
           badge: "演化困境",
           title: "重骨双翼难以持续爬升",
           body: "当年选择的【致密重骨俯冲翼】让飞行翼载严重超标，在空域拉锯中频频失速坠落。"
         },
         jur_d_q4_D: {
+          scene: "jur_valley",
           badge: "演化困境",
           title: "被动滑降夺不回天空",
           body: "当年选择的【后肢弹跳短滑降】缺乏主动扑翼推进，只能眼睁睁看着喙嘴龙霸占上空。"

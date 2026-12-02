@@ -310,7 +310,7 @@ function mamDecideSmart({ me, rs, r, findAct, players, cheeseHeal = false, greed
     }
     if (cicada) {
       // 若雨季古蝉带囊蚴且不需要抢着防饿死（或必须防饿死）
-      if (rs.jurCicadaInfected && rs.jurConsecMiss === 0 && !cheeseHeal && r >= 9) {
+      if (rs.jurCicadaInfected && !cheeseHeal && r >= 9) {
         return { id: "end" };
       }
       const amb = findAct("ambush");

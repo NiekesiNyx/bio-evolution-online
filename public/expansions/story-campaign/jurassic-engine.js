@@ -123,6 +123,7 @@
       { title: "林下余震", how: "尚未上树前，在地面点击迁徙时不幸触发大型恐龙踩踏扰动导致血量归零。" },
       { title: "温顺的血库", how: "在成为吸虫中间宿主后缺乏有效脱钩或清虫手段，被吸虫直接吸干血量。" },
       { title: "不自量力的挑衅", how: "无视开局提示，主动点击向 1 号位永川龙发起种间竞争并因此血量归零。" },
+      { title: "病从口入", how: "在湿热雨季主动捕食带囊蚴的古蝉，令囊蚴在脏器定居并耗尽血线。" },
       { title: "迟来一步", how: "四轮抉择全对并存活至第 26 回合落幕，但未能彻底断链将 0 号位侏罗纪吸虫耗至出局。" },
       { title: "林间止步", how: "第 5 回合结束未完成 2 次有效进食，或第 11 回合结束未化解 2 次吸虫威胁。" },
       { title: "空转的树冠引擎", how: "连续 2 回合未成功进食，在回合末因饥饿扣血致死。" }
@@ -681,7 +682,7 @@
       ` : "";
       this._showCinemaHtml(`
         <div class="sc-cinema-stage sc-tri-cinema-scroll">
-          ${ev.scene ? buildSceneHtml(ev.scene) : ""}
+          ${buildSceneHtml(ev.scene || (this._jurGetChapterId() === "jurassic_mammal" ? "jur_forest" : "jur_valley"))}
           <div class="sc-cinema-body">
             <div class="text-[11px] tracking-[0.14em] text-amber-300">${escapeHtml(ev.badge || "侏罗纪事件")}</div>
             <h2 class="text-lg sm:text-xl text-[#fff5dd] font-serif-title mt-1">${escapeHtml(ev.title || "")}</h2>
@@ -919,7 +920,7 @@
         setJurBodyTone("sc-jur-body-dry");
       } else if (rs.jurCicadaInfected) {
         engine.game.currentEvent = "湿热雨季";
-        engine.game.currentEventDesc = "古蝉携带吸虫囊蚴，捕食将立刻重新染虫";
+        engine.game.currentEventDesc = "林间湿热多雨，水汽弥漫，觅食与栖息需格外留心";
         setJurBodyTone("sc-jur-body-rain");
       } else {
         engine.game.currentEvent = r >= 19 ? "生活史决战期" : "侏罗纪温带森林";
@@ -1035,6 +1036,7 @@
     const rs = this.runState || {};
     if (level.id === "jurassic_mammal") {
       if (causeTag === "provoke") return "jm_provoke_dino";
+      if (rs.jurOralCystInfected && !rs.jurFirstWrongKey) return "jm_rainy_cicada_cyst";
       if (causeTag === "trample") return "jm_trampled";
       if (causeTag === "starve") {
         if (rs.jurFirstWrongKey === "q3") return "jm_q3_wrong";
@@ -1126,10 +1128,14 @@
       await this._sleep(AI_PARASITE_MS);
     }
 
-    // 8a Q1=B 水域路线：每回合强制水媒重新感染
-    if (isMam && rs.jurFirstWrongOpt === "jur_m_q1_B" && me && me.alive && !para.intermediateHostIds.includes(2)) {
+    // 8a 选错路线后，所处微生境/生理短板使吸虫尾蚴持续补充，吸虫始终牢牢附着
+    if (isMam && rs.jurFirstWrongKey && me && me.alive && !para.intermediateHostIds.includes(2)) {
       para.intermediateHostIds.push(2);
-      this._addLog("🌊 林间水体中吸虫尾蚴密布，你再次经水媒沦为吸虫中间宿主！", "warn");
+      if (rs.jurFirstWrongOpt === "jur_m_q1_B") {
+        this._addLog("🌊 林间水体中吸虫尾蚴密布，你再次经水媒沦为吸虫中间宿主！", "warn");
+      } else {
+        this._addLog("🪱 潮湿环境中的吸虫尾蚴顺着破绽卷土重来，再次将你锁定为中间宿主！", "warn");
+      }
     }
 
     // 清理已退场的中间宿主
@@ -1171,9 +1177,10 @@
 
       const target = this.game.players[targetPid];
       let dmg = 1;
-      if (isMam && targetPid === 2 && rs.jurFirstWrongKey && r >= 5) {
+      if (isMam && targetPid === 2 && (rs.jurOralCystInfected || (rs.jurFirstWrongKey && r >= 5))) {
         rs.jurWrongParaHits = (rs.jurWrongParaHits || 0) + 1;
-        dmg = rs.jurWrongParaHits === 1 ? 1 : (rs.jurWrongParaHits === 2 ? 1.5 : 2);
+        const ladder = rs.jurOralCystInfected ? [1.5, 2, 3, 4.5] : [1, 1.5, 2, 3, 4.5];
+        dmg = ladder[Math.min(ladder.length - 1, rs.jurWrongParaHits - 1)];
       }
       const actualParaLoss = (!isMam && targetPid === 3) ? Math.min(dmg, Math.max(0, target.hp - 1.5)) : dmg;
       if (actualParaLoss > 0) this._jurApplyHp(target, -actualParaLoss);
@@ -1207,7 +1214,7 @@
         }
         if (rs.jurImmunityLearned && target.alive) {
           let clearProb = rs.jurImmunityUpgraded ? 0.75 : 0.5;
-          if (isMam && (rs.jurFirstWrongKey === "q2" || rs.jurFirstWrongOpt === "jur_m_q1_B")) clearProb = 0;
+          if (isMam && (rs.jurFirstWrongKey || rs.jurOralCystInfected)) clearProb = 0;
           if (clearProb > 0 && Math.random() < clearProb) {
             para.intermediateHostIds = para.intermediateHostIds.filter(id => id !== 2);
             rs.jurParasiteClears = (rs.jurParasiteClears || 0) + 1;
@@ -1502,9 +1509,9 @@
       if (canMigrate) {
         openingOpts.push({
           value: "migrate",
-          label: `🏃 迁徙 (3回合防新寄生${isParasitized ? "+1.5血" : ""})`,
+          label: `🏃 迁徙 (2回合防新寄生${isParasitized ? "+1.5血" : ""})`,
           color: "sky",
-          tip: "放弃本回合其余主动操作，未来 3 回合免受寄生虫新锁定；若已被寄生则下回合寄生虫无法捕食你并小幅恢复 1.5 点血量（2 回合冷却）。"
+          tip: "放弃本回合其余主动操作，未来 2 回合免受寄生虫新锁定；若已被寄生则下回合寄生虫无法捕食你并小幅恢复 1.5 点血量（3 回合冷却）。"
         });
       }
       openingOpts.push({
@@ -1535,25 +1542,40 @@
         this._pushState(false);
         await this._sleep(350);
       } else if (startPick === "migrate" && canMigrate) {
-        rs.jurMigrateCd = 2;
-        rs.jurMigrateImmuneRounds = 3;
-        me.migrateImmuneUntilRound = r + 3;
+        rs.jurMigrateCd = 3;
         skipMainActions = true;
-        if (isMam && r >= 6 && r <= 11 && rs.jurCanopyUnlocked) {
-          rs.jurStage2Migrates = (rs.jurStage2Migrates || 0) + 1;
-        }
-        if (isParasitized) {
-          rs.jurMigrateSkipParasite = true;
-          const healed = this._jurApplyHp(me, 1.5);
-          rs.jurParasiteClears = (rs.jurParasiteClears || 0) + 1;
-          this._addLog(`🧭 你发动迁徙转移微生境，下回合吸虫无法啃食你并小幅恢复 +${fmtHp(healed)} 血，未来 3 回合免受新锁定。`, "heal");
-          this._emitAction(me.pid, me.pid, "heal", "cross", `迁徙 +${fmtHp(healed)}`, "migrate");
+        if (isMam && (rs.jurFirstWrongKey === "q1" || rs.jurOralCystInfected)) {
+          // 8a Q1 错选：仍在潮湿地面/积水地穴/水体中，处处皆是吸虫尾蚴，迁徙无法避虫也无法回血
+          rs.jurMigrateImmuneRounds = 0;
+          rs.jurMigrateSkipParasite = false;
+          this._addLog("🧭 你试图迁徙换境，但四周潮湿环境里依然密布吸虫尾蚴，体内寄生照旧持续！", "warn");
+          this._emitAction(me.pid, me.pid, "damage", "warn", "尾蚴环伺", "env");
+          this._pushState(false);
+          await this._sleep(420);
+          if (!rs.jurWrongMigrateModalShown && level.storyEvents && level.storyEvents.wrongHabitatMigrate) {
+            rs.jurWrongMigrateModalShown = true;
+            await this._jurShowStoryModal({ ...level.storyEvents.wrongHabitatMigrate, preDelayMs: 260 });
+            if (!this.active) return { fedThisTurn };
+          }
         } else {
-          this._addLog("🧭 你发动迁徙转移微生境，未来 3 回合免受吸虫新锁定。", "info");
-          this._emitAction(me.pid, me.pid, "heal", "shield", "迁徙避虫", "migrate");
+          rs.jurMigrateImmuneRounds = 2;
+          me.migrateImmuneUntilRound = r + 2;
+          if (isMam && r >= 6 && r <= 11 && rs.jurCanopyUnlocked) {
+            rs.jurStage2Migrates = (rs.jurStage2Migrates || 0) + 1;
+          }
+          if (isParasitized) {
+            rs.jurMigrateSkipParasite = true;
+            const healed = this._jurApplyHp(me, 1.5);
+            rs.jurParasiteClears = (rs.jurParasiteClears || 0) + 1;
+            this._addLog(`🧭 你发动迁徙转移微生境，下回合吸虫无法啃食你并小幅恢复 +${fmtHp(healed)} 血，未来 3 回合免受新锁定。`, "heal");
+            this._emitAction(me.pid, me.pid, "heal", "cross", `迁徙 +${fmtHp(healed)}`, "migrate");
+          } else {
+            this._addLog("🧭 你发动迁徙转移微生境，未来 3 回合免受吸虫新锁定。", "info");
+            this._emitAction(me.pid, me.pid, "heal", "shield", "迁徙避虫", "migrate");
+          }
+          this._pushState(false);
+          await this._sleep(380);
         }
-        this._pushState(false);
-        await this._sleep(380);
 
         const isFirstGroundMigrate = isMam && !rs.jurCanopyUnlocked && !rs.jurFirstTrampleDone;
         if (isMam && !rs.jurCanopyUnlocked && (isFirstGroundMigrate || Math.random() < 0.45)) {
@@ -1620,12 +1642,10 @@
         const options = [
           {
             type: "animal_prey",
-            label: ambushReady ? `捕食（${ambTarget.name}伏击准备就绪）` : (isMam && rs.jurCicadaInfected ? "捕食（注意：古蝉带囊蚴）" : "捕食"),
+            label: ambushReady ? `捕食（${ambTarget.name}伏击准备就绪）` : "捕食",
             tip: isMam && rs.jurCicadaDormant
               ? "当前为干季，古蝉潜藏地下无法捕食。"
-              : (isMam && rs.jurCicadaInfected
-                ? "雨季古蝉携带吸虫囊蚴，捕食虽回 1 血但会立刻重新沦为吸虫中间宿主！"
-                : "指定一名存活猎物进行标准捕食结算（成功回血 +1）。"),
+              : "指定一名存活猎物进行标准捕食结算（成功回血 +1）。",
             color: "emerald",
             needsTarget: true,
             validTargets: !usedPred ? preyPids : [],
@@ -1779,13 +1799,21 @@
             this._addLog(`🍖 你成功捕食【${target.name}】（猎物 -${dmg}，你 +${fmtHp(healAmt)} 血）。`, "heal");
 
             if (isMam && target.pid === 5 && rs.jurCicadaInfected) {
+              rs.jurOralCystInfected = true;
               if (para && para.alive) {
                 if (!Array.isArray(para.intermediateHostIds)) para.intermediateHostIds = [];
                 if (!para.intermediateHostIds.includes(2)) para.intermediateHostIds.push(2);
                 rs.jurMigrateImmuneRounds = 0;
+                rs.jurMigrateSkipParasite = false;
                 this._jurApplyHp(para, r >= 19 ? 2 : 1);
                 if (r >= 19 && para.hp < 6) para.hp = 6;
-                this._addLog("🪱 警报！雨季古蝉体内携带着吸虫囊蚴，你经口吞食后立刻重新沦为吸虫的中间宿主（吸虫借囊蚴延续生活史）！", "dmg");
+                this._addLog("🪱 剧痛袭来！雨季古蝉体内潜伏的吸虫囊蚴在你消化道内脱囊并定居脏器，迁徙已无法甩脱体内成虫！", "dmg");
+              }
+              this._pushState(false);
+              if (!rs.jurOralCystModalShown && level.storyEvents && level.storyEvents.rainyCicadaCystReveal) {
+                rs.jurOralCystModalShown = true;
+                await this._jurShowStoryModal({ ...level.storyEvents.rainyCicadaCystReveal, preDelayMs: 420 });
+                if (!this.active) return { fedThisTurn };
               }
             }
           }
@@ -2091,7 +2119,7 @@
     }
 
     // 6. 错选生态惩罚（非角鼻龙长线陷阱：确保选错后明确解释原因并在 3-5 回合内淘汰，不拖到终局）
-    if (rs.jurFirstWrongOpt && !(level.id === "jurassic_dinosaur" && rs.jurDinoPath === "ceratosaurus" && !rs.jurCeratoSubWrong)) {
+    if (!isMam && rs.jurFirstWrongOpt && !(rs.jurDinoPath === "ceratosaurus" && !rs.jurCeratoSubWrong)) {
       const wrongRoundMap = isMam ? { q1: 6, q2: 11, q3: 15, q4: 20 } : { q1: 5, q2: 9, q3: 13, q4: 16, cer_q2: 9, cer_q3: 13 };
       const startR = wrongRoundMap[rs.jurFirstWrongKey] || 99;
       if (r >= startR) {
@@ -2128,7 +2156,7 @@
     if (isMam) {
       await runChoiceIfAt(4, "q1");
       if (!this.active) return;
-      await runChoiceIfAt(9, "q2");
+      if (!rs.jurFirstWrongKey) await runChoiceIfAt(9, "q2");
       if (!this.active) return;
       await runChoiceIfAt(13, "q3");
       if (!this.active) return;
@@ -2293,6 +2321,9 @@
         jurHostSwitchWarnDone: false,
         jurFirstTrampleDone: false,
         jurWrongParaHits: 0,
+        jurWrongMigrateModalShown: false,
+        jurOralCystInfected: false,
+        jurOralCystModalShown: false,
         jurCanopyDivDone: false,
         jurStage2ModalDone: false,
         jurRainyWarnDone: false,
