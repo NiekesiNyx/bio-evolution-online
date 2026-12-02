@@ -103,6 +103,14 @@
       url: "/assets/audio/" + encodeURIComponent("Crown of Pangaea.mp3") + "?v=1",
       loop: true
     },
+    triassic: {
+      key: "triassic",
+      title: "First Light of the Dawn",
+      scene: "三叠纪剧情战役",
+      fastUrl: "/assets/audio/" + encodeURIComponent("First Light of the Dawn.m4a") + "?v=1",
+      url: "/assets/audio/" + encodeURIComponent("First Light of the Dawn.mp3") + "?v=1",
+      loop: true
+    },
     echoes: {
       key: "echoes",
       title: "Echoes of Life",
@@ -125,7 +133,7 @@
     }
     return (_canPlayM4aCached && meta.fastUrl) ? meta.fastUrl : meta.url;
   }
-  const BGM_ORDER = ["river", "natural", "predatory", "echoes", "cambrian", "ordovician", "silurian", "devonian", "carboniferous", "permian"];
+  const BGM_ORDER = ["river", "natural", "predatory", "echoes", "cambrian", "ordovician", "silurian", "devonian", "carboniferous", "permian", "triassic"];
   const DEFAULT_CROSSFADE_SEC = 1.6;
 
   // 24 项技能完整目录（供程序路由与前端试听室使用）

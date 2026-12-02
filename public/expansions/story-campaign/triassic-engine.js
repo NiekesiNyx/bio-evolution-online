@@ -35,6 +35,32 @@
       .replace(/'/g, "&#39;");
   }
 
+  const warmArt = Shared.warmArt;
+
+  function ensureTriBgm() {
+    if (global.Sound && typeof global.Sound.setBgmTrack === "function" && global.Sound.currentTrackKey !== "triassic") {
+      global.Sound.setBgmTrack("triassic", { fromGesture: true });
+    }
+  }
+
+  function warmTriAssets(level, portraits) {
+    if (typeof warmArt === "function") {
+      if (level && level.art) {
+        Object.values(level.art).forEach(url => {
+          if (typeof url === "string" && url) warmArt(url);
+        });
+      }
+      if (portraits) {
+        Object.values(portraits).forEach(url => {
+          if (typeof url === "string" && url) warmArt(url);
+        });
+      }
+    }
+    if (global.Sound && typeof global.Sound.preloadBgm === "function") {
+      global.Sound.preloadBgm("triassic");
+    }
+  }
+
   // 三叠纪全物种开场与新角色入场专属介绍特征（每物种各两项，仅作角色卡展示）
   const TRI_SPECIES_CALLOUT_TRAITS = {
     "三叠纪硬蜱": ["【倒刺口器】", "【革质背盾】"],
@@ -49,7 +75,7 @@
     "水龙兽": ["【双獠牙掘根】", "【桶状深胸腔】"],
     "喙头龙": ["【弯钩角质喙】", "【宽板研磨齿】"],
     "板龙": ["【强壮拇指爪】", "【高位长颈】"],
-    "板龙幼体": ["【轻捷奔跑后肢】", "【叶状锯齿颊齿】"],
+    "幼年板龙": ["【轻捷奔跑后肢】", "【叶状锯齿颊齿】"],
     "三叠纪古蟋蟀": ["【长丝触角】", "【锯齿跳跃后足】"],
     "叉叶": ["【二叉分枝叶轴】", "【厚蜡质叶表】"],
     "沃尔茨杉": ["【螺旋短针叶】", "【木质松果鳞片】"],
@@ -179,11 +205,13 @@
     const style = document.createElement("style");
     style.id = "sc-tri-style";
     style.textContent = `
-      .sc-tri-body-day { filter: saturate(1.04) contrast(1.01); }
-      .sc-tri-body-night { filter: hue-rotate(190deg) saturate(0.85) brightness(0.92); }
-      .sc-tri-body-night #sc-cinema-overlay,
-      .sc-tri-body-night .sc-oil-fx-layer,
-      .sc-tri-body-night .sc-mini-notice-backdrop { filter: hue-rotate(-190deg) saturate(1.18) brightness(1.08); }
+      .sc-tri-body-day { filter: saturate(1.03); }
+      .sc-tri-body-night { filter: brightness(0.90) contrast(1.03); }
+      #sc-tri-night-veil {
+        position: fixed; inset: 0; pointer-events: none; z-index: 4;
+        background: radial-gradient(circle at 50% 25%, rgba(28, 52, 98, 0.14), rgba(10, 22, 48, 0.30));
+        transition: opacity 0.45s ease;
+      }
       .sc-tri-body-rain { filter: saturate(0.86) contrast(1.04) brightness(0.95); }
       .sc-tri-body-winter { filter: saturate(0.75) hue-rotate(15deg) contrast(1.06); }
       .sc-tri-oil-rain .sc-oil-fx-glint {
@@ -251,6 +279,17 @@
       document.body.classList.remove(c);
     });
     if (toneClass) document.body.classList.add(toneClass);
+    const existingVeil = document.getElementById("sc-tri-night-veil");
+    if (toneClass === "sc-tri-body-night") {
+      if (!existingVeil) {
+        const veil = document.createElement("div");
+        veil.id = "sc-tri-night-veil";
+        veil.setAttribute("aria-hidden", "true");
+        document.body.appendChild(veil);
+      }
+    } else if (existingVeil) {
+      existingVeil.remove();
+    }
   }
 
   function clearTriFxOverlays() {
@@ -582,6 +621,11 @@
         return;
       }
       p.hp = clampVal(p.hp + delta, 0, 6);
+      if (p.hp <= 0 && p.isSelf) {
+        p.hp = 0;
+        p.alive = false;
+        p.deathRound = this.game ? this.game.roundNum : 0;
+      }
     },
 
     _triRemoveTarget(target, exitLabel = "已淘汰") {
@@ -619,23 +663,30 @@
     },
 
     async _triPlayFx(styleClass, imgUrl, kicker, title, sub, durationMs = 2300) {
-      if (typeof document === "undefined") return;
+      if (typeof document === "undefined" || !document.body || !document.createElement) return;
       injectTriStyleOnce();
       clearTriFxOverlays();
+      safeSound(styleClass.includes("winter") || styleClass.includes("rain") ? "event" : "heal");
+      if ((styleClass.includes("winter") || styleClass.includes("rain")) && typeof this._shakeBoard === "function") {
+        this._shakeBoard();
+      }
       const fx = document.createElement("div");
       fx.className = `sc-oil-fx-layer sc-tri-oil-fx ${styleClass}`;
+      fx.setAttribute("aria-hidden", "true");
       fx.innerHTML = `
-        <div class="sc-oil-fx-card">
-          <img src="${imgUrl}" alt="" class="sc-oil-fx-img" />
+        <div class="sc-oil-fx-backdrop"></div>
+        <div class="sc-oil-fx-frame">
+          <img class="sc-oil-fx-img sc-oil-fx-zoom-impact" src="${imgUrl}" alt="" decoding="async">
           <div class="sc-oil-fx-glint"></div>
-          <div class="sc-oil-fx-caption">
-            <div class="sc-oil-fx-kicker">${escapeHtml(kicker || "")}</div>
-            <div class="sc-oil-fx-title">${escapeHtml(title || "")}</div>
-            <div class="sc-oil-fx-sub">${escapeHtml(sub || "")}</div>
-          </div>
+          <div class="sc-oil-fx-vignette"></div>
+        </div>
+        <div class="sc-oil-fx-plaque">
+          <div class="sc-oil-fx-kicker">${escapeHtml(kicker || "")}</div>
+          <div class="sc-oil-fx-title">${escapeHtml(title || "")}</div>
+          <div class="sc-oil-fx-sub">${escapeHtml(sub || "")}</div>
         </div>
       `;
-      document.body.appendChild(fx);
+      (document.getElementById("landscape-shell") || document.body).appendChild(fx);
       await this._sleep(durationMs);
       fx.remove();
     },
@@ -671,7 +722,7 @@
       if (!this.active) return;
       this._ensureDomScaffold();
       const sciHtml = cfg.scienceBody
-        ? `<div class="sc-science-card mt-3"><div class="sc-science-title">🔬 ${escapeHtml(cfg.scienceTitle || "古生物科普")}</div><p class="sc-science-body">${escapeHtml(cfg.scienceBody)}</p></div>`
+        ? `<div class="mt-3 p-2.5 rounded-xl bg-emerald-950/50 border border-emerald-400/35"><div class="text-xs text-emerald-300">🔬 ${escapeHtml(cfg.scienceTitle || "古生物科普")}</div><p class="text-xs text-[#d6ebe2] mt-1 leading-relaxed whitespace-pre-line">${escapeHtml(cfg.scienceBody)}</p></div>`
         : "";
       const bodyParas = String(cfg.body || "").split("\n\n").filter(Boolean).map(p => `<p class="mt-2.5 text-xs sm:text-sm text-[#e6f0ed] leading-relaxed">${escapeHtml(p)}</p>`).join("");
       return new Promise((resolve) => {
@@ -722,22 +773,20 @@
       const picked = await new Promise((resolve) => {
         this._ensureDomScaffold();
         const cardsHtml = choiceSpec.options.map(opt => `
-          <button type="button" class="sc-tri-choice-card" data-tri-opt="${escapeHtml(opt.key)}">
-            <div class="sc-tri-choice-head">
-              <span class="sc-tri-choice-badge">${escapeHtml(opt.key)}</span>
-              <span>【${escapeHtml(opt.name)}】</span>
-            </div>
-            <div class="sc-tri-choice-bio">${escapeHtml(opt.bioDesc)}</div>
+          <button type="button" class="sc-milestone-option text-left" data-tri-opt="${escapeHtml(opt.key)}">
+            <div class="text-xs sm:text-sm text-amber-200 whitespace-nowrap overflow-hidden text-ellipsis">${escapeHtml(opt.key)}. 【${escapeHtml(opt.name)}】</div>
+            <div class="text-[11px] text-slate-300 mt-0.5 leading-snug">${escapeHtml(opt.bioDesc)}</div>
           </button>
         `).join("");
+        safeSound("event");
         this._showCinemaHtml(`
           <div class="sc-cinema-stage sc-tri-cinema-scroll">
             ${buildSceneHtml(rs.triIsNight ? "tri_night" : "tri_day")}
             <div class="sc-cinema-body">
               <div class="text-[11px] tracking-[0.14em] text-amber-300">${escapeHtml(choiceSpec.kicker)}</div>
               <h2 class="text-lg sm:text-xl text-[#fff5dd] font-serif-title mt-1">${escapeHtml(choiceSpec.title)}</h2>
-              <p class="mt-2 text-xs sm:text-sm text-[#e6f0ed] leading-relaxed">${escapeHtml(choiceSpec.prompt)}</p>
-              <div class="sc-tri-choice-grid">${cardsHtml}</div>
+              <p class="mt-2 text-xs sm:text-sm text-[#e6f0ed] leading-relaxed whitespace-pre-line">${escapeHtml(choiceSpec.prompt)}</p>
+              <div class="mt-3 grid grid-cols-1 gap-2">${cardsHtml}</div>
             </div>
           </div>
         `);
@@ -944,8 +993,16 @@
       const me = this.game.players[level.playerPid];
       if (!me || !me.alive) return;
 
+      ensureTriBgm();
       this._triHydrateCustomFields(level);
       const roundNum = this.game.roundNum;
+
+      // 卡尼期洪积事件自然气候前兆铺垫（不再突兀出现）
+      if ((isSyn && roundNum === 11) || (!isSyn && roundNum === 7)) {
+        this._addLog("☁️ 河谷远方的天际开始聚拢厚重积雨云，干燥的空气渐渐变得闷热潮湿。", "info");
+      } else if ((isSyn && roundNum === 12) || (!isSyn && roundNum === 8)) {
+        this._addLog("🌦️ 零星骤雨落上干裂的红砂岩，远山传来低沉雷鸣，河谷水位悄然上涨。", "warn");
+      }
 
       // ==================== 0. 回合初环境、生态更替与演化抉择 ====================
       // 第 1 回合开场：依次展示全部 9 位角色的简介卡片（含两项专属进化特征）
@@ -1045,7 +1102,7 @@
           rs.triPlateoDebutDone = true;
           this._triRemoveTarget(this.game.players[3], "已撤离");
           cloneSlotSpec(this.game.players[3], level.replacements.plateosaurus);
-          this._addLog("🦕 水龙兽难以适应暴雨撤离，新兴植食恐龙板龙幼体补位 3 号位。", "info");
+          this._addLog("🦕 水龙兽难以适应暴雨撤离，新兴植食恐龙幼年板龙补位 3 号位。", "info");
           this._pushState(false);
           await this._sleep(620);
           if (typeof this._showCardCalloutQueue === "function") { await this._showCardCalloutQueue([buildTriCalloutItem(this.game.players[3], "新入场物种")]); if (!this.active) return; }
@@ -1209,19 +1266,53 @@
         if (aiAsleepAtNight) {
           this._addLog(`🌙 夜色深沉，${aiCarn.name} 在低温中进入静息迟滞状态。`, "info");
         } else {
-          // 是否对玩家发起压迫性种间竞争
+          // 7a 白昼：对手可直接捕食玩家（非每回合针对）或发动种间竞争；地穴蛰伏可完全躲过！
           const burrowed = isSyn && rs.triBurrowedRound === roundNum;
+          if (isSyn && roundNum >= 7 && !rs.triIsNight && burrowed) {
+            this._addLog(`🕳️ 你正藏身地下洞穴，${aiCarn.name} 的白昼巡猎从洞口擦肩而过。`, "info");
+          }
           let shouldPress = false;
-          if (isSyn) {
-            if (roundNum === 10 && !burrowed) shouldPress = true;
-            else if (roundNum >= 7 && !rs.triIsNight && !burrowed && aiCarn.hp >= 4.5 && roundNum % 4 === 1) shouldPress = true;
-            else if (rs.triPickedTraits.includes("syn_q1_A") && !rs.triIsNight && roundNum >= 11 && roundNum % 2 === 1) shouldPress = true;
-          } else {
+          let directPredatePlayer = false;
+          if (isSyn && roundNum >= 7 && !rs.triIsNight && !burrowed) {
+            const isGiantWrong = rs.triPickedTraits.includes("syn_q1_A");
+            const pressRoll = Math.random();
+            if (roundNum === 10 || (isGiantWrong && roundNum >= 9) || pressRoll < 0.65) {
+              shouldPress = true;
+              // 约一半概率直接捕食体形娇小的玩家（波斯特鳄/腔骨龙），另一半概率发动种间竞争
+              directPredatePlayer = (roundNum >= 10 && !isGiantWrong && Math.random() < 0.55);
+            }
+          } else if (!isSyn) {
             if (roundNum === 7 && aiCarn.hp >= 4.5) shouldPress = true;
             else if (roundNum >= 8 && roundNum <= 14 && aiCarn.hp >= 5 && roundNum % 3 === 2) shouldPress = true;
           }
 
-          if (shouldPress) {
+          if (shouldPress && directPredatePlayer) {
+            // 白昼直接捕食玩家（严格按标准 25%/50%/25% 防御结算）
+            const pRoll = Math.random();
+            if (pRoll < 0.25) {
+              if (typeof this._emitAction === "function") this._emitAction(me.pid, 1, "defense", "shield", "防御成功", "defend");
+              this._addLog(`💨 ${aiCarn.name} 在白昼对你发动捕食！你灵巧防御成功，未受伤害。`, "heal");
+              this._pushState(false);
+              await this._sleep(520);
+            } else {
+              let myDmg = pRoll < 0.75 ? 1 : 2;
+              if (rs.triPickedTraits.includes("syn_q2_B")) myDmg = Math.max(0.5, myDmg - 1);
+              this._triApplyHp(me, -myDmg);
+              this._triApplyHp(aiCarn, 1);
+              aiCarn.roundsSinceFed = 0;
+              if (myDmg > 0 && rs.triNurturePending) rs.triHurtDuringGuardDay = true;
+              if (typeof this._emitPredation === "function") this._emitPredation(1, me.pid, `捕食 -${fmtHp(myDmg)}`, "attack");
+              const defDesc = pRoll >= 0.75 ? "防御失败受到重创" : "防御未能完全挡住";
+              await this._triHurtFlashAndPause(me.pid, myDmg, `🦷 ${aiCarn.name} 在白昼直接捕食了你（${defDesc}，你 -${fmtHp(myDmg)} → ${fmtHp(me.hp)}）！`, 720);
+              if (!me.alive || me.hp <= 0) {
+                const failId = rs.triFirstWrongCp ? this._triResolveWrongChoiceNoteId(level) : "syn_day_clash";
+                await this._triTriggerFailure(level, failId);
+                return;
+              }
+              await this._triWaitForHatchIfNeeded(level);
+              if (!this.active) return;
+            }
+          } else if (shouldPress) {
             const glideEvade = !isSyn && rs.triPickedTraits.includes("sau_q1_D") && Math.random() < 0.25;
             const twilightEvade = !isSyn && rs.triPickedTraits.includes("sau_q4_D") && Math.random() < 0.5;
             if (glideEvade || twilightEvade) {
@@ -1329,7 +1420,7 @@
             value: "reproduce",
             label: `繁殖（下回合 +2 血 ${cdTxt}）`,
             color: "emerald",
-            tip: "放弃本回合其他主动操作，下回合开始时血量回复两点。"
+            tip: "放弃本回合其他主动操作，下回合开始时血量回复 2 点。"
           });
         }
         if (canMigrate) {
@@ -1337,7 +1428,7 @@
             value: "migrate",
             label: "迁徙（回复 2 血 避开寄生）",
             color: "default",
-            tip: "凭借【季风迁徙与耐力步态】转移猎场，回复两点血量并下回合免疫寄生虫吸取。"
+            tip: "凭借【季风迁徙与耐力步态】转移猎场，回复 2 点血量并下回合免疫寄生虫吸取。"
           });
         }
         openingOpts.push({
@@ -1420,7 +1511,7 @@
             {
               type: "animal_prey",
               label: ambushReady ? "捕食（触发潜行伏击）" : "捕食",
-              tip: sleepBlocked ? "当前处于黑夜低温蛰伏状态，无法主动捕食。" : "指定一名食草动物进行标准捕食结算（成功回血加一）。",
+              tip: sleepBlocked ? "当前处于黑夜低温蛰伏状态，无法主动捕食。" : "指定一名食草动物进行标准捕食结算（成功回血 +1）。",
               color: "emerald",
               needsTarget: true,
               validTargets: (!usedPred && !sleepBlocked) ? herbPids : [],
@@ -1446,7 +1537,7 @@
             ...(!ambushDisabled ? [{
               type: "stealth_ambush",
               label: "潜行伏击",
-              tip: "放弃本回合捕食并锁定目标，下回合对其捕食造成三点不可防御伤害且自身回血加二（冷却一回合）。",
+              tip: "放弃本回合捕食并锁定目标，下回合对其捕食造成3 点不可防御伤害且自身回血 +2（冷却 1 回合）。",
               color: "purple",
               needsTarget: true,
               validTargets: canAmbush ? herbPids : [],
@@ -1840,6 +1931,7 @@
       level,
       dlcId: null,
       storeUrl: null,
+      bgmTrack: "triassic",
       portraits,
       sceneArt: {
         tri_day: level.art.day,
@@ -1896,6 +1988,8 @@
       }),
       start: (engine, opts = {}) => {
         injectTriStyleOnce();
+        warmTriAssets(level, portraits);
+        ensureTriBgm();
         engine.chapterId = chapterId;
         engine._prepareChapterStart(chapterId, { recordGenericAttempt: true });
         if (opts && opts.skipIntro) {
@@ -1907,6 +2001,7 @@
       },
       onBeginMatch: (engine) => {
         injectTriStyleOnce();
+        ensureTriBgm();
         setTriBodyTone("sc-tri-body-day");
         engine._triHydrateCustomFields(level);
         engine._emitBanner("era", level.chapterName, level.chapterSubtitle, level.goalShort);
@@ -1918,11 +2013,11 @@
         const rs = engine.runState || {};
         const tag = `（第 ${r}/${level.maxRounds} 回合）`;
         if (isSyn) {
-          if (r <= 6) return `目标：早三叠世累计捕食三次（${Math.min(3, rs.triTotalFeeds || 0)}/3）${tag}`;
-          if (r <= 19) return `目标：昼夜错峰存活，黑夜累计捕食两次（${Math.min(2, rs.triNightFeeds || 0)}/2）${tag}`;
+          if (r <= 6) return `目标：早三叠世累计捕食 3 次（${Math.min(3, rs.triTotalFeeds || 0)}/3）${tag}`;
+          if (r <= 19) return `目标：昼夜错峰存活，黑夜累计捕食 2 次（${Math.min(2, rs.triNightFeeds || 0)}/2）${tag}`;
           return `目标：以摩尔根兽活至第 28 回合，完成夜间育幼（${rs.triNurtureCount || 0}/3）${tag}`;
         }
-        if (r <= 8) return `目标：早中三叠世累计捕食三次（${Math.min(3, rs.triTotalFeeds || 0)}/3）${tag}`;
+        if (r <= 8) return `目标：早中三叠世累计捕食 3 次（${Math.min(3, rs.triTotalFeeds || 0)}/3）${tag}`;
         if (r <= 13) return `目标：熬过卡尼期暴雨并稳住血线${tag}`;
         if (!rs.triFinalPhase) return `目标：第 21 回合前连续 2 回合血量高于波斯特鳄（${rs.triSurpassStreak || 0}/2）${tag}`;
         return `目标：主动竞争≥2次（${rs.triFinalCompeteCount || 0}/2）并将波斯特鳄压至≤2血逼退${tag}`;
