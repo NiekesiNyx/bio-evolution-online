@@ -1,0 +1,392 @@
+#!/usr/bin/env node
+"use strict";
+
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+
+const ROOT = path.resolve(__dirname, "..");
+
+function createHeadlessSandbox() {
+  const storage = {};
+  const noop = () => {};
+  const makeEl = (tag = "div") => ({
+    tagName: tag.toUpperCase(),
+    id: "",
+    className: "",
+    innerHTML: "",
+    textContent: "",
+    style: {},
+    dataset: {},
+    children: [],
+    classList: {
+      _set: new Set(),
+      add(...xs) { xs.forEach(x => this._set.add(x)); },
+      remove(...xs) { xs.forEach(x => this._set.delete(x)); },
+      contains(x) { return this._set.has(x); },
+      toggle(x, v) { if (v === undefined) { this._set.has(x) ? this._set.delete(x) : this._set.add(x); } else if (v) this._set.add(x); else this._set.delete(x); }
+    },
+    appendChild(c) { this.children.push(c); return c; },
+    remove() {},
+    addEventListener: noop,
+    removeEventListener: noop,
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    closest: () => null,
+    cloneNode() { return makeEl(tag); }
+  });
+
+  const body = makeEl("body");
+  const head = makeEl("head");
+  const doc = {
+    body,
+    head,
+    getElementById: () => null,
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    createElement: (t) => makeEl(t)
+  };
+
+  const sandbox = {
+    console,
+    Math,
+    Date,
+    JSON,
+    Set,
+    Map,
+    Array,
+    Object,
+    String,
+    Number,
+    Boolean,
+    RegExp,
+    Error,
+    Promise,
+    parseInt,
+    parseFloat,
+    isNaN,
+    encodeURIComponent,
+    setTimeout: (fn) => { fn(); return 0; },
+    clearTimeout: noop,
+    setInterval: () => 0,
+    clearInterval: noop,
+    localStorage: {
+      getItem: (k) => (k in storage ? storage[k] : null),
+      setItem: (k, v) => { storage[k] = String(v); },
+      removeItem: (k) => { delete storage[k]; }
+    },
+    document: doc,
+    Sound: {
+      currentTrackKey: "jurassic",
+      setBgmTrack: noop,
+      preloadBgm: noop,
+      play: noop
+    },
+    GameIds: {
+      isPlant: (p) => p && p.roleId === "plant",
+      isHerbivore: (p) => p && p.roleId === "herbivore",
+      isCarnivore: (p) => p && p.roleId === "carnivore",
+      isParasite: (p) => p && p.roleId === "parasite"
+    }
+  };
+  sandbox.window = sandbox;
+  sandbox.globalThis = sandbox;
+
+  // Minimal StoryCampaignShared & StoryCampaign harness matching production contract
+  const chapters = {};
+  sandbox.StoryCampaignShared = {
+    AI_CARNIVORE_MS: 0,
+    AI_HERBIVORE_MS: 0,
+    AI_PARASITE_RESULT_MS: 0,
+    safeSound: noop,
+    warmArt: noop,
+    buildSceneHtml: () => "",
+    getChapterLedger(ledger, id) {
+      if (!ledger[id]) ledger[id] = { attempts: 0, cleared: false, notes: [], choices: [] };
+      return ledger[id];
+    },
+    saveLedger: noop,
+    registerChapter(ch) { chapters[ch.id] = ch; },
+    getChapter(id) { return chapters[id]; }
+  };
+
+  sandbox.StoryCampaign = {
+    active: false,
+    ledger: {},
+    checkpoints: {},
+    game: null,
+    runState: null,
+    activeChapter: null,
+    chapterId: null,
+    _wait: () => Promise.resolve(),
+    _addLog: noop,
+    _emitAction: noop,
+    _emitPredation: noop,
+    _emitBanner: noop,
+    _pushState: noop,
+    _ensureDomScaffold: noop,
+    _showCinemaHtml: noop,
+    _hideCinema: noop,
+    _refreshLobbyChapters: noop,
+    _getCheatGuideChapters: () => [],
+    _renderLedger: noop,
+    exit: noop,
+    openLedger: noop
+  };
+
+  vm.createContext(sandbox);
+  for (const rel of [
+    "public/expansions/story-campaign/jurassic-mammal-level8a.js",
+    "public/expansions/story-campaign/jurassic-dinosaur-level8b.js",
+    "public/expansions/story-campaign/jurassic-engine.js"
+  ]) {
+    const code = fs.readFileSync(path.join(ROOT, rel), "utf8");
+    vm.runInContext(code, sandbox, { filename: rel });
+  }
+  return { sandbox, chapters };
+}
+
+async function runSingleSim(chapterId, policy) {
+  const { sandbox, chapters } = createHeadlessSandbox();
+  const SC = sandbox.StoryCampaign;
+  const ch = chapters[chapterId];
+  const level = ch.level;
+
+  let outcome = null;
+  let endRound = 0;
+  let reInfectCount = 0;
+  let dormantSaw = false;
+  let trampleCount = 0;
+
+  SC._addLog = (msg) => {
+    if (msg.includes("重新沦为吸虫的中间宿主")) reInfectCount += 1;
+    if (msg.includes("林下踩踏")) trampleCount += 1;
+  };
+  SC._jurPlayFx = () => Promise.resolve();
+  SC._jurShowStoryModal = () => Promise.resolve();
+  SC._showCalloutQueue = () => Promise.resolve();
+
+  SC._showFailureScreen = (reasonObj) => {
+    outcome = { won: false, title: reasonObj.title, round: SC.game.roundNum };
+    endRound = SC.game.roundNum;
+    SC.active = false;
+  };
+  SC._jurTriggerVictory = async () => {
+    outcome = { won: true, title: level.victory.title, round: SC.game.roundNum };
+    endRound = SC.game.roundNum;
+    SC.active = false;
+  };
+
+  // Override choice runner so policy picks deterministically without DOM clicks
+  SC._jurRunChoice = async function (lvl, qKey) {
+    const q = lvl.choices[qKey];
+    const pickedKey = (policy.choices && policy.choices[qKey]) || q.correctKey;
+    const opt = q.options.find(o => o.key === pickedKey);
+    const rs = this.runState;
+    rs.jurChoices[qKey] = pickedKey;
+    rs.jurPickedTraits.push(opt.traitId);
+    const me = this.game.players[lvl.playerPid];
+    if (!me.traits.includes(opt.name)) me.traits.push(opt.name);
+    const isCorrectMain = (pickedKey === q.correctKey) && !(lvl.id === "jurassic_dinosaur" && qKey.startsWith("cer_"));
+    if (!isCorrectMain && !rs.jurFirstWrongCp) {
+      rs.jurFirstWrongCp = q.checkpointKey;
+      rs.jurFirstWrongKey = qKey;
+      rs.jurFirstWrongOpt = opt.traitId;
+    }
+    this._jurApplyChoiceOutcome(lvl, qKey, opt);
+    return opt;
+  };
+
+  SC._promptAction = function ({ actions, onSelect }) {
+    const me = this.game.players[level.playerPid];
+    const rs = this.runState;
+    const r = this.game.roundNum;
+    if (rs.jurCicadaDormant) dormantSaw = true;
+
+    const findAct = (id) => actions.find(a => a.id === id);
+    const choice = policy.decideAction({ level, me, rs, r, actions, findAct, players: this.game.players });
+    onSelect(choice.id, choice.targetPid);
+  };
+
+  // Initialize match
+  SC.active = true;
+  SC.chapterId = chapterId;
+  SC.activeChapter = ch;
+  SC.runState = ch.createRunState();
+  SC.game = {
+    roundNum: 1,
+    phase: "ai",
+    players: JSON.parse(JSON.stringify(level.initialPlayers)).map(p => ({ ...p, alive: true }))
+  };
+  if (policy.disableEgg) {
+    SC.runState.jurEggUsed = true;
+  }
+  SC._jurHydrateCustomFields(level);
+
+  await SC._jurRunRound(level);
+  return {
+    won: Boolean(outcome && outcome.won),
+    title: outcome ? outcome.title : "UNRESOLVED",
+    round: endRound || SC.game.roundNum,
+    reInfectCount,
+    dormantSaw,
+    trampleCount
+  };
+}
+
+// 8a 哺乳线策略库
+function mamDecideSmart({ me, rs, r, findAct, players, cheeseHeal = false, greedyRainy = false, provoke = false }) {
+  if (provoke && findAct("compete")) return { id: "compete", targetPid: 1 };
+
+  const para = players[0];
+  const isParasitized = para && para.alive && (para.parasiteHost === 2 || (para.intermediateHosts || []).includes(2));
+
+  // 极限回血/迁徙策略：只要被寄生或血低就优先迁徙/繁殖
+  const mig = findAct("migrate");
+  if (mig && isParasitized) {
+    // 若已上树直接迁徙脱钩；未上树且血量 <= 3.5 或极限保命时迁徙；Stage 2 为达成 2 次化解也在 R6+ 积极迁徙
+    if (rs.jurCanopyUnlocked || me.hp <= 3.5 || (r >= 6 && r <= 11 && rs.jurParasiteClears < 2) || cheeseHeal) {
+      return { id: "migrate" };
+    }
+  }
+  const rep = findAct("repro");
+  if (rep && ((cheeseHeal && me.hp <= 4.5) || (me.hp <= 2.5 && rs.jurConsecMiss === 0))) {
+    return { id: "repro" };
+  }
+
+  const pred = findAct("predate");
+  if (pred && pred.targets.length > 0) {
+    const cleanPlants = pred.targets.filter(t => t.pid === 6 || t.pid === 8);
+    const cicada = pred.targets.find(t => t.pid === 5);
+
+    if (greedyRainy && cicada) {
+      return { id: "predate", targetPid: 5 };
+    }
+    // 有磨楔齿时优先吃洁净银杏/松柏（尤其雨季或终局断链期）
+    if (cleanPlants.length > 0 && (rs.jurCicadaInfected || r >= 19 || rs.jurCicadaDormant)) {
+      return { id: "predate", targetPid: cleanPlants[0].pid };
+    }
+    if (cleanPlants.length > 0) {
+      return { id: "predate", targetPid: cleanPlants[0].pid };
+    }
+    if (cicada) {
+      // 若雨季古蝉带囊蚴且不需要抢着防饿死（或必须防饿死）
+      if (rs.jurCicadaInfected && rs.jurConsecMiss === 0 && !cheeseHeal && r >= 12) {
+        return { id: "end" };
+      }
+      const amb = findAct("ambush");
+      if (amb && r <= 5 && rs.jurTotalFeeds < 2) {
+        return { id: "ambush", targetPid: 5 };
+      }
+      return { id: "predate", targetPid: 5 };
+    }
+  }
+  return { id: "end" };
+}
+
+// 8b 恐龙线策略库
+function dinDecideSmart({ me, rs, r, findAct, players, cheeseHeal = false, cerato = false, provokeAllo = false, huntStego = false, passiveAir = false }) {
+  if (provokeAllo && r >= 17 && findAct("compete")) {
+    return { id: "compete", targetPid: 1 };
+  }
+  if (huntStego && findAct("predate") && findAct("predate").targets.some(t => t.pid === 4)) {
+    return { id: "predate", targetPid: 4 };
+  }
+
+  const rep = findAct("repro");
+  if (rep && ((cheeseHeal && me.hp <= 4.5 && rs.jurConsecMiss === 0) || (me.hp <= 2.5 && rs.jurConsecMiss === 0))) {
+    return { id: "repro" };
+  }
+
+  // 正路 R19+ 获得【林冠扑翼机动】后优先与 5 号位喙嘴龙空域竞争
+  if (!cerato && !passiveAir && r >= 19 && rs.jurFlightCombatUnlocked && findAct("compete")) {
+    const ptero = findAct("compete").targets.find(t => t.pid === 5);
+    if (ptero && me.hp >= 2.5) {
+      return { id: "compete", targetPid: 5 };
+    }
+  }
+
+  // 角鼻龙路线：R18+ 积极补血并偶尔和异特龙硬拼（cheeseHeal 模式下尽量只回血/捕食苟活，测试是否仍会在 R22-R25 战死！）
+  if (cerato && !cheeseHeal && r >= 18 && me.hp >= 4.5 && findAct("compete")) {
+    return { id: "compete", targetPid: 1 };
+  }
+
+  const pred = findAct("predate");
+  if (pred && pred.targets.length > 0) {
+    // 避开 4 号早期剑龙，优先 3 号弯龙或 5 号中华侏罗兽
+    const safePrey = pred.targets.filter(t => t.pid !== 4);
+    const chosen = safePrey.length > 0 ? safePrey[0] : pred.targets[0];
+    const amb = findAct("ambush");
+    if (amb && !rs.jurAmbushArmed && chosen.pid !== 4 && r <= 14) {
+      return { id: "ambush", targetPid: chosen.pid };
+    }
+    return { id: "predate", targetPid: chosen.pid };
+  }
+
+  // 若已喂食完且在 R19+ 正路可继续空域竞争
+  if (!cerato && !passiveAir && r >= 19 && rs.jurFlightCombatUnlocked && findAct("compete")) {
+    const ptero = findAct("compete").targets.find(t => t.pid === 5);
+    if (ptero && me.hp >= 2) return { id: "compete", targetPid: 5 };
+  }
+
+  return { id: "end" };
+}
+
+async function runSuite(label, chapterId, policy, runs = 300) {
+  let wins = 0;
+  let roundSum = 0;
+  let minR = 999, maxR = 0;
+  let reInfectTotal = 0;
+  let dormantRuns = 0;
+  let trampleTotal = 0;
+  const deathTitles = {};
+
+  for (let i = 0; i < runs; i++) {
+    const res = await runSingleSim(chapterId, policy);
+    if (res.won) wins += 1;
+    else deathTitles[res.title] = (deathTitles[res.title] || 0) + 1;
+    roundSum += res.round;
+    if (res.round < minR) minR = res.round;
+    if (res.round > maxR) maxR = res.round;
+    reInfectTotal += res.reInfectCount;
+    if (res.dormantSaw) dormantRuns += 1;
+    trampleTotal += res.trampleCount;
+  }
+
+  const rate = ((wins / runs) * 100).toFixed(1);
+  const avgR = (roundSum / runs).toFixed(1);
+  const topDeaths = Object.entries(deathTitles).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => `${k}:${v}`).join(", ");
+  console.log(`${label.padEnd(46)} | 胜率 ${rate.padStart(5)}% | 回合均 ${avgR.padStart(4)} (${minR}-${maxR}) | ${topDeaths || "ALL WIN"}`);
+  if (reInfectTotal > 0 || dormantRuns > 0 || trampleTotal > 0) {
+    console.log(`   -> 剧情校验: 雨季再感染=${reInfectTotal}次, 干季潜藏触发=${dormantRuns}/${runs}局, 地面踩踏=${trampleTotal}次`);
+  }
+  return { wins, runs, rate: Number(rate), avgR: Number(avgR), minR, maxR, deathTitles };
+}
+
+(async () => {
+  console.log("=== 第八关 哺乳线《树冠真兽》(300局/策略) ===");
+  await runSuite("8a 正路最优 (C,B,D,C)", "jurassic_mammal", { choices: { q1: "C", q2: "B", q3: "D", q4: "C" }, decideAction: (ctx) => mamDecideSmart(ctx) });
+  await runSuite("8a 正路不用羊膜卵 (C,B,D,C)", "jurassic_mammal", { disableEgg: true, choices: { q1: "C", q2: "B", q3: "D", q4: "C" }, decideAction: (ctx) => mamDecideSmart(ctx) });
+  await runSuite("8a 错选Q1=A 深挖地穴+极限苟活", "jurassic_mammal", { choices: { q1: "A", q2: "B", q3: "D", q4: "C" }, decideAction: (ctx) => mamDecideSmart({ ...ctx, cheeseHeal: true }) });
+  await runSuite("8a 错选Q1=B 转入水域+极限苟活", "jurassic_mammal", { choices: { q1: "B", q2: "B", q3: "D", q4: "C" }, decideAction: (ctx) => mamDecideSmart({ ...ctx, cheeseHeal: true }) });
+  await runSuite("8a 错选Q1=D 角质鳞甲+极限苟活", "jurassic_mammal", { choices: { q1: "D", q2: "B", q3: "D", q4: "C" }, decideAction: (ctx) => mamDecideSmart({ ...ctx, cheeseHeal: true }) });
+  await runSuite("8a 错选Q2=A 免疫失败+极限苟活", "jurassic_mammal", { choices: { q1: "C", q2: "A", q3: "D", q4: "C" }, decideAction: (ctx) => mamDecideSmart({ ...ctx, cheeseHeal: true }) });
+  await runSuite("8a 错选Q3=A 纯食虫齿+极限苟活", "jurassic_mammal", { choices: { q1: "C", q2: "B", q3: "A", q4: "C" }, decideAction: (ctx) => mamDecideSmart({ ...ctx, cheeseHeal: true }) });
+  await runSuite("8a 错选Q4=A 固定产卵+极限苟活", "jurassic_mammal", { choices: { q1: "C", q2: "B", q3: "D", q4: "A" }, decideAction: (ctx) => mamDecideSmart({ ...ctx, cheeseHeal: true }) });
+  await runSuite("8a 剧情检验: 正路贪吃雨季古蝉", "jurassic_mammal", { choices: { q1: "C", q2: "B", q3: "D", q4: "C" }, decideAction: (ctx) => mamDecideSmart({ ...ctx, greedyRainy: true }) }, 100);
+  await runSuite("8a 彩蛋检验: 挑衅永川龙", "jurassic_mammal", { choices: { q1: "C", q2: "B", q3: "D", q4: "C" }, decideAction: (ctx) => mamDecideSmart({ ...ctx, provoke: true }) }, 50);
+
+  console.log("\n=== 第八关 恐龙线《双轨天际》(300局/策略) ===");
+  await runSuite("8b 正路始祖鸟最优 (C,D,B,C)", "jurassic_dinosaur", { choices: { q1: "C", q2: "D", q3: "B", q4: "C" }, decideAction: (ctx) => dinDecideSmart(ctx) });
+  await runSuite("8b 正路始祖鸟不用羊膜卵", "jurassic_dinosaur", { disableEgg: true, choices: { q1: "C", q2: "D", q3: "B", q4: "C" }, decideAction: (ctx) => dinDecideSmart(ctx) });
+  await runSuite("8b 角鼻龙陷阱(常规硬拼) B,B,C,C", "jurassic_dinosaur", { choices: { q1: "B", cer_q2: "B", cer_q3: "C", cer_q4: "C" }, decideAction: (ctx) => dinDecideSmart({ ...ctx, cerato: true }) });
+  await runSuite("8b 角鼻龙陷阱(极限苟活回血) B,B,C,C", "jurassic_dinosaur", { choices: { q1: "B", cer_q2: "B", cer_q3: "C", cer_q4: "C" }, decideAction: (ctx) => dinDecideSmart({ ...ctx, cerato: true, cheeseHeal: true }) });
+  await runSuite("8b 角鼻龙中盘选偏 (B,cer_q2=A)", "jurassic_dinosaur", { choices: { q1: "B", cer_q2: "A", cer_q3: "C", cer_q4: "C" }, decideAction: (ctx) => dinDecideSmart({ ...ctx, cerato: true, cheeseHeal: true }) });
+  await runSuite("8b 错选Q1=A 骨板+极限苟活", "jurassic_dinosaur", { choices: { q1: "A", q2: "D", q3: "B", q4: "C" }, decideAction: (ctx) => dinDecideSmart({ ...ctx, cheeseHeal: true }) });
+  await runSuite("8b 错选Q2=A 炫彩羽+极限苟活", "jurassic_dinosaur", { choices: { q1: "C", q2: "A", q3: "B", q4: "C" }, decideAction: (ctx) => dinDecideSmart({ ...ctx, cheeseHeal: true }) });
+  await runSuite("8b 错选Q3=A 对称羽+极限苟活", "jurassic_dinosaur", { choices: { q1: "C", q2: "D", q3: "A", q4: "C" }, decideAction: (ctx) => dinDecideSmart({ ...ctx, cheeseHeal: true }) });
+  await runSuite("8b 错选Q4=A 皮膜翼+极限苟活", "jurassic_dinosaur", { choices: { q1: "C", q2: "D", q3: "B", q4: "A" }, decideAction: (ctx) => dinDecideSmart({ ...ctx, cheeseHeal: true }) });
+  await runSuite("8b 彩蛋检验: 始祖鸟挑衅异特龙", "jurassic_dinosaur", { choices: { q1: "C", q2: "D", q3: "B", q4: "C" }, decideAction: (ctx) => dinDecideSmart({ ...ctx, provokeAllo: true }) }, 50);
+  await runSuite("8b 彩蛋检验: 硬啃早期剑龙", "jurassic_dinosaur", { choices: { q1: "C", q2: "D", q3: "B", q4: "C" }, decideAction: (ctx) => dinDecideSmart({ ...ctx, huntStego: true }) }, 100);
+  await runSuite("8b 彩蛋检验: 始祖鸟不驱逐喙嘴龙", "jurassic_dinosaur", { choices: { q1: "C", q2: "D", q3: "B", q4: "C" }, decideAction: (ctx) => dinDecideSmart({ ...ctx, passiveAir: true }) }, 50);
+})();

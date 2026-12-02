@@ -405,7 +405,7 @@
     "大型离片椎类": "Large Temnospondyl",
     "繁殖失败 (+0)": "Breeding Failed (+0)",
     "二叠纪剧情战役": "Permian Story Campaign",
-    "11首原创背景音乐": "11 original orchestral tracks",
+    "12首原创背景音乐": "12 original orchestral tracks",
     "🔒 待解锁": "🔒 Locked",
     "🥚 彩蛋解锁方法": "🥚 Easter Egg Guide",
     "彩蛋解锁指南": "Easter Egg Guide",
@@ -10037,7 +10037,7 @@
       "Skill & Event Sounds (SFX)"
     ],
     [
-      "11首原创背景音乐",
+      "12首原创背景音乐",
       "Nine Original Music Tracks"
     ],
     [

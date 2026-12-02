@@ -1080,6 +1080,14 @@ window.__SPECIES_PACK_VER__ = "10b1e577";
       url: "/assets/audio/" + encodeURIComponent("First Light of the Dawn.mp3") + "?v=1",
       loop: true
     },
+    jurassic: {
+      key: "jurassic",
+      title: "Age of Wonder",
+      scene: "侏罗纪剧情战役",
+      fastUrl: "/assets/audio/" + encodeURIComponent("Age of Wonder.m4a") + "?v=1",
+      url: "/assets/audio/" + encodeURIComponent("Age of Wonder.mp3") + "?v=1",
+      loop: true
+    },
     echoes: {
       key: "echoes",
       title: "Echoes of Life",
@@ -1102,7 +1110,7 @@ window.__SPECIES_PACK_VER__ = "10b1e577";
     }
     return (_canPlayM4aCached && meta.fastUrl) ? meta.fastUrl : meta.url;
   }
-  const BGM_ORDER = ["river", "natural", "predatory", "echoes", "cambrian", "ordovician", "silurian", "devonian", "carboniferous", "permian", "triassic"];
+  const BGM_ORDER = ["river", "natural", "predatory", "echoes", "cambrian", "ordovician", "silurian", "devonian", "carboniferous", "permian", "triassic", "jurassic"];
   const DEFAULT_CROSSFADE_SEC = 1.6;
 
   // 24 项技能完整目录（供程序路由与前端试听室使用）
@@ -9819,7 +9827,7 @@ window.addEventListener("DOMContentLoaded", () => {
     "大型离片椎类": "Large Temnospondyl",
     "繁殖失败 (+0)": "Breeding Failed (+0)",
     "二叠纪剧情战役": "Permian Story Campaign",
-    "11首原创背景音乐": "11 original orchestral tracks",
+    "12首原创背景音乐": "12 original orchestral tracks",
     "🔒 待解锁": "🔒 Locked",
     "🥚 彩蛋解锁方法": "🥚 Easter Egg Guide",
     "彩蛋解锁指南": "Easter Egg Guide",
@@ -19451,7 +19459,7 @@ window.addEventListener("DOMContentLoaded", () => {
       "Skill & Event Sounds (SFX)"
     ],
     [
-      "11首原创背景音乐",
+      "12首原创背景音乐",
       "Nine Original Music Tracks"
     ],
     [
