@@ -7,7 +7,7 @@
  "use strict";
 
  function artUrl(filename) {
-  return `/expansions/story-campaign/${filename}?v=4`;
+  return `/expansions/story-campaign/${filename}?v=5`;
  }
 
  const TRIASSIC_SAUROPSID_PORTRAITS = {
@@ -62,7 +62,7 @@
     taxonomicGroup: "节肢动物",
     hp: 4,
     talent: "三叠纪陆生寄生螨类，长期锁定同一终宿主吸取体液",
-    attributes: ["喜干"],
+    attributes: ["耐热", "r策略"],
     finalHostId: 3
    },
    {
@@ -75,7 +75,7 @@
     taxonomicGroup: "合弓纲",
     hp: 5,
     talent: "早三叠世残存的大型肉食合弓纲，正试图夺回盘古大陆的主导权",
-    attributes: ["喜干"]
+    attributes: ["耐热", "K策略"]
    },
    {
     pid: 2,
@@ -88,7 +88,7 @@
     hp: 4,
     isSelf: true,
     talent: "由古鳄演化而来的敏捷主龙形类，完整继承二叠纪留存的全部特征",
-    attributes: ["喜干"],
+    attributes: ["适应低氧", "K策略"],
     traits: [
      { id: "spine", name: "脊椎", desc: "结实的骨质脊柱，支撑陆地躯体活动。" },
      { id: "primitive_jaw", name: "初生颌", desc: "可张合的上下颌结构，支持主动捕食。" },
@@ -122,7 +122,7 @@
     hp: 4.5,
     size: "large",
     talent: "早三叠世繁盛的灾后二齿兽类，每 2 回合可繁殖 1 次",
-    attributes: ["喜干"]
+    attributes: ["适应低氧", "r策略"]
    },
    {
     pid: 4,
@@ -135,7 +135,7 @@
     hp: 4.5,
     size: "large",
     talent: "拥有弯钩状角质喙的三叠纪植食爬行动物",
-    attributes: ["喜干"]
+    attributes: ["喜干", "r策略"]
    },
    {
     pid: 5,
@@ -149,7 +149,7 @@
     size: "small",
     burrowEvade: true,
     talent: "警觉的穴居小型犬齿兽，遭遇捕食时有额外 25% 概率迅速钻穴避伤",
-    attributes: ["耐寒"]
+    attributes: ["适应低氧", "K策略"]
    },
    {
     pid: 6,
@@ -163,7 +163,7 @@
     maxPlantHp: 9,
     tall: true,
     talent: "三叠纪内陆高大繁盛的松柏类裸子植物",
-    attributes: ["喜干"]
+    attributes: ["耐寒", "K策略"]
    },
    {
     pid: 7,
@@ -177,7 +177,7 @@
     maxPlantHp: 8,
     tall: false,
     talent: "枝叶丰茂的古老苏铁类裸子植物",
-    attributes: ["喜干"]
+    attributes: ["耐热", "K策略"]
    },
    {
     pid: 8,
@@ -191,7 +191,7 @@
     maxPlantHp: 8,
     tall: false,
     talent: "沿河谷湿润岩缝生长的三叠纪真蕨植物",
-    attributes: ["喜湿"]
+    attributes: ["喜湿", "r策略"]
    }
   ],
 
@@ -205,7 +205,7 @@
     taxonomicGroup: "伪鳄类",
     hp: 6,
     talent: "中晚三叠世陆地霸主，身披骨甲且纯肉食压迫力强盛；晚三叠世寒流下回血受限但仍盘踞内陆",
-    attributes: ["喜干"]
+    attributes: ["耐热", "K策略"]
    },
    plateosaurus: {
     name: "板龙",
@@ -217,7 +217,7 @@
     hp: 5,
     size: "large",
     talent: "晚三叠世兴起的植食蜥脚形类恐龙，代表你的支系向高大植食生态位辐射",
-    attributes: ["耐寒"]
+    attributes: ["耐寒", "K策略"]
    },
    morganucodon: {
     name: "摩尔根兽",
@@ -230,7 +230,7 @@
     size: "small",
     burrowEvade: true,
     talent: "演化出绒毛与穴居习性的夜间小兽，极度警觉且能稳健熬过暴雨与寒潮",
-    attributes: ["耐寒"]
+    attributes: ["耐寒", "K策略"]
    }
   },
 

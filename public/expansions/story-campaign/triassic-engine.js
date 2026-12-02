@@ -75,7 +75,7 @@
     "水龙兽": ["【双獠牙掘根】", "【桶状深胸腔】"],
     "喙头龙": ["【弯钩角质喙】", "【宽板研磨齿】"],
     "板龙": ["【强壮拇指爪】", "【高位长颈】"],
-    "幼年板龙": ["【轻捷奔跑后肢】", "【叶状锯齿颊齿】"],
+    "早期板龙": ["【轻捷奔跑后肢】", "【叶状锯齿颊齿】"],
     "三叠纪古蟋蟀": ["【长丝触角】", "【锯齿跳跃后足】"],
     "叉叶": ["【二叉分枝叶轴】", "【厚蜡质叶表】"],
     "沃尔茨杉": ["【螺旋短针叶】", "【木质松果鳞片】"],
@@ -120,11 +120,11 @@
       { title: "慢了一拍", how: "前两轮选对后，在第三次演化抉择（第 16 回合）选择非【肌肉膈膜与直立轻躯】的任意一项并在后续回合淘汰。" },
       { title: "冷风里的摇篮", how: "前三轮选对后，在第四次演化抉择（第 20 回合）选择非【泌乳育幼与亲代守巢】的任意一项并在终局断代。" },
       { title: "不合时宜的切磋", how: "演化路线正确的情况下，在白昼回合主动向波斯特鳄或腔骨龙发起种间竞争并因此血量归零。" },
-      { title: "独行至黎明", how: "四轮全对演化为摩尔根兽并存活至第 28 回合结束，但累计完成的夜间育幼次数不足 3 次。" },
+      { title: "独行至黎明", how: "四轮全对演化为摩尔根兽并存活至第 30 回合结束，但累计完成的夜间育幼次数不足 3 次。" },
       { title: "空转的引擎", how: "连续 2 回合未成功进食，在回合末因饥饿扣血致死。" },
       { title: "静悄悄的河谷", how: "场上全部食草动物连续 3 回合归零，触发食物链崩溃淘汰。" },
       { title: "河谷过客", how: "截至第 6 回合结束，早三叠世累计成功捕食次数不足 3 次。" },
-      { title: "节奏失衡", how: "第 7 至 19 回合期间累计进食次数不足 2 次。" }
+      { title: "节奏失衡", how: "第 7 至 19 回合未达成第二阶段目标（黑夜捕食 2 次，或休眠路线白昼维持 4 血以上累计 4 回合）。" }
     ],
     triassic_sauropsid: [
       { title: "镜子里的对手", how: "在第一次演化抉择（第 6 回合）选择【柱状直立四足】，与波斯特鳄路线重叠而在中后期落败。" },
@@ -288,14 +288,15 @@
     document.head.appendChild(style);
   }
 
-  function setTriBodyTone(toneClass) {
+  function setTriBodyTone(toneClass, isNightVeil = false) {
     if (typeof document === "undefined" || !document.body) return;
     ["sc-tri-body-day", "sc-tri-body-night", "sc-tri-body-rain", "sc-tri-body-winter"].forEach(c => {
       document.body.classList.remove(c);
     });
     if (toneClass) document.body.classList.add(toneClass);
+    if (isNightVeil) document.body.classList.add("sc-tri-body-night");
     const existingVeil = document.getElementById("sc-tri-night-veil");
-    if (toneClass === "sc-tri-body-night") {
+    if (isNightVeil) {
       if (!existingVeil) {
         const veil = document.createElement("div");
         veil.id = "sc-tri-night-veil";
@@ -304,6 +305,28 @@
       }
     } else if (existingVeil) {
       existingVeil.remove();
+    }
+  }
+
+  function syncTriVisualState(engine, level) {
+    if (!engine || !engine.game || !level) return;
+    const isSyn = level.branch === "synapsid";
+    const r = engine.game.roundNum || 1;
+    const rs = engine.runState || {};
+    if (isSyn && r >= 7) {
+      rs.triIsNight = (r % 2 === 0);
+      const weatherTone = r >= 22 ? "sc-tri-body-winter" : (r >= 13 && r <= 15 ? "sc-tri-body-rain" : (rs.triIsNight ? "" : "sc-tri-body-day"));
+      setTriBodyTone(weatherTone, rs.triIsNight);
+      engine.game.currentEvent = rs.triIsNight ? "🌙 黑夜回合" : "☀️ 白昼回合";
+      engine.game.currentEventDesc = rs.triIsNight
+        ? "大型变温掠食者进入低温迟滞；未具低温适应者回合末受寒损"
+        : "白昼霸主全盛活跃；保留【触须与穴居】可执行地穴蛰伏避开捕食与竞争";
+    } else if (isSyn) {
+      rs.triIsNight = false;
+      setTriBodyTone("sc-tri-body-day", false);
+    } else {
+      const weatherTone = (r >= 22 || rs.triFinalPhase) ? "sc-tri-body-winter" : (r >= 9 && r <= 12 ? "sc-tri-body-rain" : "sc-tri-body-day");
+      setTriBodyTone(weatherTone, false);
     }
   }
 
@@ -467,7 +490,7 @@
             { q: "第三次抉择（第 16 回合）", a: "选择 C【肌肉膈膜与直立轻躯】" },
             { q: "第四次抉择（第 20 回合）", a: "选择 D【泌乳育幼与亲代守巢】" }
           ],
-          strategy: "前期（第 1 至 6 回合）：常规捕食稳住血线。\n中期（第 7 至 20 回合）：开启昼夜交替后，白昼优先执行地穴蛰伏避开波斯特鳄，黑夜大胆捕食三叠纪古蟋蟀或繁殖回血。\n后期（第 20 至 28 回合）：在黑夜回合发动夜间育幼，紧接着的白昼回合执行地穴蛰伏护住幼体，累计完成三次夜间育幼护航并活到第 28 回合，即可与腔骨龙达成白昼归龙黑夜归兽的共存结局。",
+          strategy: "前期（第 1 至 6 回合）：常规捕食稳住血线。\n中期（第 7 至 20 回合）：开启昼夜交替后，白昼优先执行地穴蛰伏避开波斯特鳄，黑夜大胆捕食三叠纪古蟋蟀或繁殖回血。\n后期（第 20 至 28 回合）：在黑夜回合发动夜间育幼，紧接着的白昼回合执行地穴蛰伏护住幼体，累计完成三次夜间育幼护航并活到第 30 回合，即可与腔骨龙达成白昼归龙黑夜归兽的共存结局。",
           simRate: "模拟引擎胜率参考：正确路线配合昼夜错峰与夜间育幼护航，通关胜率约 92%；若白昼贸然与霸主硬拼或忽视夜间育幼，胜率极低；任一抉择选错胜率均为 0%。"
         },
         {
@@ -1030,21 +1053,7 @@
         }
       }
 
-      // 7a 昼夜交替更新（第 7 回合起：单数白昼、双数黑夜）
-      if (isSyn && roundNum >= 7) {
-        rs.triIsNight = (roundNum % 2 === 0);
-        if (roundNum >= 22) setTriBodyTone("sc-tri-body-winter");
-        else if (roundNum >= 13 && roundNum <= 15) setTriBodyTone("sc-tri-body-rain");
-        else setTriBodyTone(rs.triIsNight ? "sc-tri-body-night" : "sc-tri-body-day");
-        this.game.currentEvent = rs.triIsNight ? "🌙 黑夜回合" : "☀️ 白昼回合";
-        this.game.currentEventDesc = rs.triIsNight
-          ? "大型变温掠食者进入低温迟滞；未具低温适应者回合末受寒损"
-          : "白昼霸主全盛活跃；保留【触须与穴居】可执行地穴蛰伏避开竞争";
-      } else if (!isSyn) {
-        if (roundNum >= 22 || rs.triFinalPhase) setTriBodyTone("sc-tri-body-winter");
-        else if (roundNum >= 9 && roundNum <= 12) setTriBodyTone("sc-tri-body-rain");
-        else setTriBodyTone("sc-tri-body-day");
-      }
+      syncTriVisualState(this, level);
 
       // 结算上回合预约的繁殖
       if (rs.triPendingRepro && me.alive) {
@@ -1087,7 +1096,7 @@
         if (roundNum === 6 && !rs.triDayNightIntroDone) {
           rs.triDayNightIntroDone = true;
           await this._triPlayFx("sc-tri-oil-night", level.art.night, "盘古气候节律", "昼夜交替即将开启", "白昼酷热主龙活跃，黑夜骤冷万物寂静", 2100);
-          await this._triShowStoryModal(level.storyEvents.dayNightIntro);
+          await this._triShowStoryModal(rs.triPickedTraits.includes("syn_q1_B") ? level.storyEvents.dayNightIntroSleep : level.storyEvents.dayNightIntro);
           if (!this.active) return;
         }
         if (roundNum === 10 && !rs.triPostoDebutDone) {
@@ -1115,7 +1124,7 @@
           rs.triPlateoDebutDone = true;
           this._triRemoveTarget(this.game.players[3], "已撤离");
           cloneSlotSpec(this.game.players[3], level.replacements.plateosaurus);
-          this._addLog("🦕 水龙兽难以适应暴雨撤离，新兴植食恐龙幼年板龙补位 3 号位。", "info");
+          this._addLog("🦕 水龙兽难以适应暴雨撤离，新兴植食恐龙早期板龙补位 3 号位。", "info");
           this._pushState(false);
           await this._sleep(620);
           if (typeof this._showCardCalloutQueue === "function") { await this._showCardCalloutQueue([buildTriCalloutItem(this.game.players[3], "新入场物种")]); if (!this.active) return; }
@@ -1320,10 +1329,10 @@
           if (isSyn && roundNum >= 7 && !rs.triIsNight && !burrowed) {
             const isGiantWrong = rs.triPickedTraits.includes("syn_q1_A");
             const pressRoll = Math.random();
-            if (aiCarn.hp >= 4 && (roundNum === 10 || (isGiantWrong && roundNum >= 9) || pressRoll < 0.65)) {
+            if (aiCarn.hp >= 3.5 && (roundNum === 10 || (isGiantWrong && roundNum >= 9) || pressRoll < 0.85)) {
               shouldPress = true;
               // 约一半概率直接捕食体形娇小的玩家（波斯特鳄/腔骨龙），另一半概率发动种间竞争
-              directPredatePlayer = (roundNum >= 10 && !isGiantWrong && Math.random() < 0.55);
+              directPredatePlayer = (roundNum >= 10 && !isGiantWrong && Math.random() < 0.60);
             }
           } else if (!isSyn) {
             if (roundNum === 7 && aiCarn.hp >= 4.5) shouldPress = true;
@@ -1437,7 +1446,8 @@
       // 7a 白昼地穴蛰伏 + 常规繁殖（开局抉择栏）
       const canBurrow = isSyn && roundNum >= 7 && !rs.triIsNight && !rs.triPickedTraits.includes("syn_q1_A");
       const reproExhausted = Boolean(rs.triFirstWrongCp && (roundNum >= 23 || (!isSyn && rs.triFinalPhase)));
-      const canRepro = !reproExhausted && rs.triReproCd === 0 && !rs.triPendingRepro;
+      const sleepNightLock = isSyn && rs.triIsNight && rs.triPickedTraits.includes("syn_q1_B");
+      const canRepro = !sleepNightLock && !reproExhausted && rs.triReproCd === 0 && !rs.triPendingRepro;
       const canMigrate = isSyn && rs.triPickedTraits.includes("syn_q3_D") && rs.triMigrateCd === 0;
       const canNurture = isSyn && rs.triPickedTraits.includes("syn_q4_D") && rs.triIsNight && rs.triNurtureCd === 0 && !rs.triNurturePending;
 
@@ -1456,7 +1466,7 @@
             value: "burrow",
             label: "地穴蛰伏（避开白昼竞争）",
             color: "emerald",
-            tip: "依托【触须与穴居】留在地下洞穴休整，跳过本回合主动捕食并规避下回合白昼霸主的点名竞争。"
+            tip: `留在地下洞穴休整并加固洞口，下 1 个白昼回合（第 ${roundNum + 2} 回合）彻底免受 1 号位霸主的捕食与种间竞争。`
           });
         }
         if (canRepro) {
@@ -1552,7 +1562,16 @@
           const ambushReady = Boolean(rs.triAmbushArmed && rs.triAmbushArmed.activeRound === roundNum);
           const canAmbush = !ambushDisabled && !sleepBlocked && !usedPred && !ambushReady && herbPids.length > 0 && (roundNum - (rs.triLastAmbushRound || -9)) >= 2;
 
-          const options = [
+          const options = sleepNightLock ? [
+            {
+              type: "end_turn",
+              label: "结束本回合（低温休眠中）",
+              tip: "受【节律性低温蛰伏】影响，你在黑夜处于低耗休眠状态，无法执行任何主动操作。",
+              color: "dark",
+              needsTarget: false,
+              enabled: true
+            }
+          ] : [
             {
               type: "animal_prey",
               label: ambushReady ? "捕食（触发潜行伏击）" : "捕食",
@@ -1908,9 +1927,16 @@
         await this._triTriggerFailure(level, "syn_missed_stage1");
         return;
       }
-      if (isSyn && roundNum === 19 && (rs.triStage2Feeds || 0) < 2) {
-        await this._triTriggerFailure(level, "syn_missed_stage2");
-        return;
+      if (isSyn && roundNum >= 7 && roundNum <= 19 && !rs.triIsNight && me.hp >= 4) {
+        rs.triSleepHighHpDays = (rs.triSleepHighHpDays || 0) + 1;
+      }
+      if (isSyn && roundNum === 19) {
+        const sleepPath = rs.triPickedTraits.includes("syn_q1_B");
+        const okStage2 = sleepPath ? ((rs.triSleepHighHpDays || 0) >= 4) : ((rs.triNightFeeds || 0) >= 2);
+        if (!okStage2) {
+          await this._triTriggerFailure(level, "syn_missed_stage2");
+          return;
+        }
       }
       if (!isSyn && roundNum === 8 && (rs.triTotalFeeds || 0) < 3 && !rs.triKilledCynognathus) {
         await this._triTriggerFailure(level, "sau_missed_stage1");
@@ -1972,6 +1998,7 @@
 
       // 推进至下一回合
       this.game.roundNum += 1;
+      syncTriVisualState(this, level);
       this._pushState(false);
       await this._sleep(420);
       await this._triRunRound(level);
@@ -1988,6 +2015,7 @@
     const chId = engine._triGetChapterId();
     const level = chId === "triassic_synapsid" ? synLevel : sauLevel;
     engine._triHydrateCustomFields(level);
+    syncTriVisualState(engine, level);
     engine._pushState(true);
     engine._triRunRound(level);
   }
@@ -2034,6 +2062,7 @@
         triTotalFeeds: 0,
         triStage2Feeds: 0,
         triNightFeeds: 0,
+        triSleepHighHpDays: 0,
         triKilledCynognathus: false,
         triColdExplainerShown: false,
         triPlantFeeds: 0,
@@ -2086,11 +2115,16 @@
         const tag = `（第 ${r}/${level.maxRounds} 回合）`;
         if (isSyn) {
           if (r <= 6) return `目标：捕食 3 次，在早三叠世河谷站稳脚跟（${Math.min(3, rs.triTotalFeeds || 0)}/3）${tag}`;
-          if (r <= 19) return `目标：再捕食 2 次，适应昼夜交替的生存节奏（${Math.min(2, rs.triStage2Feeds || 0)}/2）${tag}`;
-          if (rs.triPickedTraits && rs.triPickedTraits.includes("syn_q4_D")) {
-            return `目标：熬过严寒至第 28 回合，护住 3 代幼体成长（${rs.triNurtureCount || 0}/3）${tag}`;
+          if (r <= 19) {
+            if (rs.triPickedTraits && rs.triPickedTraits.includes("syn_q1_B")) {
+              return `目标：白昼维持血量 ≥ 4 点累计 4 回合，蓄积寒夜储备（${Math.min(4, rs.triSleepHighHpDays || 0)}/4）${tag}`;
+            }
+            return `目标：黑夜中捕食 2 次，适应黑夜生存节奏（${Math.min(2, rs.triNightFeeds || 0)}/2）${tag}`;
           }
-          return `目标：熬过晚三叠世严寒至第 28 回合，延续族群血脉${tag}`;
+          if (rs.triPickedTraits && rs.triPickedTraits.includes("syn_q4_D")) {
+            return `目标：熬过严寒至第 30 回合，护住 3 代幼体成长（${rs.triNurtureCount || 0}/3）${tag}`;
+          }
+          return `目标：熬过晚三叠世严寒至第 30 回合，延续族群血脉${tag}`;
         }
         if (r <= 8) return `目标：捕食 3 次或击败犬颌兽，在河谷站稳脚跟（${Math.min(3, rs.triTotalFeeds || 0)}/3）${tag}`;
         if (r <= 13) return `目标：熬过卡尼期暴雨并完成 2 次进食（${Math.min(2, rs.triStage2Feeds || 0)}/2）${tag}`;

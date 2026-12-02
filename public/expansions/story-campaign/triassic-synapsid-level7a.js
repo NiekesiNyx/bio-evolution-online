@@ -7,7 +7,7 @@
  "use strict";
 
  function artUrl(filename) {
-  return `/expansions/story-campaign/${filename}?v=4`;
+  return `/expansions/story-campaign/${filename}?v=5`;
  }
 
  const TRIASSIC_SYNAPSID_PORTRAITS = {
@@ -18,7 +18,7 @@
   "三尖叉齿兽": artUrl("portrait-thrinaxodon.webp"),
   "摩尔根兽": artUrl("portrait-morganucodon.webp"),
   "水龙兽": artUrl("portrait-lystrosaurus.webp"),
-  "幼年板龙": artUrl("portrait-plateosaurus.webp"),
+  "早期板龙": artUrl("portrait-plateosaurus.webp"),
   "喙头龙": artUrl("portrait-hyperodapedon.webp"),
   "三叠纪古蟋蟀": artUrl("portrait-triassic-cricket.webp"),
   "叉叶": artUrl("portrait-dicroidium.webp"),
@@ -26,7 +26,7 @@
   "三叠纪苏铁": artUrl("portrait-cycad.webp")
  };
 
- const MAX_ROUNDS = 28;
+ const MAX_ROUNDS = 30;
 
  const TRIASSIC_SYNAPSID_LEVEL = {
   id: "triassic_synapsid",
@@ -61,7 +61,7 @@
     taxonomicGroup: "节肢动物",
     hp: 4,
     talent: "三叠纪陆生体表寄生节肢动物，长期锁定同一终宿主吸取血液",
-    attributes: ["喜干"],
+    attributes: ["耐热", "r策略"],
     finalHostId: 3
    },
    {
@@ -74,7 +74,7 @@
     taxonomicGroup: "合弓纲",
     hp: 5,
     talent: "早中三叠世体格强健的肉食犬齿兽，领地意识强烈，血量充裕时会主动发起种间竞争",
-    attributes: ["喜干"]
+    attributes: ["耐热", "K策略"]
    },
    {
     pid: 2,
@@ -87,7 +87,7 @@
     hp: 4,
     isSelf: true,
     talent: "熬过二叠纪劫难的小型犬齿兽，完整继承原犬鳄龙的全部演化特征",
-    attributes: ["喜干"],
+    attributes: ["适应低氧", "K策略"],
     traits: [
      { id: "spine", name: "脊椎", desc: "结实的骨质脊柱，支撑陆地躯体活动。" },
      { id: "primitive_jaw", name: "初生颌", desc: "可张合的上下颌结构，支持主动捕食。" },
@@ -121,7 +121,7 @@
     hp: 4.5,
     size: "large",
     talent: "早三叠世灾后迅速铺满大陆的二齿兽类，每 2 回合繁殖 1 次，在湿热暴雨期难以适应",
-    attributes: ["喜干"]
+    attributes: ["适应低氧", "r策略"]
    },
    {
     pid: 4,
@@ -134,7 +134,7 @@
     hp: 4.5,
     size: "large",
     talent: "以坚硬角质喙啃食低矮蕨类与苏铁的三叠纪植食爬行动物",
-    attributes: ["喜干"]
+    attributes: ["喜干", "r策略"]
    },
    {
     pid: 5,
@@ -147,7 +147,7 @@
     hp: 4,
     size: "small",
     talent: "在夜幕与岩石缝隙间活跃的古老直翅目昆虫，繁殖迅速，耐受气候震荡",
-    attributes: ["耐寒"]
+    attributes: ["耐寒", "r策略"]
    },
    {
     pid: 6,
@@ -161,7 +161,7 @@
     maxPlantHp: 8,
     tall: false,
     talent: "三叠纪冈瓦纳大陆标志性的分叉叶种子蕨，耐受干热河谷",
-    attributes: ["喜干"]
+    attributes: ["喜干", "r策略"]
    },
    {
     pid: 7,
@@ -175,7 +175,7 @@
     maxPlantHp: 9,
     tall: true,
     talent: "扎根三叠纪内陆的高大松柏类裸子植物",
-    attributes: ["喜干"]
+    attributes: ["耐寒", "K策略"]
    },
    {
     pid: 8,
@@ -189,7 +189,7 @@
     maxPlantHp: 8,
     tall: false,
     talent: "树干粗壮、羽叶坚韧的古老苏铁类植物",
-    attributes: ["喜干"]
+    attributes: ["耐热", "K策略"]
    }
   ],
 
@@ -203,7 +203,7 @@
     taxonomicGroup: "伪鳄类",
     hp: 6,
     talent: "中晚三叠世陆地顶级伪鳄类掠食者，白昼不仅会向你发起种间竞争，更可能直接将体形娇小的你视作猎物发动捕食；入夜后则陷入低温迟滞",
-    attributes: ["喜干"]
+    attributes: ["耐热", "K策略"]
    },
    coelophysis: {
     name: "腔骨龙",
@@ -214,11 +214,11 @@
     taxonomicGroup: "早期恐龙",
     hp: 6,
     talent: "晚三叠世轻盈矫健的双足恐龙，白昼可能对你发动捕食或种间竞争，黑夜则保持静息不主动夜袭",
-    attributes: ["耐寒"]
+    attributes: ["耐寒", "适应低氧"]
    },
    plateosaurus: {
-    name: "幼年板龙",
-    species: "幼年板龙",
+    name: "早期板龙",
+    species: "早期板龙",
     emoji: "🦕",
     role: "食草动物",
     roleId: "herbivore",
@@ -226,7 +226,7 @@
     hp: 5,
     size: "large",
     talent: "晚三叠世新兴的植食蜥脚形类恐龙，能够采食高大松柏树冠",
-    attributes: ["耐寒"]
+    attributes: ["耐寒", "K策略"]
    }
   },
 
@@ -473,7 +473,7 @@
    postosuchusDebut: {
     kicker: "生态位更替 第 10 回合",
     title: "犬颌兽退场，伪鳄霸主波斯特鳄降临",
-    body: "随着中三叠世河谷日趋干热，同属合弓纲的犬颌兽逐渐退出了这片领地。取而代之的是来自蜥形纲的顶级掠食者——身披双排背甲、四肢直立的波斯特鳄。\n\n体形悬殊之下，它在白昼不仅会用种间竞争压迫你，还可能直接对你发动捕食；唯有等到夜色降临，它才会在寒风中陷入迟滞。在昼夜交替的新节奏下，请在第 19 回合结束前再成功捕食 2 次，稳住生机并适应河谷的冷暖轮转。",
+    body: "随着中三叠世河谷日趋干热，同属合弓纲的犬颌兽逐渐退出了这片领地。取而代之的是来自蜥形纲的顶级掠食者——身披双排背甲、四肢直立的波斯特鳄。\n\n体形悬殊之下，它在白昼不仅会用种间竞争压迫你，还可能直接对你发动捕食；唯有等到夜色降临，它才会在寒风中陷入迟滞。在昼夜交替的新节奏下，请在黑夜中捕食 2 次，适应黑夜生存节奏。",
     scene: "tri_day",
     scienceTitle: "古生物科普 伪鳄类的黄金时代",
     scienceBody: "在中晚三叠世，陆地生态系统的真正主宰并非恐龙，而是现代鳄鱼的远古近亲伪鳄类。波斯特鳄体长可达四至五米，凭借直立步态与厚重骨甲统治了白昼河谷。",
@@ -482,7 +482,7 @@
    carnianPluvial: {
     kicker: "两亿三千四百万年前 重大地质事件",
     title: "卡尼期洪积事件：持续百万年的暴雨",
-    body: "剧烈的火山活动向大气释放了大量温室气体，原本干涸的盘古内陆被连绵不断的季风特大暴雨彻底浇透。红土河谷化作泥泞沼泽，喜干的早三叠世先锋水龙兽难以适应，悄然退出了河谷。\n\n紧随暴雨之后，身材渐长的新兴植食恐龙幼年板龙踏入了这片湿润的新林地。",
+    body: "剧烈的火山活动向大气释放了大量温室气体，原本干涸的盘古内陆被连绵不断的季风特大暴雨彻底浇透。红土河谷化作泥泞沼泽，喜干的早三叠世先锋水龙兽难以适应，悄然退出了河谷。\n\n紧随暴雨之后，身材渐长的新兴植食恐龙早期板龙踏入了这片湿润的新林地。",
     scene: "tri_carnian",
     scienceTitle: "古生物科普 卡尼期洪积事件",
     scienceBody: "约两亿三千四百万年前，地球经历了持续约一至两百万年的全球特大降雨期，古地质学称之为卡尼期洪积事件。这场暴雨冲垮了旧的干热生态系统，催生了松柏等裸子植物繁盛，也改写了陆地脊椎动物的演化格局。",
@@ -509,7 +509,7 @@
    coelophysisCameo: {
     kicker: "白昼新王登场 第 22 回合",
     title: "双足身影接管阳光：腔骨龙",
-    body: "披着细密丝状原始羽毛的腔骨龙熬过了严寒，接管了白昼的盘古大陆。它与你并非死敌——白昼属于敏捷的恐龙，而黑夜属于恒温的摩尔根兽。\n\n终局目标：在严寒与新王巡猎并存的晚三叠世坚持至第 28 回合，并护住 3 代幼体顺利成长，在白昼归龙、黑夜归兽的格局中留住血脉火种。",
+    body: "披着细密丝状原始羽毛的腔骨龙熬过了严寒，接管了白昼的盘古大陆。它与你并非死敌——白昼属于敏捷的恐龙，而黑夜属于恒温的摩尔根兽。\n\n终局目标：在严寒与新王巡猎并存的晚三叠世坚持至第 30 回合，并护住 3 代幼体顺利成长，在白昼归龙、黑夜归兽的格局中留住血脉火种。",
     scene: "tri_dawn",
     btnText: "开启暗夜薪火终局"
    }
