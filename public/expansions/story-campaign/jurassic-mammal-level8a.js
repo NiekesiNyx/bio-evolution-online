@@ -26,8 +26,8 @@
     id: "jurassic_mammal",
     branch: "mammal",
     chapterNum: 8,
-    chapterName: "第八关 哺乳线 · 树冠真兽",
-    chapterSubtitle: "侏罗纪温带森林",
+    chapterName: "侏罗纪森林 · 哺乳线",
+    chapterSubtitle: "树冠真兽",
     era: "侏罗纪（约 201–145 Ma）",
     eraEn: "JURASSIC 201–145 Ma",
     goalShort: "破巢上树并切断吸虫生活史，令吸虫出局",
@@ -44,25 +44,28 @@
     introSlides: [
       {
         scene: "jur_forest",
-        era: "两亿零一百万年前 至 一亿六千万年前",
+        kicker: "两亿零一百万年前 至 一亿六千万年前",
         title: "告别三叠纪寒夜，步入湿润林海",
+        btnText: "继续",
         body: "三叠纪末的火山寒潮散去后，摩尔根兽凭借致密绒毛与夜间抚育守住了血脉。随着盘古大陆裂解、托阿尔期升温多雨，昔日干热河谷化作水汽氤氲的侏罗纪温带森林，高大的银杏、松柏与苏铁撑起了立体的绿色穹顶。"
       },
       {
         scene: "jur_forest",
-        era: "燕辽森林生态切片",
+        kicker: "燕辽森林生态切片",
         title: "无声的危机与巨兽阴影",
+        btnText: "继续",
         body: "林下巡游着体格庞大的永川龙与挥舞尾锤的蜀龙。永川龙压根看不上几克重的小哺乳动物，平时不会主动追猎你，但你在地面仓促迁徙时，仍有概率撞上巨兽踩踏与领地扰动。真正致命的威胁潜伏在潮湿水洼与泥土之中，那便是演化出复杂体内生活史的侏罗纪吸虫。"
       },
       {
         scene: "jur_forest",
-        era: "本关专属规则",
+        kicker: "本关专属规则",
         title: "吸虫生活史与林间博弈",
+        btnText: "踏入侏罗纪森林",
         body: "注意：本关吸虫钻入脏器与血液寄生，体表梳理对其完全无效，因此不提供自我清洁按钮。吸虫会每 3 回合主动切换宿主，将永川龙设为终宿主并刻意保护，同时将你与地面同类降格为中间宿主每回合放血 1 点。你需要先在早中侏罗世稳住进食，再一步步寻找破局之路。"
       }
     ],
 
-    initialPlayers: [
+    roster: [
       {
         pid: 0,
         name: "侏罗纪吸虫",
@@ -72,7 +75,7 @@
         roleId: "parasite",
         hp: 4.5,
         maxHp: 6,
-        attrs: ["喜湿", "r策略"],
+        attributes: ["喜湿", "r策略"],
         talent: "复杂生活史体内寄生虫：每 3 回合主动切换终宿主，刻意保护终宿主，重点啃食中间宿主（-1 血）。",
         isSelf: false
       },
@@ -85,7 +88,7 @@
         roleId: "carnivore",
         hp: 5,
         maxHp: 6,
-        attrs: ["耐热", "K策略"],
+        attributes: ["耐热", "K策略"],
         talent: "林下大型肉食恐龙：看不上小型哺乳动物，平时专猎蜀龙，但林下活动会让地面迁徙者面临踩踏风险。",
         isSelf: false
       },
@@ -98,7 +101,7 @@
         roleId: "carnivore",
         hp: 4,
         maxHp: 6,
-        attrs: ["耐寒", "K策略"],
+        attributes: ["耐寒", "K策略"],
         talent: "三叠纪暗夜幸存者：携恒温绒毛与三听小骨踏入侏罗纪森林，正面对潮湿林下与体内吸虫的新考验。",
         isSelf: true,
         traits: ["羊膜卵", "致密毛发与内温恒温", "三听小骨中耳"]
@@ -112,7 +115,7 @@
         roleId: "herbivore",
         hp: 5,
         maxHp: 6,
-        attrs: ["耐热", "K策略"],
+        attributes: ["耐热", "K策略"],
         talent: "挥舞骨质尾锤的蜥脚类恐龙，永川龙的主要猎物，也是森林低层植被的庞大消费者。",
         isSelf: false
       },
@@ -125,7 +128,7 @@
         roleId: "herbivore",
         hp: 4.5,
         maxHp: 6,
-        attrs: ["喜湿", "r策略"],
+        attributes: ["喜湿", "r策略"],
         talent: "半水生哺乳形类同门：常年活动于林间溪流与潮湿河岸，容易反复卷入吸虫的水媒传播链。",
         isSelf: false
       },
@@ -138,7 +141,7 @@
         roleId: "herbivore",
         hp: 4.5,
         maxHp: 6,
-        attrs: ["喜湿", "r策略"],
+        attributes: ["喜湿", "r策略"],
         talent: "林冠常见昆虫猎物：干季会成片潜藏地下数回合无法捕食，雨季则可能携带吸虫囊蚴。",
         isSelf: false
       },
@@ -151,7 +154,7 @@
         roleId: "plant",
         hp: 6,
         maxPlantHp: 9,
-        attrs: ["耐寒", "K策略"],
+        attributes: ["耐寒", "K策略"],
         talent: "高大乔木，枝头结有富含油脂的裸露种子与球果，远离地面水洼与吸虫污染。",
         isSelf: false
       },
@@ -164,7 +167,7 @@
         roleId: "plant",
         hp: 5.5,
         maxPlantHp: 9,
-        attrs: ["耐热", "K策略"],
+        attributes: ["耐热", "K策略"],
         talent: "林下革质羽叶灌木，支撑着地面植食动物的基础口粮。",
         isSelf: false
       },
@@ -177,7 +180,7 @@
         roleId: "plant",
         hp: 6,
         maxPlantHp: 9,
-        attrs: ["耐寒", "K策略"],
+        attributes: ["耐寒", "K策略"],
         talent: "高耸常绿针叶乔木，四季结有木质球果与洁净松籽，是树冠层的稳定能源。",
         isSelf: false
       }

@@ -30,8 +30,8 @@
     id: "jurassic_dinosaur",
     branch: "dinosaur",
     chapterNum: 8,
-    chapterName: "第八关 恐龙线 · 双轨天际",
-    chapterSubtitle: "侏罗纪河谷与林缘",
+    chapterName: "侏罗纪森林 · 恐龙线",
+    chapterSubtitle: "双轨天际",
     era: "侏罗纪（约 201–145 Ma）",
     eraEn: "JURASSIC 201–145 Ma",
     goalShort: "寻得真正破局赛道，称雄晚侏罗世新天地",
@@ -48,25 +48,28 @@
     introSlides: [
       {
         scene: "jur_valley",
-        era: "两亿零一百万年前 至 一亿五千万年前",
+        kicker: "两亿零一百万年前 至 一亿五千万年前",
         title: "三叠纪冠军迈入恐龙盛世",
+        btnText: "继续",
         body: "披覆丝状羽的腔骨龙在三叠纪末逼退了波斯特鳄，率先踏入气候湿润、植被繁茂的侏罗纪河谷。昔日的干热河床扩成辽阔泛滥平原，松柏、本内苏铁与真蕨连绵不绝，恐龙家族的军备竞赛正全面升温。"
       },
       {
         scene: "jur_valley",
-        era: "莫里森河谷生态切片",
+        kicker: "莫里森河谷生态切片",
         title: "十字路口的两种可能",
+        btnText: "继续",
         body: "河谷中既有敏捷的双脊龙与你争夺猎物，也有身披剑板尾刺的早期剑龙、群居奔跑的弯龙，以及活跃于林缘枝头的中华侏罗兽。与此同时，0 号位侏罗纪吸虫也在暗中切换终宿主与中间宿主，不断搅动着场上猎物的血线。"
       },
       {
         scene: "jur_valley",
-        era: "本关目标与提示",
+        kicker: "本关目标与提示",
         title: "稳住开局，准备迎接体型抉择",
+        btnText: "踏入侏罗纪森林",
         body: "前 5 回合请先在河谷中完成 2 次有效捕食、稳住血线。到了第 5 回合，你将迎来决定整个侏罗纪命运的分叉口：是顺应陆地潮流走向强壮大体型，还是另辟轻巧蹊径，一切由你亲手抉择。"
       }
     ],
 
-    initialPlayers: [
+    roster: [
       {
         pid: 0,
         name: "侏罗纪吸虫",
@@ -76,7 +79,7 @@
         roleId: "parasite",
         hp: 4.5,
         maxHp: 6,
-        attrs: ["喜湿", "r策略"],
+        attributes: ["喜湿", "r策略"],
         talent: "完全体控场寄生虫：每 3 回合主动切换宿主，保护终宿主不伤其根基，持续啃食中间宿主（-1 血）制造残血窗口。",
         isSelf: false
       },
@@ -89,7 +92,7 @@
         roleId: "carnivore",
         hp: 5,
         maxHp: 6,
-        attrs: ["耐热", "r策略"],
+        attributes: ["耐热", "r策略"],
         talent: "早中侏罗世敏捷中型兽脚类：头顶双冠嵴，擅长河谷巡猎与同生态位竞争。",
         isSelf: false
       },
@@ -102,7 +105,7 @@
         roleId: "carnivore",
         hp: 4.5,
         maxHp: 6,
-        attrs: ["耐寒", "r策略"],
+        attributes: ["耐寒", "r策略"],
         talent: "三叠纪双足新王：携中空含气骨骼与原始丝状羽步入侏罗纪，站在体型演化的十字路口。",
         isSelf: true,
         traits: ["羊膜卵", "中空含气骨骼", "原始丝状羽与高速奔袭"]
@@ -116,7 +119,7 @@
         roleId: "herbivore",
         hp: 5,
         maxHp: 6,
-        attrs: ["耐热", "r策略"],
+        attributes: ["耐热", "r策略"],
         talent: "河谷主流植食恐龙：奔跑迅捷，是陆地肉食恐龙最常争夺的主力猎物。",
         isSelf: false
       },
@@ -129,7 +132,7 @@
         roleId: "herbivore",
         hp: 5.5,
         maxHp: 6,
-        attrs: ["耐热", "K策略"],
+        attributes: ["耐热", "K策略"],
         talent: "背生骨板、尾端长有四枚尖刺：防御力极高，强攻极易遭到尾刺反击。",
         isSelf: false
       },
@@ -142,7 +145,7 @@
         roleId: "herbivore",
         hp: 4.5,
         maxHp: 6,
-        attrs: ["耐寒", "K策略"],
+        attributes: ["耐寒", "K策略"],
         talent: "林缘与树冠间的敏捷小兽（联动哺乳线角色），轻巧小型掠食者的优质口粮。",
         isSelf: false
       },
@@ -155,7 +158,7 @@
         roleId: "plant",
         hp: 6,
         maxPlantHp: 9,
-        attrs: ["耐寒", "K策略"],
+        attributes: ["耐寒", "K策略"],
         talent: "高耸常绿针叶乔木，勾勒出侏罗纪河谷与海岸林缘的天际线。",
         isSelf: false
       },
@@ -168,7 +171,7 @@
         roleId: "plant",
         hp: 5.5,
         maxPlantHp: 9,
-        attrs: ["耐热", "K策略"],
+        attributes: ["耐热", "K策略"],
         talent: "中生代标志性裸子植物，簇生羽叶为弯龙与早期剑龙提供丰沛草料。",
         isSelf: false
       },
@@ -181,7 +184,7 @@
         roleId: "plant",
         hp: 5.5,
         maxPlantHp: 9,
-        attrs: ["喜湿", "r策略"],
+        attributes: ["喜湿", "r策略"],
         talent: "遍布湿润河岸的蕨类草原，支撑着整个侏罗纪河谷的底层生态。",
         isSelf: false
       }

@@ -118,7 +118,7 @@ function createHeadlessSandbox() {
     runState: null,
     activeChapter: null,
     chapterId: null,
-    _wait: () => Promise.resolve(),
+    _sleep: () => Promise.resolve(),
     _addLog: noop,
     _emitAction: noop,
     _emitPredation: noop,
@@ -164,7 +164,7 @@ async function runSingleSim(chapterId, policy) {
   };
   SC._jurPlayFx = () => Promise.resolve();
   SC._jurShowStoryModal = () => Promise.resolve();
-  SC._showCalloutQueue = () => Promise.resolve();
+  SC._showCardCalloutQueue = () => Promise.resolve();
 
   SC._showFailureScreen = (reasonObj) => {
     outcome = { won: false, title: reasonObj.title, round: SC.game.roundNum };
@@ -197,15 +197,51 @@ async function runSingleSim(chapterId, policy) {
     return opt;
   };
 
-  SC._promptAction = function ({ actions, onSelect }) {
+  SC._waitPrompt = async function (prompt) {
     const me = this.game.players[level.playerPid];
     const rs = this.runState;
     const r = this.game.roundNum;
     if (rs.jurCicadaDormant) dormantSaw = true;
 
-    const findAct = (id) => actions.find(a => a.id === id);
-    const choice = policy.decideAction({ level, me, rs, r, actions, findAct, players: this.game.players });
-    onSelect(choice.id, choice.targetPid);
+    const mapActions = [];
+    if (prompt.kind === "opening") {
+      for (const o of prompt.options || []) {
+        if (o.value === "reproduce") mapActions.push({ id: "repro" });
+        else if (o.value === "migrate") mapActions.push({ id: "migrate" });
+      }
+      mapActions.push({ id: "predate", targets: [{ pid: 5 }] }); // dummy so decideAction only chooses repro/migrate if truly wanted
+      const findAct = (id) => mapActions.find(a => a.id === id);
+      const choice = policy.decideAction({ level, me, rs, r, actions: mapActions, findAct, players: this.game.players });
+      if (choice.id === "repro") return { value: "reproduce" };
+      if (choice.id === "migrate") return { value: "migrate" };
+      return { value: "skip" };
+    }
+    if (prompt.kind === "action") {
+      const predTargets = [];
+      for (const o of prompt.options || []) {
+        if ((o.type === "animal_prey" || o.type === "plant_browse") && o.enabled) {
+          for (const pid of o.validTargets || []) predTargets.push({ pid, isPlant: o.type === "plant_browse" });
+        }
+        if (o.type === "stealth_ambush" && o.enabled) {
+          mapActions.push({ id: "ambush", targets: (o.validTargets || []).map(pid => ({ pid })) });
+        }
+        if (o.type === "compete" && o.enabled) {
+          mapActions.push({ id: "compete", targets: (o.validTargets || []).map(pid => ({ pid })) });
+        }
+      }
+      if (predTargets.length > 0) mapActions.push({ id: "predate", targets: predTargets });
+      mapActions.push({ id: "end" });
+      const findAct = (id) => mapActions.find(a => a.id === id);
+      const choice = policy.decideAction({ level, me, rs, r, actions: mapActions, findAct, players: this.game.players });
+      if (choice.id === "ambush") return { actionType: "stealth_ambush", targetId: choice.targetPid };
+      if (choice.id === "compete") return { actionType: "compete", targetId: choice.targetPid };
+      if (choice.id === "predate") {
+        const hit = predTargets.find(t => t.pid === choice.targetPid) || predTargets[0];
+        return { actionType: hit.isPlant ? "plant_browse" : "animal_prey", targetId: hit.pid };
+      }
+      return { actionType: "end_turn" };
+    }
+    return { value: "skip" };
   };
 
   // Initialize match
@@ -216,7 +252,7 @@ async function runSingleSim(chapterId, policy) {
   SC.game = {
     roundNum: 1,
     phase: "ai",
-    players: JSON.parse(JSON.stringify(level.initialPlayers)).map(p => ({ ...p, alive: true }))
+    players: JSON.parse(JSON.stringify(level.roster)).map(p => ({ ...p, alive: true }))
   };
   if (policy.disableEgg) {
     SC.runState.jurEggUsed = true;
