@@ -591,20 +591,41 @@
     return Math.round((p.hp - before) * 10) / 10;
   };
 
-  StoryCampaign._jurCheckAmnioticEgg = function (level) {
+  StoryCampaign._jurCheckAmnioticEgg = async function (level) {
     const me = this.game.players[level.playerPid];
     const rs = this.runState;
-    if (!me || !me.alive || rs.jurEggUsed) return false;
+    if (!me || !me.alive || rs.jurEggUsed || me.hp > 2 || me.hp <= 0) return false;
     if (me.traits && !me.traits.some(t => (typeof t === "string" ? t === "羊膜卵" : (t && (t.id === "amniotic_egg" || t.name === "羊膜卵"))))) return false;
-    if (me.hp > 0 && me.hp <= 2) {
+    const res = await this._waitPrompt({
+      pid: me.pid,
+      kind: "modal",
+      title: "濒死自救：是否孵化【羊膜卵】？",
+      options: [
+        {
+          value: "hatch",
+          label: "孵化羊膜卵（回复 3 点血量，限一次）",
+          color: "emerald",
+          tip: "立刻回复 3 点血量（不超过上限 6 点），本关仅可发动一次。"
+        },
+        {
+          value: "skip",
+          label: "暂不孵化",
+          color: "default",
+          tip: "保留羊膜卵留待更危急的时刻。"
+        }
+      ]
+    });
+    this.game.myPrompt = null;
+    if (!this.active) return false;
+    const pick = res && typeof res === "object" ? (res.value || res.type) : res;
+    if (pick === "hatch") {
       rs.jurEggUsed = true;
       const healed = this._jurApplyHp(me, 3);
-      if (healed > 0) {
-        this._addLog(`🥚 【羊膜卵】破壳护佑！你恢复了 +${fmtHp(healed)} 点血量（本局仅触发一次）。`, "good");
-        this._emitAction(me.pid, null, "heal", "🥚", `羊膜卵+${fmtHp(healed)}`, "heal");
-        this._pushState(false);
-        return true;
-      }
+      this._addLog(`🥚 你在危急时刻孵化了【羊膜卵】，血量回复至 ${fmtHp(me.hp)} 点！`, "good");
+      this._emitAction(me.pid, me.pid, "heal", "cross", `孵化 +${fmtHp(healed)}`, "hatch");
+      this._pushState(false);
+      await this._sleep(380);
+      return true;
     }
     return false;
   };
@@ -888,8 +909,8 @@
     const r = engine.game.roundNum;
     const rs = engine.runState;
     if (level.id === "jurassic_mammal") {
-      const rainyRounds = [9, 10, 11, 15, 16, 19, 20];
-      const dryRounds = [12, 13, 14, 17, 18];
+      const rainyRounds = [10, 11, 12, 19, 20, 23, 24];
+      const dryRounds = [14, 15, 16, 21, 22];
       rs.jurCicadaInfected = rainyRounds.includes(r);
       rs.jurCicadaDormant = dryRounds.includes(r);
       if (rs.jurCicadaDormant) {
@@ -901,7 +922,7 @@
         engine.game.currentEventDesc = "古蝉携带吸虫囊蚴，捕食将立刻重新染虫";
         setJurBodyTone("sc-jur-body-rain");
       } else {
-        engine.game.currentEvent = r >= 15 ? "生活史决战期" : "侏罗纪温带森林";
+        engine.game.currentEvent = r >= 19 ? "生活史决战期" : "侏罗纪温带森林";
         engine.game.currentEventDesc = level.goalShort;
         setJurBodyTone("sc-jur-body-forest");
       }
@@ -1084,7 +1105,7 @@
             rs.jurFirstWrongOpt === "jur_m_q1_B" ||
             (r <= 11 && (rs.jurParasiteClears || 0) < 2) ||
             (r >= 12 && r < 19 && Math.random() < 0.55) ||
-            (r >= 15 && !rs.jurPlacentaUnlocked)
+            (r >= 19 && !rs.jurPlacentaUnlocked)
           );
           if (canRelockPlayer) {
             para.intermediateHostIds.push(2);
@@ -1119,7 +1140,7 @@
 
     // 8a 终局阶段（R19+ 且获得【早期胎盘与体内孕育】且狸尾兽已退场）：若无中间宿主，生活史断裂！
     const castorAlive = isMam && this.game.players[4] && this.game.players[4].alive;
-    if (isMam && r >= 15 && rs.jurPlacentaUnlocked && !rs.jurFirstWrongKey && !castorAlive && para.intermediateHostIds.length === 0) {
+    if (isMam && r >= 19 && rs.jurPlacentaUnlocked && !rs.jurFirstWrongKey && !castorAlive && para.intermediateHostIds.length === 0) {
       this._jurApplyHp(para, -2);
       this._addLog(`💥 失去全部中间宿主，侏罗纪吸虫【生活史断裂】，本回合流失 -2 血（剩余 ${fmtHp(para.hp)}）！`, "good");
       this._emitAction(0, null, "starve", "💔", "生活史断裂-2", "damage");
@@ -1150,9 +1171,9 @@
 
       const target = this.game.players[targetPid];
       let dmg = 1;
-      if (isMam && targetPid === 2 && rs.jurFirstWrongKey && r >= 6) {
-        // 选错后吸虫侵染加剧，防止拖回合
-        if (rs.jurFirstWrongKey === "q1" || rs.jurFirstWrongKey === "q2") dmg = 1.5;
+      if (isMam && targetPid === 2 && rs.jurFirstWrongKey && r >= 5) {
+        rs.jurWrongParaHits = (rs.jurWrongParaHits || 0) + 1;
+        dmg = rs.jurWrongParaHits === 1 ? 1 : (rs.jurWrongParaHits === 2 ? 1.5 : 2);
       }
       const actualParaLoss = (!isMam && targetPid === 3) ? Math.min(dmg, Math.max(0, target.hp - 1.5)) : dmg;
       if (actualParaLoss > 0) this._jurApplyHp(target, -actualParaLoss);
@@ -1168,7 +1189,16 @@
           this._jurTriggerFailure(level, this._jurResolveDeathNoteId(level, "parasite"));
           return;
         }
-        this._jurCheckAmnioticEgg(level);
+        await this._jurCheckAmnioticEgg(level);
+        if (!this.active) return;
+
+        // 8a 错选后吸虫首次造成 1.5 点递增伤害时，弹出纯生物学解析弹窗
+        if (isMam && rs.jurFirstWrongOpt && dmg >= 1.5 && !rs.jurWrongExplainerShown && level.storyEvents && level.storyEvents.wrongExplainers && level.storyEvents.wrongExplainers[rs.jurFirstWrongOpt]) {
+          rs.jurWrongExplainerShown = true;
+          await this._sleep(480);
+          await this._jurShowStoryModal(level.storyEvents.wrongExplainers[rs.jurFirstWrongOpt]);
+          if (!this.active) return;
+        }
 
         // 本体免疫抗性判定：累计受寄生伤害 >= 2 习得（50% 清除；Q2=B 提升至 75%；Q2 选错或 Q1=B 降为 0%）
         if (rs.jurParasiteDmgTaken >= 2 && !rs.jurImmunityLearned) {
@@ -1247,6 +1277,20 @@
       }
       this._pushState(false);
       await this._sleep(AI_CARNIVORE_MS);
+
+      // 第 2 回合林下巨兽追猎引发地面震荡（让玩家在 Q1 前亲身感受地面踩踏威胁）
+      if (r === 2 && !rs.jurFirstTrampleDone && me && me.alive) {
+        rs.jurFirstTrampleDone = true;
+        triggerJurScreenShake();
+        this._jurApplyHp(me, -0.5);
+        this._emitAction(me.pid, me.pid, "damage", "warn", "林下震荡-0.5", "env");
+        this._addLog("💥 永川龙与蜀龙在林下奔袭掀起剧烈震荡与飞溅泥块，躲避不及的你受创 -0.5 血！", "dmg");
+        this._pushState(false);
+        await this._sleep(500);
+        if (me.alive && level.storyEvents && level.storyEvents.firstGroundTrample) {
+          await this._jurShowStoryModal({ ...level.storyEvents.firstGroundTrample, preDelayMs: 360 });
+        }
+      }
       return;
     }
 
@@ -1295,7 +1339,7 @@
           this._jurTriggerFailure(level, this._jurResolveDeathNoteId(level, "allosaurus"));
           return;
         }
-        this._jurCheckAmnioticEgg(level);
+        await this._jurCheckAmnioticEgg(level);
         return;
       }
     }
@@ -1311,7 +1355,7 @@
         this._jurTriggerFailure(level, this._jurResolveDeathNoteId(level, "allosaurus"));
         return;
       }
-      this._jurCheckAmnioticEgg(level);
+      await this._jurCheckAmnioticEgg(level);
       return;
     }
 
@@ -1327,7 +1371,7 @@
         this._jurTriggerFailure(level, this._jurResolveDeathNoteId(level, "rival"));
         return;
       }
-      this._jurCheckAmnioticEgg(level);
+      await this._jurCheckAmnioticEgg(level);
       return;
     }
 
@@ -1377,7 +1421,7 @@
             this._jurTriggerFailure(level, this._jurResolveDeathNoteId(level, "ptero"));
             return;
           }
-          this._jurCheckAmnioticEgg(level);
+          await this._jurCheckAmnioticEgg(level);
         } else {
           // 常规情况下喙嘴龙在林冠上空盘旋，偶尔微回血保持压迫
           if (h.hp < 4.5 && Math.random() < 0.35) {
@@ -1525,7 +1569,7 @@
             this._jurTriggerFailure(level, this._jurResolveDeathNoteId(level, "trample"));
             return { fedThisTurn };
           }
-          this._jurCheckAmnioticEgg(level);
+          await this._jurCheckAmnioticEgg(level);
           if (isFirstGroundMigrate && me.alive && level.storyEvents && level.storyEvents.firstGroundTrample) {
             await this._jurShowStoryModal({ ...level.storyEvents.firstGroundTrample, preDelayMs: 420 });
             if (!this.active) return { fedThisTurn };
@@ -1709,7 +1753,7 @@
                 this._jurTriggerFailure(level, "jd_stego_spike");
                 return { fedThisTurn };
               }
-              this._jurCheckAmnioticEgg(level);
+              await this._jurCheckAmnioticEgg(level);
               continue;
             }
           }
@@ -1739,8 +1783,8 @@
                 if (!Array.isArray(para.intermediateHostIds)) para.intermediateHostIds = [];
                 if (!para.intermediateHostIds.includes(2)) para.intermediateHostIds.push(2);
                 rs.jurMigrateImmuneRounds = 0;
-                this._jurApplyHp(para, r >= 15 ? 2 : 1);
-                if (r >= 15 && para.hp < 6) para.hp = 6;
+                this._jurApplyHp(para, r >= 19 ? 2 : 1);
+                if (r >= 19 && para.hp < 6) para.hp = 6;
                 this._addLog("🪱 警报！雨季古蝉体内携带着吸虫囊蚴，你经口吞食后立刻重新沦为吸虫的中间宿主（吸虫借囊蚴延续生活史）！", "dmg");
               }
             }
@@ -1776,7 +1820,7 @@
               this._jurTriggerFailure(level, "jd_feather_vs_allo");
               return { fedThisTurn };
             }
-            this._jurCheckAmnioticEgg(level);
+            await this._jurCheckAmnioticEgg(level);
             continue;
           }
 
@@ -1797,7 +1841,7 @@
               this._jurTriggerFailure(level, this._jurResolveDeathNoteId(level, "allosaurus"));
               return { fedThisTurn };
             }
-            this._jurCheckAmnioticEgg(level);
+            await this._jurCheckAmnioticEgg(level);
             continue;
           }
 
@@ -1819,7 +1863,7 @@
               this._jurTriggerFailure(level, this._jurResolveDeathNoteId(level, "ptero"));
               return { fedThisTurn };
             }
-            this._jurCheckAmnioticEgg(level);
+            await this._jurCheckAmnioticEgg(level);
             if (rs.jurFlightCombatUnlocked && (target.hp <= 1.5 || !target.alive) && rs.jurAirCompeteCount >= 2) {
               target.hp = 0;
               target.alive = false;
@@ -1849,7 +1893,7 @@
             this._jurTriggerFailure(level, this._jurResolveDeathNoteId(level, "rival"));
             return { fedThisTurn };
           }
-          this._jurCheckAmnioticEgg(level);
+          await this._jurCheckAmnioticEgg(level);
         }
       }
     }
@@ -1904,19 +1948,25 @@
         await this._jurShowStoryModal(level.storyEvents.stage2GoalModal);
         if (!this.active) return;
       }
-      if (r === 9 && !rs.jurRainyWarnDone) {
+      if (r === 10 && !rs.jurRainyWarnDone) {
         rs.jurRainyWarnDone = true;
         await this._sleep(450);
         await this._jurShowStoryModal(level.storyEvents.rainyCicadaWarning);
         if (!this.active) return;
       }
-      if (r === 12 && !rs.jurDryWarnDone) {
+      if (r === 14 && !rs.jurDryWarnDone) {
         rs.jurDryWarnDone = true;
         await this._sleep(450);
         await this._jurShowStoryModal(level.storyEvents.dryDormancyWarning);
         if (!this.active) return;
       }
-      if (r === 14 && !rs.jurCastorExitDone) {
+      if (r === 17 && !rs.jurCanopyDivDone && level.storyEvents.canopyDivergenceR17) {
+        rs.jurCanopyDivDone = true;
+        await this._sleep(450);
+        await this._jurShowStoryModal(level.storyEvents.canopyDivergenceR17);
+        if (!this.active) return;
+      }
+      if (r === 18 && !rs.jurCastorExitDone) {
         rs.jurCastorExitDone = true;
         const castor = this.game.players[4];
         if (castor && castor.alive) {
@@ -2036,13 +2086,13 @@
           this._jurTriggerFailure(level, this._jurResolveDeathNoteId(level, "starve"));
           return;
         }
-        this._jurCheckAmnioticEgg(level);
+        await this._jurCheckAmnioticEgg(level);
       }
     }
 
     // 6. 错选生态惩罚（非角鼻龙长线陷阱：确保选错后明确解释原因并在 3-5 回合内淘汰，不拖到终局）
     if (rs.jurFirstWrongOpt && !(level.id === "jurassic_dinosaur" && rs.jurDinoPath === "ceratosaurus" && !rs.jurCeratoSubWrong)) {
-      const wrongRoundMap = { q1: 5, q2: 9, q3: 12, q4: 16, cer_q2: 9, cer_q3: 13 };
+      const wrongRoundMap = isMam ? { q1: 6, q2: 11, q3: 15, q4: 20 } : { q1: 5, q2: 9, q3: 13, q4: 16, cer_q2: 9, cer_q3: 13 };
       const startR = wrongRoundMap[rs.jurFirstWrongKey] || 99;
       if (r >= startR) {
         if (!rs.jurWrongExplainerShown && level.storyEvents.wrongExplainers && level.storyEvents.wrongExplainers[rs.jurFirstWrongOpt]) {
@@ -2061,7 +2111,7 @@
           this._jurTriggerFailure(level, this._jurResolveDeathNoteId(level, "wrong_env"));
           return;
         }
-        this._jurCheckAmnioticEgg(level);
+        await this._jurCheckAmnioticEgg(level);
       }
     }
 
@@ -2078,13 +2128,13 @@
     if (isMam) {
       await runChoiceIfAt(4, "q1");
       if (!this.active) return;
-      await runChoiceIfAt(8, "q2");
+      await runChoiceIfAt(9, "q2");
       if (!this.active) return;
-      await runChoiceIfAt(11, "q3");
+      await runChoiceIfAt(13, "q3");
       if (!this.active) return;
-      await runChoiceIfAt(14, "q4");
+      await runChoiceIfAt(18, "q4");
       if (!this.active) return;
-      if (r === 14 && rs.jurPlacentaUnlocked && !rs.jurRuptureIntroDone) {
+      if (r === 18 && rs.jurPlacentaUnlocked && !rs.jurRuptureIntroDone) {
         rs.jurRuptureIntroDone = true;
         await this._sleep(450);
         await this._jurShowStoryModal(level.storyEvents.lifeCycleRuptureIntro);
@@ -2242,6 +2292,8 @@
         jurCicadaDormant: false,
         jurHostSwitchWarnDone: false,
         jurFirstTrampleDone: false,
+        jurWrongParaHits: 0,
+        jurCanopyDivDone: false,
         jurStage2ModalDone: false,
         jurRainyWarnDone: false,
         jurDryWarnDone: false,
@@ -2287,7 +2339,7 @@
         const tag = `（第 ${r}/${level.maxRounds} 回合）`;
         if (isMam) {
           if (r <= 4) return `目标：在潮湿林下捕食古蝉稳住血线，抵御体内吸虫消耗${tag}`;
-          if (r <= 14) return `目标：善用迁徙与免疫防线周旋于吸虫与干湿季之间${tag}`;
+          if (r <= 18) return `目标：善用迁徙与免疫防线周旋于吸虫与干湿季之间${tag}`;
           const para = engine.game?.players?.[0];
           const pHp = para && para.alive ? fmtHp(para.hp) : "0";
           return `目标：保持体内洁净并取食树冠球果，切断 0 号位吸虫生活史（吸虫剩余 ${pHp} 血）${tag}`;
