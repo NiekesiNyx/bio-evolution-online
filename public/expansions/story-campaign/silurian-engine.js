@@ -1342,7 +1342,7 @@
             <p class="mt-2 text-xs sm:text-sm text-[#e6f1ee] leading-relaxed">${escapeHtml(v.body)}</p>
             <p class="mt-2 text-xs sm:text-sm text-[#f7e7c4] leading-relaxed">${escapeHtml(v.upgradeNote)}</p>
             <div class="mt-2.5 p-2.5 rounded-xl bg-emerald-950/50 border border-emerald-400/35">
-              <div class="text-xs font-bold text-emerald-300">${escapeHtml(v.scienceTitle)}</div>
+              <div class="text-xs font-bold text-emerald-300">🔬 ${escapeHtml(v.scienceTitle)}</div>
               <p class="text-xs text-[#d6ebe2] mt-1 leading-relaxed">${escapeHtml(v.scienceBody)}</p>
             </div>
             <p class="mt-2.5 text-xs text-amber-200/90 leading-relaxed">${escapeHtml(v.epilogue)}</p>

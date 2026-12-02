@@ -1069,7 +1069,7 @@
             <p class="mt-2.5 text-sm sm:text-base text-[#f0e2e5] leading-relaxed whitespace-pre-line">${escapeHtml(reason.body)}</p>
             ${reason.scienceTitle && reason.scienceBody ? `
             <div class="mt-2.5 p-2.5 rounded-xl bg-emerald-950/50 border border-emerald-400/35">
-              <div class="text-xs font-bold text-emerald-300">${escapeHtml(reason.scienceTitle)}</div>
+              <div class="text-xs font-bold text-emerald-300">${String(reason.scienceTitle).startsWith("🔬") ? escapeHtml(reason.scienceTitle) : `🔬 ${escapeHtml(reason.scienceTitle)}`}</div>
               <p class="text-xs text-[#d6ebe2] mt-1 leading-relaxed whitespace-pre-line">${escapeHtml(reason.scienceBody)}</p>
             </div>` : ""}
             <div class="mt-2.5 p-2 rounded-lg bg-black/30 border border-white/10 text-[11px] text-slate-300 sc-fail-log-row">
