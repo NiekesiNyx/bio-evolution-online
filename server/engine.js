@@ -1851,6 +1851,7 @@ class OnlineBioEvolutionGame {
       const ok = await this.executePredation(p, target);
       if (ok) { p.fedThisRound = true; p.roundsSinceFed = 0; }
     } else if (type === "stealth_ambush") {
+      if (st.didPrey || (r - p.lastStealthAmbushRound < 2) || !target || !target.alive || !isHerb(target) || target.pid === p.obligatePartnerId) return;
       p.stealthAmbush = { targetId: target.pid, castRound: r, activeRound: r + 1 };
       p.lastStealthAmbushRound = r;
       st.didPrey = true; st.actionsLeft--;

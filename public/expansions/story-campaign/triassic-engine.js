@@ -1474,6 +1474,7 @@
       rs.triHibernatedLastTurn = false;
 
       let fedThisTurn = false;
+      let nurturedThisTurn = false;
       let skipMainActions = false;
 
       // 7a 白昼地穴蛰伏 + 常规繁殖（开局抉择栏）
@@ -1536,6 +1537,7 @@
         if (!this.active) return;
         const startPick = startRes && typeof startRes === "object" ? (startRes.value || startRes.actionType || startRes.type) : startRes;
         if (startPick === "nurture" && canNurture) {
+          nurturedThisTurn = true;
           rs.triNurturePending = true;
           rs.triHurtDuringGuardDay = false;
           rs.triNurtureCd = 2;
@@ -1701,6 +1703,7 @@
           }
 
           if (act === "stealth_ambush") {
+            if (!canAmbush) continue;
             usedPred = true;
             actionsLeft -= 1;
             rs.triAmbushArmed = { targetId, activeRound: roundNum + 1 };
@@ -1837,10 +1840,25 @@
             if (!rival || !rival.alive) continue;
             usedComp = true;
             actionsLeft -= 1;
+            const isEarlyCynoProvoke = !isSyn && roundNum <= 5 && rival.species === "犬颌兽";
+            const isSynDayProvoke = isSyn && roundNum >= 7 && !rs.triIsNight;
             const myRoll = Math.floor(Math.random() * 6) + 1;
-            const aiRoll = Math.floor(Math.random() * 6) + 1;
+            const aiRoll = (isEarlyCynoProvoke || isSynDayProvoke)
+              ? Math.min(6, Math.floor(Math.random() * 6) + 3)
+              : (Math.floor(Math.random() * 6) + 1);
             let myDmg = myRoll === aiRoll ? 1 : (myRoll > aiRoll ? 0.5 : 1.5);
             let aiDmg = myRoll === aiRoll ? 1 : (myRoll > aiRoll ? 1.5 : 0.5);
+            if (isEarlyCynoProvoke) {
+              rs.triCynoProvokeCount = (rs.triCynoProvokeCount || 0) + 1;
+              myDmg += rs.triCynoProvokeCount >= 3 ? 4 : (rs.triCynoProvokeCount === 2 ? 2.5 : 1);
+              if (rs.triCynoProvokeCount === 1) {
+                this._addLog("⚠️ 犬颌兽体型远胜于你，贸然挑衅反遭重口咬伤！继续纠缠必将危及生机。", "warn");
+              } else if (rs.triCynoProvokeCount >= 2) {
+                this._addLog("💢 犬颌兽已被彻底激怒，凶狠的反扑正迅速撕碎你的血线！", "danger");
+              }
+            } else if (isSynDayProvoke) {
+              myDmg += 1;
+            }
 
             if (isSyn && rs.triPickedTraits.includes("syn_q1_A") && myRoll === aiRoll) myDmg = Math.max(0, myDmg - 0.5);
             if (!isSyn && rs.triPickedTraits.includes("sau_q4_A") && myRoll >= 5) aiDmg += 0.5;
@@ -1860,6 +1878,19 @@
             }
             await this._triWaitForHatchIfNeeded(level);
             if (!this.active) return;
+
+            if (isSynDayProvoke && me.alive && !rs.triDayProvokeModalShown) {
+              rs.triDayProvokeModalShown = true;
+              await this._triShowStoryModal({
+                kicker: "生态观察 昼夜体能差异",
+                title: "正午高温下的外温与直立肌群爆发",
+                body: `正午充足的日照使 ${rival.name} 维持着极高的肌肉温度与爆发力，配合其宽厚颌骨与直立四肢的体型优势，体型娇小的合弓纲在白昼正面挑衅时往往会承受远超常规的撕咬与撞击创伤。`,
+                scene: "tri_day",
+                btnText: "明白了",
+                preDelayMs: 520
+              });
+              if (!this.active) return;
+            }
 
             // 7b 终局逼退判定（主动竞争 ≥ 2 次且波斯特鳄血量 ≤ 2，拦截防误杀！）
             if (!isSyn && rs.triFinalPhase && !rs.triFirstWrongCp && rs.triPickedTraits.includes("sau_q4_B")
@@ -1885,8 +1916,22 @@
         }
       }
 
+      if (isSyn && !fedThisTurn && !rs.triPendingRepro && nurturedThisTurn && !rs.triNurtureHungerExemptModalShown) {
+        rs.triNurtureHungerExemptModalShown = true;
+        this._addLog("🍼 夜间育幼期间进入低耗护巢状态，本回合不计入连续饥饿。", "info");
+        await this._triShowStoryModal({
+          kicker: "生理观察 亲代守巢节能",
+          title: "守巢育幼时的代谢节律切换",
+          body: "在夜间哺乳守巢期间，小型哺乳形类会将活动范围收缩至温暖的地穴巢室内，心率与非必要肌肉消耗同步下调，转而调动体内储备的脂肪与乳腺养分维持母体与幼崽的基础代谢，从而大幅降低当晚频繁外出觅食的即时需求。",
+          scene: "tri_night",
+          btnText: "继续",
+          preDelayMs: 520
+        });
+        if (!this.active) return;
+      }
+
       // 玩家饥饿结算
-      if (!fedThisTurn && !rs.triPendingRepro) {
+      if (!fedThisTurn && !rs.triPendingRepro && !nurturedThisTurn) {
         me.roundsSinceFed = (me.roundsSinceFed || 0) + 1;
         const starveThreshold = (!isSyn && rs.triPickedTraits.includes("sau_q2_C")) ? 3 : 2;
         if (me.roundsSinceFed >= starveThreshold) {
@@ -2155,6 +2200,8 @@
         triFinalPhase: false,
         triFinalCompeteCount: 0,
         triHibernatedLastTurn: false,
+        triNurtureHungerExemptModalShown: false,
+        triDayProvokeModalShown: false,
         triPlayerTraitsSync: null
       }),
       start: (engine, opts = {}) => {
@@ -2163,7 +2210,7 @@
         ensureTriBgm();
         engine.chapterId = chapterId;
         engine._prepareChapterStart(chapterId, { recordGenericAttempt: true });
-        if (opts && opts.skipIntro) {
+        if (opts === true || (opts && opts.skipIntro)) {
           engine._hideCinema();
           engine.activeChapter.onBeginMatch(engine);
         } else {

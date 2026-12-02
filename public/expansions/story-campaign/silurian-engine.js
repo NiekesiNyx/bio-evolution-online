@@ -694,6 +694,7 @@
         if (actType === "end_turn") break;
 
         if (actType === "stealth_ambush") {
+          if (!canAmbush) continue;
           const tgt = this.game.players[targetId];
           if (tgt && tgt.alive) {
             this.runState.silEverUsedAmbush = true;

@@ -1609,6 +1609,7 @@
           }
 
           if (actType === "stealth_ambush") {
+            if (!canAmbush) continue;
             const target = this.game.players[targetId];
             if (!target || !target.alive || !isHerbivore(target)) continue;
             usedPred = true;

@@ -277,16 +277,16 @@ function mamDecideSmart({ me, rs, r, findAct, players, cheeseHeal = false, greed
   const para = players[0];
   const isParasitized = para && para.alive && (para.parasiteHost === 2 || (para.intermediateHosts || []).includes(2));
 
-  // 极限回血/迁徙策略：只要被寄生或血低就优先迁徙/繁殖
+  // R1-R5 优先确保完成 2 次有效进食，之后再视血线与阶段目标迁徙
+  const needEarlyFeeds = r <= 5 && ((rs.jurTotalFeeds || 0) < 1 || me.hp < 3.5);
   const mig = findAct("migrate");
-  if (mig && isParasitized) {
-    // 若已上树直接迁徙脱钩；未上树且血量 <= 3.5 或极限保命时迁徙；Stage 2 为达成 2 次化解也在 R6+ 积极迁徙
+  if (mig && isParasitized && (!needEarlyFeeds || me.hp <= 2.0)) {
     if (rs.jurCanopyUnlocked || me.hp <= 3.5 || (r >= 6 && r <= 11 && rs.jurParasiteClears < 2) || cheeseHeal) {
       return { id: "migrate" };
     }
   }
   const rep = findAct("repro");
-  if (rep && ((cheeseHeal && me.hp <= 4.5) || (me.hp <= 2.5 && rs.jurConsecMiss === 0))) {
+  if (rep && (!needEarlyFeeds || me.hp <= 1.5) && ((cheeseHeal && me.hp <= 4.5) || (me.hp <= 2.5 && rs.jurConsecMiss === 0))) {
     return { id: "repro" };
   }
 
@@ -311,7 +311,7 @@ function mamDecideSmart({ me, rs, r, findAct, players, cheeseHeal = false, greed
         return { id: "end" };
       }
       const amb = findAct("ambush");
-      if (amb && r <= 5 && rs.jurTotalFeeds < 2) {
+      if (amb && r > 5 && r <= 11 && rs.jurTotalFeeds >= 2) {
         return { id: "ambush", targetPid: 5 };
       }
       return { id: "predate", targetPid: 5 };
@@ -353,7 +353,7 @@ function dinDecideSmart({ me, rs, r, findAct, players, cheeseHeal = false, cerat
     const safePrey = pred.targets.filter(t => t.pid !== 4);
     const chosen = safePrey.length > 0 ? safePrey[0] : pred.targets[0];
     const amb = findAct("ambush");
-    if (amb && !rs.jurAmbushArmed && chosen.pid !== 4 && r <= 14) {
+    if (amb && !rs.jurAmbushArmed && chosen.pid !== 4 && (rs.jurTotalFeeds || 0) >= 2 && r <= 14) {
       return { id: "ambush", targetPid: chosen.pid };
     }
     return { id: "predate", targetPid: chosen.pid };
