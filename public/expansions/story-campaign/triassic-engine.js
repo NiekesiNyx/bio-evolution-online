@@ -174,6 +174,17 @@
     sau_q4_D: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/><path d="M12 5v2M12 17v2"/></svg>`
   };
 
+  // 同时按中文特征名注册图标，确保卡面 _renderIconOnlyTraitRow 与特征详情窗均能准确匹配专属图标
+  [synLevel, sauLevel].forEach(lvl => {
+    Object.values(lvl.choices || {}).forEach(q => {
+      (q.options || []).forEach(opt => {
+        if (opt.traitId && opt.name && TRI_TRAIT_ICONS[opt.traitId]) {
+          TRI_TRAIT_ICONS[opt.name] = TRI_TRAIT_ICONS[opt.traitId];
+        }
+      });
+    });
+  });
+
   const TRI_BAR_ICONS = {
     day: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>`,
     night: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5z"/></svg>`,
@@ -838,8 +849,6 @@
         me.species = "腔骨龙";
         me.emoji = "🦖";
         await this._triPlayFx("sc-tri-oil-morph", global.TRIASSIC_SAUROPSID_PORTRAITS["腔骨龙"], "终局跃迁", "你演化为腔骨龙", "身披原始丝状羽，双足迎战寒潮", 2000);
-      } else {
-        await this._triPlayFx("sc-tri-oil-morph", level.art.day, "特征演化", `获得【${picked.name}】`, "新的生理构造已融入血脉", 1650);
       }
 
       this._pushState(true);
@@ -1201,11 +1210,17 @@
 
       // 环境气候损耗（视觉先于弹窗）
       if (isSyn && roundNum >= 22 && rs.triFirstWrongCp) {
-        // 7a 存在错选时，晚三叠世寒潮与生态失配造成持续恶化（必败保障，不瞬间秒杀而是亲历崩溃）
-        const envDmg = roundNum >= 25 ? 2 : 1.5;
+        const symMap = {
+          q1: "缺乏自主产热保温的体表与代谢构型，严寒正迅速抽干你的体温与生机",
+          q2: "暗处缺乏敏锐的全向听觉预警，你在寒夜迷雾中屡屡陷入被动失血",
+          q3: "奔跑与呼吸效率在严寒中急速透支，你的高代谢躯体已难以为继",
+          q4: "寒霜冻透了巢穴里的孤卵，缺乏亲代贴身保温与哺育的后代难以存活"
+        };
+        const symText = symMap[rs.triFirstWrongKey] || "构型短板在晚三叠世严寒中彻底暴露";
+        const envDmg = roundNum === 22 ? 1.5 : (roundNum === 23 ? 2 : (roundNum === 24 ? 2.5 : 3));
         this._triApplyHp(me, -envDmg);
-        await this._triHurtFlashAndPause(me.pid, envDmg, `❄️ 晚三叠世寒潮与构型短板夹击，你的血量下降 ${fmtHp(envDmg)} 点至 ${fmtHp(me.hp)}。`, 950);
-        if (!me.alive) {
+        await this._triHurtFlashAndPause(me.pid, envDmg, `❄️ ${symText}！你的血量下降 ${fmtHp(envDmg)} 点至 ${fmtHp(me.hp)}。`, 950);
+        if (!me.alive || me.hp <= 0) {
           await this._triTriggerFailure(level, this._triResolveWrongChoiceNoteId(level));
           return;
         }
@@ -1218,11 +1233,18 @@
         const hasFeather = rs.triPickedTraits.includes("sau_q4_B");
         const isCorrectBuild = !rs.triFirstWrongCp && hasFeather;
         if (!isCorrectBuild) {
+          const symMap7b = {
+            q1: "偏离轻盈双足主线的骨架构型在晚三叠世剧变中步履维艰",
+            q2: "单一食谱在气候剧变与猎物波动中彻底暴露能量补给短板",
+            q3: "缺乏中空含气骨骼的轻盈耐力支撑，你在严寒与拉锯中呼吸吃紧",
+            q4: "缺乏抵御严寒的体表保温覆盖物，火山寒潮正迅速夺走你的体温"
+          };
+          const sym7b = symMap7b[rs.triFirstWrongKey] || "缺乏抵御严寒的体表保温覆盖物";
           const skipHibernate = rs.triPickedTraits.includes("sau_q4_C") && rs.triHibernatedLastTurn;
-          const coldDmg = skipHibernate ? 0.5 : (roundNum >= 24 ? 2 : 1.5);
+          const coldDmg = skipHibernate ? 1 : (roundNum <= 22 ? 1.5 : (roundNum === 23 ? 2 : (roundNum === 24 ? 2.5 : 3)));
           this._triApplyHp(me, -coldDmg);
-          await this._triHurtFlashAndPause(me.pid, coldDmg, `❄️ 中大西洋岩浆省引发的寒潮刺骨难耐，你的血量下降 ${fmtHp(coldDmg)} 点至 ${fmtHp(me.hp)}。`, 950);
-          if (!me.alive) {
+          await this._triHurtFlashAndPause(me.pid, coldDmg, `❄️ ${sym7b}！你的血量下降 ${fmtHp(coldDmg)} 点至 ${fmtHp(me.hp)}。`, 950);
+          if (!me.alive || me.hp <= 0) {
             await this._triTriggerFailure(level, this._triResolveWrongChoiceNoteId(level) || "sau_q4_wrong");
             return;
           }
@@ -1276,7 +1298,7 @@
           if (isSyn && roundNum >= 7 && !rs.triIsNight && !burrowed) {
             const isGiantWrong = rs.triPickedTraits.includes("syn_q1_A");
             const pressRoll = Math.random();
-            if (roundNum === 10 || (isGiantWrong && roundNum >= 9) || pressRoll < 0.65) {
+            if (aiCarn.hp >= 4 && (roundNum === 10 || (isGiantWrong && roundNum >= 9) || pressRoll < 0.65)) {
               shouldPress = true;
               // 约一半概率直接捕食体形娇小的玩家（波斯特鳄/腔骨龙），另一半概率发动种间竞争
               directPredatePlayer = (roundNum >= 10 && !isGiantWrong && Math.random() < 0.55);
@@ -1296,7 +1318,7 @@
               await this._sleep(520);
             } else {
               let myDmg = pRoll < 0.75 ? 1 : 2;
-              if (rs.triPickedTraits.includes("syn_q2_B")) myDmg = Math.max(0.5, myDmg - 1);
+              if (rs.triPickedTraits.includes("syn_q2_B")) myDmg = Math.max(0.5, myDmg - 0.5);
               this._triApplyHp(me, -myDmg);
               this._triApplyHp(aiCarn, 1);
               aiCarn.roundsSinceFed = 0;
@@ -1323,7 +1345,7 @@
               let myDmg = aiRoll === myRoll ? 1 : (aiRoll > myRoll ? 1.5 : 0.5);
               let aiDmg = aiRoll === myRoll ? 1 : (aiRoll > myRoll ? 0.5 : 1.5);
               if (isSyn && rs.triPickedTraits.includes("syn_q1_A") && aiRoll === myRoll) myDmg = Math.max(0, myDmg - 0.5);
-              if (isSyn && rs.triPickedTraits.includes("syn_q2_B")) myDmg = Math.max(0, myDmg - 1);
+              if (isSyn && rs.triPickedTraits.includes("syn_q2_B")) myDmg = Math.max(0, myDmg - 0.5);
               if (isSyn && rs.triPickedTraits.includes("syn_q3_A")) myDmg = Math.max(0, myDmg - 0.5);
               if (!isSyn && (rs.triPickedTraits.includes("sau_q1_A") || rs.triPickedTraits.includes("sau_q1_C"))) myDmg = Math.max(0, myDmg - 0.5);
               if (!isSyn && rs.triPickedTraits.includes("sau_q3_A") && Math.random() < 0.5) myDmg = Math.max(0, myDmg - 0.5);
@@ -1392,7 +1414,8 @@
 
       // 7a 白昼地穴蛰伏 + 常规繁殖（开局抉择栏）
       const canBurrow = isSyn && roundNum >= 7 && !rs.triIsNight && !rs.triPickedTraits.includes("syn_q1_A");
-      const canRepro = rs.triReproCd === 0 && !rs.triPendingRepro;
+      const reproExhausted = Boolean(rs.triFirstWrongCp && (roundNum >= 23 || (!isSyn && rs.triFinalPhase)));
+      const canRepro = !reproExhausted && rs.triReproCd === 0 && !rs.triPendingRepro;
       const canMigrate = isSyn && rs.triPickedTraits.includes("syn_q3_D") && rs.triMigrateCd === 0;
       const canNurture = isSyn && rs.triPickedTraits.includes("syn_q4_D") && rs.triIsNight && rs.triNurtureCd === 0 && !rs.triNurturePending;
 

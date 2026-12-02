@@ -7,7 +7,7 @@
  "use strict";
 
  function artUrl(filename) {
-  return `/expansions/story-campaign/${filename}?v=2`;
+  return `/expansions/story-campaign/${filename}?v=3`;
  }
 
  const TRIASSIC_SAUROPSID_PORTRAITS = {
