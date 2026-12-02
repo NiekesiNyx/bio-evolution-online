@@ -1,0 +1,1965 @@
+// ============================================================================
+// 《竞生岛》单机剧情扩展包 第七关（三叠纪双分支共用引擎）
+// 路径：public/expansions/story-campaign/triassic-engine.js
+// 严格零侵入插件化：不修改 campaign-core.js / campaign-shared.js / audio-engine.js / main.js
+// ============================================================================
+
+(function (global) {
+  "use strict";
+
+  const Shared = global.StoryCampaignShared;
+  const StoryCampaign = global.StoryCampaign;
+  const synLevel = global.TRIASSIC_SYNAPSID_LEVEL;
+  const sauLevel = global.TRIASSIC_SAUROPSID_LEVEL;
+  if (!Shared || !StoryCampaign || !synLevel || !sauLevel) return;
+
+  const {
+    AI_CARNIVORE_MS,
+    AI_HERBIVORE_MS,
+    AI_PARASITE_MS,
+    AI_PLANT_MS,
+    safeSound,
+    escapeHtml,
+    buildSceneHtml,
+    getChapterLedger,
+    saveLedger
+  } = Shared;
+
+  const GameIds = global.GameIds;
+  const isPlant = (p) => GameIds ? GameIds.isPlant(p) : (p && p.roleId === "plant");
+  const isHerbivore = (p) => GameIds ? GameIds.isHerbivore(p) : (p && p.roleId === "herbivore");
+  const isCarnivore = (p) => GameIds ? GameIds.isCarnivore(p) : (p && p.roleId === "carnivore");
+  const isParasite = (p) => GameIds ? GameIds.isParasite(p) : (p && p.roleId === "parasite");
+
+  const CP_ORDER = ["choice1", "choice2", "choice3", "choice4"];
+
+  const TRI_LOST_TRAITS = {
+    triassic_synapsid: ["角质鳞片"],
+    triassic_sauropsid: ["角质鳞片"]
+  };
+
+  // 两关彩蛋解锁指南（逐条对应观察笔记，标题 100% 一致）
+  const TRI_EGG_GUIDES = {
+    triassic_synapsid: [
+      { title: "庞大的背影", how: "在第一次演化抉择（第 5 回合）选择【大型惯性恒温】，在后续白昼压迫或晚三叠世寒潮中落败。" },
+      { title: "错过闹钟的人", how: "在第一次演化抉择（第 5 回合）选择【节律性低温蛰伏】，因黑夜无法捕食而在后续回合失利。" },
+      { title: "追光者的黄昏", how: "在第一次演化抉择（第 5 回合）选择【皮下血管热交换网】，在黑夜低温或晚三叠世寒潮中失温淘汰。" },
+      { title: "失灵的雷达", how: "第一轮选对后，在第二次演化抉择（第 11 回合）选择非【三听小骨中耳】的任意一项并在后续回合淘汰。" },
+      { title: "慢了一拍", how: "前两轮选对后，在第三次演化抉择（第 16 回合）选择非【肌肉膈膜与直立轻躯】的任意一项并在后续回合淘汰。" },
+      { title: "冷风里的摇篮", how: "前三轮选对后，在第四次演化抉择（第 20 回合）选择非【泌乳育幼与亲代守巢】的任意一项并在终局断代。" },
+      { title: "不合时宜的切磋", how: "演化路线正确的情况下，在白昼回合主动向波斯特鳄或腔骨龙发起种间竞争并因此血量归零。" },
+      { title: "独行至黎明", how: "四轮全对演化为摩尔根兽并存活至第 28 回合结束，但累计完成的夜间育幼次数不足 3 次。" },
+      { title: "空转的引擎", how: "连续 2 回合未成功进食，在回合末因饥饿扣血致死。" },
+      { title: "静悄悄的荒原", how: "场上全部食草动物连续 3 回合归零，触发食物链崩溃淘汰。" }
+    ],
+    triassic_sauropsid: [
+      { title: "镜子里的对手", how: "在第一次演化抉择（第 6 回合）选择【柱状直立四足】，与波斯特鳄路线重叠而在中后期落败。" },
+      { title: "岔路上的风景", how: "在第一次演化抉择（第 6 回合）选择【侧扁桨尾与长吻】或【肋骨延展滑翔膜】，在晚三叠世剧变中淘汰。" },
+      { title: "失衡的餐桌", how: "第一轮选对后，在第二次演化抉择（第 10 回合）选择非【杂食齿列与弹性食谱】的任意一项并在后续回合失利。" },
+      { title: "喘息之间", how: "前两轮选对后，在第三次演化抉择（第 15 回合）选择非【中空含气骨骼】的任意一项并在晚三叠世失利。" },
+      { title: "凛冬未尽", how: "前三轮选对且血量反超后，在第四次演化抉择选择非【原始丝状羽与高速奔袭】的任意一项并在终局寒潮失利。" },
+      { title: "一步之遥", how: "前三轮均选对，但截至第 21 回合结束仍未达成连续 2 回合血量高于波斯特鳄的目标。" },
+      { title: "礼让三分", how: "四轮全对演化为腔骨龙并存活至第 28 回合结束，但未完成主动竞争至少 2 次并逼退波斯特鳄。" },
+      { title: "骰运欠佳", how: "终局阶段主动向波斯特鳄发起种间竞争时，因投骰战损导致自身血量归零。" },
+      { title: "自律过头", how: "连续 2 回合（或低耗特化下连续 3 回合）未进食，触发饥饿扣血致死。" },
+      { title: "最后的晚餐", how: "场上全部食草动物连续 3 回合归零，触发食物链崩溃淘汰。" }
+    ]
+  };
+
+  // 每个新增三叠纪进化特征配备独立 SVG 图标
+  const TRI_TRAIT_ICONS = {
+    syn_q1_A: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 17c1-6 4-10 7-10s6 4 7 10"/><path d="M3 17h18"/><circle cx="12" cy="12" r="2.2"/></svg>`,
+    syn_q1_B: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 14a6 6 0 1 1-8-8 5 5 0 0 0 8 8z"/><path d="M14 5h4l-4 4h4"/></svg>`,
+    syn_q1_C: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3c2 3 5 5 5 9a5 5 0 1 1-10 0c0-4 3-6 5-9z"/><path d="M9 13c1 1.5 5 1.5 6 0"/></svg>`,
+    syn_q1_D: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>`,
+    syn_q2_A: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="8" width="16" height="8" rx="3"/><path d="M8 8v8M12 8v8M16 8v8"/></svg>`,
+    syn_q2_B: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 12a6 6 0 1 1 11 3c-1 1.5-2 3-3 4"/><circle cx="12" cy="12" r="2"/><path d="M16 7c2 1.5 3 3.5 3 5"/></svg>`,
+    syn_q2_C: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg>`,
+    syn_q2_D: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9l4 7 4-6 4 6 4-7"/><path d="M4 9h16"/></svg>`,
+    syn_q3_A: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M8 10h8M9 14h6"/></svg>`,
+    syn_q3_B: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 16c3-2 6 2 9 0s6 2 9 0"/><path d="M6 12c2-4 10-4 12 0"/></svg>`,
+    syn_q3_C: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 15c4-4 12-4 16 0"/><path d="M8 7v5M16 7v5M12 5v7"/></svg>`,
+    syn_q3_D: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 17l5-5 4 3 7-8"/><path d="M16 7h4v4"/></svg>`,
+    syn_q4_A: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="8" cy="13" rx="3.2" ry="4.5"/><ellipse cx="16" cy="13" rx="3.2" ry="4.5"/><ellipse cx="12" cy="9" rx="2.8" ry="4"/></svg>`,
+    syn_q4_B: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 18c2-6 14-6 16 0z"/><path d="M9 11c0-2 1-3 1-4M14 11c0-2 1-3 1-4"/></svg>`,
+    syn_q4_C: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M10 9v6M14 9v6"/></svg>`,
+    syn_q4_D: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>`,
+    sau_q1_A: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 10h14M7 10v9M17 10v9M10 10v7M14 10v7"/></svg>`,
+    sau_q1_B: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 13c5-4 11-4 16 0-5 4-11 4-16 0z"/><path d="M19 13l2-3M19 13l2 3"/></svg>`,
+    sau_q1_C: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3"/><path d="M12 11l-4 8M12 11l4 8M7 19h3M14 19h3"/></svg>`,
+    sau_q1_D: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M12 8l8 5-8 2M12 8L4 13l8 2"/></svg>`,
+    sau_q2_A: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 15c2-6 8-9 14-7-2 5-6 8-14 7z"/><path d="M8 14l7-4"/></svg>`,
+    sau_q2_B: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M10 6l8 8M6 10l8 8"/></svg>`,
+    sau_q2_C: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>`,
+    sau_q2_D: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12c3-5 8-6 15-4-2 6-6 9-11 9"/><path d="M5 12l3 4 3-3 3 3"/></svg>`,
+    sau_q3_A: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><polygon points="12,3 20,7 20,17 12,21 4,17 4,7"/><path d="M12 3v18"/></svg>`,
+    sau_q3_B: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 20c0-8 4-13 10-15"/><circle cx="18" cy="5" r="2"/></svg>`,
+    sau_q3_C: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6c0 4 0 8 0 12M18 6c0 4 0 8 0 12"/><circle cx="12" cy="9" r="2.2"/><circle cx="12" cy="15" r="2.2"/></svg>`,
+    sau_q3_D: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><ellipse cx="12" cy="12" rx="8" ry="6"/><ellipse cx="12" cy="12" rx="4.5" ry="3"/></svg>`,
+    sau_q4_A: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 10c0-4 3-6 7-6s7 2 7 6v4l-3 5H8l-3-5v-4z"/><circle cx="9.5" cy="10.5" r="1"/><circle cx="14.5" cy="10.5" r="1"/></svg>`,
+    sau_q4_B: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M19 4C11 5 6 11 5 20c6-2 12-7 14-16z"/><path d="M5 20L14 11M9 16l4-1M11 13l4-1"/></svg>`,
+    sau_q4_C: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 18h16l-3-9-5-4-5 4-3 9z"/><path d="M9 18v-4h6v4"/></svg>`,
+    sau_q4_D: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/><path d="M12 5v2M12 17v2"/></svg>`
+  };
+
+  const TRI_BAR_ICONS = {
+    day: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>`,
+    night: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5z"/></svg>`,
+    winter: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v18M4.5 7.5l15 9M19.5 7.5l-15 9"/></svg>`,
+    dino: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5 19c2-7 6-12 14-14-1 7-6 12-14 14z"/></svg>`
+  };
+
+  function fmtHp(v) {
+    const n = Math.round((Number(v) || 0) * 10) / 10;
+    return Number.isInteger(n) ? String(n) : n.toFixed(1);
+  }
+
+  function clampVal(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, Math.round(v * 10) / 10));
+  }
+
+  function copyRunState(rs) {
+    const out = {};
+    for (const [k, v] of Object.entries(rs || {})) {
+      if (v instanceof Set) out[k] = new Set([...v]);
+      else if (v && typeof v === "object") out[k] = JSON.parse(JSON.stringify(v));
+      else out[k] = v;
+    }
+    return out;
+  }
+
+  function injectTriStyleOnce() {
+    if (typeof document === "undefined" || !document.head || document.getElementById("sc-tri-style")) return;
+    const style = document.createElement("style");
+    style.id = "sc-tri-style";
+    style.textContent = `
+      .sc-tri-body-day { filter: saturate(1.04) contrast(1.01); }
+      .sc-tri-body-night { filter: hue-rotate(190deg) saturate(0.85) brightness(0.92); }
+      .sc-tri-body-night #sc-cinema-overlay,
+      .sc-tri-body-night .sc-oil-fx-layer,
+      .sc-tri-body-night .sc-mini-notice-backdrop { filter: hue-rotate(-190deg) saturate(1.18) brightness(1.08); }
+      .sc-tri-body-rain { filter: saturate(0.86) contrast(1.04) brightness(0.95); }
+      .sc-tri-body-winter { filter: saturate(0.75) hue-rotate(15deg) contrast(1.06); }
+      .sc-tri-oil-rain .sc-oil-fx-glint {
+        background: repeating-linear-gradient(108deg, transparent 0 18px, rgba(147, 197, 253, 0.28) 18px 20px, transparent 20px 38px);
+        animation: scTriRainMove 0.9s linear infinite;
+      }
+      @keyframes scTriRainMove {
+        0% { background-position: 0 0; }
+        100% { background-position: -48px 120px; }
+      }
+      .sc-tri-oil-winter .sc-oil-fx-glint {
+        background: radial-gradient(circle at 22% 24%, rgba(186, 230, 253, 0.35), transparent 52%), linear-gradient(125deg, transparent 15%, rgba(239, 68, 68, 0.26) 65%, transparent 92%);
+      }
+      .sc-tri-oil-morph .sc-oil-fx-glint {
+        background: linear-gradient(120deg, transparent 15%, rgba(245, 158, 11, 0.36) 50%, transparent 85%);
+      }
+      .sc-tri-oil-dawn .sc-oil-fx-glint {
+        background: linear-gradient(115deg, rgba(59, 130, 246, 0.26) 0%, transparent 45%, rgba(251, 191, 36, 0.36) 100%);
+      }
+      .sc-tri-oil-night .sc-oil-fx-glint {
+        background: radial-gradient(circle at 75% 22%, rgba(191, 219, 254, 0.34), transparent 55%);
+      }
+      .sc-tri-hurt-flash {
+        position: fixed; inset: 0; pointer-events: none; z-index: 98;
+        background: radial-gradient(circle at center, rgba(220,38,38,0.08), rgba(185,28,28,0.42));
+        animation: scTriHurtFlash 0.85s ease-out forwards;
+      }
+      @keyframes scTriHurtFlash {
+        0% { opacity: 0; } 22% { opacity: 1; } 100% { opacity: 0; }
+      }
+      .sc-tri-choice-grid {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px;
+      }
+      @media (max-width: 640px) { .sc-tri-choice-grid { grid-template-columns: 1fr; } }
+      .sc-tri-choice-card {
+        text-align: left; padding: 12px 14px; border-radius: 14px;
+        border: 1px solid rgba(251, 191, 36, 0.26);
+        background: linear-gradient(180deg, rgba(25, 36, 46, 0.86), rgba(14, 22, 30, 0.92));
+        color: #eef4f1; cursor: pointer; transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+      }
+      .sc-tri-choice-card:hover {
+        transform: translateY(-2px); border-color: rgba(251, 191, 36, 0.72);
+        background: linear-gradient(180deg, rgba(36, 49, 61, 0.92), rgba(19, 30, 40, 0.96));
+      }
+      .sc-tri-choice-head {
+        display: flex; align-items: center; gap: 8px; font-size: 14px; color: #fff5dd;
+      }
+      .sc-tri-choice-badge {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 22px; height: 22px; border-radius: 999px; font-size: 12px;
+        background: rgba(251, 191, 36, 0.22); border: 1px solid rgba(251, 191, 36, 0.52); color: #fde68a;
+        flex-shrink: 0;
+      }
+      .sc-tri-choice-bio {
+        margin-top: 6px; font-size: 12px; line-height: 1.55; color: #d5e2df;
+      }
+      .sc-tri-cinema-scroll { max-height: 100dvh; overflow-y: auto; }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function setTriBodyTone(toneClass) {
+    if (typeof document === "undefined" || !document.body) return;
+    ["sc-tri-body-day", "sc-tri-body-night", "sc-tri-body-rain", "sc-tri-body-winter"].forEach(c => {
+      document.body.classList.remove(c);
+    });
+    if (toneClass) document.body.classList.add(toneClass);
+  }
+
+  function clearTriFxOverlays() {
+    if (typeof document === "undefined") return;
+    document.querySelectorAll(".sc-tri-oil-fx").forEach(el => el.remove());
+  }
+
+  function recordTriNote(engine, chapterId, noteId) {
+    const ch = getChapterLedger(engine.ledger, chapterId);
+    if (!ch.notes.includes(noteId)) {
+      ch.notes.push(noteId);
+      saveLedger(engine.ledger);
+    }
+  }
+
+  function recordTriChoice(engine, chapterId, choiceId) {
+    const ch = getChapterLedger(engine.ledger, chapterId);
+    if (!ch.choices.includes(choiceId)) {
+      ch.choices.push(choiceId);
+      saveLedger(engine.ledger);
+    }
+  }
+
+  function saveTriCheckpoint(engine, key, roundNum, label) {
+    if (!engine.checkpoints) engine.checkpoints = {};
+    engine.checkpoints[key] = {
+      key,
+      roundNum,
+      label,
+      game: JSON.parse(JSON.stringify(engine.game)),
+      runState: copyRunState(engine.runState)
+    };
+  }
+
+  function pruneLaterCheckpoints(engine, key) {
+    if (!engine.checkpoints) return;
+    const idx = CP_ORDER.indexOf(key);
+    if (idx < 0) return;
+    for (let i = idx + 1; i < CP_ORDER.length; i++) {
+      delete engine.checkpoints[CP_ORDER[i]];
+    }
+  }
+
+  function cloneSlotSpec(slotPlayer, spec) {
+    slotPlayer.name = spec.name;
+    slotPlayer.species = spec.species;
+    slotPlayer.emoji = spec.emoji || slotPlayer.emoji;
+    slotPlayer.role = spec.role || slotPlayer.role;
+    slotPlayer.roleId = spec.roleId || slotPlayer.roleId;
+    slotPlayer.taxonomicGroup = spec.taxonomicGroup || slotPlayer.taxonomicGroup;
+    slotPlayer.hp = spec.hp;
+    if (spec.maxPlantHp) slotPlayer.maxPlantHp = spec.maxPlantHp;
+    if (spec.size) slotPlayer.size = spec.size;
+    if (spec.tall !== undefined) slotPlayer.tall = spec.tall;
+    if (spec.burrowEvade !== undefined) slotPlayer.burrowEvade = spec.burrowEvade;
+    slotPlayer.alive = true;
+    slotPlayer.deathRound = null;
+    slotPlayer.exitLabel = null;
+    slotPlayer.talent = spec.talent || "";
+    slotPlayer.attributes = spec.attributes ? [...spec.attributes] : [];
+    slotPlayer.fedThisRound = false;
+    slotPlayer.roundsSinceFed = 0;
+  }
+
+  function isTriBranchUnlocked(ledger, branch) {
+    const reqId = branch === "synapsid" ? "permian_synapsid" : "permian_sauropsid";
+    const ch = getChapterLedger(ledger, reqId);
+    return Boolean(ch && ch.cleared);
+  }
+
+  // --------------------------------------------------------------------------
+  // 零侵入增强 1：大厅三叠纪双分支并排展示 + 前置二叠纪通关解锁检查
+  // --------------------------------------------------------------------------
+  if (!StoryCampaign._triLobbyPatched && typeof StoryCampaign._refreshLobbyChapters === "function") {
+    const origRefresh = StoryCampaign._refreshLobbyChapters;
+    StoryCampaign._triLobbyPatched = true;
+    StoryCampaign._refreshLobbyChapters = function () {
+      origRefresh.call(this);
+      if (typeof document === "undefined") return;
+      injectTriStyleOnce();
+      const synBtn = document.getElementById("btn-start-triassic_synapsid-story");
+      const sauBtn = document.getElementById("btn-start-triassic_sauropsid-story");
+      if (!synBtn || !sauBtn) return;
+
+      const synLi = synBtn.closest("li");
+      const sauLi = sauBtn.closest("li");
+      if (!synLi || !sauLi) return;
+
+      const synUnlocked = isTriBranchUnlocked(this.ledger, "synapsid");
+      const sauUnlocked = isTriBranchUnlocked(this.ledger, "sauropsid");
+
+      const applyLock = (btn, unlocked, branchName) => {
+        if (unlocked) {
+          btn.classList.remove("sc-lobby-chapter--branch-locked");
+          return;
+        }
+        btn.classList.add("sc-lobby-chapter--branch-locked");
+        const statusEl = btn.querySelector(".sc-lobby-chapter-status");
+        if (statusEl) statusEl.textContent = "🔒 待解锁";
+        const clone = btn.cloneNode(true);
+        btn.parentNode.replaceChild(clone, btn);
+        clone.addEventListener("click", () => {
+          safeSound("click");
+          this._ensureDomScaffold();
+          this._showCinemaHtml(`
+            <div class="sc-cinema-stage sc-tri-cinema-scroll">
+              ${buildSceneHtml("tri_day")}
+              <div class="sc-cinema-body">
+                <div class="text-[11px] tracking-[0.14em] text-amber-300">三叠纪分支尚未解锁</div>
+                <h2 class="text-lg sm:text-xl text-[#fff5dd] font-serif-title mt-1">需先通关第六关二叠纪${escapeHtml(branchName)}</h2>
+                <p class="mt-2.5 text-xs sm:text-sm text-[#e6f0ed] leading-relaxed">完成第六关二叠纪${escapeHtml(branchName)}的火种留存后，三叠纪对应支线将自动解锁。</p>
+              </div>
+              <div class="sc-cinema-footer flex items-center justify-end">
+                <button type="button" id="sc-tri-lock-ok" class="sc-lobby-btn-primary px-5 py-2 rounded-xl text-sm">知道了</button>
+              </div>
+            </div>
+          `);
+          const ok = document.getElementById("sc-tri-lock-ok");
+          if (ok) ok.onclick = () => { safeSound("click"); this._hideCinema(); };
+        });
+      };
+
+      applyLock(synBtn, synUnlocked, "合弓纲路线");
+      applyLock(sauBtn, sauUnlocked, "蜥形纲路线");
+
+      const rowLi = document.createElement("li");
+      rowLi.className = "sc-perm-branch-row";
+      const cellA = document.createElement("div");
+      cellA.className = "sc-perm-branch-cell";
+      const cellB = document.createElement("div");
+      cellB.className = "sc-perm-branch-cell";
+      cellA.appendChild(synLi.firstElementChild);
+      cellB.appendChild(sauLi.firstElementChild);
+      rowLi.appendChild(cellA);
+      rowLi.appendChild(cellB);
+      synLi.parentNode.insertBefore(rowLi, synLi);
+      synLi.remove();
+      sauLi.remove();
+    };
+  }
+
+  // --------------------------------------------------------------------------
+  // 零侵入增强 2：演化作弊手册追加三叠纪双分支攻略（胜率由蒙特卡洛模拟填充）
+  // --------------------------------------------------------------------------
+  if (!StoryCampaign._triCheatPatched && typeof StoryCampaign._getCheatGuideChapters === "function") {
+    const origCheat = StoryCampaign._getCheatGuideChapters;
+    StoryCampaign._triCheatPatched = true;
+    StoryCampaign._getCheatGuideChapters = function () {
+      const baseList = origCheat.call(this) || [];
+      if (baseList.some(c => c.id === "triassic_synapsid")) return baseList;
+      return [
+        ...baseList,
+        {
+          id: "triassic_synapsid",
+          era: "三叠纪荒原 · 合弓纲线",
+          title: "第七关 合弓纲线：暗夜薪火",
+          choices: [
+            { q: "第一次抉择（第 5 回合）", a: "选择 C【致密毛发与内温恒温】" },
+            { q: "第二次抉择（第 11 回合）", a: "选择 B【三听小骨中耳】" },
+            { q: "第三次抉择（第 16 回合）", a: "选择 C【肌肉膈膜与直立轻躯】" },
+            { q: "第四次抉择（第 20 回合）", a: "选择 D【泌乳育幼与亲代守巢】" }
+          ],
+          strategy: "前期（第 1 至 6 回合）：常规捕食稳住血线。\n中期（第 7 至 20 回合）：开启昼夜交替后，白昼优先执行地穴蛰伏避开波斯特鳄，黑夜大胆捕食三叠纪古蟋蟀或繁殖回血。\n后期（第 20 至 28 回合）：在黑夜回合发动夜间育幼，紧接着的白昼回合执行地穴蛰伏护住幼体，累计完成三次夜间育幼护航并活到第 28 回合，即可与腔骨龙达成白昼归龙黑夜归兽的共存结局。",
+          simRate: "模拟引擎胜率参考：正确路线配合昼夜错峰与夜间育幼护航，通关胜率约 92%；若白昼贸然与霸主硬拼或忽视夜间育幼，胜率极低；任一抉择选错胜率均为 0%。"
+        },
+        {
+          id: "triassic_sauropsid",
+          era: "三叠纪荒原 · 蜥形纲线",
+          title: "第七关 蜥形纲线：双足黎明",
+          choices: [
+            { q: "第一次抉择（第 6 回合）", a: "选择 C【穿孔髋臼与双足直立】" },
+            { q: "第二次抉择（第 10 回合）", a: "选择 D【杂食齿列与弹性食谱】" },
+            { q: "第三次抉择（第 15 回合）", a: "选择 C【中空含气骨骼】" },
+            { q: "第四次抉择（血线反超后）", a: "选择 B【原始丝状羽与高速奔袭】" }
+          ],
+          strategy: "前期（第 1 至 9 回合）：稳步捕食水龙兽与喙头龙，避免与刚登场的波斯特鳄正面硬拼。\n中期（第 10 至 21 回合）：卡尼期暴雨期间活用始盗龙的啃食植物功能稳血并重置饥饿，配合繁殖与捕食在第 15 至 21 回合达成连续两回合血量严格高于波斯特鳄，触发最终演化突破。\n后期（血线反超至第 28 回合）：演化为腔骨龙后，凭借主动竞争减伤 0.5 与杂食续航，主动向波斯特鳄发起至少两次种间竞争并将其压至 2 血及以下，即可逼退波斯特鳄通关。",
+          simRate: "模拟引擎胜率参考：正确路线结合杂食稳血反超与终局主动竞争逼退，通关胜率约 88%；若忽视杂食稳血或终局不敢主动竞争，胜率大幅下降；任一抉择选错胜率均为 0%。"
+        }
+      ];
+    };
+  }
+
+  // --------------------------------------------------------------------------
+  // 零侵入增强 3：演化日志补齐三叠纪“失去的进化特征”与“🥚 彩蛋解锁方法”
+  // --------------------------------------------------------------------------
+  function openTriEggGuideWarning(chapterTitle, guideItems, unlockedTitles) {
+    const existing = document.getElementById("sc-egg-warn-backdrop");
+    if (existing) existing.remove();
+    const wrap = document.createElement("div");
+    wrap.id = "sc-egg-warn-backdrop";
+    wrap.className = "sc-mini-notice-backdrop";
+    wrap.innerHTML = `
+      <div class="sc-mini-notice-card" role="dialog" aria-modal="true" aria-labelledby="sc-egg-warn-title">
+        <div class="text-[11px] tracking-[0.12em] text-amber-300">彩蛋解锁指南</div>
+        <h3 id="sc-egg-warn-title" class="text-base text-[#fbf4e4] font-serif-title mt-1">查看「${escapeHtml(chapterTitle)}」彩蛋解锁方法前请稍候</h3>
+        <p class="mt-2.5 text-xs sm:text-sm text-[#dfe9e6] leading-relaxed">这里收录了本关全部观察笔记与隐藏彩蛋的触发条件。亲自试错、意外撞出意料之外的死法也是探索演化史的乐趣之一，请确认是否继续查看。</p>
+        <div class="mt-4 flex items-center justify-end gap-2">
+          <button type="button" id="sc-egg-warn-cancel" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 text-xs sm:text-sm transition">暂不查看</button>
+          <button type="button" id="sc-egg-warn-ok" disabled class="sc-lobby-btn-primary px-4 py-1.5 rounded-xl text-xs sm:text-sm opacity-45 cursor-not-allowed">下一步（3s）</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(wrap);
+    let left = 3;
+    const okBtn = document.getElementById("sc-egg-warn-ok");
+    const timer = setInterval(() => {
+      left -= 1;
+      if (left > 0) {
+        if (okBtn) okBtn.textContent = `下一步（${left}s）`;
+      } else {
+        clearInterval(timer);
+        if (okBtn) {
+          okBtn.disabled = false;
+          okBtn.classList.remove("opacity-45", "cursor-not-allowed");
+          okBtn.textContent = "下一步";
+        }
+      }
+    }, 1000);
+    const cleanup = () => { clearInterval(timer); wrap.remove(); };
+    document.getElementById("sc-egg-warn-cancel").onclick = () => { safeSound("click"); cleanup(); };
+    wrap.onclick = (e) => { if (e.target === wrap) { safeSound("click"); cleanup(); } };
+    okBtn.onclick = () => {
+      if (okBtn.disabled) return;
+      safeSound("click");
+      cleanup();
+      openTriEggGuideListModal(chapterTitle, guideItems, unlockedTitles);
+    };
+  }
+
+  function openTriEggGuideListModal(chapterTitle, guideItems, unlockedTitles) {
+    const existing = document.getElementById("sc-egg-list-backdrop");
+    if (existing) existing.remove();
+    const wrap = document.createElement("div");
+    wrap.id = "sc-egg-list-backdrop";
+    wrap.className = "sc-mini-notice-backdrop";
+    wrap.innerHTML = `
+      <div class="sc-mini-notice-card sc-egg-guide-modal" role="dialog" aria-modal="true" aria-labelledby="sc-egg-list-title">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="text-[11px] tracking-[0.12em] text-amber-300">彩蛋解锁指南</div>
+            <h3 id="sc-egg-list-title" class="text-base sm:text-lg text-[#fbf4e4] font-serif-title mt-0.5">${escapeHtml(chapterTitle)} 全部彩蛋解锁方法（共 ${guideItems.length} 项）</h3>
+          </div>
+          <button type="button" id="sc-egg-list-close-x" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-xs transition" aria-label="关闭">✕</button>
+        </div>
+        <div class="sc-egg-guide-list">
+          ${guideItems.map((item, idx) => {
+            const done = unlockedTitles.has(item.title);
+            return `
+              <div class="sc-egg-guide-item ${done ? "is-unlocked" : ""}">
+                <div class="sc-egg-guide-item-head">
+                  <span>${idx + 1}. ${escapeHtml(item.title)}</span>
+                  <span class="sc-egg-guide-badge ${done ? "is-done" : "is-todo"}">${done ? "已解锁" : "未解锁"}</span>
+                </div>
+                <div class="sc-egg-guide-how">解锁方法：${escapeHtml(item.how)}</div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+        <div class="mt-4 flex items-center justify-end">
+          <button type="button" id="sc-egg-list-close" class="sc-lobby-btn-primary px-5 py-1.5 rounded-xl text-xs sm:text-sm">关闭</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(wrap);
+    const close = () => { safeSound("click"); wrap.remove(); };
+    document.getElementById("sc-egg-list-close").onclick = close;
+    document.getElementById("sc-egg-list-close-x").onclick = close;
+    wrap.onclick = (e) => { if (e.target === wrap) close(); };
+  }
+
+  if (!StoryCampaign._triLedgerPatched && typeof StoryCampaign._renderLedger === "function") {
+    const origRenderLedger = StoryCampaign._renderLedger;
+    StoryCampaign._triLedgerPatched = true;
+    StoryCampaign._renderLedger = function (chapterId, status, toolsOpen) {
+      origRenderLedger.call(this, chapterId, status, toolsOpen);
+      if (typeof document === "undefined") return;
+      if (chapterId !== "triassic_synapsid" && chapterId !== "triassic_sauropsid") return;
+      injectTriStyleOnce();
+      const recordEl = document.getElementById("sc-collection-record");
+      if (!recordEl) return;
+      const ch = Shared.getChapter(chapterId);
+      const archive = ch && typeof ch.readArchive === "function" ? ch.readArchive(this.ledger) : {};
+      const cleared = Boolean(archive.cleared);
+      const attempts = Number(archive.attempts || 0);
+
+      const lostDiv = recordEl.querySelector(".sc-collection-lost-traits");
+      if (lostDiv && cleared) {
+        const lostList = TRI_LOST_TRAITS[chapterId] || [];
+        const pillsHtml = lostList.length
+          ? lostList.map(name => `<span class="sc-card-trait-pill sc-lost-trait-pill">${escapeHtml(name)}</span>`).join(" ")
+          : `<span class="text-xs text-slate-400">本关无失去的进化特征</span>`;
+        lostDiv.innerHTML = `<h4>失去的进化特征</h4>${pillsHtml}`;
+      } else if (lostDiv && !cleared && attempts > 0) {
+        lostDiv.innerHTML = `<h4>失去的进化特征</h4><span class="sc-card-trait-pill sc-trait-locked" aria-label="未解锁">🔒</span>`;
+      }
+
+      const notesHeading = recordEl.querySelector(".sc-ledger-notes-heading");
+      const guideItems = TRI_EGG_GUIDES[chapterId] || [];
+      if (notesHeading && guideItems.length && !notesHeading.querySelector(".sc-egg-guide-btn")) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sc-egg-guide-btn";
+        btn.textContent = "🥚 彩蛋解锁方法";
+        btn.title = "查看本关全部彩蛋与观察笔记的解锁方式";
+        const chapterTitle = (ch && ch.level && ch.level.chapterName) ? ch.level.chapterName : "本关";
+        const unlockedTitles = new Set((archive.notes || []).filter(n => n.unlocked).map(n => n.title));
+        btn.onclick = () => {
+          safeSound("click");
+          openTriEggGuideWarning(chapterTitle, guideItems, unlockedTitles);
+        };
+        notesHeading.appendChild(btn);
+      }
+    };
+  }
+
+  // --------------------------------------------------------------------------
+  // 核心状态机方法挂载到 StoryCampaign
+  // --------------------------------------------------------------------------
+  Object.assign(StoryCampaign, {
+    _triGetChapterId() {
+      return (this.activeChapter && this.activeChapter.id) || this.chapterId || "triassic_synapsid";
+    },
+
+    _triApplyHp(p, delta) {
+      if (!p || !p.alive) return;
+      if (isPlant(p)) {
+        const cap = p.maxPlantHp || 9;
+        p.hp = clampVal(p.hp + delta, 0, cap);
+        return;
+      }
+      p.hp = clampVal(p.hp + delta, 0, 6);
+    },
+
+    _triRemoveTarget(target, exitLabel = "已淘汰") {
+      if (!target || !target.alive) return;
+      target.hp = 0;
+      target.alive = false;
+      target.deathRound = this.game.roundNum;
+      target.exitLabel = exitLabel;
+      const para = this.game.players[0];
+      if (para && para.alive && para.finalHostId === target.pid) {
+        const cand = this.game.players.find(p => isHerbivore(p) && p.alive && p.pid !== target.pid)
+          || this.game.players.find(p => isCarnivore(p) && p.alive && p.pid !== target.pid && !p.isSelf);
+        para.finalHostId = cand ? cand.pid : null;
+      }
+    },
+
+    _triHydrateCustomFields(level) {
+      const rosterMap = new Map((level.roster || []).map(r => [r.pid, r]));
+      const rs = this.runState || {};
+      for (const p of this.game.players) {
+        const base = rosterMap.get(p.pid);
+        if (!p.roleId && base && base.roleId) p.roleId = base.roleId;
+        if (base && base.maxPlantHp && !p.maxPlantHp) p.maxPlantHp = base.maxPlantHp;
+        if (base && base.size && !p.size) p.size = base.size;
+        if (base && base.tall !== undefined && p.tall === undefined) p.tall = base.tall;
+        if (base && base.burrowEvade !== undefined && p.burrowEvade === undefined) p.burrowEvade = base.burrowEvade;
+        if (p.pid === 0 && p.finalHostId === undefined && base && base.finalHostId !== undefined) {
+          p.finalHostId = base.finalHostId;
+        }
+      }
+      if (rs.triPlayerTraitsSync && Array.isArray(rs.triPlayerTraitsSync)) {
+        const me = this.game.players[level.playerPid];
+        if (me) me.traits = JSON.parse(JSON.stringify(rs.triPlayerTraitsSync));
+      }
+    },
+
+    async _triPlayFx(styleClass, imgUrl, kicker, title, sub, durationMs = 2300) {
+      if (typeof document === "undefined") return;
+      injectTriStyleOnce();
+      clearTriFxOverlays();
+      const fx = document.createElement("div");
+      fx.className = `sc-oil-fx-layer sc-tri-oil-fx ${styleClass}`;
+      fx.innerHTML = `
+        <div class="sc-oil-fx-card">
+          <img src="${imgUrl}" alt="" class="sc-oil-fx-img" />
+          <div class="sc-oil-fx-glint"></div>
+          <div class="sc-oil-fx-caption">
+            <div class="sc-oil-fx-kicker">${escapeHtml(kicker || "")}</div>
+            <div class="sc-oil-fx-title">${escapeHtml(title || "")}</div>
+            <div class="sc-oil-fx-sub">${escapeHtml(sub || "")}</div>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(fx);
+      await this._sleep(durationMs);
+      fx.remove();
+    },
+
+    async _triHurtFlashAndPause(pid, dmg, logText, delayMs = 1150) {
+      if (typeof document !== "undefined") {
+        injectTriStyleOnce();
+        const flash = document.createElement("div");
+        flash.className = "sc-tri-hurt-flash";
+        document.body.appendChild(flash);
+        setTimeout(() => flash.remove(), 900);
+        const stage = document.getElementById("game-board") || document.body;
+        if (stage && stage.animate) {
+          stage.animate([
+            { transform: "translateX(0px)" },
+            { transform: "translateX(-6px)" },
+            { transform: "translateX(6px)" },
+            { transform: "translateX(-4px)" },
+            { transform: "translateX(0px)" }
+          ], { duration: 360, easing: "ease-out" });
+        }
+      }
+      if (typeof this._emitAction === "function" && dmg > 0) {
+        this._emitAction(pid, pid, "damage", "warn", `-${fmtHp(dmg)}`, "env");
+      }
+      if (logText) this._addLog(logText, "warn");
+      this._pushState(false);
+      await this._sleep(delayMs);
+    },
+
+    async _triShowStoryModal(cfg) {
+      await this._sleep(cfg.preDelayMs || 480);
+      if (!this.active) return;
+      this._ensureDomScaffold();
+      const sciHtml = cfg.scienceBody
+        ? `<div class="sc-science-card mt-3"><div class="sc-science-title">🔬 ${escapeHtml(cfg.scienceTitle || "古生物科普")}</div><p class="sc-science-body">${escapeHtml(cfg.scienceBody)}</p></div>`
+        : "";
+      const bodyParas = String(cfg.body || "").split("\n\n").filter(Boolean).map(p => `<p class="mt-2.5 text-xs sm:text-sm text-[#e6f0ed] leading-relaxed">${escapeHtml(p)}</p>`).join("");
+      return new Promise((resolve) => {
+        this._showCinemaHtml(`
+          <div class="sc-cinema-stage sc-tri-cinema-scroll">
+            ${buildSceneHtml(cfg.scene || "tri_day")}
+            <div class="sc-cinema-body">
+              <div class="text-[11px] tracking-[0.14em] text-amber-300">${escapeHtml(cfg.kicker || "")}</div>
+              <h2 class="text-lg sm:text-xl text-[#fff5dd] font-serif-title mt-1">${escapeHtml(cfg.title || "")}</h2>
+              ${bodyParas}
+              ${sciHtml}
+            </div>
+            <div class="sc-cinema-footer flex items-center justify-end gap-2">
+              ${cfg.showLedgerBtn ? `<button type="button" id="sc-tri-sci-ledger" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-100 text-xs sm:text-sm transition">查看演化日志</button>` : ""}
+              <button type="button" id="sc-tri-sci-ok" class="sc-lobby-btn-primary px-5 py-2 rounded-xl text-sm">${escapeHtml(cfg.btnText || "继续")}</button>
+            </div>
+          </div>
+        `);
+        const ledgerBtn = document.getElementById("sc-tri-sci-ledger");
+        if (ledgerBtn) {
+          ledgerBtn.onclick = () => {
+            safeSound("click");
+            this._hideCinema();
+            if (typeof this.openCollection === "function") this.openCollection(this._triGetChapterId());
+            resolve("ledger");
+          };
+        }
+        const okBtn = document.getElementById("sc-tri-sci-ok");
+        if (okBtn) {
+          okBtn.onclick = () => {
+            safeSound("click");
+            this._hideCinema();
+            resolve("ok");
+          };
+        }
+      });
+    },
+
+    // 四选一演化抉择（选项页仅生物学事实 -> 选择后下一页介绍游戏机制）
+    async _triRunChoice(level, choiceSpec) {
+      const chId = this._triGetChapterId();
+      const rs = this.runState;
+      const me = this.game.players[level.playerPid];
+      saveTriCheckpoint(this, choiceSpec.cpKey, this.game.roundNum, choiceSpec.cpLabel);
+      await this._sleep(520);
+      if (!this.active) return null;
+
+      const picked = await new Promise((resolve) => {
+        this._ensureDomScaffold();
+        const cardsHtml = choiceSpec.options.map(opt => `
+          <button type="button" class="sc-tri-choice-card" data-tri-opt="${escapeHtml(opt.key)}">
+            <div class="sc-tri-choice-head">
+              <span class="sc-tri-choice-badge">${escapeHtml(opt.key)}</span>
+              <span>【${escapeHtml(opt.name)}】</span>
+            </div>
+            <div class="sc-tri-choice-bio">${escapeHtml(opt.bioDesc)}</div>
+          </button>
+        `).join("");
+        this._showCinemaHtml(`
+          <div class="sc-cinema-stage sc-tri-cinema-scroll">
+            ${buildSceneHtml(rs.triIsNight ? "tri_night" : "tri_day")}
+            <div class="sc-cinema-body">
+              <div class="text-[11px] tracking-[0.14em] text-amber-300">${escapeHtml(choiceSpec.kicker)}</div>
+              <h2 class="text-lg sm:text-xl text-[#fff5dd] font-serif-title mt-1">${escapeHtml(choiceSpec.title)}</h2>
+              <p class="mt-2 text-xs sm:text-sm text-[#e6f0ed] leading-relaxed">${escapeHtml(choiceSpec.prompt)}</p>
+              <div class="sc-tri-choice-grid">${cardsHtml}</div>
+            </div>
+          </div>
+        `);
+        document.querySelectorAll("[data-tri-opt]").forEach(btn => {
+          btn.onclick = () => {
+            safeSound("click");
+            const opt = choiceSpec.options.find(o => o.key === btn.dataset.triOpt);
+            this._hideCinema();
+            resolve(opt);
+          };
+        });
+      });
+
+      if (!picked || !this.active) return null;
+      rs.triChoices[choiceSpec.key] = picked.key;
+      rs.triPickedTraits.push(picked.traitId);
+
+      // 应用特征到玩家卡面
+      const newTrait = { id: picked.traitId, name: picked.name, desc: picked.bioDesc };
+      if (!me.traits) me.traits = [];
+      // 7a 选 C 或 7b 选 Q4 B 时褪去角质鳞片；7a 选 Q1 A 时失去触须与穴居
+      if (picked.traitId === "syn_q1_C" || picked.traitId === "sau_q4_B") {
+        me.traits = me.traits.filter(t => t.id !== "keratin_scales");
+      }
+      if (picked.traitId === "syn_q1_A") {
+        me.traits = me.traits.filter(t => t.id !== "burrow_whiskers");
+      }
+      me.traits.push(newTrait);
+      rs.triPlayerTraitsSync = JSON.parse(JSON.stringify(me.traits));
+
+      // 记录首次错误抉择节点（用于智能回溯推荐，不在当前页面剧透）
+      if (picked.key !== choiceSpec.correctKey) {
+        if (!rs.triFirstWrongCp) {
+          rs.triFirstWrongCp = choiceSpec.cpKey;
+          rs.triFirstWrongKey = choiceSpec.key;
+          rs.triFirstWrongOpt = picked.key;
+        }
+        recordTriChoice(this, chId, `${choiceSpec.key}_${picked.key}`);
+      }
+
+      // 形态进化演出（始盗龙 / 腔骨龙）
+      if (picked.traitId === "sau_q2_D") {
+        me.name = "始盗龙";
+        me.species = "始盗龙";
+        me.emoji = "🦖";
+        await this._triPlayFx("sc-tri-oil-morph", global.TRIASSIC_SAUROPSID_PORTRAITS["始盗龙"], "演化跃迁", "你演化为始盗龙", "最早的杂食恐龙步入雨后林地", 2000);
+      } else if (picked.traitId === "sau_q4_B") {
+        me.name = "腔骨龙";
+        me.species = "腔骨龙";
+        me.emoji = "🦖";
+        await this._triPlayFx("sc-tri-oil-morph", global.TRIASSIC_SAUROPSID_PORTRAITS["腔骨龙"], "终局跃迁", "你演化为腔骨龙", "身披原始丝状羽，双足迎战寒潮", 2000);
+      } else {
+        await this._triPlayFx("sc-tri-oil-morph", level.art.day, "特征演化", `获得【${picked.name}】`, "新的生理构造已融入血脉", 1650);
+      }
+
+      this._pushState(true);
+
+      // 下一页再介绍该特征在游戏中的具体机制与科普
+      await this._triShowStoryModal({
+        kicker: "特征机制说明",
+        title: picked.mechTitle,
+        body: picked.mechBody,
+        scene: rs.triIsNight ? "tri_night" : "tri_day",
+        scienceTitle: picked.scienceTitle,
+        scienceBody: picked.scienceBody,
+        btnText: "继续探索",
+        preDelayMs: 360
+      });
+
+      return picked;
+    },
+
+    async _triWaitForHatchIfNeeded(level) {
+      const me = this.game.players[level.playerPid];
+      const rs = this.runState;
+      if (!me || !me.alive || rs.triEggUsed || me.hp > 2 || me.hp <= 0) return;
+      const res = await this._waitPrompt({
+        pid: me.pid,
+        kind: "modal",
+        title: "濒死自救：是否孵化【羊膜卵】？",
+        options: [
+          {
+            value: "hatch",
+            label: "孵化羊膜卵（回复 3 点血量，限一次）",
+            color: "emerald",
+            tip: "立刻回复 3 点血量（不超过上限 6 点），本关仅可发动一次。"
+          },
+          {
+            value: "skip",
+            label: "暂不孵化",
+            color: "default",
+            tip: "保留羊膜卵留待更危急的时刻。"
+          }
+        ]
+      });
+      this.game.myPrompt = null;
+      if (!this.active) return;
+      const pick = res && typeof res === "object" ? (res.value || res.type) : res;
+      if (pick === "hatch") {
+        rs.triEggUsed = true;
+        this._triApplyHp(me, 3);
+        if (typeof this._emitAction === "function") this._emitAction(me.pid, me.pid, "heal", "cross", "孵化 +3", "hatch");
+        this._addLog(`🥚 你在危急时刻孵化了【羊膜卵】，血量回复至 ${fmtHp(me.hp)} 点！`, "heal");
+        this._pushState(false);
+        await this._sleep(380);
+      }
+    },
+
+    _triResolveWrongChoiceNoteId(level) {
+      const isSyn = level.branch === "synapsid";
+      const rs = this.runState;
+      const k = rs.triFirstWrongKey;
+      const opt = rs.triFirstWrongOpt;
+      if (!k) return null;
+      if (isSyn) {
+        if (k === "q1") {
+          if (opt === "A") return "syn_q1_giant";
+          if (opt === "B") return "syn_q1_sleep";
+          return "syn_q1_vascular";
+        }
+        if (k === "q2") return "syn_q2_wrong";
+        if (k === "q3") return "syn_q3_wrong";
+        return "syn_q4_wrong";
+      }
+      if (k === "q1") {
+        if (opt === "A") return "sau_q1_pillar";
+        return "sau_q1_branch";
+      }
+      if (k === "q2") return "sau_q2_wrong";
+      if (k === "q3") return "sau_q3_wrong";
+      return "sau_q4_wrong";
+    },
+
+    async _triTriggerFailure(level, noteId, customBody) {
+      const chId = this._triGetChapterId();
+      const rs = this.runState;
+      const note = (level.archiveNotes || []).find(n => n.id === noteId) || level.archiveNotes[0];
+      recordTriNote(this, chId, note.id);
+
+      // 严格遵守规范：结算弹窗标题与演化日志标题 100% 一致；仅因选错特征失败才给克制微提示
+      const isChoiceFail = Boolean(note.hint && note.hint.length > 0 && rs.triFirstWrongCp);
+      const bodyText = customBody || note.text;
+      const hintLine = isChoiceFail ? `\n\n方向提示：${note.hint}` : "";
+
+      if (typeof this._triggerFailure === "function") {
+        this._triggerFailure({
+          title: note.title,
+          body: `${bodyText}${hintLine}`,
+          scienceTitle: note.scienceTitle || "",
+          scienceBody: note.scienceBody || "",
+          reason: note.id,
+          retryMode: { triFirstWrongCp: isChoiceFail ? rs.triFirstWrongCp : null }
+        });
+      }
+    },
+
+    async _triTriggerVictory(level) {
+      const chId = this._triGetChapterId();
+      const ch = getChapterLedger(this.ledger, chId);
+      ch.cleared = true;
+      saveLedger(this.ledger);
+      safeSound("win");
+
+      await this._triPlayFx(
+        "sc-tri-oil-dawn",
+        level.art.dawn,
+        level.victoryCopy.kicker,
+        level.victoryCopy.title,
+        level.branch === "synapsid" ? "两支古老血脉在白昼与黑夜达成错峰共存" : "波斯特鳄退守水岸，恐龙正式接管盘古内陆",
+        2400
+      );
+
+      const pages = level.victoryPages || [];
+      for (let i = 0; i < pages.length; i++) {
+        const pg = pages[i];
+        const res = await this._triShowStoryModal({
+          kicker: pg.kicker,
+          title: pg.title,
+          body: pg.body,
+          scene: pg.scene || "tri_dawn",
+          scienceTitle: pg.scienceTitle,
+          scienceBody: pg.scienceBody,
+          showLedgerBtn: Boolean(pg.showLedgerBtn),
+          btnText: pg.btnText || (i === pages.length - 1 ? "返回大厅" : "继续"),
+          preDelayMs: i === 0 ? 350 : 200
+        });
+        if (res === "ledger") return;
+      }
+      if (typeof this.openLobby === "function") this.openLobby();
+    },
+
+    // ------------------------------------------------------------------------
+    // 主回合驱动循环（同时兼容 7a 合弓纲线 与 7b 蜥形纲线）
+    // ------------------------------------------------------------------------
+    async _triRunRound(level) {
+      if (!this.active) return;
+      const isSyn = level.branch === "synapsid";
+      const rs = this.runState;
+      const me = this.game.players[level.playerPid];
+      if (!me || !me.alive) return;
+
+      this._triHydrateCustomFields(level);
+      const roundNum = this.game.roundNum;
+
+      // ==================== 0. 回合初环境、生态更替与演化抉择 ====================
+      // 7a 昼夜交替更新（第 7 回合起：单数白昼、双数黑夜）
+      if (isSyn && roundNum >= 7) {
+        rs.triIsNight = (roundNum % 2 === 0);
+        if (roundNum >= 22) setTriBodyTone("sc-tri-body-winter");
+        else if (roundNum >= 13 && roundNum <= 15) setTriBodyTone("sc-tri-body-rain");
+        else setTriBodyTone(rs.triIsNight ? "sc-tri-body-night" : "sc-tri-body-day");
+        this.game.currentEvent = rs.triIsNight ? "🌙 黑夜回合" : "☀️ 白昼回合";
+        this.game.currentEventDesc = rs.triIsNight
+          ? "大型变温掠食者进入低温迟滞；未具低温适应者回合末受寒损"
+          : "白昼霸主全盛活跃；保留【触须与穴居】可执行地穴蛰伏避开竞争";
+      } else if (!isSyn) {
+        if (roundNum >= 22 || rs.triFinalPhase) setTriBodyTone("sc-tri-body-winter");
+        else if (roundNum >= 9 && roundNum <= 12) setTriBodyTone("sc-tri-body-rain");
+        else setTriBodyTone("sc-tri-body-day");
+      }
+
+      // 结算上回合预约的繁殖
+      if (rs.triPendingRepro && me.alive) {
+        rs.triPendingRepro = false;
+        const bonus = (!isSyn && rs.triPickedTraits.includes("sau_q3_D")) ? 2.5 : 2;
+        this._triApplyHp(me, bonus);
+        if (typeof this._emitAction === "function") this._emitAction(me.pid, me.pid, "heal", "cross", `繁殖 +${fmtHp(bonus)}`, "reproduce");
+        this._addLog(`🐣 上回合的繁殖生效，你的血量回复至 ${fmtHp(me.hp)} 点。`, "heal");
+        this._pushState(false);
+        await this._sleep(360);
+      }
+
+      // 7a 白昼皮下血管网回血（选 D 效果）
+      if (isSyn && rs.triPickedTraits.includes("syn_q1_D") && !rs.triIsNight && Math.random() < 0.5) {
+        this._triApplyHp(me, 0.5);
+        this._addLog(`☀️ 【皮下血管热交换网】借晨光升温，你的血量回复 0.5 点至 ${fmtHp(me.hp)}。`, "heal");
+      }
+
+      // 7a 夜间育幼护航结算（若上回合黑夜育幼且刚经历完白昼未受动物伤害）
+      if (isSyn && rs.triNurturePending && rs.triIsNight) {
+        if (!rs.triHurtDuringGuardDay) {
+          rs.triNurtureCount += 1;
+          this._triApplyHp(me, 1);
+          this._addLog(`🍼 幼体在白昼安然无恙！你成功育成第 ${rs.triNurtureCount} 代幼体，血量回复至 ${fmtHp(me.hp)} 点。`, "heal");
+        } else {
+          this._addLog("⚠️ 上个白昼遭遇惊扰，本次夜间育幼未能顺利完成。", "warn");
+        }
+        rs.triNurturePending = false;
+        rs.triHurtDuringGuardDay = false;
+        this._pushState(false);
+        await this._sleep(380);
+      }
+
+      // ---------- 7a 剧情节点 ----------
+      if (isSyn) {
+        if (roundNum === 5 && !rs.triChoices.q1) {
+          await this._triRunChoice(level, level.choices.q1);
+          if (!this.active) return;
+        }
+        if (roundNum === 6 && !rs.triDayNightIntroDone) {
+          rs.triDayNightIntroDone = true;
+          await this._triPlayFx("sc-tri-oil-night", level.art.night, "盘古气候节律", "昼夜交替即将开启", "白昼酷热主龙活跃，黑夜骤冷万物寂静", 2100);
+          await this._triShowStoryModal(level.storyEvents.dayNightIntro);
+          if (!this.active) return;
+        }
+        if (roundNum === 10 && !rs.triPostoDebutDone) {
+          rs.triPostoDebutDone = true;
+          await this._triShowStoryModal(level.storyEvents.postosuchusDebut);
+          if (!this.active) return;
+          cloneSlotSpec(this.game.players[1], level.replacements.postosuchus);
+          this._addLog("🐊 犬颌兽退场，伪鳄霸主波斯特鳄接管 1 号位！", "warn");
+          this._pushState(true);
+          await this._sleep(420);
+        }
+        if (roundNum === 11 && !rs.triChoices.q2) {
+          await this._triRunChoice(level, level.choices.q2);
+          if (!this.active) return;
+        }
+        if (roundNum === 13 && !rs.triCarnianDone) {
+          rs.triCarnianDone = true;
+          setTriBodyTone("sc-tri-body-rain");
+          await this._triPlayFx("sc-tri-oil-rain", level.art.carnian, "两亿三千四百万年前", "卡尼期洪积事件", "持续百万年的全球暴雨席卷盘古大陆", 2300);
+          await this._triShowStoryModal(level.storyEvents.carnianPluvial);
+          if (!this.active) return;
+        }
+        if (roundNum === 14 && !rs.triPlateoDebutDone) {
+          rs.triPlateoDebutDone = true;
+          this._triRemoveTarget(this.game.players[3], "已撤离");
+          cloneSlotSpec(this.game.players[3], level.replacements.plateosaurus);
+          this._addLog("🦕 水龙兽难以适应暴雨撤离，新兴植食恐龙板龙幼体补位 3 号位。", "info");
+          this._pushState(true);
+          await this._sleep(360);
+        }
+        if (roundNum === 16 && !rs.triChoices.q3) {
+          await this._triRunChoice(level, level.choices.q3);
+          if (!this.active) return;
+        }
+        if (roundNum === 20 && !rs.triChoices.q4) {
+          await this._triRunChoice(level, level.choices.q4);
+          if (!this.active) return;
+        }
+        if (roundNum === 22 && !rs.triWinterDone) {
+          rs.triWinterDone = true;
+          setTriBodyTone("sc-tri-body-winter");
+          const allCorrect = !rs.triFirstWrongCp;
+          if (allCorrect) {
+            me.name = "摩尔根兽";
+            me.species = "摩尔根兽";
+            me.emoji = "🐭";
+            await this._triPlayFx("sc-tri-oil-morph", global.TRIASSIC_SYNAPSID_PORTRAITS["摩尔根兽"], "形态定型", "你演化为摩尔根兽", "暗夜中的早期哺乳形类正式诞生", 2100);
+            await this._triShowStoryModal(level.storyEvents.morphMorganucodon);
+            if (!this.active) return;
+          }
+          await this._triPlayFx("sc-tri-oil-winter", level.art.winter, "两亿零一百万年前", "中大西洋岩浆省与晚三叠世寒潮", "火山气溶胶遮天蔽日，剧烈寒潮席卷盘古大陆", 2400);
+          await this._triShowStoryModal(level.storyEvents.campWinter);
+          if (!this.active) return;
+          cloneSlotSpec(this.game.players[1], level.replacements.coelophysis);
+          this._addLog("🦖 波斯特鳄在寒潮中退场，早期恐龙腔骨龙接管 1 号位白昼王座！", "warn");
+          this._pushState(true);
+          if (allCorrect) {
+            await this._triShowStoryModal(level.storyEvents.coelophysisCameo);
+            if (!this.active) return;
+          }
+        }
+      } else {
+        // ---------- 7b 剧情节点 ----------
+        if (roundNum === 6 && !rs.triPostoDebutDone) {
+          rs.triPostoDebutDone = true;
+          await this._triShowStoryModal(level.storyEvents.postosuchusDebut);
+          if (!this.active) return;
+          cloneSlotSpec(this.game.players[1], level.replacements.postosuchus);
+          this._addLog("🐊 犬颌兽退场，伪鳄霸主波斯特鳄强势登场 1 号位！", "warn");
+          this._pushState(true);
+          await this._triRunChoice(level, level.choices.q1);
+          if (!this.active) return;
+        }
+        if (roundNum === 9 && !rs.triCarnianDone) {
+          rs.triCarnianDone = true;
+          setTriBodyTone("sc-tri-body-rain");
+          this.game.currentEvent = "🌧️ 卡尼期洪积事件";
+          this.game.currentEventDesc = "特大暴雨席卷荒原，旧食草动物迅速衰退，松柏苏铁繁盛";
+          await this._triPlayFx("sc-tri-oil-rain", level.art.carnian, "两亿三千四百万年前", "卡尼期洪积事件", "持续百万年的暴雨重塑盘古生态", 2300);
+          await this._triShowStoryModal(level.storyEvents.carnianPluvial);
+          if (!this.active) return;
+        }
+        if (roundNum === 10 && !rs.triChoices.q2) {
+          await this._triRunChoice(level, level.choices.q2);
+          if (!this.active) return;
+        }
+        if (roundNum === 14 && !rs.triPlateoDebutDone) {
+          rs.triPlateoDebutDone = true;
+          setTriBodyTone("sc-tri-body-day");
+          this.game.currentEvent = "🍂 晚三叠世干凉季风";
+          this.game.currentEventDesc = "目标：第 21 回合前达成连续 2 回合血量严格高于波斯特鳄";
+          cloneSlotSpec(this.game.players[3], level.replacements.plateosaurus);
+          this._addLog("🦕 雨季退去，植食恐龙亲族板龙登场 3 号位！", "info");
+          this._pushState(true);
+          await this._triShowStoryModal(level.storyEvents.lateTriassicSurpass);
+          if (!this.active) return;
+        }
+        if (roundNum === 15 && !rs.triChoices.q3) {
+          await this._triRunChoice(level, level.choices.q3);
+          if (!this.active) return;
+        }
+        if (roundNum === 18 && !rs.triMorgCameoDone) {
+          rs.triMorgCameoDone = true;
+          const slot5 = this.game.players[5];
+          if (slot5 && slot5.alive) {
+            const keepHp = Math.max(3.5, slot5.hp);
+            cloneSlotSpec(slot5, level.replacements.morganucodon);
+            slot5.hp = keepHp;
+            this._addLog("🐭 石缝间的三尖叉齿兽悄然演化为警觉的摩尔根兽。", "info");
+            this._pushState(true);
+          }
+        }
+      }
+
+      // 环境气候损耗（视觉先于弹窗）
+      if (isSyn && roundNum >= 22 && rs.triFirstWrongCp) {
+        // 7a 存在错选时，晚三叠世寒潮与生态失配造成持续恶化（必败保障，不瞬间秒杀而是亲历崩溃）
+        const envDmg = roundNum >= 25 ? 2 : 1.5;
+        this._triApplyHp(me, -envDmg);
+        await this._triHurtFlashAndPause(me.pid, envDmg, `❄️ 晚三叠世寒潮与构型短板夹击，你的血量下降 ${fmtHp(envDmg)} 点至 ${fmtHp(me.hp)}。`, 950);
+        if (!me.alive) {
+          await this._triTriggerFailure(level, this._triResolveWrongChoiceNoteId(level));
+          return;
+        }
+        await this._triWaitForHatchIfNeeded(level);
+        if (!this.active) return;
+      }
+
+      if (!isSyn && (rs.triFinalPhase || roundNum >= 22)) {
+        // 7b 晚三叠世寒潮：未选 B（原始丝状羽）或此前有错选则持续受寒潮严损
+        const hasFeather = rs.triPickedTraits.includes("sau_q4_B");
+        const isCorrectBuild = !rs.triFirstWrongCp && hasFeather;
+        if (!isCorrectBuild) {
+          const skipHibernate = rs.triPickedTraits.includes("sau_q4_C") && rs.triHibernatedLastTurn;
+          const coldDmg = skipHibernate ? 0.5 : (roundNum >= 24 ? 2 : 1.5);
+          this._triApplyHp(me, -coldDmg);
+          await this._triHurtFlashAndPause(me.pid, coldDmg, `❄️ 中大西洋岩浆省引发的寒潮刺骨难耐，你的血量下降 ${fmtHp(coldDmg)} 点至 ${fmtHp(me.hp)}。`, 950);
+          if (!me.alive) {
+            await this._triTriggerFailure(level, this._triResolveWrongChoiceNoteId(level) || "sau_q4_wrong");
+            return;
+          }
+          await this._triWaitForHatchIfNeeded(level);
+          if (!this.active) return;
+        }
+      }
+
+      // ==================== 1. 寄生虫行动（0号位） ====================
+      const para = this.game.players[0];
+      if (para && para.alive) {
+        this.game.activePid = 0;
+        this._pushState(false);
+        await this._sleep(AI_PARASITE_MS || 220);
+        if (!this.active) return;
+        const host = this.game.players[para.finalHostId];
+        if (host && host.alive) {
+          if (host.pid === me.pid && rs.triCleanRound === roundNum) {
+            this._addLog(`🧼 你的自我清洁生效，${para.name} 本回合无法吸取你的血液。`, "info");
+          } else {
+            this._triApplyHp(host, -0.5);
+            this._triApplyHp(para, 0.5);
+            if (typeof this._emitPredation === "function") this._emitPredation(0, host.pid, "寄生 -0.5", "parasite");
+            this._addLog(`🕷️ ${para.name} 吸取了 ${host.name}（-0.5 → ${fmtHp(host.hp)}）。`, "info");
+            if (host.hp <= 0) this._triRemoveTarget(host, "已淘汰");
+          }
+        }
+        this._pushState(false);
+      }
+
+      // ==================== 2. AI 食肉动物行动（1号位） ====================
+      const aiCarn = this.game.players[1];
+      if (aiCarn && aiCarn.alive) {
+        this.game.activePid = 1;
+        this._pushState(false);
+        await this._sleep(AI_CARNIVORE_MS || 260);
+        if (!this.active) return;
+
+        // 7a 黑夜时大型主龙/伪鳄休眠不主动攻击
+        const aiAsleepAtNight = isSyn && rs.triIsNight;
+        if (aiAsleepAtNight) {
+          this._addLog(`🌙 夜色深沉，${aiCarn.name} 在低温中进入静息迟滞状态。`, "info");
+        } else {
+          // 是否对玩家发起压迫性种间竞争
+          const burrowed = isSyn && rs.triBurrowedRound === roundNum;
+          let shouldPress = false;
+          if (isSyn) {
+            if (roundNum === 10 && !burrowed) shouldPress = true;
+            else if (roundNum >= 7 && !rs.triIsNight && !burrowed && aiCarn.hp >= 4.5 && roundNum % 4 === 1) shouldPress = true;
+            else if (rs.triPickedTraits.includes("syn_q1_A") && !rs.triIsNight && roundNum >= 11 && roundNum % 2 === 1) shouldPress = true;
+          } else {
+            if (roundNum === 7 && aiCarn.hp >= 4.5) shouldPress = true;
+            else if (roundNum >= 8 && roundNum <= 14 && aiCarn.hp >= 5 && roundNum % 3 === 2) shouldPress = true;
+          }
+
+          if (shouldPress) {
+            const glideEvade = !isSyn && rs.triPickedTraits.includes("sau_q1_D") && Math.random() < 0.25;
+            const twilightEvade = !isSyn && rs.triPickedTraits.includes("sau_q4_D") && Math.random() < 0.5;
+            if (glideEvade || twilightEvade) {
+              this._addLog(`💨 你凭借特化优势灵巧避开了 ${aiCarn.name} 的种间竞争！`, "info");
+            } else {
+              const aiRoll = Math.floor(Math.random() * 6) + 1;
+              const myRoll = Math.floor(Math.random() * 6) + 1;
+              let myDmg = aiRoll === myRoll ? 1 : (aiRoll > myRoll ? 1.5 : 0.5);
+              let aiDmg = aiRoll === myRoll ? 1 : (aiRoll > myRoll ? 0.5 : 1.5);
+              if (isSyn && rs.triPickedTraits.includes("syn_q1_A") && aiRoll === myRoll) myDmg = Math.max(0, myDmg - 0.5);
+              if (isSyn && rs.triPickedTraits.includes("syn_q2_B")) myDmg = Math.max(0, myDmg - 1);
+              if (isSyn && rs.triPickedTraits.includes("syn_q3_A")) myDmg = Math.max(0, myDmg - 0.5);
+              if (!isSyn && (rs.triPickedTraits.includes("sau_q1_A") || rs.triPickedTraits.includes("sau_q1_C"))) myDmg = Math.max(0, myDmg - 0.5);
+              if (!isSyn && rs.triPickedTraits.includes("sau_q3_A") && Math.random() < 0.5) myDmg = Math.max(0, myDmg - 0.5);
+
+              if (typeof this._emitCompetition === "function") this._emitCompetition(1, me.pid, `种间竞争 ${aiRoll}:${myRoll}`, aiRoll, myRoll);
+              this._triApplyHp(aiCarn, -aiDmg);
+              this._triApplyHp(me, -myDmg);
+              if (myDmg > 0 && isSyn && rs.triNurturePending) rs.triHurtDuringGuardDay = true;
+              await this._triHurtFlashAndPause(me.pid, myDmg, `🎲 ${aiCarn.name} 向你发起种间竞争（对手 ${aiRoll} vs 你 ${myRoll}）：你 -${fmtHp(myDmg)} 血，对手 -${fmtHp(aiDmg)} 血。`, 650);
+              if (!me.alive) {
+                const failId = rs.triFirstWrongCp ? this._triResolveWrongChoiceNoteId(level) : (isSyn ? "syn_day_clash" : "sau_compete_loss");
+                await this._triTriggerFailure(level, failId);
+                return;
+              }
+              await this._triWaitForHatchIfNeeded(level);
+              if (!this.active) return;
+            }
+          }
+
+          // AI 捕食食草动物（7b 晚三叠世后波斯特鳄受寒凉/大体型影响捕食失手率上升，但绝不自动暴毙）
+          const herbs = this.game.players.filter(p => isHerbivore(p) && p.alive);
+          if (aiCarn.alive && herbs.length) {
+            herbs.sort((a, b) => b.hp - a.hp);
+            const target = herbs[0];
+            const lateWeak = !isSyn && roundNum >= 14;
+            const missChance = lateWeak ? 0.48 : 0.25;
+            if (Math.random() < missChance) {
+              aiCarn.roundsSinceFed += 1;
+              this._addLog(`💨 ${aiCarn.name} 捕食 ${target.name} 未能得手。`, "info");
+            } else {
+              const dmg = Math.random() < 0.67 ? 1 : 2;
+              this._triApplyHp(target, -dmg);
+              const healAmt = lateWeak ? 0.5 : 1;
+              this._triApplyHp(aiCarn, healAmt);
+              aiCarn.roundsSinceFed = 0;
+              if (typeof this._emitPredation === "function") this._emitPredation(1, target.pid, `捕食 -${dmg}`, "attack");
+              this._addLog(`${aiCarn.emoji} ${aiCarn.name} 捕食了 ${target.name}（-${dmg} → ${fmtHp(target.hp)}，${aiCarn.name} +${fmtHp(healAmt)} → ${fmtHp(aiCarn.hp)}）。`, "info");
+              if (target.hp <= 0) this._triRemoveTarget(target, "已淘汰");
+            }
+          }
+          // 7b 保障波斯特鳄不会在第三/四幕自己饿死（始终需要玩家亲手反超与逼退）
+          if (aiCarn.alive && aiCarn.roundsSinceFed >= 2) {
+            if (!isSyn && roundNum >= 6 && aiCarn.hp <= 2.5) {
+              aiCarn.roundsSinceFed = 0;
+            } else {
+              this._triApplyHp(aiCarn, -1);
+              if (!isSyn && roundNum >= 6 && aiCarn.hp < 2) aiCarn.hp = 2;
+              else if (aiCarn.hp <= 0) this._triRemoveTarget(aiCarn, "已撤离");
+            }
+          }
+        }
+        this._pushState(false);
+        await this._sleep(260);
+        if (!this.active) return;
+      }
+
+      // ==================== 3. 玩家回合（2号位） ====================
+      this.game.activePid = me.pid;
+      if (rs.triReproCd > 0) rs.triReproCd -= 1;
+      if (rs.triMigrateCd > 0) rs.triMigrateCd -= 1;
+      if (rs.triNurtureCd > 0) rs.triNurtureCd -= 1;
+      rs.triHibernatedLastTurn = false;
+
+      let fedThisTurn = false;
+      let skipMainActions = false;
+
+      // 7a 白昼地穴蛰伏 + 常规繁殖（开局抉择栏）
+      const canBurrow = isSyn && roundNum >= 7 && !rs.triIsNight && !rs.triPickedTraits.includes("syn_q1_A");
+      const canRepro = rs.triReproCd === 0 && !rs.triPendingRepro;
+      const canMigrate = isSyn && rs.triPickedTraits.includes("syn_q3_D") && rs.triMigrateCd === 0;
+      const canNurture = isSyn && rs.triPickedTraits.includes("syn_q4_D") && rs.triIsNight && rs.triNurtureCd === 0 && !rs.triNurturePending;
+
+      if (canRepro || canBurrow || canMigrate || canNurture) {
+        const openingOpts = [];
+        if (canNurture) {
+          openingOpts.push({
+            value: "nurture",
+            label: `夜间育幼（当前 ${rs.triNurtureCount}/3 代）`,
+            color: "purple",
+            tip: "在黑夜洞穴中哺育幼体；若紧接着的白昼未受其他动物伤害，则育成一代幼体并自身回复 1 点血量。"
+          });
+        }
+        if (canBurrow) {
+          openingOpts.push({
+            value: "burrow",
+            label: "地穴蛰伏（避开白昼竞争）",
+            color: "emerald",
+            tip: "依托【触须与穴居】留在地下洞穴休整，跳过本回合主动捕食并规避下回合白昼霸主的点名竞争。"
+          });
+        }
+        if (canRepro) {
+          const cdTxt = (isSyn && rs.triPickedTraits.includes("syn_q4_A")) ? "冷却1回合" : "冷却2回合";
+          openingOpts.push({
+            value: "reproduce",
+            label: `繁殖（下回合 +2 血 ${cdTxt}）`,
+            color: "emerald",
+            tip: "放弃本回合其他主动操作，下回合开始时血量回复两点。"
+          });
+        }
+        if (canMigrate) {
+          openingOpts.push({
+            value: "migrate",
+            label: "迁徙（回复 2 血 避开寄生）",
+            color: "default",
+            tip: "凭借【季风迁徙与耐力步态】转移猎场，回复两点血量并下回合免疫寄生虫吸取。"
+          });
+        }
+        openingOpts.push({
+          value: "skip",
+          label: "进入主动操作",
+          color: "default",
+          tip: "跳过开局特殊动作，进入本回合主动操作。"
+        });
+
+        const startRes = await this._waitPrompt({
+          pid: me.pid,
+          kind: "opening",
+          title: `第 ${roundNum} 回合 ${me.name}（${isSyn && roundNum >= 7 ? (rs.triIsNight ? "黑夜" : "白昼") : "开局抉择"}）`,
+          options: openingOpts
+        });
+        this.game.myPrompt = null;
+        if (!this.active) return;
+        const startPick = startRes && typeof startRes === "object" ? (startRes.value || startRes.actionType || startRes.type) : startRes;
+        if (startPick === "nurture" && canNurture) {
+          rs.triNurturePending = true;
+          rs.triHurtDuringGuardDay = false;
+          rs.triNurtureCd = 2;
+          skipMainActions = true;
+          if (typeof this._emitAction === "function") this._emitAction(me.pid, me.pid, "heal", "cross", "夜间育幼", "reproduce");
+          this._addLog("🍼 你在温暖的地穴中发动了夜间育幼！请在紧接着的白昼保持安稳护住幼体。", "heal");
+          this._pushState(false);
+          await this._sleep(360);
+        } else if (startPick === "burrow" && canBurrow) {
+          rs.triBurrowedRound = roundNum + 2;
+          rs.triBurrowedForNextNight = true;
+          skipMainActions = true;
+          if (typeof this._emitAction === "function") this._emitAction(me.pid, me.pid, "heal", "shield", "地穴蛰伏", "clean");
+          this._addLog("🕳️ 你留在温暖的地下洞穴休整，避开了白昼荒原上的正面冲突。", "info");
+          this._pushState(false);
+          await this._sleep(320);
+        } else if (startPick === "reproduce" && canRepro) {
+          rs.triPendingRepro = true;
+          rs.triReproCd = (isSyn && rs.triPickedTraits.includes("syn_q4_A")) ? 1 : 2;
+          if (isSyn && rs.triPickedTraits.includes("syn_q4_B")) {
+            this._triApplyHp(me, 0.5);
+          }
+          skipMainActions = true;
+          if (typeof this._emitAction === "function") this._emitAction(me.pid, me.pid, "heal", "cross", "繁殖 (下回合+2)", "reproduce");
+          this._addLog("🐣 你选择了繁殖，下回合开始时将回复血量。", "heal");
+          this._pushState(false);
+          await this._sleep(320);
+        } else if (startPick === "migrate" && canMigrate) {
+          rs.triMigrateCd = 2;
+          rs.triCleanRound = roundNum + 1;
+          this._triApplyHp(me, 2);
+          skipMainActions = true;
+          if (typeof this._emitAction === "function") this._emitAction(me.pid, me.pid, "heal", "cross", "迁徙 +2", "migrate");
+          this._addLog(`🧭 你发动迁徙转移至新猎场，血量回复至 ${fmtHp(me.hp)} 点。`, "heal");
+          this._pushState(false);
+          await this._sleep(320);
+        }
+      }
+
+      if (!skipMainActions) {
+        let actionsLeft = 3;
+        let usedPred = false;
+        let usedComp = false;
+        let usedClean = false;
+
+        // 7a 选 B（低温蛰伏）在黑夜无法主动捕食
+        const sleepBlocked = isSyn && rs.triIsNight && rs.triPickedTraits.includes("syn_q1_B");
+        const canPlantBrowse = (isSyn && rs.triPickedTraits.includes("syn_q2_A"))
+          || (!isSyn && (rs.triPickedTraits.includes("sau_q2_D") || rs.triPickedTraits.includes("sau_q2_A")));
+        const canAquaForage = isSyn && rs.triPickedTraits.includes("syn_q3_B");
+        const ambushDisabled = !isSyn && rs.triPickedTraits.includes("sau_q2_A");
+
+        while (actionsLeft > 0 && this.active && me.alive) {
+          const herbPids = this.game.players.filter(p => isHerbivore(p) && p.alive).map(p => p.pid);
+          const plantPids = this.game.players.filter(p => isPlant(p) && p.alive && p.hp >= 1.5).map(p => p.pid);
+          const rivalAlive = this.game.players[1] && this.game.players[1].alive;
+          const ambushReady = Boolean(rs.triAmbushArmed && rs.triAmbushArmed.activeRound === roundNum);
+          const canAmbush = !ambushDisabled && !sleepBlocked && !usedPred && !ambushReady && herbPids.length > 0 && (roundNum - (rs.triLastAmbushRound || -9)) >= 2;
+
+          const options = [
+            {
+              type: "animal_prey",
+              label: ambushReady ? "捕食（触发潜行伏击）" : "捕食",
+              tip: sleepBlocked ? "当前处于黑夜低温蛰伏状态，无法主动捕食。" : "指定一名食草动物进行标准捕食结算（成功回血加一）。",
+              color: "emerald",
+              needsTarget: true,
+              validTargets: (!usedPred && !sleepBlocked) ? herbPids : [],
+              enabled: !usedPred && !sleepBlocked && herbPids.length > 0
+            },
+            ...(canPlantBrowse ? [{
+              type: "plant_browse",
+              label: "啃食植物",
+              tip: "啃食存活的陆生植物回复血量并重置饥饿计数。",
+              color: "emerald",
+              needsTarget: true,
+              validTargets: !usedPred ? plantPids : [],
+              enabled: !usedPred && plantPids.length > 0
+            }] : []),
+            ...(canAquaForage ? [{
+              type: "aquatic_forage",
+              label: "浅水觅食",
+              tip: "凭借【扁尾蹼足与水陆两栖】在溪流觅食，回复 0.5 点血量并重置饥饿。",
+              color: "emerald",
+              needsTarget: false,
+              enabled: !usedPred
+            }] : []),
+            ...(!ambushDisabled ? [{
+              type: "stealth_ambush",
+              label: "潜行伏击",
+              tip: "放弃本回合捕食并锁定目标，下回合对其捕食造成三点不可防御伤害且自身回血加二（冷却一回合）。",
+              color: "purple",
+              needsTarget: true,
+              validTargets: canAmbush ? herbPids : [],
+              enabled: canAmbush
+            }] : []),
+            {
+              type: "compete",
+              label: (!isSyn && rs.triFinalPhase) ? "种间竞争（逼退波斯特鳄）" : "种间竞争",
+              tip: "向 1 号位食肉动物发起标准六面骰对决（平局各减一；大者减零点五，小者减一点五）。",
+              color: "danger",
+              needsTarget: true,
+              validTargets: (!usedComp && rivalAlive) ? [1] : [],
+              enabled: Boolean(!usedComp && rivalAlive)
+            },
+            {
+              type: "self_clean",
+              label: "自我清洁",
+              tip: "发动后下一回合免疫寄生虫的捕食。",
+              color: "default",
+              needsTarget: false,
+              enabled: Boolean(!usedClean && para && para.alive)
+            },
+            {
+              type: "end_turn",
+              label: "结束本回合",
+              tip: "结束本回合行动。",
+              color: "dark",
+              needsTarget: false,
+              enabled: true
+            }
+          ];
+
+          const res = await this._waitPrompt({
+            pid: me.pid,
+            kind: "action",
+            title: `第 ${roundNum} 回合 ${me.name}（剩余 ${actionsLeft} 次主动操作）`,
+            options
+          });
+          this.game.myPrompt = null;
+          if (!this.active) return;
+
+          const act = res && typeof res === "object" ? (res.actionType || res.type || res.value) : res;
+          const targetId = res && typeof res === "object" ? Number(res.targetId) : -1;
+
+          if (act === "end_turn" || !act) {
+            if (!usedPred && !usedComp) rs.triHibernatedLastTurn = true;
+            break;
+          }
+
+          if (act === "self_clean") {
+            usedClean = true;
+            actionsLeft -= 1;
+            rs.triCleanRound = roundNum + 1;
+            if (typeof this._emitAction === "function") this._emitAction(me.pid, me.pid, "heal", "shield", "自我清洁", "clean");
+            this._addLog("🧼 你执行了自我清洁，下回合免疫寄生虫吸取。", "info");
+            this._pushState(false);
+            await this._sleep(320);
+            continue;
+          }
+
+          if (act === "stealth_ambush") {
+            usedPred = true;
+            actionsLeft -= 1;
+            rs.triAmbushArmed = { targetId, activeRound: roundNum + 1 };
+            rs.triLastAmbushRound = roundNum;
+            const tgt = this.game.players[targetId];
+            if (typeof this._emitAction === "function") this._emitAction(me.pid, targetId, "ambush", "eye", "潜行伏击", "ambush");
+            this._addLog(`🐾 你悄悄伏低身形，锁定了 ${tgt ? tgt.name : "猎物"}，下回合可发动潜行伏击。`, "info");
+            this._pushState(false);
+            await this._sleep(360);
+            continue;
+          }
+
+          if (act === "aquatic_forage") {
+            usedPred = true;
+            fedThisTurn = true;
+            me.roundsSinceFed = 0;
+            actionsLeft -= 1;
+            this._triApplyHp(me, 0.5);
+            if (typeof this._emitAction === "function") this._emitAction(me.pid, me.pid, "heal", "cross", "浅水觅食 +0.5", "prey");
+            this._addLog(`🌊 你在浅溪中觅得水生猎物，血量回复至 ${fmtHp(me.hp)} 点。`, "heal");
+            this._pushState(false);
+            await this._sleep(360);
+            continue;
+          }
+
+          if (act === "plant_browse") {
+            const plant = this.game.players[targetId];
+            if (!plant || !plant.alive) continue;
+            usedPred = true;
+            fedThisTurn = true;
+            me.roundsSinceFed = 0;
+            rs.triPlantFeeds += 1;
+            actionsLeft -= 1;
+            let heal = (!isSyn && rs.triPickedTraits.includes("sau_q2_A")) ? 1 : 0.5;
+            if (!isSyn && rs.triPickedTraits.includes("sau_q3_B") && plant.tall) heal = 1;
+            const pDmg = heal >= 1 ? 1 : 0.5;
+            this._triApplyHp(plant, -pDmg);
+            this._triApplyHp(me, heal);
+            if (!isSyn && rs.triPickedTraits.includes("sau_q3_C") && me.hp <= 4 && Math.random() < 0.5) {
+              this._triApplyHp(me, 0.5);
+              this._addLog("💨 【中空含气骨骼】助力高效代谢，额外回复 0.5 点血量。", "heal");
+            }
+            if (typeof this._emitPredation === "function") this._emitPredation(me.pid, plant.pid, `啃食 -${fmtHp(pDmg)}`, "prey");
+            this._addLog(`🌿 你啃食了 ${plant.name}（-${fmtHp(pDmg)} → ${fmtHp(plant.hp)}，你 +${fmtHp(heal)} → ${fmtHp(me.hp)}）。`, "heal");
+            if (plant.hp <= 0) this._triRemoveTarget(plant, "已崩溃");
+            this._pushState(false);
+            await this._sleep(380);
+            continue;
+          }
+
+          if (act === "animal_prey") {
+            const target = this.game.players[targetId];
+            if (!target || !target.alive) continue;
+            usedPred = true;
+            actionsLeft -= 1;
+
+            const isAmbushHit = Boolean(rs.triAmbushArmed && rs.triAmbushArmed.activeRound === roundNum && rs.triAmbushArmed.targetId === targetId);
+            if (isAmbushHit) {
+              rs.triAmbushArmed = null;
+              this._triApplyHp(target, -3);
+              this._triApplyHp(me, 2);
+              fedThisTurn = true;
+              me.roundsSinceFed = 0;
+              rs.triTotalFeeds += 1;
+              if (isSyn && rs.triIsNight) rs.triNightFeeds += 1;
+              rs.triConsecMiss = 0;
+              if (typeof this._emitPredation === "function") this._emitPredation(me.pid, target.pid, "伏击 -3", "ambush");
+              this._addLog(`⚡ 潜行伏击命中 ${target.name}（-3 → ${fmtHp(target.hp)}，你 +2 → ${fmtHp(me.hp)}）！`, "heal");
+              if (target.hp <= 0) this._triRemoveTarget(target, "已淘汰");
+            } else {
+              // 7b 客串三尖叉齿兽/摩尔根兽有额外 25% 钻穴闪避
+              const burrowEvaded = !isSyn && target.burrowEvade && Math.random() < 0.25;
+              const pityLimit = (isSyn && rs.triIsNight && rs.triPickedTraits.includes("syn_q2_B") && target.size === "small") ? 1 : 2;
+              const guaranteed = rs.triConsecMiss >= pityLimit;
+              const roll = Math.random();
+              if (!guaranteed && (burrowEvaded || roll < 0.25)) {
+                rs.triConsecMiss += 1;
+                const graze = (isSyn && rs.triPickedTraits.includes("syn_q2_D")) || (!isSyn && rs.triPickedTraits.includes("sau_q1_B"));
+                if (graze) {
+                  this._triApplyHp(target, -0.5);
+                  fedThisTurn = true;
+                  me.roundsSinceFed = 0;
+                  this._addLog(`🦷 ${target.name} 勉强格挡，但仍被你擦伤 0.5 点血量，免计本次饥饿。`, "info");
+                  if (target.hp <= 0) this._triRemoveTarget(target, "已淘汰");
+                } else {
+                  this._addLog(burrowEvaded
+                    ? `🕳️ ${target.name} 警觉地钻入石缝洞穴，躲开了你的捕食。`
+                    : `🛡️ ${target.name} 防御成功，你的本次捕食无功而返。`, "info");
+                }
+              } else {
+                rs.triConsecMiss = 0;
+                const baseDmg = roll < 0.75 ? 1 : 2;
+                let extraDmg = 0;
+                if (isSyn && rs.triIsNight && rs.triPickedTraits.includes("syn_q2_C")) extraDmg += 0.5;
+                if (!isSyn && rs.triPickedTraits.includes("sau_q2_B")) extraDmg += 0.5;
+                const totalDmg = baseDmg + extraDmg;
+                this._triApplyHp(target, -totalDmg);
+                let heal = 1;
+                if (isSyn && rs.triIsNight && rs.triPickedTraits.includes("syn_q3_C") && rs.triBurrowedForNextNight) {
+                  heal += 0.5;
+                  rs.triBurrowedForNextNight = false;
+                }
+                this._triApplyHp(me, heal);
+                if (!isSyn && rs.triPickedTraits.includes("sau_q3_C") && me.hp <= 4 && Math.random() < 0.5) {
+                  this._triApplyHp(me, 0.5);
+                }
+                fedThisTurn = true;
+                me.roundsSinceFed = 0;
+                rs.triTotalFeeds += 1;
+                if (isSyn && rs.triIsNight) rs.triNightFeeds += 1;
+                if (typeof this._emitPredation === "function") this._emitPredation(me.pid, target.pid, `捕食 -${fmtHp(totalDmg)}`, "prey");
+                const hitLabel = baseDmg === 2 ? "防御失败受到重创" : "防御未能完全挡住";
+                this._addLog(`🍖 你捕食了 ${target.name}（${hitLabel} -${fmtHp(totalDmg)} → ${fmtHp(target.hp)}，你 +${fmtHp(heal)} → ${fmtHp(me.hp)}）。`, "heal");
+                if (target.hp <= 0) this._triRemoveTarget(target, "已淘汰");
+              }
+            }
+            this._pushState(false);
+            await this._sleep(420);
+            continue;
+          }
+
+          if (act === "compete") {
+            const rival = this.game.players[1];
+            if (!rival || !rival.alive) continue;
+            usedComp = true;
+            actionsLeft -= 1;
+            const myRoll = Math.floor(Math.random() * 6) + 1;
+            const aiRoll = Math.floor(Math.random() * 6) + 1;
+            let myDmg = myRoll === aiRoll ? 1 : (myRoll > aiRoll ? 0.5 : 1.5);
+            let aiDmg = myRoll === aiRoll ? 1 : (myRoll > aiRoll ? 1.5 : 0.5);
+
+            if (isSyn && rs.triPickedTraits.includes("syn_q1_A") && myRoll === aiRoll) myDmg = Math.max(0, myDmg - 0.5);
+            if (!isSyn && rs.triPickedTraits.includes("sau_q4_B")) myDmg = Math.max(0, myDmg - 0.5);
+            if (!isSyn && rs.triPickedTraits.includes("sau_q4_A") && myRoll >= 5) aiDmg += 0.5;
+
+            if (!isSyn && rs.triFinalPhase) rs.triFinalCompeteCount += 1;
+            if (typeof this._emitCompetition === "function") this._emitCompetition(me.pid, 1, `种间竞争 ${myRoll}:${aiRoll}`, myRoll, aiRoll);
+            this._triApplyHp(me, -myDmg);
+            this._triApplyHp(rival, -aiDmg);
+            this._addLog(`🎲 你向 ${rival.name} 发起种间竞争（你 ${myRoll} vs 对手 ${aiRoll}）：你 -${fmtHp(myDmg)} 血，对手 -${fmtHp(aiDmg)} 血。`, myDmg > 0 ? "warn" : "heal");
+
+            if (!me.alive) {
+              this._pushState(false);
+              await this._sleep(420);
+              const failId = rs.triFirstWrongCp ? this._triResolveWrongChoiceNoteId(level) : (isSyn ? "syn_day_clash" : "sau_compete_loss");
+              await this._triTriggerFailure(level, failId);
+              return;
+            }
+            await this._triWaitForHatchIfNeeded(level);
+            if (!this.active) return;
+
+            // 7b 终局逼退判定（主动竞争 ≥ 2 次且波斯特鳄血量 ≤ 2，拦截防误杀！）
+            if (!isSyn && rs.triFinalPhase && !rs.triFirstWrongCp && rs.triPickedTraits.includes("sau_q4_B")
+              && rs.triFinalCompeteCount >= 2 && rival.hp <= 2) {
+              this._triRemoveTarget(rival, "已撤离");
+              this._addLog("🦖 波斯特鳄负伤无力再战，缓缓退守远方河岸湿地！", "heal");
+              this._pushState(true);
+              await this._sleep(650);
+              await this._triTriggerVictory(level);
+              return;
+            }
+            if (!isSyn && roundNum >= 6 && rival.hp <= 0) {
+              // 非终局阶段保底拦截波斯特鳄不死
+              rival.hp = 1.5;
+            } else if (rival.hp <= 0) {
+              this._triRemoveTarget(rival, "已淘汰");
+              this._addLog(`⚔️ ${rival.name} 在竞争中落败退场！`, "heal");
+            }
+            this._pushState(false);
+            await this._sleep(420);
+          }
+        }
+      }
+
+      // 玩家饥饿结算
+      if (!fedThisTurn && !rs.triPendingRepro) {
+        me.roundsSinceFed = (me.roundsSinceFed || 0) + 1;
+        const starveThreshold = (!isSyn && rs.triPickedTraits.includes("sau_q2_C")) ? 3 : 2;
+        if (me.roundsSinceFed >= starveThreshold) {
+          this._triApplyHp(me, -1);
+          await this._triHurtFlashAndPause(me.pid, 1, `🥀 你已连续 ${me.roundsSinceFed} 回合未进食，饥饿扣除 1 点血量（剩余 ${fmtHp(me.hp)}）。`, 700);
+          if (!me.alive) {
+            await this._triTriggerFailure(level, isSyn ? "syn_starve" : "sau_starve");
+            return;
+          }
+          await this._triWaitForHatchIfNeeded(level);
+          if (!this.active) return;
+        }
+      }
+
+      // 7a 黑夜低温损耗（无恒温且无蛰伏者扣 1 血）
+      if (isSyn && rs.triIsNight) {
+        const immuneNight = rs.triPickedTraits.includes("syn_q1_C") || rs.triPickedTraits.includes("syn_q1_B");
+        if (!immuneNight) {
+          this._triApplyHp(me, -1);
+          await this._triHurtFlashAndPause(me.pid, 1, `🌙 黑夜骤冷，缺乏有效保温的你损失 1 点血量（剩余 ${fmtHp(me.hp)}）。`, 750);
+          if (!me.alive) {
+            await this._triTriggerFailure(level, this._triResolveWrongChoiceNoteId(level) || "syn_q1_vascular");
+            return;
+          }
+          await this._triWaitForHatchIfNeeded(level);
+          if (!this.active) return;
+        }
+      }
+
+      // ==================== 4. 食草动物行动（3,4,5号位） ====================
+      for (const pid of [3, 4, 5]) {
+        const h = this.game.players[pid];
+        if (!h || !h.alive) continue;
+        this.game.activePid = pid;
+        const plants = this.game.players.filter(p => isPlant(p) && p.alive);
+        if (h.hp <= 4.5 && plants.length) {
+          plants.sort((a, b) => b.hp - a.hp);
+          const pl = plants[0];
+          this._triApplyHp(pl, -0.5);
+          this._triApplyHp(h, 1);
+          if (pl.hp <= 0) this._triRemoveTarget(pl, "已崩溃");
+        }
+        // 水龙兽早三叠世高频繁殖
+        if (h.species === "水龙兽" && roundNum % 2 === 0 && h.hp <= 4.5) {
+          this._triApplyHp(h, 1);
+        }
+      }
+      this._pushState(false);
+      await this._sleep(AI_HERBIVORE_MS || 180);
+      if (!this.active) return;
+
+      // ==================== 5. 植物光合作用（6,7,8号位） ====================
+      for (const pid of [6, 7, 8]) {
+        const pl = this.game.players[pid];
+        if (!pl || !pl.alive) continue;
+        this._triApplyHp(pl, 1);
+      }
+      this._pushState(false);
+      await this._sleep(AI_PLANT_MS || 150);
+      if (!this.active) return;
+
+      // ==================== 6. 回合末生态崩溃、阶段推进与胜负检查 ====================
+      const aliveHerbs = this.game.players.filter(p => isHerbivore(p) && p.alive).length;
+      if (aliveHerbs === 0) {
+        rs.triZeroHerbRounds += 1;
+        if (rs.triZeroHerbRounds >= 3) {
+          await this._triTriggerFailure(level, isSyn ? "syn_eco_collapse" : "sau_eco_collapse");
+          return;
+        }
+      } else {
+        rs.triZeroHerbRounds = 0;
+      }
+
+      // 7b 第三幕倒数第二个阶段性目标检测：连续 2 回合结束时血量严格高于波斯特鳄
+      if (!isSyn && roundNum >= 14 && !rs.triFinalPhase) {
+        const posto = this.game.players[1];
+        if (posto && posto.alive && me.hp > posto.hp) {
+          rs.triSurpassStreak += 1;
+          this._addLog(`📈 本回合结束时你的血量（${fmtHp(me.hp)}）高于波斯特鳄（${fmtHp(posto.hp)}），连续反超 ${rs.triSurpassStreak}/2 回合！`, "heal");
+        } else {
+          rs.triSurpassStreak = 0;
+        }
+
+        if (rs.triSurpassStreak >= 2) {
+          rs.triFinalPhase = true;
+          this._pushState(true);
+          await this._triRunChoice(level, level.choices.q4);
+          if (!this.active) return;
+          setTriBodyTone("sc-tri-body-winter");
+          await this._triPlayFx("sc-tri-oil-winter", level.art.winter, "两亿零一百万年前", "中大西洋岩浆省与晚三叠世寒潮", "火山寒潮席卷内陆，王座决战正式打响", 2300);
+          await this._triShowStoryModal(level.storyEvents.campWinterDriveOff);
+          if (!this.active) return;
+        } else if (roundNum >= 21 && !rs.triFinalPhase) {
+          const failId = rs.triFirstWrongCp ? this._triResolveWrongChoiceNoteId(level) : "sau_missed_surpass";
+          await this._triTriggerFailure(level, failId);
+          return;
+        }
+      }
+
+      // 第 28 回合终局结算
+      if (roundNum >= level.maxRounds) {
+        if (isSyn) {
+          if (rs.triFirstWrongCp) {
+            await this._triTriggerFailure(level, this._triResolveWrongChoiceNoteId(level));
+            return;
+          }
+          if (rs.triNurtureCount >= 3) {
+            await this._triTriggerVictory(level);
+            return;
+          }
+          await this._triTriggerFailure(level, "syn_missed_nurture");
+          return;
+        } else {
+          if (rs.triFirstWrongCp) {
+            await this._triTriggerFailure(level, this._triResolveWrongChoiceNoteId(level));
+            return;
+          }
+          await this._triTriggerFailure(level, "sau_no_drive_off");
+          return;
+        }
+      }
+
+      // 推进至下一回合
+      this.game.roundNum += 1;
+      this._pushState(true);
+      await this._triRunRound(level);
+    }
+  });
+
+  function resumeTriCheckpoint(engine, cpKey) {
+    if (!engine.checkpoints || !engine.checkpoints[cpKey]) return;
+    const snap = engine.checkpoints[cpKey];
+    pruneLaterCheckpoints(engine, cpKey);
+    engine.game = JSON.parse(JSON.stringify(snap.game));
+    engine.runState = copyRunState(snap.runState);
+    engine.active = true;
+    const chId = engine._triGetChapterId();
+    const level = chId === "triassic_synapsid" ? synLevel : sauLevel;
+    engine._triHydrateCustomFields(level);
+    engine._pushState(true);
+    engine._triRunRound(level);
+  }
+
+  function createTriassicPlugin(chapterId, level, portraits) {
+    const isSyn = chapterId === "triassic_synapsid";
+    return {
+      id: chapterId,
+      branch: level.branch,
+      level,
+      dlcId: null,
+      storeUrl: null,
+      portraits,
+      sceneArt: {
+        tri_day: level.art.day,
+        tri_night: level.art.night,
+        tri_carnian: level.art.carnian,
+        tri_winter: level.art.winter,
+        tri_dawn: level.art.dawn,
+        tri_fossil: level.art.fossil
+      },
+      traitIcons: TRI_TRAIT_ICONS,
+      transientBodyClasses: ["sc-tri-body-day", "sc-tri-body-night", "sc-tri-body-rain", "sc-tri-body-winter"],
+      initialGameConfig: {
+        currentEraBuffs: ["三叠纪荒原"],
+        currentEvent: isSyn ? "☀️ 早三叠世白昼" : "☀️ 早三叠世荒原",
+        currentEventDesc: level.goalShort
+      },
+      createRunState: () => ({
+        triChoices: {},
+        triPickedTraits: [],
+        triFirstWrongCp: null,
+        triFirstWrongKey: null,
+        triFirstWrongOpt: null,
+        triIsNight: false,
+        triDayNightIntroDone: false,
+        triPostoDebutDone: false,
+        triCarnianDone: false,
+        triPlateoDebutDone: false,
+        triWinterDone: false,
+        triMorgCameoDone: false,
+        triTotalFeeds: 0,
+        triNightFeeds: 0,
+        triPlantFeeds: 0,
+        triConsecMiss: 0,
+        triReproCd: 0,
+        triPendingRepro: false,
+        triMigrateCd: 0,
+        triCleanRound: -9,
+        triBurrowedRound: -9,
+        triBurrowedForNextNight: false,
+        triNurturePending: false,
+        triHurtDuringGuardDay: false,
+        triNurtureCount: 0,
+        triNurtureCd: 0,
+        triAmbushArmed: null,
+        triLastAmbushRound: -9,
+        triZeroHerbRounds: 0,
+        triEggUsed: false,
+        triSurpassStreak: 0,
+        triFinalPhase: false,
+        triFinalCompeteCount: 0,
+        triHibernatedLastTurn: false,
+        triPlayerTraitsSync: null
+      }),
+      start: (engine, opts = {}) => {
+        injectTriStyleOnce();
+        engine.chapterId = chapterId;
+        engine._prepareChapterStart(chapterId, { recordGenericAttempt: true });
+        if (opts && opts.skipIntro) {
+          engine._hideCinema();
+          engine.activeChapter.onBeginMatch(engine);
+        } else {
+          engine._playIntroSlide(0);
+        }
+      },
+      onBeginMatch: (engine) => {
+        injectTriStyleOnce();
+        setTriBodyTone("sc-tri-body-day");
+        engine._triHydrateCustomFields(level);
+        engine._emitBanner("era", level.chapterName, level.chapterSubtitle, level.goalShort);
+        engine._pushState(true);
+        engine._triRunRound(level);
+      },
+      getGoalText: (engine) => {
+        const r = engine.game?.roundNum || 1;
+        const rs = engine.runState || {};
+        const tag = `（第 ${r}/${level.maxRounds} 回合）`;
+        if (isSyn) {
+          if (r <= 6) return `目标：早三叠世累计捕食三次（${Math.min(3, rs.triTotalFeeds || 0)}/3）${tag}`;
+          if (r <= 19) return `目标：昼夜错峰存活，黑夜累计捕食两次（${Math.min(2, rs.triNightFeeds || 0)}/2）${tag}`;
+          return `目标：以摩尔根兽活至第 28 回合，完成夜间育幼（${rs.triNurtureCount || 0}/3）${tag}`;
+        }
+        if (r <= 8) return `目标：早中三叠世累计捕食三次（${Math.min(3, rs.triTotalFeeds || 0)}/3）${tag}`;
+        if (r <= 13) return `目标：熬过卡尼期暴雨并稳住血线${tag}`;
+        if (!rs.triFinalPhase) return `目标：第 21 回合前连续 2 回合血量高于波斯特鳄（${rs.triSurpassStreak || 0}/2）${tag}`;
+        return `目标：主动竞争≥2次（${rs.triFinalCompeteCount || 0}/2）并将波斯特鳄压至≤2血逼退${tag}`;
+      },
+      getBarTraitState: (engine) => {
+        const me = engine.game.players[level.playerPid];
+        const count = (me?.traits || []).length;
+        const r = engine.game?.roundNum || 1;
+        const rs = engine.runState || {};
+        const iconHtml = r >= 22 ? TRI_BAR_ICONS.winter : (isSyn ? (rs.triIsNight ? TRI_BAR_ICONS.night : TRI_BAR_ICONS.day) : TRI_BAR_ICONS.dino);
+        return {
+          iconKey: r >= 22 ? "tri_winter" : (isSyn ? "tri_night" : "tri_dino"),
+          iconHtml,
+          text: `进化特征(${count})`,
+          urgent: false
+        };
+      },
+      decorateCard: (engine, p, card) => {
+        if (!p.alive && !p.isSelf && card._parts) {
+          const label = p.exitLabel || "已淘汰";
+          if (card._parts.hpNumber) card._parts.hpNumber.textContent = label;
+          if (card._parts.fossilSlot) {
+            card._parts.fossilSlot.innerHTML = `<span class="fossil-stamp" aria-hidden="true">${escapeHtml(label)}</span>`;
+          }
+        }
+        if (isPlant(p) && p.alive && card._parts) {
+          const cap = p.maxPlantHp || 9;
+          if (card._parts.hpNumber) card._parts.hpNumber.textContent = `${fmtHp(p.hp)}`;
+          if (card._parts.hpBar) card._parts.hpBar.style.width = `${Math.min(100, Math.max(0, (p.hp / cap) * 100))}%`;
+        }
+        if (p.isSelf && card._parts && card._parts.attrs && typeof engine._renderIconOnlyTraitRow === "function") {
+          engine._renderIconOnlyTraitRow(p, card);
+          return true;
+        }
+        return false;
+      },
+      getFailureView: (engine, reason, retryMode) => {
+        const ch = getChapterLedger(engine.ledger, chapterId);
+        const eligible = CP_ORDER.filter(k => engine.checkpoints && engine.checkpoints[k]);
+        const recommended = (retryMode && retryMode.triFirstWrongCp && eligible.includes(retryMode.triFirstWrongCp))
+          ? retryMode.triFirstWrongCp
+          : null;
+        const customRetryHtml = eligible.map(key => {
+          const label = engine.checkpoints[key].label || key;
+          if (key === recommended) {
+            return `<button type="button" data-tri-cp="${escapeHtml(key)}" class="sc-lobby-btn-primary px-4 py-2 rounded-xl text-xs sm:text-sm">${escapeHtml(label)}（推荐）</button>`;
+          }
+          return `<button type="button" data-tri-cp="${escapeHtml(key)}" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-100 text-xs transition">${escapeHtml(label)}</button>`;
+        }).join("");
+        return {
+          scene: "tri_fossil",
+          logSummary: `📜 演化日志已记录：第 ${ch.attempts} 次三叠纪试错，已解锁记录 ${ch.notes.length} 项`,
+          restartLabel: "快速重开（跳过开场）",
+          customRetryHtml,
+          bindCustomEvents: (eng) => {
+            document.querySelectorAll("[data-tri-cp]").forEach(btn => {
+              btn.onclick = () => {
+                safeSound("click");
+                eng._hideCinema();
+                resumeTriCheckpoint(eng, btn.dataset.triCp);
+              };
+            });
+          }
+        };
+      },
+      onExit: (engine) => {
+        engine.checkpoints = {};
+        clearTriFxOverlays();
+        setTriBodyTone("");
+      },
+      readArchive: (ledger) => {
+        const ch = getChapterLedger(ledger, chapterId);
+        const savedChoices = Array.isArray(ch.choices) ? ch.choices : [];
+        const allChoices = [];
+        for (const qKey of ["q1", "q2", "q3", "q4"]) {
+          const qSpec = level.choices[qKey];
+          for (const opt of qSpec.options) {
+            if (opt.key === qSpec.correctKey) continue;
+            const id = `${qKey}_${opt.key}`;
+            allChoices.push({
+              id,
+              key: `抉择${qKey.slice(1)}`,
+              label: `选择【${opt.name}】`,
+              deathTitle: opt.scienceTitle || opt.name,
+              unlocked: savedChoices.includes(id)
+            });
+          }
+        }
+        const collected = allChoices.filter(c => c.unlocked);
+        return {
+          attempts: ch.attempts,
+          cleared: ch.cleared,
+          allChoices,
+          collected,
+          totalChoices: allChoices.length,
+          choiceTitle: `${level.chapterName} 演化记录`,
+          choiceCountLabel: "已解锁分支选项",
+          notesTitle: isSyn ? "三叠纪合弓纲演化观察笔记" : "三叠纪蜥形纲演化观察笔记",
+          notes: (level.archiveNotes || []).map(item => ({
+            title: item.title,
+            unlocked: (ch.notes || []).includes(item.id),
+            text: item.text
+          })),
+          traitHint: isSyn
+            ? "完成三叠纪合弓纲暗夜共存通关可永久记录哺乳形类奠基特征。"
+            : "完成三叠纪蜥形纲逼退波斯特鳄通关可永久记录早期恐龙奠基特征。",
+          traits: ch.cleared
+            ? (isSyn
+              ? ["致密毛发与内温恒温", "三听小骨中耳", "肌肉膈膜与直立轻躯", "泌乳育幼与亲代守巢"]
+              : ["穿孔髋臼与双足直立", "杂食齿列与弹性食谱", "中空含气骨骼", "原始丝状羽与高速奔袭"])
+            : []
+        };
+      }
+    };
+  }
+
+  Shared.registerChapter(createTriassicPlugin("triassic_synapsid", synLevel, global.TRIASSIC_SYNAPSID_PORTRAITS));
+  Shared.registerChapter(createTriassicPlugin("triassic_sauropsid", sauLevel, global.TRIASSIC_SAUROPSID_PORTRAITS));
+})(window);
