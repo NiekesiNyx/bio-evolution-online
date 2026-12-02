@@ -187,8 +187,15 @@ async function runSingleSim(chapterId, policy) {
     rs.jurPickedTraits.push(opt.traitId);
     const me = this.game.players[lvl.playerPid];
     if (!me.traits.some(t => (typeof t === "string" ? t === opt.name : (t && (t.id === opt.traitId || t.name === opt.name))))) me.traits.push({ id: opt.traitId, name: opt.name, desc: opt.desc });
-    const isCorrectMain = (pickedKey === q.correctKey) && !(lvl.id === "jurassic_dinosaur" && qKey.startsWith("cer_"));
-    if (!isCorrectMain && !rs.jurFirstWrongCp) {
+    const isCerSub = (lvl.id === "jurassic_dinosaur" && qKey.startsWith("cer_"));
+    if (isCerSub) {
+      if (pickedKey !== q.correctKey) {
+        rs.jurCeratoSubWrong = true;
+        rs.jurFirstWrongCp = q.checkpointKey;
+        rs.jurFirstWrongKey = qKey;
+        rs.jurFirstWrongOpt = opt.traitId;
+      }
+    } else if (pickedKey !== q.correctKey && !rs.jurFirstWrongCp) {
       rs.jurFirstWrongCp = q.checkpointKey;
       rs.jurFirstWrongKey = qKey;
       rs.jurFirstWrongOpt = opt.traitId;
@@ -263,10 +270,15 @@ async function runSingleSim(chapterId, policy) {
   SC._jurHydrateCustomFields(level);
 
   await SC._jurRunRound(level);
+  const slot1 = SC.game.players[1];
+  const alloDead = Boolean(slot1 && slot1.species === "异特龙" && !slot1.alive);
+  const rEnd = endRound || SC.game.roundNum;
   return {
     won: Boolean(outcome && outcome.won),
     title: outcome ? outcome.title : "UNRESOLVED",
-    round: endRound || SC.game.roundNum,
+    round: rEnd,
+    alloDead,
+    passedR10: rEnd > 10 || Boolean(outcome && outcome.won),
     reInfectCount,
     dormantSaw,
     trampleCount
@@ -324,7 +336,7 @@ function mamDecideSmart({ me, rs, r, findAct, players, cheeseHeal = false, greed
 }
 
 // 8b 恐龙线策略库
-function dinDecideSmart({ me, rs, r, findAct, players, cheeseHeal = false, cerato = false, provokeAllo = false, huntStego = false, passiveAir = false }) {
+function dinDecideSmart({ me, rs, r, findAct, players, cheeseHeal = false, cerato = false, passiveDilo = false, provokeAllo = false, huntStego = false, passiveAir = false }) {
   if (provokeAllo && r >= 11 && findAct("compete")) {
     return { id: "compete", targetPid: 1 };
   }
@@ -345,9 +357,14 @@ function dinDecideSmart({ me, rs, r, findAct, players, cheeseHeal = false, cerat
     }
   }
 
-  // 角鼻龙路线：R18+ 积极补血并偶尔和异特龙硬拼（cheeseHeal 模式下尽量只回血/捕食苟活，测试是否仍会在 R22-R25 战死！）
-  if (cerato && ((r >= 5 && r <= 10 && players[1] && players[1].hp > 4 && me.hp >= 3.5) || (!cheeseHeal && r >= 11 && me.hp >= 4.5)) && findAct("compete")) {
-    return { id: "compete", targetPid: 1 };
+  // 角鼻龙路线：R5-R10 完成至少 2 次与双脊龙正面竞争；R11+ 积极补血或硬拼异特龙（cheeseHeal 模式下尽量只回血/捕食苟活，测试是否仍会战死！）
+  if (cerato && findAct("compete")) {
+    if (!passiveDilo && r >= 5 && r <= 10 && (rs.jurDiloCompeteCount || 0) < 2 && me.hp >= 3) {
+      return { id: "compete", targetPid: 1 };
+    }
+    if (!cheeseHeal && r >= 11 && me.hp >= 4.5) {
+      return { id: "compete", targetPid: 1 };
+    }
   }
 
   const pred = findAct("predate");
@@ -378,6 +395,8 @@ async function runSuite(label, chapterId, policy, runs = 300) {
   let reInfectTotal = 0;
   let dormantRuns = 0;
   let trampleTotal = 0;
+  let alloDeadTotal = 0;
+  let passedR10Total = 0;
   const deathTitles = {};
 
   for (let i = 0; i < runs; i++) {
@@ -390,12 +409,16 @@ async function runSuite(label, chapterId, policy, runs = 300) {
     reInfectTotal += res.reInfectCount;
     if (res.dormantSaw) dormantRuns += 1;
     trampleTotal += res.trampleCount;
+    if (res.alloDead) alloDeadTotal += 1;
+    if (res.passedR10) passedR10Total += 1;
   }
 
   const rate = ((wins / runs) * 100).toFixed(1);
   const avgR = (roundSum / runs).toFixed(1);
+  const r10Rate = ((passedR10Total / runs) * 100).toFixed(1);
   const topDeaths = Object.entries(deathTitles).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => `${k}:${v}`).join(", ");
-  console.log(`${label.padEnd(46)} | 胜率 ${rate.padStart(5)}% | 回合均 ${avgR.padStart(4)} (${minR}-${maxR}) | ${topDeaths || "ALL WIN"}`);
+  const extraInfo = policy.reportR10 ? ` | R10过关率 ${r10Rate}% | 异特龙死亡=${alloDeadTotal}次` : "";
+  console.log(`${label.padEnd(46)} | 胜率 ${rate.padStart(5)}% | 回合均 ${avgR.padStart(4)} (${minR}-${maxR})${extraInfo} | ${topDeaths || "ALL WIN"}`);
   if (reInfectTotal > 0 || dormantRuns > 0 || trampleTotal > 0) {
     console.log(`   -> 剧情校验: 雨季再感染=${reInfectTotal}次, 干季潜藏触发=${dormantRuns}/${runs}局, 地面踩踏=${trampleTotal}次`);
   }
@@ -418,8 +441,9 @@ async function runSuite(label, chapterId, policy, runs = 300) {
   console.log("\n=== 第八关 恐龙线《双轨天际》(300局/策略) ===");
   await runSuite("8b 正路始祖鸟最优 (C,D,B,C)", "jurassic_dinosaur", { choices: { q1: "C", q2: "D", q3: "B", q4: "C" }, decideAction: (ctx) => dinDecideSmart(ctx) });
   await runSuite("8b 正路始祖鸟不用羊膜卵", "jurassic_dinosaur", { disableEgg: true, choices: { q1: "C", q2: "D", q3: "B", q4: "C" }, decideAction: (ctx) => dinDecideSmart(ctx) });
-  await runSuite("8b 角鼻龙陷阱(常规硬拼) B,B,C,C", "jurassic_dinosaur", { choices: { q1: "B", cer_q2: "B", cer_q3: "C", cer_q4: "C" }, decideAction: (ctx) => dinDecideSmart({ ...ctx, cerato: true }) });
-  await runSuite("8b 角鼻龙陷阱(极限苟活回血) B,B,C,C", "jurassic_dinosaur", { choices: { q1: "B", cer_q2: "B", cer_q3: "C", cer_q4: "C" }, decideAction: (ctx) => dinDecideSmart({ ...ctx, cerato: true, cheeseHeal: true }) });
+  await runSuite("8b 角鼻龙R5-R10阶段目标达成率(常规)", "jurassic_dinosaur", { reportR10: true, choices: { q1: "B", cer_q2: "B", cer_q3: "C", cer_q4: "C" }, decideAction: (ctx) => dinDecideSmart({ ...ctx, cerato: true }) });
+  await runSuite("8b 角鼻龙R5-R10未竞争双脊龙(必败校验)", "jurassic_dinosaur", { reportR10: true, choices: { q1: "B", cer_q2: "B", cer_q3: "C", cer_q4: "C" }, decideAction: (ctx) => dinDecideSmart({ ...ctx, cerato: true, passiveDilo: true }) }, 100);
+  await runSuite("8b 角鼻龙陷阱(极限苟活回血) B,B,C,C", "jurassic_dinosaur", { reportR10: true, choices: { q1: "B", cer_q2: "B", cer_q3: "C", cer_q4: "C" }, decideAction: (ctx) => dinDecideSmart({ ...ctx, cerato: true, cheeseHeal: true }) });
   await runSuite("8b 角鼻龙中盘选偏 (B,cer_q2=A)", "jurassic_dinosaur", { choices: { q1: "B", cer_q2: "A", cer_q3: "C", cer_q4: "C" }, decideAction: (ctx) => dinDecideSmart({ ...ctx, cerato: true, cheeseHeal: true }) });
   await runSuite("8b 错选Q1=A 骨板+极限苟活", "jurassic_dinosaur", { choices: { q1: "A", q2: "D", q3: "B", q4: "C" }, decideAction: (ctx) => dinDecideSmart({ ...ctx, cheeseHeal: true }) });
   await runSuite("8b 错选Q2=A 炫彩羽+极限苟活", "jurassic_dinosaur", { choices: { q1: "C", q2: "A", q3: "B", q4: "C" }, decideAction: (ctx) => dinDecideSmart({ ...ctx, cheeseHeal: true }) });
@@ -428,4 +452,28 @@ async function runSuite(label, chapterId, policy, runs = 300) {
   await runSuite("8b 彩蛋检验: 始祖鸟挑衅异特龙", "jurassic_dinosaur", { choices: { q1: "C", q2: "D", q3: "B", q4: "C" }, decideAction: (ctx) => dinDecideSmart({ ...ctx, provokeAllo: true }) }, 50);
   await runSuite("8b 彩蛋检验: 硬啃早期剑龙", "jurassic_dinosaur", { choices: { q1: "C", q2: "D", q3: "B", q4: "C" }, decideAction: (ctx) => dinDecideSmart({ ...ctx, huntStego: true }) }, 100);
   await runSuite("8b 彩蛋检验: 始祖鸟不驱逐喙嘴龙", "jurassic_dinosaur", { choices: { q1: "C", q2: "D", q3: "B", q4: "C" }, decideAction: (ctx) => dinDecideSmart({ ...ctx, passiveAir: true }) }, 50);
+
+  console.log("\n=== 8b 全量错选 0% 通关率与专属结算校验 (50局/项) ===");
+  const allWrongCases = [
+    ["8b 错选 Q1=D", { q1: "D", q2: "D", q3: "B", q4: "C" }, false],
+    ["8b 错选 Q2=B", { q1: "C", q2: "B", q3: "B", q4: "C" }, false],
+    ["8b 错选 Q2=C", { q1: "C", q2: "C", q3: "B", q4: "C" }, false],
+    ["8b 错选 Q3=C", { q1: "C", q2: "D", q3: "C", q4: "C" }, false],
+    ["8b 错选 Q3=D", { q1: "C", q2: "D", q3: "D", q4: "C" }, false],
+    ["8b 错选 Q4=B", { q1: "C", q2: "D", q3: "B", q4: "B" }, false],
+    ["8b 错选 Q4=D", { q1: "C", q2: "D", q3: "B", q4: "D" }, false],
+    ["8b 角鼻龙错选 cer_q2=C", { q1: "B", cer_q2: "C", cer_q3: "C", cer_q4: "C" }, true],
+    ["8b 角鼻龙错选 cer_q2=D", { q1: "B", cer_q2: "D", cer_q3: "C", cer_q4: "C" }, true],
+    ["8b 角鼻龙错选 cer_q3=A", { q1: "B", cer_q2: "B", cer_q3: "A", cer_q4: "C" }, true],
+    ["8b 角鼻龙错选 cer_q3=B", { q1: "B", cer_q2: "B", cer_q3: "B", cer_q4: "C" }, true],
+    ["8b 角鼻龙错选 cer_q3=D", { q1: "B", cer_q2: "B", cer_q3: "D", cer_q4: "C" }, true],
+    ["8b 角鼻龙错选 cer_q4=A", { q1: "B", cer_q2: "B", cer_q3: "C", cer_q4: "A" }, true],
+    ["8b 角鼻龙错选 cer_q4=B", { q1: "B", cer_q2: "B", cer_q3: "C", cer_q4: "B" }, true],
+    ["8b 角鼻龙错选 cer_q4=D", { q1: "B", cer_q2: "B", cer_q3: "C", cer_q4: "D" }, true]
+  ];
+  for (const [lbl, chMap, isCer] of allWrongCases) {
+    const res = await runSuite(lbl, "jurassic_dinosaur", { choices: chMap, decideAction: (ctx) => dinDecideSmart({ ...ctx, cerato: isCer, cheeseHeal: true }) }, 50);
+    if (res.rate > 0) throw new Error(`${lbl} had non-zero win rate: ${res.rate}%`);
+    if (Object.keys(res.deathTitles).includes("演化中断")) throw new Error(`${lbl} fell back to generic 演化中断!`);
+  }
 })();

@@ -2366,11 +2366,12 @@
           for (const opt of qSpec.options) {
             if (opt.key === qSpec.correctKey) continue;
             const id = `${qKey}_${opt.key}`;
+            const we = level.storyEvents && level.storyEvents.wrongExplainers && level.storyEvents.wrongExplainers[opt.traitId];
             allChoices.push({
               id,
-              key: `抉择${qKey.slice(1)}`,
-              label: `选择【${opt.name}】`,
-              deathTitle: opt.scienceTitle || opt.name,
+              key: `${qKey.slice(1)}${opt.key}`,
+              label: opt.name,
+              deathTitle: (we && we.title) || opt.resultTitle || opt.name,
               unlocked: savedChoices.includes(id)
             });
           }
@@ -2382,8 +2383,8 @@
           allChoices,
           collected,
           totalChoices: allChoices.length,
-          choiceTitle: `${level.chapterName} 演化记录`,
-          choiceCountLabel: "已解锁分支选项",
+          choiceTitle: `${level.chapterName} 错误选项图鉴`,
+          choiceCountLabel: "已解锁错误选项",
           notesTitle: isSyn ? "三叠纪合弓纲演化观察笔记" : "三叠纪蜥形纲演化观察笔记",
           notes: (level.archiveNotes || []).map(item => ({
             title: item.title,

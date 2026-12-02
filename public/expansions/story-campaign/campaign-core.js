@@ -647,6 +647,7 @@
       if (typeof state !== "undefined") state = null;
       if (typeof prevHpByPid !== "undefined") prevHpByPid = {};
       if (typeof showView === "function") showView("lobby");
+      this._refreshLobbyChapters();
       document.getElementById("btn-leave-room")?.classList.add("hidden");
       document.getElementById("header-room-badge")?.classList.add("hidden");
       document.getElementById("header-round-badge")?.classList.add("hidden");
@@ -1057,6 +1058,7 @@
       const retryButtons = Array.isArray(failView.retryButtons) ? failView.retryButtons : [];
       const customRetryHtml = failView.customRetryHtml || "";
       const hasRetry = retryButtons.length > 0 || Boolean(customRetryHtml);
+      const onlyCustomRetry = Boolean(failView.onlyCustomRetry && customRetryHtml);
 
       const retryButtonsHtml = retryButtons.map((btn, idx) => `
         <button type="button" data-sc-retry-idx="${idx}" class="${btn.primary !== false ? "sc-lobby-btn-primary px-4 py-2 rounded-xl text-xs sm:text-sm font-bold" : "px-3.5 py-2 rounded-xl bg-white/12 hover:bg-white/20 text-amber-100 text-xs font-bold"}">${escapeHtml(btn.label)}</button>
@@ -1080,27 +1082,33 @@
             </div>
           </div>
           <div class="sc-cinema-footer flex items-center justify-end gap-2 flex-wrap">
-            <button type="button" id="sc-fail-exit" class="px-3.5 py-2 rounded-xl bg-white/8 hover:bg-white/15 text-slate-200 text-xs font-semibold transition">返回大厅</button>
-            <button type="button" id="sc-fail-restart" class="${hasRetry ? "px-3.5 py-2 rounded-xl bg-white/12 hover:bg-white/20 text-amber-100 text-xs font-bold" : "sc-lobby-btn-primary px-5 py-2 rounded-xl text-xs sm:text-sm font-bold"}">${escapeHtml(restartLabel)}</button>
+            ${onlyCustomRetry ? "" : `<button type="button" id="sc-fail-exit" class="px-3.5 py-2 rounded-xl bg-white/8 hover:bg-white/15 text-slate-200 text-xs font-semibold transition">返回大厅</button>`}
+            ${onlyCustomRetry ? "" : `<button type="button" id="sc-fail-restart" class="${hasRetry ? "px-3.5 py-2 rounded-xl bg-white/12 hover:bg-white/20 text-amber-100 text-xs font-bold" : "sc-lobby-btn-primary px-5 py-2 rounded-xl text-xs sm:text-sm font-bold"}">${escapeHtml(restartLabel)}</button>`}
             ${retryButtonsHtml}
             ${customRetryHtml}
           </div>
         </div>
       `);
 
-      document.getElementById("sc-fail-exit").onclick = () => {
-        safeSound("click");
-        this.exit();
-      };
-      document.getElementById("sc-fail-restart").onclick = () => {
+      const failExitBtn = document.getElementById("sc-fail-exit");
+      if (failExitBtn) {
+        failExitBtn.onclick = () => {
+          safeSound("click");
+          this.exit();
+        };
+      }
+      const failRestartBtn = document.getElementById("sc-fail-restart");
+      if (failRestartBtn) {
+        failRestartBtn.onclick = () => {
         safeSound("click");
         this._hideCinema();
         if (typeof failView.onRestart === "function") {
           failView.onRestart();
           return;
         }
-        this.restartLevel(true);
-      };
+          this.restartLevel(true);
+        };
+      }
       document.querySelectorAll("[data-sc-retry-idx]").forEach(el => {
         el.onclick = () => {
           const item = retryButtons[Number(el.dataset.scRetryIdx)];
