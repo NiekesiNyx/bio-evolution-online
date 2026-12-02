@@ -530,11 +530,11 @@
     const para = this.game.players[0];
     if (para) {
       if (level.id === "jurassic_mammal") {
-        para.parasiteHost = 2;
-        para.intermediateHosts = [];
+        para.finalHostId = 2;
+        para.intermediateHostIds = [];
       } else {
-        para.parasiteHost = 1;
-        para.intermediateHosts = [3];
+        para.finalHostId = 1;
+        para.intermediateHostIds = [3];
       }
     }
   };
@@ -576,7 +576,7 @@
     const me = this.game.players[level.playerPid];
     const rs = this.runState;
     if (!me || !me.alive || rs.jurEggUsed) return false;
-    if (me.traits && !me.traits.includes("羊膜卵")) return false;
+    if (me.traits && !me.traits.some(t => (typeof t === "string" ? t === "羊膜卵" : (t && (t.id === "amniotic_egg" || t.name === "羊膜卵"))))) return false;
     if (me.hp > 0 && me.hp <= 2) {
       rs.jurEggUsed = true;
       const healed = this._jurApplyHp(me, 3);
@@ -626,15 +626,17 @@
     });
   };
 
-  StoryCampaign._jurShowStoryModal = function (ev) {
-    if (!ev) return Promise.resolve();
+  StoryCampaign._jurShowStoryModal = async function (ev) {
+    if (!ev) return;
     ensureJurBgm();
+    if (ev.preDelayMs) await this._sleep(ev.preDelayMs);
+    if (!this.active) return;
     return new Promise((resolve) => {
       this._ensureDomScaffold();
       const sciHtml = ev.scienceBody ? `
-        <div class="sc-sci-box mt-3">
-          <div class="sc-sci-title">🔬 ${escapeHtml(ev.scienceTitle || "古生物科普")}</div>
-          <div class="sc-sci-body">${escapeHtml(ev.scienceBody)}</div>
+        <div class="mt-3 p-2.5 rounded-xl bg-emerald-950/50 border border-emerald-400/35">
+          <div class="text-xs text-emerald-300">🔬 ${escapeHtml(ev.scienceTitle || "古生物科普")}</div>
+          <p class="text-xs text-[#d6ebe2] mt-1 leading-relaxed whitespace-pre-line">${escapeHtml(ev.scienceBody)}</p>
         </div>
       ` : "";
       this._showCinemaHtml(`
@@ -696,24 +698,23 @@
             <div class="text-[11px] tracking-[0.14em] text-amber-300">${escapeHtml(q.era)}</div>
             <h2 class="text-lg sm:text-xl text-[#fff5dd] font-serif-title mt-1">${escapeHtml(q.title)}</h2>
             <p class="mt-2 text-xs sm:text-sm text-[#e6f0ed] leading-relaxed">${escapeHtml(q.prompt)}</p>
-            <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="mt-3 grid grid-cols-1 gap-2">
               ${q.options.map(opt => {
                 const isLockedBird = (level.id === "jurassic_dinosaur" && qKey === "q1" && opt.key === "C" && !birdUnlocked);
                 if (isLockedBird) {
                   return `
                     <button type="button" disabled aria-disabled="true"
-                      class="sc-choice-btn text-left p-3 rounded-xl border border-slate-500/30 bg-slate-950/60 opacity-60 cursor-not-allowed">
-                      <div class="text-xs sm:text-sm text-slate-300 font-serif-title">${escapeHtml(opt.key)}. 🔒 尚未领悟的演进方向</div>
-                      <div class="mt-1 text-xs text-slate-400 leading-relaxed">需先在陆地赛道亲历晚侏罗世霸主的终局压迫，方能领悟此条截然不同的演化思路。</div>
+                      class="sc-milestone-option text-left opacity-55 cursor-not-allowed">
+                      <div class="text-xs sm:text-sm text-slate-300 font-serif-title">${escapeHtml(opt.key)}. 🔒 尚未领悟的演化方向</div>
                     </button>
                   `;
                 }
                 const highlightUnlocked = (level.id === "jurassic_dinosaur" && qKey === "q1" && opt.key === "C" && birdUnlocked);
                 return `
                   <button type="button" data-jur-opt="${escapeHtml(opt.key)}"
-                    class="sc-choice-btn text-left p-3 rounded-xl border ${highlightUnlocked ? "border-emerald-300/65 bg-emerald-950/45 hover:bg-emerald-900/50" : "border-amber-200/20 bg-slate-900/65 hover:bg-amber-900/35 hover:border-amber-300/60"} transition">
+                    class="sc-milestone-option text-left ${highlightUnlocked ? "border-emerald-300/65 bg-emerald-950/45 hover:bg-emerald-900/50" : ""}">
                     <div class="text-xs sm:text-sm ${highlightUnlocked ? "text-emerald-200" : "text-amber-200"} font-serif-title">${escapeHtml(opt.key)}. 【${escapeHtml(opt.name)}】${highlightUnlocked ? " · 新领悟" : ""}</div>
-                    <div class="mt-1 text-xs text-[#dfe9e6] leading-relaxed">${escapeHtml(opt.desc)}</div>
+                    <div class="text-xs text-[#dfe9e6] mt-1 leading-relaxed">${escapeHtml(opt.desc)}</div>
                   </button>
                 `;
               }).join("")}
@@ -736,7 +737,7 @@
           const me = this.game.players[level.playerPid];
           if (me) {
             if (!Array.isArray(me.traits)) me.traits = [];
-            if (!me.traits.includes(opt.name)) me.traits.push(opt.name);
+            if (!me.traits.some(t => (typeof t === "string" ? t === opt.name : (t && (t.id === opt.traitId || t.name === opt.name))))) me.traits.push({ id: opt.traitId, name: opt.name, desc: opt.desc });
             // 记录首个偏离正路的检查点用于推荐重试
             const isCorrectMain = (pickedKey === q.correctKey) && !(level.id === "jurassic_dinosaur" && qKey.startsWith("cer_"));
             if (!isCorrectMain && !rs.jurFirstWrongCp) {
@@ -750,9 +751,9 @@
           this._jurApplyChoiceOutcome(level, qKey, opt);
 
           const sciHtml = opt.scienceBody ? `
-            <div class="sc-sci-box mt-3">
-              <div class="sc-sci-title">🔬 ${escapeHtml(opt.scienceTitle || "古生物科普")}</div>
-              <div class="sc-sci-body">${escapeHtml(opt.scienceBody)}</div>
+            <div class="mt-3 p-2.5 rounded-xl bg-emerald-950/50 border border-emerald-400/35">
+              <div class="text-xs text-emerald-300">🔬 ${escapeHtml(opt.scienceTitle || "古生物科普")}</div>
+              <p class="text-xs text-[#d6ebe2] mt-1 leading-relaxed whitespace-pre-line">${escapeHtml(opt.scienceBody)}</p>
             </div>
           ` : "";
 
@@ -806,7 +807,7 @@
         rs.jurPlacentaUnlocked = true;
         rs.jurEggUsed = true;
         // 成为真正真兽类哺乳动物后，正式删除羊膜卵特征
-        me.traits = (me.traits || []).filter(t => t !== "羊膜卵");
+        me.traits = (me.traits || []).filter(t => (typeof t === "string" ? t !== "羊膜卵" : (t && t.id !== "amniotic_egg" && t.name !== "羊膜卵")));
         this._addLog("✨ 你演化出【早期胎盘与体内孕育】并正式褪去【羊膜卵】特征，进入生活史决战期：保持零寄生即可令吸虫持续失血出局！", "good");
       }
       return;
@@ -925,8 +926,9 @@
     }
     this._showFailureScreen(
       {
+        kicker: note.kicker || "演化中断 · 侏罗纪",
         title: note.title,
-        text: (note.text || "") + extraUnlockText,
+        body: (note.text || "") + extraUnlockText,
         hint: note.hint || "",
         scienceTitle: note.scienceTitle || "",
         scienceBody: note.scienceBody || ""
@@ -948,9 +950,9 @@
 
     this._ensureDomScaffold();
     const sciHtml = v.scienceBody ? `
-      <div class="sc-sci-box mt-3">
-        <div class="sc-sci-title">🔬 ${escapeHtml(v.scienceTitle || "古生物科普")}</div>
-        <div class="sc-sci-body">${escapeHtml(v.scienceBody)}</div>
+      <div class="mt-3 p-2.5 rounded-xl bg-emerald-950/50 border border-emerald-400/35">
+        <div class="text-xs text-emerald-300">🔬 ${escapeHtml(v.scienceTitle || "古生物科普")}</div>
+        <p class="text-xs text-[#d6ebe2] mt-1 leading-relaxed whitespace-pre-line">${escapeHtml(v.scienceBody)}</p>
       </div>
     ` : "";
     this._showCinemaHtml(`
@@ -1032,12 +1034,14 @@
   StoryCampaign._jurRunParasiteTurn = async function (level) {
     const para = this.game.players[0];
     if (!para || !para.alive) return;
+    this.game.activePid = 0;
+    this._pushState(false);
     const r = this.game.roundNum;
     const rs = this.runState;
     const me = this.game.players[level.playerPid];
     const isMam = level.id === "jurassic_mammal";
 
-    if (!Array.isArray(para.intermediateHosts)) para.intermediateHosts = [];
+    if (!Array.isArray(para.intermediateHostIds)) para.intermediateHostIds = [];
 
     // 每 3 回合主动宿主转换（R4, R7, R10, R13, R16, R19, R22, R25）
     if (r >= 4 && (r - 1) % 3 === 0) {
@@ -1045,18 +1049,18 @@
         const yong = this.game.players[1];
         const castor = this.game.players[4];
         if (r === 4) {
-          para.parasiteHost = 1;
-          if (!para.intermediateHosts.includes(2)) para.intermediateHosts.push(2);
+          para.finalHostId = 1;
+          if (!para.intermediateHostIds.includes(2)) para.intermediateHostIds.push(2);
           this._addLog("🪱 侏罗纪吸虫发动【宿主转换】，将 1 号位永川龙锁定为终宿主，你将沦为中间宿主！", "warn");
           this._emitAction(0, 1, "parasite", "🪱", "终宿主转换", "attack");
         } else {
-          if (yong && yong.alive) para.parasiteHost = 1;
+          if (yong && yong.alive) para.finalHostId = 1;
           // 积极补充中间宿主（若玩家未处于迁徙免疫，且未上树或未升级断链，有概率重新锁定；狸尾兽在场时必被锁定）
-          if (castor && castor.alive && !para.intermediateHosts.includes(4)) {
-            para.intermediateHosts.push(4);
+          if (castor && castor.alive && !para.intermediateHostIds.includes(4)) {
+            para.intermediateHostIds.push(4);
           }
           const playerImmune = (rs.jurMigrateImmuneRounds || 0) > 0;
-          const canRelockPlayer = me && me.alive && !playerImmune && !para.intermediateHosts.includes(2) && (
+          const canRelockPlayer = me && me.alive && !playerImmune && !para.intermediateHostIds.includes(2) && (
             !rs.jurCanopyUnlocked ||
             rs.jurFirstWrongOpt === "jur_m_q1_B" ||
             (r <= 11 && (rs.jurParasiteClears || 0) < 2) ||
@@ -1064,7 +1068,7 @@
             (r >= 19 && !rs.jurPlacentaUnlocked)
           );
           if (canRelockPlayer) {
-            para.intermediateHosts.push(2);
+            para.intermediateHostIds.push(2);
             this._addLog("🪱 侏罗纪吸虫借森林湿气完成宿主轮换，再次将你锁定为中间宿主！", "warn");
           }
         }
@@ -1072,9 +1076,9 @@
         // 8b 恐龙线：吸虫控场——始终把 1 号位（双脊龙/异特龙）设为终宿主并保护，把 3 号位弯龙或 5 号位设为中间宿主
         const apex = this.game.players[1];
         const campto = this.game.players[3];
-        if (apex && apex.alive) para.parasiteHost = 1;
-        if (campto && campto.alive && !para.intermediateHosts.includes(3)) {
-          para.intermediateHosts.push(3);
+        if (apex && apex.alive) para.finalHostId = 1;
+        if (campto && campto.alive && !para.intermediateHostIds.includes(3)) {
+          para.intermediateHostIds.push(3);
         }
         this._addLog(`🪱 侏罗纪吸虫完成宿主轮换，稳固终宿主${apex ? apex.name : "大型掠食者"}，持续削弱中间宿主。`, "info");
       }
@@ -1083,20 +1087,20 @@
     }
 
     // 8a Q1=B 水域路线：每回合强制水媒重新感染
-    if (isMam && rs.jurFirstWrongOpt === "jur_m_q1_B" && me && me.alive && !para.intermediateHosts.includes(2)) {
-      para.intermediateHosts.push(2);
+    if (isMam && rs.jurFirstWrongOpt === "jur_m_q1_B" && me && me.alive && !para.intermediateHostIds.includes(2)) {
+      para.intermediateHostIds.push(2);
       this._addLog("🌊 林间水体中吸虫尾蚴密布，你再次经水媒沦为吸虫中间宿主！", "warn");
     }
 
     // 清理已退场的中间宿主
-    para.intermediateHosts = para.intermediateHosts.filter(pid => {
+    para.intermediateHostIds = para.intermediateHostIds.filter(pid => {
       const t = this.game.players[pid];
       return t && t.alive;
     });
 
     // 8a 终局阶段（R19+ 且获得【早期胎盘与体内孕育】且狸尾兽已退场）：若无中间宿主，生活史断裂！
     const castorAlive = isMam && this.game.players[4] && this.game.players[4].alive;
-    if (isMam && r >= 19 && rs.jurPlacentaUnlocked && !rs.jurFirstWrongKey && !castorAlive && para.intermediateHosts.length === 0) {
+    if (isMam && r >= 19 && rs.jurPlacentaUnlocked && !rs.jurFirstWrongKey && !castorAlive && para.intermediateHostIds.length === 0) {
       this._jurApplyHp(para, -1.5);
       this._addLog(`💥 失去全部中间宿主，侏罗纪吸虫【生活史断裂】，本回合流失 -1.5 血（剩余 ${fmtHp(para.hp)}）！`, "good");
       this._emitAction(0, null, "starve", "💔", "生活史断裂-1.5", "damage");
@@ -1112,10 +1116,10 @@
     }
 
     // 优先积极伤害中间宿主
-    const biteableInter = para.intermediateHosts.filter(pid => {
+    const biteableInter = para.intermediateHostIds.filter(pid => {
       const t = this.game.players[pid];
       if (!t || !t.alive) return false;
-      if (pid === level.playerPid && (rs.jurMigrateSkipParasite || (rs.jurMigrateImmuneRounds || 0) > 0)) return false;
+      if (pid === level.playerPid && rs.jurMigrateSkipParasite) return false;
       return true;
     });
 
@@ -1156,7 +1160,7 @@
           let clearProb = rs.jurImmunityUpgraded ? 0.75 : 0.5;
           if (isMam && (rs.jurFirstWrongKey === "q2" || rs.jurFirstWrongOpt === "jur_m_q1_B")) clearProb = 0;
           if (clearProb > 0 && Math.random() < clearProb) {
-            para.intermediateHosts = para.intermediateHosts.filter(id => id !== 2);
+            para.intermediateHostIds = para.intermediateHostIds.filter(id => id !== 2);
             rs.jurParasiteClears = (rs.jurParasiteClears || 0) + 1;
             this._addLog(`✨ 【免疫抗性】生效！你成功将体内的侏罗纪吸虫彻底清除（累计化解 ${rs.jurParasiteClears} 次）！`, "good");
             this._emitAction(2, 0, "defense", "🛡️", "免疫清除", "defend");
@@ -1169,9 +1173,9 @@
     }
 
     // 若无中间宿主可咬，则检查终宿主（积极保护终宿主：若终宿主血量 <= 2.5，宁可挨饿也不吸死终宿主）
-    const defHost = this.game.players[para.parasiteHost];
+    const defHost = this.game.players[para.finalHostId];
     if (defHost && defHost.alive && defHost.hp > 2.5) {
-      if (defHost.isSelf && (rs.jurMigrateSkipParasite || (rs.jurMigrateImmuneRounds || 0) > 0)) {
+      if (defHost.isSelf && rs.jurMigrateSkipParasite) {
         this._jurApplyHp(para, -1);
         this._addLog(`🪱 你借迁徙避开了吸虫啃食，侏罗纪吸虫空咬受饥 -1 血（剩余 ${fmtHp(para.hp)}）。`, "good");
       } else {
@@ -1198,6 +1202,8 @@
     const rival = this.game.players[1];
     const me = this.game.players[level.playerPid];
     if (!rival || !rival.alive || !me || !me.alive) return;
+    this.game.activePid = 1;
+    this._pushState(false);
     const r = this.game.roundNum;
     const rs = this.runState;
 
@@ -1337,6 +1343,7 @@
     for (const pid of [3, 4, 5]) {
       const h = this.game.players[pid];
       if (!h || !h.alive) continue;
+      this.game.activePid = pid;
 
       // 8b 正路 R17+ 5 号位是空中守门员【喙嘴龙】！
       if (!isMam && pid === 5 && rs.jurPteroActive) {
@@ -1407,13 +1414,14 @@
     const r = this.game.roundNum;
     const isMam = level.id === "jurassic_mammal";
     if (!me || !me.alive) return { fedThisTurn: false };
+    this.game.activePid = me.pid;
 
     let fedThisTurn = false;
     let skipMainActions = false;
     rs.jurMigrateSkipParasite = false;
 
     const para = this.game.players[0];
-    const isParasitized = Boolean(para && para.alive && (para.parasiteHost === 2 || (para.intermediateHosts || []).includes(2)));
+    const isParasitized = Boolean(para && para.alive && (para.finalHostId === 2 || (para.intermediateHostIds || []).includes(2)));
     const canRepro = (rs.jurReproCd || 0) <= 0;
     const canMigrate = (rs.jurMigrateCd || 0) <= 0;
 
@@ -1429,14 +1437,11 @@
         });
       }
       if (canMigrate) {
-        const warnTag = (isMam && !rs.jurCanopyUnlocked) ? " · 地面有踩踏风险" : (isMam ? " · 树冠安全穿行" : "");
         openingOpts.push({
           value: "migrate",
-          label: `迁徙${isParasitized ? "（脱钩 +3 血）" : "（3 回合防寄生）"}${warnTag}`,
+          label: `🏃 迁徙 (3回合防新寄生${isParasitized ? "+1.5血" : ""})`,
           color: "sky",
-          tip: (isMam && !rs.jurCanopyUnlocked)
-            ? "放弃本回合其余操作，未来 3 回合免受吸虫新锁定；但未上树前地面迁徙有 45% 概率触发巨兽踩踏扣 1 血。"
-            : "放弃本回合其余操作，未来 3 回合免受吸虫新锁定（若已被寄生则脱钩并回血 +3）。"
+          tip: "放弃本回合其余主动操作，未来 3 回合免受寄生虫新锁定；若已被寄生则下回合寄生虫无法捕食你并小幅恢复 1.5 点血量（2 回合冷却）。"
         });
       }
       openingOpts.push({
@@ -1467,24 +1472,26 @@
         this._pushState(false);
         await this._sleep(350);
       } else if (startPick === "migrate" && canMigrate) {
-        rs.jurMigrateCd = 3;
+        rs.jurMigrateCd = 2;
         rs.jurMigrateImmuneRounds = 3;
+        me.migrateImmuneUntilRound = r + 3;
         skipMainActions = true;
         if (isParasitized) {
           rs.jurMigrateSkipParasite = true;
-          para.intermediateHosts = (para.intermediateHosts || []).filter(id => id !== 2);
-          const healed = this._jurApplyHp(me, 3);
+          const healed = this._jurApplyHp(me, 1.5);
           rs.jurParasiteClears = (rs.jurParasiteClears || 0) + 1;
-          this._addLog(`🧭 你发动迁徙甩脱吸虫锁定，恢复 +${fmtHp(healed)} 血，且未来 3 回合免受新锁定！`, "heal");
+          this._addLog(`🧭 你发动迁徙转移微生境，下回合吸虫无法啃食你并小幅恢复 +${fmtHp(healed)} 血，未来 3 回合免受新锁定。`, "heal");
           this._emitAction(me.pid, me.pid, "heal", "cross", `迁徙 +${fmtHp(healed)}`, "migrate");
         } else {
-          this._addLog("🧭 你发动迁徙变换微生境，未来 3 回合免受吸虫新锁定。", "info");
+          this._addLog("🧭 你发动迁徙转移微生境，未来 3 回合免受吸虫新锁定。", "info");
           this._emitAction(me.pid, me.pid, "heal", "shield", "迁徙避虫", "migrate");
         }
         this._pushState(false);
         await this._sleep(380);
 
-        if (isMam && !rs.jurCanopyUnlocked && Math.random() < 0.45) {
+        const isFirstGroundMigrate = isMam && !rs.jurCanopyUnlocked && !rs.jurFirstTrampleDone;
+        if (isMam && !rs.jurCanopyUnlocked && (isFirstGroundMigrate || Math.random() < 0.45)) {
+          rs.jurFirstTrampleDone = true;
           const trampleDmg = rs.jurFirstWrongKey === "q1" ? 1.5 : 1;
           this._jurApplyHp(me, -trampleDmg);
           this._emitPredation(1, me.pid, `林下踩踏-${fmtHp(trampleDmg)}`, "attack");
@@ -1496,6 +1503,10 @@
             return { fedThisTurn };
           }
           this._jurCheckAmnioticEgg(level);
+          if (isFirstGroundMigrate && me.alive && level.storyEvents && level.storyEvents.firstGroundTrample) {
+            await this._jurShowStoryModal({ ...level.storyEvents.firstGroundTrample, preDelayMs: 420 });
+            if (!this.active) return { fedThisTurn };
+          }
         }
       }
     }
@@ -1535,7 +1546,7 @@
         if (!isMam && rs.jurPteroActive && this.game.players[5] && this.game.players[5].alive) compPids.push(5);
 
         const ambTarget = rs.jurAmbushArmed ? this.game.players[rs.jurAmbushArmed] : null;
-        if (rs.jurAmbushArmed && (!ambTarget || !ambTarget.alive)) rs.jurAmbushArmed = null;
+        if (rs.jurAmbushArmed && (!ambTarget || !ambTarget.alive)) { rs.jurAmbushArmed = null; me.stealthAmbushTargetId = null; me.stealthAmbushRound = null; }
         const ambushReady = Boolean(rs.jurAmbushArmed && ambTarget && ambTarget.alive);
         const canAmbush = !usedPred && !ambushReady && preyPids.length > 0 && (r - (rs.jurLastAmbushRound || -9)) >= 2;
 
@@ -1621,8 +1632,10 @@
             usedPred = true;
             rs.jurLastAmbushRound = r;
             rs.jurAmbushArmed = t.pid;
+            me.stealthAmbushTargetId = t.pid;
+            me.stealthAmbushRound = r + 1;
             actionsLeft -= 1;
-            this._addLog(`👁️ 你已锁定【${t.name}】进入潜行伏击状态，下次捕食将大幅提升成功率！`, "info");
+            this._addLog(`👁️ 你已锁定【${t.name}】进入潜行伏击状态，下次对其捕食将造成 3 点伤害并回复 2 血（无法防御）！`, "info");
             this._emitAction(me.pid, t.pid, "ambush", "eye", "潜行伏击", "info");
             this._pushState(false);
             await this._sleep(280);
@@ -1637,7 +1650,6 @@
           usedPred = true;
           fedThisTurn = true;
           rs.jurTotalFeeds = (rs.jurTotalFeeds || 0) + 1;
-            if (r <= 5) rs.jurStage1PreyDmg = (rs.jurStage1PreyDmg || 0) + dmg;
           const healAmt = (isMam && rs.jurFirstWrongKey === "q2") ? 0.5 : 1;
           this._jurApplyHp(target, -0.5);
           this._jurApplyHp(me, healAmt);
@@ -1660,8 +1672,10 @@
           usedPred = true;
           const hadAmbush = rs.jurAmbushArmed === target.pid;
           rs.jurAmbushArmed = null;
+          me.stealthAmbushTargetId = null;
+          me.stealthAmbushRound = null;
 
-          if (!isMam && target.pid === 4) {
+          if (!hadAmbush && !isMam && target.pid === 4) {
             if (Math.random() < 0.55) {
               this._emitAction(target.pid, me.pid, "defense", "shield", "尾刺反击-1.5", "defend");
               this._jurApplyHp(me, -1.5);
@@ -1677,8 +1691,8 @@
             }
           }
 
-          let blockProb = hadAmbush ? 0.08 : 0.25;
-          if (!isMam && rs.jurDinoPath === "ceratosaurus" && target.pid === 3) blockProb = hadAmbush ? 0.05 : 0.12;
+          let blockProb = hadAmbush ? 0 : (isMam && target.pid === 5 ? 0.15 : 0.25);
+          if (!hadAmbush && !isMam && rs.jurDinoPath === "ceratosaurus" && target.pid === 3) blockProb = 0.12;
           if ((rs.jurPredMissStreak || 0) >= 2) blockProb = 0;
           const roll = Math.random();
           if (roll < blockProb) {
@@ -1687,8 +1701,8 @@
             this._addLog(`🛡️ 你向【${target.name}】发动捕食，但被对方敏捷防御成功！`, "info");
           } else {
             rs.jurPredMissStreak = 0;
-            const dmg = roll < (blockProb + 0.50) ? 1 : 2;
-            const healAmt = (isMam && rs.jurFirstWrongOpt === "jur_m_q2_D") ? 0.5 : 1;
+            const dmg = hadAmbush ? 3 : (roll < (blockProb + 0.50) ? 1 : 2);
+            const healAmt = hadAmbush ? 2 : ((isMam && rs.jurFirstWrongOpt === "jur_m_q2_D") ? 0.5 : 1);
             this._jurApplyHp(target, -dmg);
             this._jurApplyHp(me, healAmt);
             fedThisTurn = true;
@@ -1699,8 +1713,8 @@
 
             if (isMam && target.pid === 5 && rs.jurCicadaInfected) {
               if (para && para.alive) {
-                if (!Array.isArray(para.intermediateHosts)) para.intermediateHosts = [];
-                if (!para.intermediateHosts.includes(2)) para.intermediateHosts.push(2);
+                if (!Array.isArray(para.intermediateHostIds)) para.intermediateHostIds = [];
+                if (!para.intermediateHostIds.includes(2)) para.intermediateHostIds.push(2);
                 rs.jurMigrateImmuneRounds = 0;
                 this._jurApplyHp(para, r >= 19 ? 2 : 1);
                 if (r >= 19 && para.hp < 6) para.hp = 6;
@@ -1920,7 +1934,7 @@
         slot1.talent = "晚侏罗世顶级陆地霸主：与异特龙种间竞争适用重创骰子（平局 -1.5/-1.5，胜 -1 / 负 -2）。";
 
         const para = this.game.players[0];
-        if (para && para.alive) para.parasiteHost = 1;
+        if (para && para.alive) para.finalHostId = 1;
 
         if (rs.jurDinoPath === "bird") {
           rs.jurPteroActive = true;
@@ -2031,13 +2045,13 @@
     // 7. 阶段硬门槛检验（防止无视目标混回合）
     if (r === 5) {
       if (isMam) {
-        if ((rs.jurTotalFeeds || 0) < 1 || me.hp < 3.0) {
+        if ((rs.jurTotalFeeds || 0) < 2 || me.hp < 5) {
           await this._sleep(450);
           this._jurTriggerFailure(level, "jm_stage_fail");
           return;
         }
       } else {
-        if ((rs.jurStage1PreyDmg || 0) < 3 || me.hp < 3.5) {
+        if ((rs.jurStage1PreyDmg || 0) < 3 || me.hp < 5) {
           await this._sleep(450);
           this._jurTriggerFailure(level, "jd_stage1_fail");
           return;
@@ -2109,6 +2123,7 @@
     }
 
     // 进入下一回合
+    this.game.activePid = null;
     this.game.roundNum += 1;
     this._pushState(false);
     return this._jurRunRound(level);
@@ -2188,7 +2203,8 @@
       initialGameConfig: {
         currentEraBuffs: [isMam ? "侏罗纪温带森林" : "侏罗纪河谷与林缘"],
         currentEvent: isMam ? "侏罗纪温带森林" : "侏罗纪河谷与林缘",
-        currentEventDesc: level.goalShort
+        currentEventDesc: level.goalShort,
+        migrateHealAmt: 1.5
       },
       createRunState: () => ({
         jurIntroCalloutsDone: false,
@@ -2220,6 +2236,7 @@
         jurCicadaInfected: false,
         jurCicadaDormant: false,
         jurHostSwitchWarnDone: false,
+        jurFirstTrampleDone: false,
         jurStage2ModalDone: false,
         jurRainyWarnDone: false,
         jurDryWarnDone: false,
@@ -2264,14 +2281,14 @@
         const rs = engine.runState || {};
         const tag = `（第 ${r}/${level.maxRounds} 回合）`;
         if (isMam) {
-          if (r <= 5) return `目标：完成 1 次捕食古蝉并保持血量 ≥ 3.5 点，稳住林下底线（${Math.min(1, rs.jurTotalFeeds || 0)}/1）${tag}`;
+          if (r <= 5) return `目标：完成 2 次捕食古蝉并保持血量 ≥ 5 点，稳住林下底线（${Math.min(2, rs.jurTotalFeeds || 0)}/2）${tag}`;
           if (r <= 11) return `目标：借树冠迁徙与免疫抗性，累计化解 2 次吸虫侵袭（${Math.min(2, rs.jurParasiteClears || 0)}/2）${tag}`;
           if (r <= 18) return `目标：在季节更替与虫群起伏中稳住生机，熬至第 18 回合${tag}`;
           const para = engine.game?.players?.[0];
           const pHp = para && para.alive ? fmtHp(para.hp) : "0";
           return `目标：保持体内洁净并取食树冠球果，切断 0 号位吸虫生活史（吸虫剩余 ${pHp} 血）${tag}`;
         }
-        if (r <= 5) return `目标：累计对猎物造成 3 点伤害（${Math.min(3, rs.jurStage1PreyDmg || 0)}/3）并以 ≥ 3.5 血站稳河谷${tag}`;
+        if (r <= 5) return `目标：累计对猎物造成 3 点伤害（${Math.min(3, rs.jurStage1PreyDmg || 0)}/3）并以 ≥ 5 血站稳河谷${tag}`;
         if (rs.jurDinoPath === "ceratosaurus") {
           if (r < 17) return `目标：凭借强壮颌骨正面压制双脊龙，稳住血线应对河谷洗牌${tag}`;
           return `目标：与 1 号位异特龙展开正面对决，争夺陆地王座${tag}`;

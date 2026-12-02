@@ -186,7 +186,7 @@ async function runSingleSim(chapterId, policy) {
     rs.jurChoices[qKey] = pickedKey;
     rs.jurPickedTraits.push(opt.traitId);
     const me = this.game.players[lvl.playerPid];
-    if (!me.traits.includes(opt.name)) me.traits.push(opt.name);
+    if (!me.traits.some(t => (typeof t === "string" ? t === opt.name : (t && (t.id === opt.traitId || t.name === opt.name))))) me.traits.push({ id: opt.traitId, name: opt.name, desc: opt.desc });
     const isCorrectMain = (pickedKey === q.correctKey) && !(lvl.id === "jurassic_dinosaur" && qKey.startsWith("cer_"));
     if (!isCorrectMain && !rs.jurFirstWrongCp) {
       rs.jurFirstWrongCp = q.checkpointKey;
@@ -275,13 +275,13 @@ function mamDecideSmart({ me, rs, r, findAct, players, cheeseHeal = false, greed
   if (provoke && findAct("compete")) return { id: "compete", targetPid: 1 };
 
   const para = players[0];
-  const isParasitized = para && para.alive && (para.parasiteHost === 2 || (para.intermediateHosts || []).includes(2));
+  const isParasitized = para && para.alive && (para.finalHostId === 2 || (para.intermediateHostIds || []).includes(2));
 
   // R1-R5 优先确保完成 2 次有效进食，之后再视血线与阶段目标迁徙
-  const needEarlyFeeds = r <= 5 && ((rs.jurTotalFeeds || 0) < 1 || me.hp < 3.5);
+  const needEarlyFeeds = r <= 5 && ((rs.jurTotalFeeds || 0) < 2 || me.hp < 5);
   const mig = findAct("migrate");
-  if (mig && isParasitized && (!needEarlyFeeds || me.hp <= 2.0)) {
-    if (rs.jurCanopyUnlocked || me.hp <= 3.5 || (r >= 6 && r <= 11 && rs.jurParasiteClears < 2) || cheeseHeal) {
+  if (mig && isParasitized && r >= 6 && (r < 19 || !rs.jurPlacentaUnlocked || me.hp <= 2.5)) {
+    if (rs.jurCanopyUnlocked || me.hp <= 3.0 || (r >= 6 && r <= 11 && rs.jurParasiteClears < 2) || cheeseHeal) {
       return { id: "migrate" };
     }
   }
@@ -311,7 +311,7 @@ function mamDecideSmart({ me, rs, r, findAct, players, cheeseHeal = false, greed
         return { id: "end" };
       }
       const amb = findAct("ambush");
-      if (amb && r > 5 && r <= 11 && rs.jurTotalFeeds >= 2) {
+      if (amb && ((r <= 4 && !rs.jurAmbushArmed && me.hp < 5) || (r > 5 && r <= 11 && rs.jurTotalFeeds >= 2))) {
         return { id: "ambush", targetPid: 5 };
       }
       return { id: "predate", targetPid: 5 };

@@ -1879,6 +1879,18 @@
             await this._triWaitForHatchIfNeeded(level);
             if (!this.active) return;
 
+            if (isEarlyCynoProvoke && me.alive && !rs.triCynoProvokeModalShown) {
+              rs.triCynoProvokeModalShown = true;
+              await this._triShowStoryModal({
+                kicker: "生态观察 体型与咬合力悬殊",
+                title: "犬齿兽类的颌肌爆发与领地反扑",
+                body: `早中三叠世的${rival.name}不仅体格远超体型纤细的早期双孔类，其硕大的下颞颥孔内更附着了极其发达的咀嚼肌群，配合前切齿、长犬齿与分化颊齿的协同咬合，正面对峙时单次撕咬即可造成远超普通种间冲突的深层创伤。`,
+                scene: "tri_day",
+                btnText: "明白了",
+                preDelayMs: 520
+              });
+              if (!this.active) return;
+            }
             if (isSynDayProvoke && me.alive && !rs.triDayProvokeModalShown) {
               rs.triDayProvokeModalShown = true;
               await this._triShowStoryModal({
@@ -2008,7 +2020,7 @@
       }
 
       // 第一、二阶段目标达标检验（未达标则淘汰并记录对应观察笔记）
-      if (isSyn && roundNum === 6 && (rs.triTotalFeeds || 0) < 3) {
+      if (isSyn && roundNum === 6 && (rs.triTotalFeeds || 0) < 4) {
         await this._triTriggerFailure(level, "syn_missed_stage1");
         return;
       }
@@ -2017,13 +2029,13 @@
       }
       if (isSyn && roundNum === 19) {
         const sleepPath = rs.triPickedTraits.includes("syn_q1_B");
-        const okStage2 = sleepPath ? ((rs.triSleepHighHpDays || 0) >= 4) : ((rs.triNightFeeds || 0) >= 2);
+        const okStage2 = sleepPath ? ((rs.triSleepHighHpDays || 0) >= 4) : ((rs.triNightFeeds || 0) >= 4);
         if (!okStage2) {
           await this._triTriggerFailure(level, "syn_missed_stage2");
           return;
         }
       }
-      if (!isSyn && roundNum === 8 && (rs.triTotalFeeds || 0) < 3 && !rs.triKilledCynognathus) {
+      if (!isSyn && roundNum === 8 && (rs.triTotalFeeds || 0) < 4 && !rs.triKilledCynognathus) {
         await this._triTriggerFailure(level, "sau_missed_stage1");
         return;
       }
@@ -2202,6 +2214,7 @@
         triHibernatedLastTurn: false,
         triNurtureHungerExemptModalShown: false,
         triDayProvokeModalShown: false,
+        triCynoProvokeModalShown: false,
         triPlayerTraitsSync: null
       }),
       start: (engine, opts = {}) => {
@@ -2229,23 +2242,39 @@
       getGoalText: (engine) => {
         const r = engine.game?.roundNum || 1;
         const rs = engine.runState || {};
+        const me = engine.game?.players?.[level.playerPid];
+        const hpStr = me ? fmtHp(me.hp) : "0";
         const tag = `（第 ${r}/${level.maxRounds} 回合）`;
         if (isSyn) {
-          if (r <= 6) return `目标：捕食 3 次，在早三叠世河谷站稳脚跟（${Math.min(3, rs.triTotalFeeds || 0)}/3）${tag}`;
+          if (r <= 6) {
+            const feeds = rs.triTotalFeeds || 0;
+            if (feeds >= 4) return `✅ 已完成早期捕食积累（4/4）！稳住血量迎接第 6 回合生态转折${tag}`;
+            return `目标：捕食 4 次，在早三叠世河谷站稳脚跟（${feeds}/4）${tag}`;
+          }
           if (r <= 19) {
             if (rs.triPickedTraits && rs.triPickedTraits.includes("syn_q1_B")) {
-              return `目标：白昼维持血量 ≥ 4 点累计 4 回合，蓄积寒夜储备（${Math.min(4, rs.triSleepHighHpDays || 0)}/4）${tag}`;
+              const days = rs.triSleepHighHpDays || 0;
+              if (days >= 4) return `✅ 寒夜储备已达标（4/4）！稳住血量熬至第 19 回合${tag}`;
+              return `目标：白昼维持血量 ≥ 4 点累计 4 回合，蓄积寒夜储备（${days}/4）${tag}`;
             }
-            return `目标：黑夜中捕食 2 次，适应黑夜生存节奏（${Math.min(2, rs.triNightFeeds || 0)}/2）${tag}`;
+            const nf = rs.triNightFeeds || 0;
+            if (nf >= 4) return `✅ 已适应黑夜节奏（4/4）！稳住血量熬至第 19 回合进入下阶段${tag}`;
+            return `目标：黑夜中捕食 4 次，适应黑夜生存节奏（${nf}/4）${tag}`;
           }
           if (rs.triPickedTraits && rs.triPickedTraits.includes("syn_q4_D")) {
-            return `目标：熬过严寒至第 30 回合，护住 3 代幼体成长（${rs.triNurtureCount || 0}/3）${tag}`;
+            const nc = rs.triNurtureCount || 0;
+            if (nc >= 3) return `✅ 已护住 3 代幼体成长！熬过余下严寒至第 30 回合即可通关${tag}`;
+            return `目标：熬过严寒至第 30 回合，护住 3 代幼体成长（${nc}/3）${tag}`;
           }
           return `目标：熬过晚三叠世严寒至第 30 回合，延续族群血脉${tag}`;
         }
-        if (r <= 8) return `目标：捕食 3 次或击败犬颌兽，在河谷站稳脚跟（${Math.min(3, rs.triTotalFeeds || 0)}/3）${tag}`;
-        if (r <= 13) return `目标：熬过卡尼期暴雨，第 13 回合雨歇时保持血量 ≥ 4 点${tag}`;
-        if (!rs.triFinalPhase) return rs.triSurpassAchieved ? `目标：已证明族群更繁荣，稳住血线迎接第 20 回合终局决战${tag}` : `目标：第 21 回合前连续 2 回合血量高于波斯特鳄（${rs.triSurpassStreak || 0}/2）${tag}`;
+        if (r <= 8) {
+          const feeds = rs.triTotalFeeds || 0;
+          if (feeds >= 4 || rs.triKilledCynognathus) return `✅ 已在河谷站稳脚跟！稳住血量迎接第 8 回合气候剧变${tag}`;
+          return `目标：捕食 4 次或击败犬颌兽，在河谷站稳脚跟（${feeds}/4）${tag}`;
+        }
+        if (r <= 13) return `目标：熬过卡尼期暴雨，第 13 回合雨歇时保持血量 ≥ 4 点（当前 ${hpStr} 血）${tag}`;
+        if (!rs.triFinalPhase) return rs.triSurpassAchieved ? `✅ 已证明族群更繁荣！稳住血线迎接第 20 回合终局决战${tag}` : `目标：第 21 回合前连续 2 回合血量高于波斯特鳄（${rs.triSurpassStreak || 0}/2）${tag}`;
         return `目标：主动向波斯特鳄发起竞争至少 2 次（${rs.triFinalCompeteCount || 0}/2）并将其压至 2 血及以下逼退${tag}`;
       },
       getBarTraitState: (engine) => {

@@ -4775,7 +4775,8 @@ const ActionPreview = {
       this._applyCardPreview(actor, { delta: 2, badge: "下回合 +2", tone: "gain" });
     } else if (actionType === "migrate") {
       const parasitized = g.players.some(x => x.alive && window.GameIds?.isParasite(x) && (x.finalHostId === actor.pid || (x.intermediateHostIds || []).includes(actor.pid)));
-      if (parasitized) this._applyCardPreview(actor, { delta: 3, badge: "防寄生 下回合 +3", tone: "gain" });
+      const mHeal = g.migrateHealAmt != null ? g.migrateHealAmt : 3;
+      if (parasitized) this._applyCardPreview(actor, { delta: mHeal, badge: `防寄生 下回合 +${mHeal}`, tone: "gain" });
       else this._applyCardPreview(actor, { badge: "3回合防寄生", tone: "info" });
     } else if (actionType === "self_clean") {
       this._applyCardPreview(actor, { badge: "下回合免寄生", tone: "info" });
@@ -5502,7 +5503,7 @@ function specimenStatuses(p, g, parasites) {
   if (p.migrateImmuneUntilRound > 0 && p.migrateImmuneUntilRound >= g.roundNum) {
     add("迁徙", "shield", "ice", `迁徙护盾（至R${p.migrateImmuneUntilRound}）`, true,
       "迁徙状态 跨海避寄生",
-      `至第 ${p.migrateImmuneUntilRound} 回合前不能被指定为寄生虫的新目标；若发动迁徙时已被寄生，则下回合寄生虫无法捕食自己且自身血量 +3（冷却 2 回合）。`);
+      `至第 ${p.migrateImmuneUntilRound} 回合前不能被指定为寄生虫的新目标；若发动迁徙时已被寄生，则下回合寄生虫无法捕食自己且自身血量 +${g.migrateHealAmt != null ? g.migrateHealAmt : 3}（冷却 2 回合）。`);
   }
   const psychTargets = Object.keys(p.psychWarUnlockByPredator || {}).map(Number);
   if (psychTargets.length > 0) {
