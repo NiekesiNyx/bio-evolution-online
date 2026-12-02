@@ -779,9 +779,15 @@
           if (me) {
             if (!Array.isArray(me.traits)) me.traits = [];
             if (!me.traits.some(t => (typeof t === "string" ? t === opt.name : (t && (t.id === opt.traitId || t.name === opt.name))))) me.traits.push({ id: opt.traitId, name: opt.name, desc: opt.desc });
-            // 记录首个偏离正路的检查点用于推荐重试
-            const isCorrectMain = (pickedKey === q.correctKey) && !(level.id === "jurassic_dinosaur" && qKey.startsWith("cer_"));
-            if (!isCorrectMain && !rs.jurFirstWrongCp) {
+            // 记录首个偏离正路的检查点用于推荐重试（角鼻龙支线若在后续子题选偏，则推荐该错选的子题检查点）
+            const isCerSub = (level.id === "jurassic_dinosaur" && qKey.startsWith("cer_"));
+            if (isCerSub) {
+              if (pickedKey !== q.correctKey) {
+                rs.jurFirstWrongCp = q.checkpointKey;
+                rs.jurFirstWrongKey = qKey;
+                rs.jurFirstWrongOpt = opt.traitId;
+              }
+            } else if (pickedKey !== q.correctKey && !rs.jurFirstWrongCp) {
               rs.jurFirstWrongCp = q.checkpointKey;
               rs.jurFirstWrongKey = qKey;
               rs.jurFirstWrongOpt = opt.traitId;
@@ -967,6 +973,7 @@
     }
     this._showFailureScreen(
       {
+        noteId: note.id,
         kicker: note.kicker || "演化中断 · 侏罗纪",
         title: note.title,
         body: (note.text || "") + extraUnlockText,
@@ -1268,8 +1275,22 @@
     const r = this.game.roundNum;
     const rs = this.runState;
 
-    // 8a 永川龙：看不上玩家，专猎 3 号位蜀龙，维持森林生态压迫感
+    // 8a 永川龙：平时专猎 3 号位蜀龙；若已被玩家激怒（挑衅 2 次），则每回合追咬玩家直至死亡！
     if (level.id === "jurassic_mammal") {
+      if (rs.jurYongEnraged && me && me.alive) {
+        this._jurApplyHp(me, -2);
+        this._jurApplyHp(rival, 1);
+        this._emitPredation(rival.pid, me.pid, "震怒追咬-2", "attack");
+        this._addLog("🦖 已被彻底激怒的永川龙无视其余猎物，张开巨口对你发动了不可防御的追咬（你 -2 血，永川龙 +1 血）！", "dmg");
+        this._pushState(false);
+        await this._sleep(AI_CARNIVORE_MS);
+        if (!me.alive) {
+          this._jurTriggerFailure(level, "jm_provoke_dino");
+          return;
+        }
+        await this._jurCheckAmnioticEgg(level);
+        return;
+      }
       const shuno = this.game.players[3];
       if (shuno && shuno.alive) {
         const roll = Math.random();
@@ -1699,7 +1720,7 @@
             type: "compete",
             label: (!isMam && rs.jurPteroActive) ? "种间竞争 / 空域驱逐" : "种间竞争",
             tip: isMam
-              ? "注意：1 号位永川龙体格悬殊，主动挑衅将立刻遭反拍出局！"
+              ? "向 1 号位永川龙发起种间竞争（体型悬殊，后果难料）。"
               : (r >= 11
                 ? "与 1 号位异特龙竞争触发重创骰子（平局 -1.5/-1.5，胜 -1 / 负 -2）；鸟类请优先与 5 号位喙嘴龙空域竞争。"
                 : "向 1 号位肉食恐龙发起标准六面骰种间竞争。"),
@@ -1787,7 +1808,9 @@
           me.stealthAmbushRound = null;
 
           if (!hadAmbush && !isMam && target.pid === 4) {
-            if (Math.random() < 0.55) {
+            const firstStegoHit = !rs.jurStegoTried;
+            rs.jurStegoTried = true;
+            if (firstStegoHit || Math.random() < 0.55) {
               this._emitAction(target.pid, me.pid, "defense", "shield", "尾刺反击-1.5", "defend");
               this._jurApplyHp(me, -1.5);
               this._addLog("🦕 早期剑龙猛甩尾端四枚尖刺，不仅化解捕食还反伤你 -1.5 血！", "dmg");
@@ -1866,13 +1889,30 @@
           usedComp = true;
 
           if (isMam && target.pid === 1) {
-            this._jurApplyHp(me, -6);
-            this._emitPredation(1, me.pid, "巨兽反拍-6", "attack");
-            this._addLog("🦖 你主动冲向八米长的永川龙叫阵，被对方随脚一拍直接出局！", "dmg");
+            rs.jurYongProvokeCount = (rs.jurYongProvokeCount || 0) + 1;
+            this._jurApplyHp(me, -2);
+            this._jurApplyHp(target, 1);
+            this._emitPredation(1, me.pid, "不可防御捕食-2", "attack");
+            this._addLog("🦖 你贸然向体型悬殊的永川龙发起种间竞争，对方根本不屑角力，直接转为一次不可防御的捕食（你 -2 血，永川龙 +1 血）！", "dmg");
             this._pushState(false);
-            await this._sleep(550);
-            this._jurTriggerFailure(level, "jm_provoke_dino");
-            return { fedThisTurn };
+            await this._sleep(480);
+            if (!me.alive) {
+              this._jurTriggerFailure(level, "jm_provoke_dino");
+              return { fedThisTurn };
+            }
+            await this._jurCheckAmnioticEgg(level);
+            if (!this.active) return { fedThisTurn };
+            if (rs.jurYongProvokeCount === 1 && level.storyEvents && level.storyEvents.yongFirstWarn) {
+              await this._jurShowStoryModal({ ...level.storyEvents.yongFirstWarn, preDelayMs: 260 });
+              if (!this.active) return { fedThisTurn };
+            } else if (rs.jurYongProvokeCount >= 2 && !rs.jurYongEnraged) {
+              rs.jurYongEnraged = true;
+              if (level.storyEvents && level.storyEvents.yongEnraged) {
+                await this._jurShowStoryModal({ ...level.storyEvents.yongEnraged, preDelayMs: 260 });
+                if (!this.active) return { fedThisTurn };
+              }
+            }
+            continue;
           }
 
           if (!isMam && target.pid === 1 && r >= 11 && rs.jurDinoPath !== "ceratosaurus") {
@@ -2196,6 +2236,16 @@
 
     // 7. 去掉凑数硬门槛，完全由自然生态压力（吸虫/季节/竞争/生活史断裂）决定胜负
 
+    // 7b. 8B 角鼻龙线第 10 回合末压制检验（双脊龙 ≤ 3.5 血且自身 ≥ 4 血）
+    if (!isMam && r === 10 && rs.jurDinoPath === "ceratosaurus" && !rs.jurCeratoSubWrong) {
+      const dilo = this.game.players[1];
+      if (me.hp < 4 || (dilo && dilo.alive && dilo.hp > 4)) {
+        await this._sleep(450);
+        this._jurTriggerFailure(level, "jd_cerato_mid");
+        return;
+      }
+    }
+
     // 8. 回合末演化抉择触发
     const runChoiceIfAt = async (roundTarget, qKey) => {
       if (r === roundTarget && !rs.jurChoices[qKey]) {
@@ -2380,6 +2430,9 @@
         jurShortGutModalShown: false,
         jurStegoSpikeModalShown: false,
         jurFeatherVsAlloModalShown: false,
+        jurYongProvokeCount: 0,
+        jurYongEnraged: false,
+        jurStegoTried: false,
         jurCanopyDivDone: false,
         jurRainClearNoticeDone: false,
         jurStage2ModalDone: false,
@@ -2432,9 +2485,13 @@
           const pHp = para && para.alive ? fmtHp(para.hp) : "0";
           return `目标：保持体内洁净并取食树冠球果，切断 0 号位吸虫生活史（吸虫剩余 ${pHp} 血）${tag}`;
         }
-        if (r <= 4) return `目标：在河谷捕食猎物积蓄体力，避开早期剑龙尾刺${tag}`;
+        if (r <= 4) return `目标：在河谷捕食猎物积蓄体力${tag}`;
         if (rs.jurDinoPath === "ceratosaurus") {
-          if (r < 11) return `目标：凭借强壮颌骨压制双脊龙，保持自身血线健康${tag}`;
+          if (r < 11) {
+            const dilo = engine.game?.players?.[1];
+            const dHp = dilo && dilo.alive ? fmtHp(dilo.hp) : "0";
+            return `目标：第 10 回合结束时自身血量 ≥ 4 点且双脊龙血量 ≤ 4 点（双脊龙当前 ${dHp} 血）${tag}`;
+          }
           return `目标：与 1 号位异特龙展开正面对决，争夺陆地王座${tag}`;
         }
         if (r < 11) return `目标：借松柏树冠捕虫稳住血线，避开地面双脊龙争锋${tag}`;
@@ -2475,7 +2532,11 @@
       },
       getFailureView: (engine, reason, retryMode) => {
         const ch = getChapterLedger(engine.ledger, chapterId);
-        const eligible = CP_ORDER.filter(k => engine.checkpoints && engine.checkpoints[k]);
+        let eligible = CP_ORDER.filter(k => engine.checkpoints && engine.checkpoints[k]);
+        const isCeratoFinalDeath = (chapterId === "jurassic_dinosaur") && (reason && (reason.noteId === "jd_cerato_runnerup" || reason.noteId === "jd_cerato_margin"));
+        if (isCeratoFinalDeath) {
+          eligible = eligible.filter(k => k === "choice1");
+        }
         const recommended = (retryMode && retryMode.jurFirstWrongCp && eligible.includes(retryMode.jurFirstWrongCp))
           ? retryMode.jurFirstWrongCp
           : null;

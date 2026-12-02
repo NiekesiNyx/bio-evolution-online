@@ -346,7 +346,7 @@ function dinDecideSmart({ me, rs, r, findAct, players, cheeseHeal = false, cerat
   }
 
   // 角鼻龙路线：R18+ 积极补血并偶尔和异特龙硬拼（cheeseHeal 模式下尽量只回血/捕食苟活，测试是否仍会在 R22-R25 战死！）
-  if (cerato && !cheeseHeal && r >= 18 && me.hp >= 4.5 && findAct("compete")) {
+  if (cerato && ((r >= 5 && r <= 10 && players[1] && players[1].hp > 4 && me.hp >= 3.5) || (!cheeseHeal && r >= 11 && me.hp >= 4.5)) && findAct("compete")) {
     return { id: "compete", targetPid: 1 };
   }
 
