@@ -280,7 +280,7 @@ function mamDecideSmart({ me, rs, r, findAct, players, cheeseHeal = false, greed
   // R1-R5 优先确保完成 2 次有效进食，之后再视血线与阶段目标迁徙
   const needEarlyFeeds = r <= 5 && ((rs.jurTotalFeeds || 0) < 2 || me.hp < 5);
   const mig = findAct("migrate");
-  if (mig && r >= 6 && ((r <= 11 && rs.jurCanopyUnlocked && (rs.jurStage2Migrates || 0) < 2 && rs.jurConsecMiss === 0) || (isParasitized && (r < 19 || !rs.jurPlacentaUnlocked || me.hp <= 2.5) && (rs.jurCanopyUnlocked || me.hp <= 3.0 || cheeseHeal)))) {
+  if (mig && r >= 6 && ((r <= 11 && rs.jurCanopyUnlocked && (rs.jurStage2Migrates || 0) < 2 && rs.jurConsecMiss === 0) || (isParasitized && (r < 15 || !rs.jurPlacentaUnlocked || me.hp <= 2.5) && (rs.jurCanopyUnlocked || me.hp <= 3.0 || cheeseHeal)))) {
     if (true) {
       return { id: "migrate" };
     }
@@ -299,7 +299,7 @@ function mamDecideSmart({ me, rs, r, findAct, players, cheeseHeal = false, greed
       return { id: "predate", targetPid: 5 };
     }
     // 有磨楔齿时优先吃洁净银杏/松柏（尤其雨季或终局断链期）
-    if (cleanPlants.length > 0 && (rs.jurCicadaInfected || r >= 19 || rs.jurCicadaDormant)) {
+    if (cleanPlants.length > 0 && (rs.jurCicadaInfected || r >= 15 || rs.jurCicadaDormant)) {
       return { id: "predate", targetPid: cleanPlants[0].pid };
     }
     if (cleanPlants.length > 0) {
@@ -307,7 +307,7 @@ function mamDecideSmart({ me, rs, r, findAct, players, cheeseHeal = false, greed
     }
     if (cicada) {
       // 若雨季古蝉带囊蚴且不需要抢着防饿死（或必须防饿死）
-      if (rs.jurCicadaInfected && rs.jurConsecMiss === 0 && !cheeseHeal && r >= 12) {
+      if (rs.jurCicadaInfected && rs.jurConsecMiss === 0 && !cheeseHeal && r >= 9) {
         return { id: "end" };
       }
       const amb = findAct("ambush");
@@ -322,7 +322,7 @@ function mamDecideSmart({ me, rs, r, findAct, players, cheeseHeal = false, greed
 
 // 8b 恐龙线策略库
 function dinDecideSmart({ me, rs, r, findAct, players, cheeseHeal = false, cerato = false, provokeAllo = false, huntStego = false, passiveAir = false }) {
-  if (provokeAllo && r >= 17 && findAct("compete")) {
+  if (provokeAllo && r >= 11 && findAct("compete")) {
     return { id: "compete", targetPid: 1 };
   }
   if (huntStego && findAct("predate") && findAct("predate").targets.some(t => t.pid === 4)) {
@@ -335,7 +335,7 @@ function dinDecideSmart({ me, rs, r, findAct, players, cheeseHeal = false, cerat
   }
 
   // 正路 R19+ 获得【林冠扑翼机动】后优先与 5 号位喙嘴龙空域竞争
-  if (!cerato && !passiveAir && r >= 19 && rs.jurFlightCombatUnlocked && findAct("compete")) {
+  if (!cerato && !passiveAir && r >= 15 && rs.jurFlightCombatUnlocked && findAct("compete")) {
     const ptero = findAct("compete").targets.find(t => t.pid === 5);
     if (ptero && me.hp >= 2.5) {
       return { id: "compete", targetPid: 5 };
@@ -360,7 +360,7 @@ function dinDecideSmart({ me, rs, r, findAct, players, cheeseHeal = false, cerat
   }
 
   // 若已喂食完且在 R19+ 正路可继续空域竞争
-  if (!cerato && !passiveAir && r >= 19 && rs.jurFlightCombatUnlocked && findAct("compete")) {
+  if (!cerato && !passiveAir && r >= 15 && rs.jurFlightCombatUnlocked && findAct("compete")) {
     const ptero = findAct("compete").targets.find(t => t.pid === 5);
     if (ptero && me.hp >= 2) return { id: "compete", targetPid: 5 };
   }

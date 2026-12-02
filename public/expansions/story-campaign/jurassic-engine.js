@@ -376,7 +376,7 @@
             { q: "第 3 次抉择（第 15 回合）", a: "选择 D【磨楔齿】" },
             { q: "第 4 次抉择（第 19 回合）", a: "选择 C【早期胎盘与体内孕育】" }
           ],
-          strategy: "前期（第 1 至 5 回合）：本关不提供自我清洁，稳步捕食古蝉 2 次（可借助潜行伏击稳回 +2 血）并在第 5 回合末保持血量 ≥ 5 点，切勿招惹 1 号位永川龙；第 4 回合成为中间宿主后，仅在血线吃紧时谨慎迁徙（+1.5 血并跳过下回合吸虫啃食）。\n中期（第 6 至 18 回合）：上树后迁徙免疫踩踏，第 6 至 11 回合在树冠层主动发动 2 次迁徙避虫；雨季古蝉带囊蚴、干季古蝉潜藏 3 回合，拿到【磨楔齿】后直接啃食 6 号银杏与 8 号松柏洁净球果，彻底不断粮且不染虫。\n后期（第 19 至 26 回合）：狸尾兽退场并获得【早期胎盘与体内孕育】后，保持零寄生并只吃洁净球果，令 0 号位吸虫生活史断裂、每回合自损 1.5 血直至出局即立刻获胜。",
+          strategy: "前期（第 1 至 4 回合）：本关不提供自我清洁，稳步捕食古蝉 2 次（可借助潜行伏击稳回 +2 血）并在第 5 回合末保持血量 ≥ 5 点，切勿招惹 1 号位永川龙；第 4 回合成为中间宿主后，仅在血线吃紧时谨慎迁徙（+1.5 血并跳过下回合吸虫啃食）。\n中期（第 5 至 14 回合）：上树后迁徙免疫踩踏，第 6 至 11 回合在树冠层主动发动 2 次迁徙避虫；雨季古蝉带囊蚴、干季古蝉潜藏 3 回合，拿到【磨楔齿】后直接啃食 6 号银杏与 8 号松柏洁净球果，彻底不断粮且不染虫。\n后期（第 15 至 20 回合）：狸尾兽退场并获得【早期胎盘与体内孕育】后，保持零寄生并只吃洁净球果，令 0 号位吸虫生活史断裂、每回合自损 2 血直至出局即立刻获胜。",
           simRate: "模拟引擎胜率参考：正确路线配合树冠迁徙与洁净球果断链，通关胜率约 87%（不用羊膜卵约 62%）；任一抉择选错胜率均为 0%。"
         },
         {
@@ -389,7 +389,7 @@
             { q: "第 3 次抉择（第 15 回合）", a: "选择 B【不对称飞羽与弹性叉骨】" },
             { q: "第 4 次抉择（第 19 回合）", a: "选择 C【林冠扑翼机动】" }
           ],
-          strategy: "前期（第 1 至 5 回合）：对弯龙或中华侏罗兽累计造成 3 点伤害（可直接潜行伏击一击破防）并在第 5 回合末保持血量 ≥ 5 点，避开高防带尾刺的早期剑龙。\n中期（第 6 至 16 回合）：演化为赫氏近鸟龙与始祖鸟后，借滑翔躲开双脊龙施压，可趁 0 号位吸虫削弱中间宿主时伺机捕食回血。\n后期（第 17 至 26 回合）：异特龙携重创骰子（平局 -1.5/-1.5，胜 -1 / 负 -2）降临地面，切勿落地与异特龙硬拼；取得【林冠扑翼机动】后主动与 5 号位喙嘴龙展开空域竞争，将其压至 2 血以下驱逐出林冠空域即可通关。",
+          strategy: "前期（第 1 至 4 回合）：对弯龙或中华侏罗兽累计造成 3 点伤害（可直接潜行伏击一击破防）并在第 5 回合末保持血量 ≥ 5 点，避开高防带尾刺的早期剑龙。\n中期（第 5 至 10 回合）：演化为赫氏近鸟龙与始祖鸟后，借滑翔躲开双脊龙施压，可趁 0 号位吸虫削弱中间宿主时伺机捕食回血。\n后期（第 11 至 20 回合）：异特龙携重创骰子（平局 -1.5/-1.5，胜 -1 / 负 -2）降临地面，切勿落地与异特龙硬拼；取得【林冠扑翼机动】后主动与 5 号位喙嘴龙展开空域竞争，将其压至 2 血以下驱逐出林冠空域即可通关。",
           simRate: "模拟引擎胜率参考：始祖鸟正路通关胜率约 94%（不用羊膜卵约 93%）；角鼻龙长线陷阱虽中盘强劲，但终局必在最后几回合战死于异特龙（0%）；其余错选胜率均为 0%。"
         }
       ];
@@ -888,8 +888,8 @@
     const r = engine.game.roundNum;
     const rs = engine.runState;
     if (level.id === "jurassic_mammal") {
-      const rainyRounds = [12, 13, 14, 19, 20, 24, 25, 26];
-      const dryRounds = [16, 17, 18, 21, 22, 23];
+      const rainyRounds = [9, 10, 11, 15, 16, 19, 20];
+      const dryRounds = [12, 13, 14, 17, 18];
       rs.jurCicadaInfected = rainyRounds.includes(r);
       rs.jurCicadaDormant = dryRounds.includes(r);
       if (rs.jurCicadaDormant) {
@@ -901,14 +901,14 @@
         engine.game.currentEventDesc = "古蝉携带吸虫囊蚴，捕食将立刻重新染虫";
         setJurBodyTone("sc-jur-body-rain");
       } else {
-        engine.game.currentEvent = r >= 19 ? "生活史决战期" : "侏罗纪温带森林";
+        engine.game.currentEvent = r >= 15 ? "生活史决战期" : "侏罗纪温带森林";
         engine.game.currentEventDesc = level.goalShort;
         setJurBodyTone("sc-jur-body-forest");
       }
       return;
     }
     // 8b 恐龙线
-    if (r >= 17) {
+    if (r >= 11) {
       engine.game.currentEvent = rs.jurDinoPath === "ceratosaurus" ? "异特龙重创血战" : "双霸主时代";
       engine.game.currentEventDesc = rs.jurDinoPath === "ceratosaurus"
         ? "与异特龙竞争适用重创骰子（-1.5/-1.5 与 -1/-2）"
@@ -1063,11 +1063,11 @@
     if (!Array.isArray(para.intermediateHostIds)) para.intermediateHostIds = [];
 
     // 每 3 回合主动宿主转换（R4, R7, R10, R13, R16, R19, R22, R25）
-    if (r >= 4 && (r - 1) % 3 === 0) {
+    if (r >= 3 && r % 3 === 0) {
       if (isMam) {
         const yong = this.game.players[1];
         const castor = this.game.players[4];
-        if (r === 4) {
+        if (r === 3) {
           para.finalHostId = 1;
           if (!para.intermediateHostIds.includes(2)) para.intermediateHostIds.push(2);
           this._addLog("🪱 侏罗纪吸虫发动【宿主转换】，将 1 号位永川龙锁定为终宿主，你将沦为中间宿主！", "warn");
@@ -1084,7 +1084,7 @@
             rs.jurFirstWrongOpt === "jur_m_q1_B" ||
             (r <= 11 && (rs.jurParasiteClears || 0) < 2) ||
             (r >= 12 && r < 19 && Math.random() < 0.55) ||
-            (r >= 19 && !rs.jurPlacentaUnlocked)
+            (r >= 15 && !rs.jurPlacentaUnlocked)
           );
           if (canRelockPlayer) {
             para.intermediateHostIds.push(2);
@@ -1119,10 +1119,10 @@
 
     // 8a 终局阶段（R19+ 且获得【早期胎盘与体内孕育】且狸尾兽已退场）：若无中间宿主，生活史断裂！
     const castorAlive = isMam && this.game.players[4] && this.game.players[4].alive;
-    if (isMam && r >= 19 && rs.jurPlacentaUnlocked && !rs.jurFirstWrongKey && !castorAlive && para.intermediateHostIds.length === 0) {
-      this._jurApplyHp(para, -1.5);
-      this._addLog(`💥 失去全部中间宿主，侏罗纪吸虫【生活史断裂】，本回合流失 -1.5 血（剩余 ${fmtHp(para.hp)}）！`, "good");
-      this._emitAction(0, null, "starve", "💔", "生活史断裂-1.5", "damage");
+    if (isMam && r >= 15 && rs.jurPlacentaUnlocked && !rs.jurFirstWrongKey && !castorAlive && para.intermediateHostIds.length === 0) {
+      this._jurApplyHp(para, -2);
+      this._addLog(`💥 失去全部中间宿主，侏罗纪吸虫【生活史断裂】，本回合流失 -2 血（剩余 ${fmtHp(para.hp)}）！`, "good");
+      this._emitAction(0, null, "starve", "💔", "生活史断裂-2", "damage");
       this._pushState(false);
       await this._sleep(AI_PARASITE_MS);
       if (!para.alive) {
@@ -1251,14 +1251,14 @@
     }
 
     // 8b 恐龙线：R1–R16 双脊龙，R17+ 异特龙
-    const isAllo = r >= 17;
+    const isAllo = r >= 11;
     const campto = this.game.players[3];
     const stego = this.game.players[4];
 
     // 场景 A：R17+ 异特龙面对【角鼻龙错路】——重创骰子死斗！
     if (isAllo && rs.jurDinoPath === "ceratosaurus") {
       // R18–R21：每逢偶数回合或高血量主动找角鼻龙硬碰重创骰子；R22+（旱季收紧）每回合必定强制拖入重创骰子！
-      const forceClash = r >= 22 || (r >= 18 && (r % 2 === 0 || rival.hp >= 4));
+      const forceClash = r >= 13 || (r >= 11 && (r % 2 === 0 || rival.hp >= 4));
       if (forceClash) {
         const myRoll = 1 + Math.floor(Math.random() * 6);
         // R22+ 异特龙展现 9 米级体型压制（骰面 +1 且高烈度压制），确保角鼻龙在 R22–R25 战死
@@ -1367,7 +1367,7 @@
       // 8b 正路 R17+ 5 号位是空中守门员【喙嘴龙】！
       if (!isMam && pid === 5 && rs.jurPteroActive) {
         // 若玩家第 4 题选错，喙嘴龙将在空域中持续压制玩家至死
-        if (rs.jurFirstWrongKey === "q4" && r >= 20 && me && me.alive) {
+        if (rs.jurFirstWrongKey === "q4" && r >= 16 && me && me.alive) {
           this._jurApplyHp(me, -1.5);
           this._emitPredation(5, me.pid, "空域俯冲-1.5", "attack");
           this._addLog("🦅 喙嘴龙抓住你的飞行破绽发动空域压制（-1.5 血）！", "bad");
@@ -1442,7 +1442,7 @@
     const para = this.game.players[0];
     const isParasitized = Boolean(para && para.alive && (para.finalHostId === 2 || (para.intermediateHostIds || []).includes(2)));
     const canRepro = (rs.jurReproCd || 0) <= 0;
-    const canMigrate = (rs.jurMigrateCd || 0) <= 0;
+    const canMigrate = (rs.jurMigrateCd || 0) <= 0 && (!isMam || Boolean(rs.jurChoices && rs.jurChoices.q1));
 
     // 阶段 A：开局抉择（繁殖 / 迁徙 / 进入常规主动操作）
     if (canRepro || canMigrate) {
@@ -1559,7 +1559,7 @@
             if (id === 5 && rs.jurPteroActive) return;
             preyPids.push(id);
           });
-          if (rs.jurAsymWingUnlocked && this.game.players[6] && this.game.players[6].alive) {
+          if ((rs.jurDinoPath === "bird" || rs.jurAsymWingUnlocked) && this.game.players[6] && this.game.players[6].alive) {
             plantFeedPids.push(6);
           }
         }
@@ -1612,8 +1612,8 @@
             label: (!isMam && rs.jurPteroActive) ? "种间竞争 / 空域驱逐" : "种间竞争",
             tip: isMam
               ? "注意：1 号位永川龙体格悬殊，主动挑衅将立刻遭反拍出局！"
-              : (r >= 17
-                ? "与 1 号位异特龙竞争触发重创骰子（平局 -1.5/-1.5，胜 -1 / 负 -2）；始祖鸟请优先与 5 号位喙嘴龙空域竞争。"
+              : (r >= 11
+                ? "与 1 号位异特龙竞争触发重创骰子（平局 -1.5/-1.5，胜 -1 / 负 -2）；鸟类请优先与 5 号位喙嘴龙空域竞争。"
                 : "向 1 号位肉食恐龙发起标准六面骰种间竞争。"),
             color: "danger",
             needsTarget: true,
@@ -1739,8 +1739,8 @@
                 if (!Array.isArray(para.intermediateHostIds)) para.intermediateHostIds = [];
                 if (!para.intermediateHostIds.includes(2)) para.intermediateHostIds.push(2);
                 rs.jurMigrateImmuneRounds = 0;
-                this._jurApplyHp(para, r >= 19 ? 2 : 1);
-                if (r >= 19 && para.hp < 6) para.hp = 6;
+                this._jurApplyHp(para, r >= 15 ? 2 : 1);
+                if (r >= 15 && para.hp < 6) para.hp = 6;
                 this._addLog("🪱 警报！雨季古蝉体内携带着吸虫囊蚴，你经口吞食后立刻重新沦为吸虫的中间宿主（吸虫借囊蚴延续生活史）！", "dmg");
               }
             }
@@ -1766,7 +1766,7 @@
             return { fedThisTurn };
           }
 
-          if (!isMam && target.pid === 1 && r >= 17 && rs.jurDinoPath !== "ceratosaurus") {
+          if (!isMam && target.pid === 1 && r >= 11 && rs.jurDinoPath !== "ceratosaurus") {
             this._jurApplyHp(me, -4);
             this._emitPredation(1, me.pid, "重创压制-4", "attack");
             this._addLog("🦖 你收起飞羽落地找九米长异特龙硬拼重创骰子，遭毁灭性重创 -4 血！", "dmg");
@@ -1780,9 +1780,9 @@
             continue;
           }
 
-          if (!isMam && target.pid === 1 && r >= 17 && rs.jurDinoPath === "ceratosaurus") {
+          if (!isMam && target.pid === 1 && r >= 11 && rs.jurDinoPath === "ceratosaurus") {
             const myRoll = 1 + Math.floor(Math.random() * 6);
-            const oppRoll = Math.min(6, 1 + Math.floor(Math.random() * 6) + (r >= 22 ? 1 : 0));
+            const oppRoll = Math.min(6, 1 + Math.floor(Math.random() * 6) + (r >= 15 ? 1 : 0));
             let myDmg = 1.5, oppDmg = 1.5;
             if (myRoll > oppRoll) { myDmg = 1; oppDmg = 2; }
             else if (myRoll < oppRoll) { myDmg = 2; oppDmg = 1; }
@@ -1898,25 +1898,25 @@
 
     // 关键节点剧情与事件触发
     if (isMam) {
-      if (r === 6 && !rs.jurStage2ModalDone && !rs.jurFirstWrongKey && level.storyEvents.stage2GoalModal) {
+      if (r === 5 && !rs.jurStage2ModalDone && !rs.jurFirstWrongKey && level.storyEvents.stage2GoalModal) {
         rs.jurStage2ModalDone = true;
         await this._sleep(450);
         await this._jurShowStoryModal(level.storyEvents.stage2GoalModal);
         if (!this.active) return;
       }
-      if (r === 12 && !rs.jurRainyWarnDone) {
+      if (r === 9 && !rs.jurRainyWarnDone) {
         rs.jurRainyWarnDone = true;
         await this._sleep(450);
         await this._jurShowStoryModal(level.storyEvents.rainyCicadaWarning);
         if (!this.active) return;
       }
-      if (r === 16 && !rs.jurDryWarnDone) {
+      if (r === 12 && !rs.jurDryWarnDone) {
         rs.jurDryWarnDone = true;
         await this._sleep(450);
         await this._jurShowStoryModal(level.storyEvents.dryDormancyWarning);
         if (!this.active) return;
       }
-      if (r === 18 && !rs.jurCastorExitDone) {
+      if (r === 14 && !rs.jurCastorExitDone) {
         rs.jurCastorExitDone = true;
         const castor = this.game.players[4];
         if (castor && castor.alive) {
@@ -1934,7 +1934,7 @@
         if (!this.active) return;
       }
     } else {
-      if (r === 6 && !rs.jurStage2ModalDone && (rs.jurDinoPath === "bird" || rs.jurDinoPath === "ceratosaurus")) {
+      if (r === 5 && !rs.jurStage2ModalDone && (rs.jurDinoPath === "bird" || rs.jurDinoPath === "ceratosaurus")) {
         rs.jurStage2ModalDone = true;
         const s2Ev = rs.jurDinoPath === "ceratosaurus" ? level.storyEvents.stage2CeratoGoal : level.storyEvents.stage2BirdGoal;
         if (s2Ev) {
@@ -1944,7 +1944,7 @@
         }
       }
       // 8b R17 异特龙（+ 正路喙嘴龙）震撼入场！
-      if (r === 17 && !rs.jurAlloDebutDone) {
+      if (r === 11 && !rs.jurAlloDebutDone) {
         rs.jurAlloDebutDone = true;
         const slot1 = this.game.players[1];
         slot1.name = "异特龙";
@@ -1989,7 +1989,7 @@
         }
       }
 
-      if (r === 21 && rs.jurDinoPath === "ceratosaurus" && !rs.jurDrySqueezeDone) {
+      if (r === 15 && rs.jurDinoPath === "ceratosaurus" && !rs.jurDrySqueezeDone) {
         rs.jurDrySqueezeDone = true;
         await this._sleep(450);
         await this._jurShowStoryModal(level.storyEvents.ceratoDrySqueeze);
@@ -2002,7 +2002,7 @@
     if (!this.active || !me.alive) return;
 
     // 8a R4 吸虫首次宿主转换剧情提示（在吸虫行动后停顿展示）
-    if (isMam && r === 4 && !rs.jurHostSwitchWarnDone) {
+    if (isMam && r === 3 && !rs.jurHostSwitchWarnDone) {
       rs.jurHostSwitchWarnDone = true;
       await this._sleep(550);
       await this._jurShowStoryModal(level.storyEvents.hostSwitchR4);
@@ -2042,7 +2042,7 @@
 
     // 6. 错选生态惩罚（非角鼻龙长线陷阱：确保选错后明确解释原因并在 3-5 回合内淘汰，不拖到终局）
     if (rs.jurFirstWrongOpt && !(level.id === "jurassic_dinosaur" && rs.jurDinoPath === "ceratosaurus" && !rs.jurCeratoSubWrong)) {
-      const wrongRoundMap = { q1: 6, q2: 12, q3: 16, q4: 20, cer_q2: 11, cer_q3: 16 };
+      const wrongRoundMap = { q1: 5, q2: 9, q3: 12, q4: 16, cer_q2: 9, cer_q3: 13 };
       const startR = wrongRoundMap[rs.jurFirstWrongKey] || 99;
       if (r >= startR) {
         if (!rs.jurWrongExplainerShown && level.storyEvents.wrongExplainers && level.storyEvents.wrongExplainers[rs.jurFirstWrongOpt]) {
@@ -2065,27 +2065,7 @@
       }
     }
 
-    // 7. 阶段硬门槛检验（防止无视目标混回合）
-    if (r === 5) {
-      if (isMam) {
-        if ((rs.jurTotalFeeds || 0) < 2 || me.hp < 5) {
-          await this._sleep(450);
-          this._jurTriggerFailure(level, "jm_stage_fail");
-          return;
-        }
-      } else {
-        if ((rs.jurStage1PreyDmg || 0) < 3 || me.hp < 5) {
-          await this._sleep(450);
-          this._jurTriggerFailure(level, "jd_stage1_fail");
-          return;
-        }
-      }
-    }
-    if (isMam && r === 11 && (rs.jurStage2Migrates || 0) < 2 && !rs.jurFirstWrongKey) {
-      await this._sleep(450);
-      this._jurTriggerFailure(level, "jm_stage_fail");
-      return;
-    }
+    // 7. 去掉凑数硬门槛，完全由自然生态压力（吸虫/季节/竞争/生活史断裂）决定胜负
 
     // 8. 回合末演化抉择触发
     const runChoiceIfAt = async (roundTarget, qKey) => {
@@ -2096,36 +2076,36 @@
     };
 
     if (isMam) {
-      await runChoiceIfAt(5, "q1");
+      await runChoiceIfAt(4, "q1");
       if (!this.active) return;
-      await runChoiceIfAt(11, "q2");
+      await runChoiceIfAt(8, "q2");
       if (!this.active) return;
-      await runChoiceIfAt(15, "q3");
+      await runChoiceIfAt(11, "q3");
       if (!this.active) return;
-      await runChoiceIfAt(19, "q4");
+      await runChoiceIfAt(14, "q4");
       if (!this.active) return;
-      if (r === 19 && rs.jurPlacentaUnlocked && !rs.jurRuptureIntroDone) {
+      if (r === 14 && rs.jurPlacentaUnlocked && !rs.jurRuptureIntroDone) {
         rs.jurRuptureIntroDone = true;
         await this._sleep(450);
         await this._jurShowStoryModal(level.storyEvents.lifeCycleRuptureIntro);
         if (!this.active) return;
       }
     } else {
-      await runChoiceIfAt(5, "q1");
+      await runChoiceIfAt(4, "q1");
       if (!this.active) return;
       if (rs.jurDinoPath === "ceratosaurus") {
-        await runChoiceIfAt(10, "cer_q2");
+        await runChoiceIfAt(8, "cer_q2");
         if (!this.active) return;
-        await runChoiceIfAt(15, "cer_q3");
+        await runChoiceIfAt(12, "cer_q3");
         if (!this.active) return;
-        await runChoiceIfAt(19, "cer_q4");
+        await runChoiceIfAt(15, "cer_q4");
         if (!this.active) return;
       } else {
-        await runChoiceIfAt(10, "q2");
+        await runChoiceIfAt(8, "q2");
         if (!this.active) return;
-        await runChoiceIfAt(15, "q3");
+        await runChoiceIfAt(12, "q3");
         if (!this.active) return;
-        await runChoiceIfAt(19, "q4");
+        await runChoiceIfAt(15, "q4");
         if (!this.active) return;
       }
     }
@@ -2227,7 +2207,8 @@
         currentEraBuffs: [isMam ? "侏罗纪温带森林" : "侏罗纪河谷与林缘"],
         currentEvent: isMam ? "侏罗纪温带森林" : "侏罗纪河谷与林缘",
         currentEventDesc: level.goalShort,
-        migrateHealAmt: 1.5
+        migrateHealAmt: 1.5,
+        migrateTitle: isMam ? "迁徙状态 生态层转移" : "迁徙状态 栖息地转移"
       },
       createRunState: () => ({
         jurIntroCalloutsDone: false,
@@ -2303,35 +2284,20 @@
       getGoalText: (engine) => {
         const r = engine.game?.roundNum || 1;
         const rs = engine.runState || {};
-        const me = engine.game?.players?.[level.playerPid];
-        const hpStr = me ? fmtHp(me.hp) : "0";
         const tag = `（第 ${r}/${level.maxRounds} 回合）`;
         if (isMam) {
-          if (r <= 5) {
-            const feeds = rs.jurTotalFeeds || 0;
-            if (feeds >= 2 && me && me.hp >= 5) return `✅ 已达成早期生存底线（捕食 2/2，血量 ${hpStr}）！${tag}`;
-            return `目标：第 5 回合结束前捕食古蝉 2 次（${Math.min(2, feeds)}/2），且第 5 回合结束时血量 ≥ 5 点（当前 ${hpStr}）${tag}`;
-          }
-          if (r <= 11) {
-            const migs = rs.jurStage2Migrates || 0;
-            if (migs >= 2) return `✅ 已熟练掌握树冠安全迁徙（2/2）！${tag}`;
-            return `目标：第 11 回合结束前，在树冠层主动发动 2 次迁徙避虫（${Math.min(2, migs)}/2）${tag}`;
-          }
-          if (r <= 18) return `目标：在季节更替与虫群起伏中维持生机（当前 ${hpStr} 血）${tag}`;
+          if (r <= 4) return `目标：在潮湿林下捕食古蝉稳住血线，抵御体内吸虫消耗${tag}`;
+          if (r <= 14) return `目标：善用迁徙与免疫防线周旋于吸虫与干湿季之间${tag}`;
           const para = engine.game?.players?.[0];
           const pHp = para && para.alive ? fmtHp(para.hp) : "0";
           return `目标：保持体内洁净并取食树冠球果，切断 0 号位吸虫生活史（吸虫剩余 ${pHp} 血）${tag}`;
         }
-        if (r <= 5) {
-          const dmg = rs.jurStage1PreyDmg || 0;
-          if (dmg >= 3 && me && me.hp >= 5) return `✅ 已在河谷站稳脚跟（伤害 3/3，血量 ${hpStr}）！${tag}`;
-          return `目标：第 5 回合结束前对猎物造成 3 点伤害（${Math.min(3, dmg)}/3），且第 5 回合结束时血量 ≥ 5 点（当前 ${hpStr}）${tag}`;
-        }
+        if (r <= 4) return `目标：在河谷捕食猎物积蓄体力，避开早期剑龙尾刺${tag}`;
         if (rs.jurDinoPath === "ceratosaurus") {
-          if (r < 17) return `目标：凭借强壮颌骨压制双脊龙，保持自身血线健康${tag}`;
+          if (r < 11) return `目标：凭借强壮颌骨压制双脊龙，保持自身血线健康${tag}`;
           return `目标：与 1 号位异特龙展开正面对决，争夺陆地王座${tag}`;
         }
-        if (r < 17) return `目标：避开双脊龙正面争锋，保持自身血线健康${tag}`;
+        if (r < 11) return `目标：借松柏树冠捕虫稳住血线，避开地面双脊龙争锋${tag}`;
         const ptero = engine.game?.players?.[5];
         const ptHp = ptero && ptero.alive ? fmtHp(ptero.hp) : "0";
         return `目标：主动与 5 号位喙嘴龙空域竞争至少 2 次（${rs.jurAirCompeteCount || 0}/2）并将其压至 1.5 血以下驱逐（喙嘴龙剩余 ${ptHp} 血）${tag}`;

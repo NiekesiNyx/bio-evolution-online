@@ -5502,7 +5502,7 @@ function specimenStatuses(p, g, parasites) {
   }
   if (p.migrateImmuneUntilRound > 0 && p.migrateImmuneUntilRound >= g.roundNum) {
     add("迁徙", "shield", "ice", `迁徙护盾（至R${p.migrateImmuneUntilRound}）`, true,
-      "迁徙状态 跨海避寄生",
+      g.migrateTitle || "迁徙状态 跨海避寄生",
       `至第 ${p.migrateImmuneUntilRound} 回合前不能被指定为寄生虫的新目标；若发动迁徙时已被寄生，则下回合寄生虫无法捕食自己且自身血量 +${g.migrateHealAmt != null ? g.migrateHealAmt : 3}（冷却 2 回合）。`);
   }
   const psychTargets = Object.keys(p.psychWarUnlockByPredator || {}).map(Number);

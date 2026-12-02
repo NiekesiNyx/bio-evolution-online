@@ -289,6 +289,8 @@
         currentPlague: null,
         currentEvent: initCfg.currentEvent || `${lvl.era}演化事件`,
         currentEventDesc: initCfg.currentEventDesc || lvl.goalShort || "在演化博弈中存活并达成章节目标",
+        migrateHealAmt: initCfg.migrateHealAmt ?? null,
+        migrateTitle: initCfg.migrateTitle || null,
         envBanner: null,
         prosperityMinStreak: 0,
         plantProsperityDisabled: true,
