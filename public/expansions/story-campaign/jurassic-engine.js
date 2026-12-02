@@ -2215,7 +2215,7 @@
 
     // 6. 错选生态惩罚（非角鼻龙长线陷阱：确保选错后明确解释原因并在 3-5 回合内淘汰，不拖到终局）
     if (!isMam && rs.jurFirstWrongOpt && !(rs.jurDinoPath === "ceratosaurus" && !rs.jurCeratoSubWrong)) {
-      const wrongRoundMap = isMam ? { q1: 6, q2: 11, q3: 15, q4: 20 } : { q1: 5, q2: 9, q3: 13, q4: 16, cer_q2: 9, cer_q3: 13 };
+      const wrongRoundMap = isMam ? { q1: 6, q2: 11, q3: 15, q4: 20 } : { q1: 5, q2: 9, q3: 13, q4: 16, cer_q2: 9, cer_q3: 13, cer_q4: 16 };
       const startR = wrongRoundMap[rs.jurFirstWrongKey] || 99;
       if (r >= startR) {
         if (!rs.jurWrongExplainerShown && level.storyEvents.wrongExplainers && level.storyEvents.wrongExplainers[rs.jurFirstWrongOpt]) {
