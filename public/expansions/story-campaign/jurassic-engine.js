@@ -232,6 +232,15 @@
     style.id = "sc-jur-style";
     style.textContent = `
       .sc-jur-body-forest { filter: saturate(1.04); }
+      @keyframes scJurScreenShake {
+        0%, 100% { transform: translate3d(0, 0, 0); }
+        15% { transform: translate3d(-8px, 4px, 0); }
+        30% { transform: translate3d(8px, -5px, 0); }
+        45% { transform: translate3d(-6px, -3px, 0); }
+        60% { transform: translate3d(6px, 4px, 0); }
+        75% { transform: translate3d(-4px, 2px, 0); }
+      }
+      .sc-jur-screen-shake { animation: scJurScreenShake 0.46s cubic-bezier(.36,.07,.19,.97) both; }
       .sc-jur-body-rain { filter: saturate(0.88) brightness(0.95) contrast(1.04); }
       .sc-jur-body-dry { filter: saturate(1.08) sepia(0.08); }
       .sc-jur-body-apex { filter: contrast(1.06) saturate(1.08); }
@@ -252,6 +261,16 @@
     if (typeof document === "undefined" || !document.body) return;
     document.body.classList.remove("sc-jur-body-forest", "sc-jur-body-rain", "sc-jur-body-dry", "sc-jur-body-apex");
     if (toneClass) document.body.classList.add(toneClass);
+  }
+
+  function triggerJurScreenShake() {
+    if (typeof document === "undefined") return;
+    const host = document.getElementById("landscape-shell") || document.body;
+    if (!host) return;
+    host.classList.remove("sc-jur-screen-shake");
+    void host.offsetWidth;
+    host.classList.add("sc-jur-screen-shake");
+    setTimeout(() => host.classList.remove("sc-jur-screen-shake"), 500);
   }
 
   function clearJurFxOverlays() {
@@ -357,7 +376,7 @@
             { q: "第 3 次抉择（第 15 回合）", a: "选择 D【磨楔齿】" },
             { q: "第 4 次抉择（第 19 回合）", a: "选择 C【早期胎盘与体内孕育】" }
           ],
-          strategy: "前期（第 1 至 5 回合）：本关不提供自我清洁，稳步捕食古蝉 2 次（可借助潜行伏击稳回 +2 血）并在第 5 回合末保持血量 ≥ 5 点，切勿招惹 1 号位永川龙；第 4 回合成为中间宿主后，仅在血线吃紧时谨慎迁徙（+1.5 血并跳过下回合吸虫啃食）。\n中期（第 6 至 18 回合）：上树后迁徙免疫踩踏，借助迁徙与免疫抗性化解 2 次吸虫威胁；雨季古蝉带囊蚴、干季古蝉潜藏 3 回合，拿到【磨楔齿】后直接啃食 6 号银杏与 8 号松柏洁净球果，彻底不断粮且不染虫。\n后期（第 19 至 26 回合）：狸尾兽退场并获得【早期胎盘与体内孕育】后，保持零寄生并只吃洁净球果，令 0 号位吸虫生活史断裂、每回合自损 1.5 血直至出局即立刻获胜。",
+          strategy: "前期（第 1 至 5 回合）：本关不提供自我清洁，稳步捕食古蝉 2 次（可借助潜行伏击稳回 +2 血）并在第 5 回合末保持血量 ≥ 5 点，切勿招惹 1 号位永川龙；第 4 回合成为中间宿主后，仅在血线吃紧时谨慎迁徙（+1.5 血并跳过下回合吸虫啃食）。\n中期（第 6 至 18 回合）：上树后迁徙免疫踩踏，第 6 至 11 回合在树冠层主动发动 2 次迁徙避虫；雨季古蝉带囊蚴、干季古蝉潜藏 3 回合，拿到【磨楔齿】后直接啃食 6 号银杏与 8 号松柏洁净球果，彻底不断粮且不染虫。\n后期（第 19 至 26 回合）：狸尾兽退场并获得【早期胎盘与体内孕育】后，保持零寄生并只吃洁净球果，令 0 号位吸虫生活史断裂、每回合自损 1.5 血直至出局即立刻获胜。",
           simRate: "模拟引擎胜率参考：正确路线配合树冠迁徙与洁净球果断链，通关胜率约 87%（不用羊膜卵约 62%）；任一抉择选错胜率均为 0%。"
         },
         {
@@ -1476,6 +1495,9 @@
         rs.jurMigrateImmuneRounds = 3;
         me.migrateImmuneUntilRound = r + 3;
         skipMainActions = true;
+        if (isMam && r >= 6 && r <= 11 && rs.jurCanopyUnlocked) {
+          rs.jurStage2Migrates = (rs.jurStage2Migrates || 0) + 1;
+        }
         if (isParasitized) {
           rs.jurMigrateSkipParasite = true;
           const healed = this._jurApplyHp(me, 1.5);
@@ -1494,7 +1516,8 @@
           rs.jurFirstTrampleDone = true;
           const trampleDmg = rs.jurFirstWrongKey === "q1" ? 1.5 : 1;
           this._jurApplyHp(me, -trampleDmg);
-          this._emitPredation(1, me.pid, `林下踩踏-${fmtHp(trampleDmg)}`, "attack");
+          triggerJurScreenShake();
+          this._emitAction(me.pid, me.pid, "damage", "warn", `林下踩踏-${fmtHp(trampleDmg)}`, "env");
           this._addLog(`💥 地面迁徙途中遭遇大型恐龙林下踩踏与扰动，扣血 -${fmtHp(trampleDmg)}！`, "dmg");
           this._pushState(false);
           await this._sleep(480);
@@ -2058,7 +2081,7 @@
         }
       }
     }
-    if (isMam && r === 11 && (rs.jurParasiteClears || 0) < 2 && !rs.jurFirstWrongKey) {
+    if (isMam && r === 11 && (rs.jurStage2Migrates || 0) < 2 && !rs.jurFirstWrongKey) {
       await this._sleep(450);
       this._jurTriggerFailure(level, "jm_stage_fail");
       return;
@@ -2233,6 +2256,7 @@
         jurPlacentaUnlocked: false,
         jurParasiteDmgTaken: 0,
         jurParasiteClears: 0,
+        jurStage2Migrates: 0,
         jurCicadaInfected: false,
         jurCicadaDormant: false,
         jurHostSwitchWarnDone: false,
@@ -2279,21 +2303,35 @@
       getGoalText: (engine) => {
         const r = engine.game?.roundNum || 1;
         const rs = engine.runState || {};
+        const me = engine.game?.players?.[level.playerPid];
+        const hpStr = me ? fmtHp(me.hp) : "0";
         const tag = `（第 ${r}/${level.maxRounds} 回合）`;
         if (isMam) {
-          if (r <= 5) return `目标：完成 2 次捕食古蝉并保持血量 ≥ 5 点，稳住林下底线（${Math.min(2, rs.jurTotalFeeds || 0)}/2）${tag}`;
-          if (r <= 11) return `目标：借树冠迁徙与免疫抗性，累计化解 2 次吸虫侵袭（${Math.min(2, rs.jurParasiteClears || 0)}/2）${tag}`;
-          if (r <= 18) return `目标：在季节更替与虫群起伏中稳住生机，熬至第 18 回合${tag}`;
+          if (r <= 5) {
+            const feeds = rs.jurTotalFeeds || 0;
+            if (feeds >= 2 && me && me.hp >= 5) return `✅ 已达成早期生存底线（捕食 2/2，血量 ${hpStr}）！${tag}`;
+            return `目标：第 5 回合结束前捕食古蝉 2 次（${Math.min(2, feeds)}/2），且第 5 回合结束时血量 ≥ 5 点（当前 ${hpStr}）${tag}`;
+          }
+          if (r <= 11) {
+            const migs = rs.jurStage2Migrates || 0;
+            if (migs >= 2) return `✅ 已熟练掌握树冠安全迁徙（2/2）！${tag}`;
+            return `目标：第 11 回合结束前，在树冠层主动发动 2 次迁徙避虫（${Math.min(2, migs)}/2）${tag}`;
+          }
+          if (r <= 18) return `目标：在季节更替与虫群起伏中维持生机（当前 ${hpStr} 血）${tag}`;
           const para = engine.game?.players?.[0];
           const pHp = para && para.alive ? fmtHp(para.hp) : "0";
           return `目标：保持体内洁净并取食树冠球果，切断 0 号位吸虫生活史（吸虫剩余 ${pHp} 血）${tag}`;
         }
-        if (r <= 5) return `目标：累计对猎物造成 3 点伤害（${Math.min(3, rs.jurStage1PreyDmg || 0)}/3）并以 ≥ 5 血站稳河谷${tag}`;
+        if (r <= 5) {
+          const dmg = rs.jurStage1PreyDmg || 0;
+          if (dmg >= 3 && me && me.hp >= 5) return `✅ 已在河谷站稳脚跟（伤害 3/3，血量 ${hpStr}）！${tag}`;
+          return `目标：第 5 回合结束前对猎物造成 3 点伤害（${Math.min(3, dmg)}/3），且第 5 回合结束时血量 ≥ 5 点（当前 ${hpStr}）${tag}`;
+        }
         if (rs.jurDinoPath === "ceratosaurus") {
-          if (r < 17) return `目标：凭借强壮颌骨正面压制双脊龙，稳住血线应对河谷洗牌${tag}`;
+          if (r < 17) return `目标：凭借强壮颌骨压制双脊龙，保持自身血线健康${tag}`;
           return `目标：与 1 号位异特龙展开正面对决，争夺陆地王座${tag}`;
         }
-        if (r < 17) return `目标：避开双脊龙正面争锋，稳住血线迎接羽翼蜕变${tag}`;
+        if (r < 17) return `目标：避开双脊龙正面争锋，保持自身血线健康${tag}`;
         const ptero = engine.game?.players?.[5];
         const ptHp = ptero && ptero.alive ? fmtHp(ptero.hp) : "0";
         return `目标：主动与 5 号位喙嘴龙空域竞争至少 2 次（${rs.jurAirCompeteCount || 0}/2）并将其压至 1.5 血以下驱逐（喙嘴龙剩余 ${ptHp} 血）${tag}`;

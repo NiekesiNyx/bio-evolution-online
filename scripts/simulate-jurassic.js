@@ -280,8 +280,8 @@ function mamDecideSmart({ me, rs, r, findAct, players, cheeseHeal = false, greed
   // R1-R5 优先确保完成 2 次有效进食，之后再视血线与阶段目标迁徙
   const needEarlyFeeds = r <= 5 && ((rs.jurTotalFeeds || 0) < 2 || me.hp < 5);
   const mig = findAct("migrate");
-  if (mig && isParasitized && r >= 6 && (r < 19 || !rs.jurPlacentaUnlocked || me.hp <= 2.5)) {
-    if (rs.jurCanopyUnlocked || me.hp <= 3.0 || (r >= 6 && r <= 11 && rs.jurParasiteClears < 2) || cheeseHeal) {
+  if (mig && r >= 6 && ((r <= 11 && rs.jurCanopyUnlocked && (rs.jurStage2Migrates || 0) < 2 && rs.jurConsecMiss === 0) || (isParasitized && (r < 19 || !rs.jurPlacentaUnlocked || me.hp <= 2.5) && (rs.jurCanopyUnlocked || me.hp <= 3.0 || cheeseHeal)))) {
+    if (true) {
       return { id: "migrate" };
     }
   }

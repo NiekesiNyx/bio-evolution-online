@@ -492,7 +492,7 @@
             { q: "第三次抉择（第 16 回合）", a: "选择 C【肌肉膈膜与直立轻躯】" },
             { q: "第四次抉择（第 20 回合）", a: "选择 D【泌乳育幼与亲代守巢】" }
           ],
-          strategy: "前期（第 1 至 6 回合）：常规捕食 4 次稳住根基。\n中期（第 7 至 19 回合）：开启昼夜交替后，白昼执行地穴蛰伏可完全躲过下个白昼波斯特鳄的直接捕食与竞争，黑夜捕食三叠纪古蟋蟀累计 4 次并适时繁殖。\n后期（第 20 至 30 回合）：在 5 个黑夜窗口中完成 3 次夜间育幼（发动夜间育幼前的白昼先地穴蛰伏可护住幼体平安），熬过寒潮至第 30 回合即可与腔骨龙达成错峰共存。",
+          strategy: "前期（第 1 至 6 回合）：常规捕食 3 次稳住根基。\n中期（第 7 至 19 回合）：开启昼夜交替后，白昼执行地穴蛰伏可完全躲过下个白昼波斯特鳄的直接捕食与竞争，黑夜捕食三叠纪古蟋蟀累计 3 次并适时繁殖。\n后期（第 20 至 30 回合）：在 5 个黑夜窗口中完成 3 次夜间育幼（发动夜间育幼前的白昼先地穴蛰伏可护住幼体平安），熬过寒潮至第 30 回合即可与腔骨龙达成错峰共存。",
           simRate: "模拟引擎胜率参考：正确路线配合昼夜错峰与夜间育幼护航，通关胜率约 81%（全程不用羊膜卵约 74%）；白昼硬拼或忽视育幼胜率均为 0%；任一抉择选错胜率均为 0%。"
         },
         {
@@ -505,7 +505,7 @@
             { q: "第三次抉择（第 15 回合）", a: "选择 C【中空含气骨骼】" },
             { q: "第四次抉择（血线反超后）", a: "选择 B【原始丝状羽与高速奔袭】" }
           ],
-          strategy: "前期（第 1 至 8 回合）：稳步捕食 4 次站稳脚跟，避免过早与犬颌兽或刚登场的波斯特鳄死磕。\n中期（第 9 至 20 回合）：卡尼期暴雨期间活用始盗龙的啃食植物功能，在第 13 回合雨歇时稳住血量不低于 4 点；随后在第 14 至 21 回合达成连续 2 回合血量严格高于波斯特鳄。\n后期（第 20 至 28 回合）：演化为腔骨龙后免疫寒潮并获进食高代谢续航，以标准六面骰主动向波斯特鳄发起至少 2 次种间竞争并将其压至 2 血及以下，即可将其逼退至水岸通关。",
+          strategy: "前期（第 1 至 8 回合）：稳步捕食 4 次站稳脚跟，避免过早与犬颌兽或刚登场的波斯特鳄死磕。\n中期（第 9 至 20 回合）：卡尼期暴雨期间活用始盗龙的啃食植物功能，在第 13 回合雨歇时稳住血量不低于 4 点；随后在第 14 至 21 回合达成连续 3 回合血量严格高于波斯特鳄。\n后期（第 20 至 28 回合）：演化为腔骨龙后免疫寒潮并获进食高代谢续航，以标准六面骰主动向波斯特鳄发起至少 2 次种间竞争并将其压至 2 血及以下，即可将其逼退至水岸通关。",
           simRate: "模拟引擎胜率参考：正确路线结合杂食稳血反超与终局主动竞争逼退，通关胜率约 94%（不用羊膜卵约 90%）；终局不敢主动竞争或任一抉择选错胜率均为 0%。"
         }
       ];
@@ -1225,7 +1225,7 @@
           rs.triPlateoDebutDone = true;
           setTriBodyTone("sc-tri-body-day");
           this.game.currentEvent = "🍂 晚三叠世干凉季风";
-          this.game.currentEventDesc = "目标：第 21 回合前达成连续 2 回合血量严格高于波斯特鳄";
+          this.game.currentEventDesc = "目标：第 21 回合前达成连续 3 回合血量严格高于波斯特鳄";
           cloneSlotSpec(this.game.players[3], level.replacements.plateosaurus);
           this._addLog("🦕 雨季退去，植食恐龙亲族板龙登场 3 号位！", "info");
           this._pushState(false);
@@ -1904,8 +1904,20 @@
               if (!this.active) return;
             }
 
-            // 7b 终局逼退判定（主动竞争 ≥ 2 次且波斯特鳄血量 ≤ 2，拦截防误杀！）
-            if (!isSyn && rs.triFinalPhase && !rs.triFirstWrongCp && rs.triPickedTraits.includes("sau_q4_B")
+            // 7b 终局：波斯特鳄同为羊膜动物，首次被打至 ≤ 2 血时触发 1 次【羊膜卵】破壳回血 +3！
+            if (!isSyn && rs.triFinalPhase && !rs.triPostoEggUsed && rival.hp <= 2) {
+              rs.triPostoEggUsed = true;
+              const eggTargetHp = Math.min(6, Math.max(0, rival.hp) + 3);
+              const healed = Math.round((eggTargetHp - Math.max(0, rival.hp)) * 10) / 10;
+              rival.hp = eggTargetHp;
+              rival.alive = true;
+              this._emitAction(rival.pid, rival.pid, "heal", "egg", `羊膜卵+${fmtHp(healed)}`, "reproduce");
+              this._addLog(`🥚 波斯特鳄触发【羊膜卵】破壳护佑！同为羊膜动物的陆地霸主借后代补充稳住阵脚，血量回复至 ${fmtHp(rival.hp)} 点！`, "warn");
+              this._pushState(false);
+              await this._sleep(520);
+            }
+            // 7b 终局逼退判定（波斯特鳄羊膜卵已耗尽、主动竞争 ≥ 2 次且血量 ≤ 2，拦截防误杀！）
+            if (!isSyn && rs.triFinalPhase && rs.triPostoEggUsed && !rs.triFirstWrongCp && rs.triPickedTraits.includes("sau_q4_B")
               && rs.triFinalCompeteCount >= 2 && rival.hp <= 2) {
               this._triRemoveTarget(rival, "已撤离");
               this._addLog("🦖 波斯特鳄负伤无力再战，缓缓退守远方河岸湿地！", "heal");
@@ -2020,7 +2032,7 @@
       }
 
       // 第一、二阶段目标达标检验（未达标则淘汰并记录对应观察笔记）
-      if (isSyn && roundNum === 6 && (rs.triTotalFeeds || 0) < 4) {
+      if (isSyn && roundNum === 6 && (rs.triTotalFeeds || 0) < 3) {
         await this._triTriggerFailure(level, "syn_missed_stage1");
         return;
       }
@@ -2029,7 +2041,7 @@
       }
       if (isSyn && roundNum === 19) {
         const sleepPath = rs.triPickedTraits.includes("syn_q1_B");
-        const okStage2 = sleepPath ? ((rs.triSleepHighHpDays || 0) >= 4) : ((rs.triNightFeeds || 0) >= 4);
+        const okStage2 = sleepPath ? ((rs.triSleepHighHpDays || 0) >= 4) : ((rs.triNightFeeds || 0) >= 3);
         if (!okStage2) {
           await this._triTriggerFailure(level, "syn_missed_stage2");
           return;
@@ -2050,14 +2062,14 @@
         if (!rs.triSurpassAchieved) {
           if (posto && posto.alive && me.hp > posto.hp) {
             rs.triSurpassStreak += 1;
-            this._addLog(`📈 本回合结束时你的血量（${fmtHp(me.hp)}）高于波斯特鳄（${fmtHp(posto.hp)}），连续反超 ${rs.triSurpassStreak}/2 回合！`, "heal");
+            this._addLog(`📈 本回合结束时你的血量（${fmtHp(me.hp)}）高于波斯特鳄（${fmtHp(posto.hp)}），连续反超 ${rs.triSurpassStreak}/3 回合！`, "heal");
           } else {
             rs.triSurpassStreak = 0;
           }
-          if (rs.triSurpassStreak >= 2) {
+          if (rs.triSurpassStreak >= 3) {
             rs.triSurpassAchieved = true;
             if (roundNum < 20) {
-              this._addLog("🌟 你已连续 2 回合血量压过波斯特鳄！河谷的掌控权天平正在倾斜，终局角逐即将于第 20 回合后打响。", "heal");
+              this._addLog("🌟 你已连续 3 回合血量压过波斯特鳄！河谷的掌控权天平已彻底倾斜。", "heal");
             }
           }
         }
@@ -2211,6 +2223,7 @@
         triSurpassStreak: 0,
         triFinalPhase: false,
         triFinalCompeteCount: 0,
+        triPostoEggUsed: false,
         triHibernatedLastTurn: false,
         triNurtureHungerExemptModalShown: false,
         triDayProvokeModalShown: false,
@@ -2248,33 +2261,33 @@
         if (isSyn) {
           if (r <= 6) {
             const feeds = rs.triTotalFeeds || 0;
-            if (feeds >= 4) return `✅ 已完成早期捕食积累（4/4）！稳住血量迎接第 6 回合生态转折${tag}`;
-            return `目标：捕食 4 次，在早三叠世河谷站稳脚跟（${feeds}/4）${tag}`;
+            if (feeds >= 3) return `✅ 已完成早期捕食积累（3/3）！${tag}`;
+            return `目标：捕食 3 次，在早三叠世河谷站稳脚跟（${feeds}/3）${tag}`;
           }
           if (r <= 19) {
             if (rs.triPickedTraits && rs.triPickedTraits.includes("syn_q1_B")) {
               const days = rs.triSleepHighHpDays || 0;
-              if (days >= 4) return `✅ 寒夜储备已达标（4/4）！稳住血量熬至第 19 回合${tag}`;
+              if (days >= 4) return `✅ 寒夜储备已达标（4/4）！${tag}`;
               return `目标：白昼维持血量 ≥ 4 点累计 4 回合，蓄积寒夜储备（${days}/4）${tag}`;
             }
             const nf = rs.triNightFeeds || 0;
-            if (nf >= 4) return `✅ 已适应黑夜节奏（4/4）！稳住血量熬至第 19 回合进入下阶段${tag}`;
-            return `目标：黑夜中捕食 4 次，适应黑夜生存节奏（${nf}/4）${tag}`;
+            if (nf >= 3) return `✅ 已适应黑夜节奏（3/3）！${tag}`;
+            return `目标：黑夜中捕食 3 次，适应黑夜生存节奏（${nf}/3）${tag}`;
           }
           if (rs.triPickedTraits && rs.triPickedTraits.includes("syn_q4_D")) {
             const nc = rs.triNurtureCount || 0;
-            if (nc >= 3) return `✅ 已护住 3 代幼体成长！熬过余下严寒至第 30 回合即可通关${tag}`;
+            if (nc >= 3) return `✅ 已护住 3 代幼体成长（3/3）！${tag}`;
             return `目标：熬过严寒至第 30 回合，护住 3 代幼体成长（${nc}/3）${tag}`;
           }
           return `目标：熬过晚三叠世严寒至第 30 回合，延续族群血脉${tag}`;
         }
         if (r <= 8) {
           const feeds = rs.triTotalFeeds || 0;
-          if (feeds >= 4 || rs.triKilledCynognathus) return `✅ 已在河谷站稳脚跟！稳住血量迎接第 8 回合气候剧变${tag}`;
+          if (feeds >= 4 || rs.triKilledCynognathus) return `✅ 已在河谷站稳脚跟！${tag}`;
           return `目标：捕食 4 次或击败犬颌兽，在河谷站稳脚跟（${feeds}/4）${tag}`;
         }
         if (r <= 13) return `目标：熬过卡尼期暴雨，第 13 回合雨歇时保持血量 ≥ 4 点（当前 ${hpStr} 血）${tag}`;
-        if (!rs.triFinalPhase) return rs.triSurpassAchieved ? `✅ 已证明族群更繁荣！稳住血线迎接第 20 回合终局决战${tag}` : `目标：第 21 回合前连续 2 回合血量高于波斯特鳄（${rs.triSurpassStreak || 0}/2）${tag}`;
+        if (!rs.triFinalPhase) return rs.triSurpassAchieved ? `✅ 已证明族群更繁荣！${tag}` : `目标：第 21 回合前连续 3 回合血量高于波斯特鳄（${rs.triSurpassStreak || 0}/3）${tag}`;
         return `目标：主动向波斯特鳄发起竞争至少 2 次（${rs.triFinalCompeteCount || 0}/2）并将其压至 2 血及以下逼退${tag}`;
       },
       getBarTraitState: (engine) => {
