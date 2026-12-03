@@ -38,7 +38,12 @@
     "全身软骨化": "cartilage",
     "宽大尾鳍": "tail_fin",
     "楯鳞": "placoid",
-    "多排替换齿": "multi_teeth"
+    "多排替换齿": "multi_teeth",
+    "增厚胶质外膜": "mucous_coat",
+    "原始肌节与尾鳍强化": "myomere_fin",
+    "底栖钻沙习性": "benthic_burrow",
+    "棘刺软骨棘突": "cartilage_spines",
+    "大眼眶弱光视觉": "low_light_eyes"
   };
 
   const TRAIT_ID_FALLBACK_ZH = Object.fromEntries(
@@ -85,6 +90,7 @@
         branch: entry.branch ? String(entry.branch) : null,
         choices: Array.isArray(entry.choices) ? [...new Set(entry.choices.map(String))] : [],
         notes: Array.isArray(entry.notes) ? [...new Set(entry.notes.map(String))] : [],
+        miracles: Array.isArray(entry.miracles) ? [...new Set(entry.miracles.map(String))] : [],
         flags: entry.flags && typeof entry.flags === "object" ? { ...entry.flags } : {}
       };
     }
@@ -95,8 +101,9 @@
   function getChapterLedger(ledger, chapterId) {
     if (!ledger.chapters || typeof ledger.chapters !== "object") ledger.chapters = {};
     if (!ledger.chapters[chapterId]) {
-      ledger.chapters[chapterId] = { attempts: 0, cleared: false, branch: null, choices: [], notes: [], flags: {} };
+      ledger.chapters[chapterId] = { attempts: 0, cleared: false, branch: null, choices: [], notes: [], miracles: [], flags: {} };
     }
+    if (!Array.isArray(ledger.chapters[chapterId].miracles)) ledger.chapters[chapterId].miracles = [];
     return ledger.chapters[chapterId];
   }
 
@@ -408,6 +415,37 @@
       <path d="M4 14c5-7 11-7 15 0s9 7 13-2" fill="none" stroke="#cbd5e1" stroke-width="2.4" stroke-linecap="round"/>
       <path d="M4 14c5-7 11-7 15 0s9 7 13-2" fill="none" stroke="#7df9ff" stroke-width="0.9" stroke-dasharray="3 3"/>
     </svg>`;
+  const MUCOUS_COAT_ICON = `
+    <svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true">
+      <ellipse cx="18" cy="11.5" rx="13" ry="6.8" fill="#133d42" stroke="#67e8f9" stroke-width="1.25" opacity="0.9"/>
+      <ellipse cx="18" cy="11.5" rx="9" ry="4.2" fill="#1f585e" stroke="#a5f3fc" stroke-width="0.9" stroke-dasharray="2.5 2"/>
+      <circle cx="13" cy="9.5" r="1.4" fill="#cffafe" opacity="0.85"/>
+    </svg>`;
+  const MYOMERE_FIN_ICON = `
+    <svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true">
+      <path d="M4 11c5-5 12-6.5 20-4.5l7-3.5-2.5 8 2.5 8-7-3.5C16 17.5 9 16 4 11Z" fill="#1a3b3c" stroke="#ecd29a" stroke-width="1.2" stroke-linejoin="round"/>
+      <path d="M10 8l2.5 3-2.5 3M14.5 7.5l2.5 3.5-2.5 3.5M19 7.8l2.5 3.2-2.5 3.2" fill="none" stroke="#7df9ff" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`;
+  const BURROW_ICON = `
+    <svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true">
+      <path d="M3 15.5c6-2 10-2 15 0s9 2 15 0v4H3v-4Z" fill="#5c4628" stroke="#d7b373" stroke-width="1"/>
+      <path d="M9 14c3-5.5 9-7.5 16-5-3 3.5-7 5.5-12 6.5" fill="#233b35" stroke="#ecd29a" stroke-width="1.2" stroke-linejoin="round"/>
+      <circle cx="22.5" cy="9.8" r="1" fill="#fde68a"/>
+    </svg>`;
+  const CARTILAGE_SPINES_ICON = `
+    <svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true">
+      <path d="M5 14c5-4.5 14-5.5 25-2.5-4 4-12 6-25 2.5Z" fill="#243a3e" stroke="#cbd5e1" stroke-width="1.15" stroke-linejoin="round"/>
+      <path d="M10 10.5l2-6 2.2 5.2M16 9.5l2.4-6.2 2.2 5.8M22 10.2l2.6-5.4 1.8 5.6" fill="#fde68a" stroke="#b45309" stroke-width="0.9" stroke-linejoin="round"/>
+    </svg>`;
+  const LOW_LIGHT_EYES_ICON = `
+    <svg class="sc-lateralline-icon" viewBox="0 0 36 22" aria-hidden="true">
+      <ellipse cx="12.5" cy="11" rx="5.2" ry="5.2" fill="#102937" stroke="#ecd29a" stroke-width="1.3"/>
+      <ellipse cx="23.5" cy="11" rx="5.2" ry="5.2" fill="#102937" stroke="#ecd29a" stroke-width="1.3"/>
+      <circle cx="12.5" cy="11" r="2.6" fill="#7df9ff"/>
+      <circle cx="23.5" cy="11" r="2.6" fill="#7df9ff"/>
+      <circle cx="11.6" cy="9.8" r="0.9" fill="#ffffff"/>
+      <circle cx="22.6" cy="9.8" r="0.9" fill="#ffffff"/>
+    </svg>`;
 
   // 演化观察笔记勋章/徽章图标生成器（每条笔记拥有独特徽章图形，支持已解锁金色/未解锁暗灰态，绝不与文字重叠）
   const NOTE_BADGE_MAP = {
@@ -503,7 +541,12 @@
     "全身软骨化": CARTILAGE_ICON,
     "宽大尾鳍": FIN_ICON,
     "楯鳞": SPINE_FIN_ICON,
-    "多排替换齿": TEETH_ICON
+    "多排替换齿": TEETH_ICON,
+    "增厚胶质外膜": MUCOUS_COAT_ICON,
+    "原始肌节与尾鳍强化": MYOMERE_FIN_ICON,
+    "底栖钻沙习性": BURROW_ICON,
+    "棘刺软骨棘突": CARTILAGE_SPINES_ICON,
+    "大眼眶弱光视觉": LOW_LIGHT_EYES_ICON
   };
 
 
@@ -586,6 +629,35 @@
     return decodeImageUrl(url, "low");
   }
 
+  function escHtmlSafe(str) {
+    if (typeof global.escapeHtml === "function") return global.escapeHtml(str);
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function buildScienceBoxHtml(title, body, openByDefault = false) {
+    if (!title && !body) return "";
+    const rawTitle = String(title || "古生物科普").trim();
+    const displayTitle = rawTitle.startsWith("🔬") ? rawTitle : `🔬 ${rawTitle}`;
+    return `
+      <details class="sc-science-details mt-2.5 rounded-xl bg-emerald-950/50 border border-emerald-400/35"${openByDefault ? " open" : ""}>
+        <summary class="sc-science-summary">
+          <span class="sc-science-summary-title">${escHtmlSafe(displayTitle)}</span>
+          <span class="sc-science-toggle-hint" aria-hidden="true">展开科普</span>
+        </summary>
+        <p class="sc-science-body text-xs text-[#d6ebe2] leading-relaxed whitespace-pre-line">${escHtmlSafe(body || "")}</p>
+      </details>`;
+  }
+
+  const NON_SOLIDIFIED_CHAPTERS = new Set(["cambrian", "ordovician", "silurian"]);
+  function usesSolidifiedTraits(chapterId) {
+    if (!chapterId) return false;
+    return !NON_SOLIDIFIED_CHAPTERS.has(String(chapterId));
+  }
+
   function buildSceneHtml(scene, extra = null) {
     const custom = CUSTOM_SCENE_RENDERERS[scene];
     if (typeof custom === "function") {
@@ -639,6 +711,13 @@
     JAW_ICON,
     LATERAL_LINE_ICON,
     FIN_ICON,
+    MUCOUS_COAT_ICON,
+    MYOMERE_FIN_ICON,
+    BURROW_ICON,
+    CARTILAGE_SPINES_ICON,
+    LOW_LIGHT_EYES_ICON,
+    buildScienceBoxHtml,
+    usesSolidifiedTraits,
     buildSceneHtml
   };
 })(window);

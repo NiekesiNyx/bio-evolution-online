@@ -3325,3 +3325,173 @@ body.sc-dev-landing #view-game {
 .sc-campaign-jurassic-dinosaur .island-relief {
   background: #1b2416 url("scene-jur-valley.webp?v=1") center 50% / cover;
 }
+
+
+/* ============================================================================
+ * 可折叠科普框、演化奇迹胜利页/日志栏目、已固化进化特征按钮、纪元解锁锁定态
+ * ============================================================================ */
+.sc-science-details {
+  overflow: hidden;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.sc-science-details[open] {
+  border-color: rgba(52, 211, 153, 0.52);
+}
+.sc-science-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.72rem;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.sc-science-summary::-webkit-details-marker { display: none; }
+.sc-science-summary-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #6ee7b7;
+}
+.sc-science-toggle-hint {
+  flex-shrink: 0;
+  font-size: 0.7rem;
+  color: #a7f3d0;
+  padding: 0.12rem 0.48rem;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+}
+.sc-science-details[open] .sc-science-toggle-hint {
+  background: rgba(16, 185, 129, 0.28);
+}
+.sc-science-details[open] .sc-science-toggle-hint::before {
+  content: "收起 ";
+}
+.sc-science-body {
+  padding: 0 0.72rem 0.68rem;
+  margin-top: 0 !important;
+  border-top: 1px dashed rgba(52, 211, 153, 0.22);
+  padding-top: 0.5rem;
+}
+
+.sc-miracle-stage {
+  border-color: rgba(192, 132, 252, 0.55) !important;
+  box-shadow: 0 18px 50px rgba(88, 28, 135, 0.42), 0 0 0 1px rgba(216, 180, 254, 0.25) inset !important;
+}
+.sc-miracle-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #e9d5ff;
+  background: linear-gradient(135deg, rgba(147, 51, 234, 0.38), rgba(217, 119, 6, 0.28));
+  border: 1px solid rgba(216, 180, 254, 0.45);
+  border-radius: 999px;
+  padding: 0.18rem 0.65rem;
+}
+.sc-miracle-species-card {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 0.8rem;
+  background: linear-gradient(135deg, rgba(59, 7, 100, 0.58), rgba(30, 27, 75, 0.65));
+  border: 1px solid rgba(192, 132, 252, 0.45);
+}
+.sc-miracle-species-emoji {
+  font-size: 1.65rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.sc-miracle-lock-note {
+  padding: 0.52rem 0.72rem;
+  border-radius: 0.65rem;
+  background: rgba(120, 53, 15, 0.35);
+  border: 1px solid rgba(251, 191, 36, 0.38);
+  font-size: 0.75rem;
+  color: #fde68a;
+  line-height: 1.55;
+}
+
+.sc-collection-miracles {
+  margin-top: 1.05rem;
+}
+.sc-ledger-miracles-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: #e9d5ff;
+}
+.sc-miracle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: 0.55rem;
+}
+.sc-miracle-entry {
+  padding: 0.65rem 0.8rem;
+  border-radius: 0.75rem;
+  background: linear-gradient(135deg, rgba(59, 7, 100, 0.36), rgba(15, 23, 42, 0.55));
+  border: 1px solid rgba(192, 132, 252, 0.38);
+}
+.sc-miracle-entry-locked {
+  background: rgba(15, 23, 28, 0.45);
+  border-color: rgba(148, 163, 184, 0.22);
+  opacity: 0.78;
+}
+.sc-miracle-entry-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #f3e8ff;
+}
+.sc-miracle-entry-emoji {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+.sc-miracle-entry-latin {
+  display: inline-block;
+  margin-left: 0.45rem;
+  font-size: 0.75rem;
+  font-style: italic;
+  color: #d8b4fe;
+}
+.sc-miracle-entry-desc {
+  margin-top: 0.35rem;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: #e2e8f0;
+}
+
+.sc-solidified-traits-btn {
+  background: rgba(30, 41, 59, 0.85) !important;
+  border-color: rgba(148, 163, 184, 0.45) !important;
+  color: #cbd5e1 !important;
+  font-size: 0.7rem !important;
+  padding: 0.12rem 0.45rem !important;
+}
+.sc-solidified-traits-btn:hover {
+  border-color: rgba(236, 210, 154, 0.65) !important;
+  color: #fef3c7 !important;
+}
+.sc-solidified-empty {
+  font-size: 0.68rem;
+  color: rgba(148, 163, 184, 0.85);
+  padding: 0.1rem 0.3rem;
+}
+.sc-lobby-chapter--era-locked {
+  opacity: 0.68;
+  filter: grayscale(0.28);
+}
+.sc-cheat-miracle-box {
+  margin-top: 0.55rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 0.7rem;
+  background: rgba(88, 28, 135, 0.26);
+  border: 1px solid rgba(192, 132, 252, 0.38);
+  font-size: 0.84rem;
+  line-height: 1.65;
+  color: #f3e8ff;
+}

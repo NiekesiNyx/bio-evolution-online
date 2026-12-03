@@ -1,6 +1,6 @@
 // ============================================================================
-// 《竞生岛》单机剧情战役 第二关：奥陶纪（冈瓦纳浅海）状态机模块
-// 路径：public/expansions/story-campaign/engine/ordovician-engine.js
+// 《竞生岛》单机剧情战役 第二关：奥陶纪（冈瓦纳浅海）状态机模块（重构版）
+// 路径：public/expansions/story-campaign/ordovician-engine.js
 // ============================================================================
 
 (function (global) {
@@ -16,6 +16,7 @@
     AI_CARNIVORE_MS,
     ORD_LATERAL_LINE_CHANCE,
     saveLedger,
+    getChapterLedger,
     copyRunState,
     clampHp,
     safeSound,
@@ -24,6 +25,9 @@
     ARMOR_ICON,
     JAW_ICON,
     LATERAL_LINE_ICON,
+    CARTILAGE_SPINES_ICON,
+    LOW_LIGHT_EYES_ICON,
+    buildScienceBoxHtml,
     buildSceneHtml
   } = Shared;
 
@@ -130,25 +134,151 @@
 
     startOrdovician(skipIntro = false) {
       if (!global.ORDOVICIAN_LEVEL_2) return;
+      const skip = skipIntro === true || Boolean(skipIntro && skipIntro.skipIntro);
       this._prepareChapterStart("ordovician");
       if (ordArt.armorFx) warmArt(ordArt.armorFx);
       if (ordArt.lateralLineFx) warmArt(ordArt.lateralLineFx);
-      this.r4CheckpointGame = null;
-      this.r9SymbiosisCheckpoint = null;
       this.ledger.ordovician_attempts = (this.ledger.ordovician_attempts || 0) + 1;
+      const ch = getChapterLedger(this.ledger, "ordovician");
+      ch.attempts = this.ledger.ordovician_attempts;
       saveLedger(this.ledger);
 
-      if (skipIntro) {
+      if (skip) {
         this._beginMatch();
       } else {
         this._playIntroSlide(0);
       }
     },
 
+    _saveOrdCheckpoint(key) {
+      this.checkpoints[key] = {
+        game: JSON.parse(JSON.stringify(this.game)),
+        runState: copyRunState(this.runState)
+      };
+    },
 
-    // ========================================================================
-    // 奥陶纪第二关：完整主状态机（骨质甲胄防御、0→10000 苔藓冰期、淘汰房角石）
-    // ========================================================================
+    _resumeOrdCheckpoint(key) {
+      const cp = this.checkpoints[key];
+      if (!cp) return;
+      this.ledger.ordovician_attempts = (this.ledger.ordovician_attempts || 0) + 1;
+      const ch = getChapterLedger(this.ledger, "ordovician");
+      ch.attempts = this.ledger.ordovician_attempts;
+      saveLedger(this.ledger);
+      this.game = JSON.parse(JSON.stringify(cp.game));
+      this.runState = copyRunState(cp.runState);
+      this._pushState(true);
+      if (key === "cp_ord_c1") {
+        this._runOrdChoiceAndContinue("c1_armor", 2);
+      } else if (key === "cp_ord_r4") {
+        this._runOrdovicianRound(4, true);
+      } else if (key === "cp_ord_c2") {
+        this._runOrdChoiceAndContinue("c2_sense", 5);
+      }
+    },
+
+    _showOrdChoiceModal(spec) {
+      return new Promise(resolve => {
+        const btnsHtml = spec.options.map(opt => `
+          <button type="button" class="sc-milestone-option text-left" data-sc-ord-opt="${opt.key}">
+            <div class="text-xs sm:text-sm font-bold text-[#fff8e7]">${escapeHtml(opt.key)}. ${escapeHtml(opt.label)}</div>
+            <div class="text-[11px] sm:text-xs text-slate-300/90 mt-1 leading-relaxed">${escapeHtml(opt.sub)}</div>
+          </button>
+        `).join("");
+
+        this._showCinemaHtml(`
+          <div class="sc-cinema-stage sc-cinema-choices">
+            ${spec.scene ? buildSceneHtml(spec.scene) : ""}
+            <div class="sc-cinema-body">
+              <div class="text-[11px] font-bold tracking-[0.14em] uppercase text-amber-300">${escapeHtml(spec.kicker)}</div>
+              <h2 class="text-lg sm:text-xl font-bold text-[#fff3d6] font-serif-title mt-1">${escapeHtml(spec.title)}</h2>
+              <p class="mt-2 text-xs sm:text-sm text-[#e6dec9] leading-relaxed whitespace-pre-line">${escapeHtml(spec.body)}</p>
+              <div class="mt-3 grid grid-cols-1 gap-2">${btnsHtml}</div>
+            </div>
+          </div>
+        `);
+
+        document.querySelectorAll("[data-sc-ord-opt]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            safeSound("click");
+            const k = btn.dataset.scOrdOpt;
+            this._hideCinema();
+            resolve(k);
+          });
+        });
+      });
+    },
+
+    async _runOrdChoiceAndContinue(choiceId, afterRoundNum) {
+      const ok = await this._runOrdChoice(choiceId, afterRoundNum);
+      if (!ok || !this.active) return;
+      await this._sleep(850);
+      this._runOrdovicianRound(afterRoundNum + 1);
+    },
+
+    async _runOrdChoice(choiceId, roundNum) {
+      const spec = this.level.choices[choiceId];
+      const me = this.game.players[this.level.playerPid];
+      if (!spec || !me.alive) return false;
+
+      const cpKey = choiceId === "c1_armor" ? "cp_ord_c1" : "cp_ord_c2";
+      this._saveOrdCheckpoint(cpKey);
+      await this._sleep(500);
+      if (!this.active) return false;
+
+      const key = await this._showOrdChoiceModal(spec);
+      if (!this.active) return false;
+      const picked = spec.options.find(o => o.key === key) || spec.options[0];
+
+      if (picked.role === "egg") {
+        me.hp = 0;
+        me.alive = false;
+        me.deathRound = roundNum;
+        this._loseFacultativePartner(me);
+        this._shakeBoard();
+        safeSound("extinct");
+        this._pushState(false);
+
+        const ch = getChapterLedger(this.ledger, "ordovician");
+        if (!ch.choices.includes(picked.id)) ch.choices.push(picked.id);
+        saveLedger(this.ledger);
+
+        this._showFailureScreen({
+          kicker: `演化支系中断 彩蛋结局（选项 ${picked.key}）`,
+          title: picked.deathTitle,
+          body: picked.deathBody,
+          scienceTitle: picked.scienceTitle,
+          scienceBody: picked.scienceBody
+        }, cpKey);
+        return false;
+      }
+
+      me.traits = me.traits || [];
+      me.traits.push({ id: picked.traitId, name: picked.name, desc: picked.desc });
+      if (choiceId === "c1_armor") {
+        this.runState.ordArmorTrait = picked.traitId;
+        if (picked.role === "wrong" && !this.runState.firstWrongCp) {
+          this.runState.firstWrongCp = "cp_ord_c1";
+        }
+      } else {
+        this.runState.ordSenseTrait = picked.traitId;
+        if (picked.role === "wrong" && !this.runState.firstWrongCp) {
+          this.runState.firstWrongCp = "cp_ord_c2";
+        }
+      }
+      safeSound("heal");
+      this._addLog(`🧬 你演化出了新特征【${picked.name}】！`, "heal");
+      this._pushState(false);
+
+      await this._showNarrativeModal({
+        kicker: `演化特征成型 · ${picked.name}`,
+        title: picked.afterTitle,
+        body: picked.afterBody,
+        scene: choiceId === "c1_armor" ? "ord_birth" : "ord_radiation",
+        btnText: "继续演化"
+      });
+      return this.active;
+    },
+
     _resolveOrdFailureReason(fallbackReason) {
       if (this.runState && this.runState.ordEarlyCompeted && this.level?.copy?.deathReasons?.earlyCompeteWarlord) {
         this.ledger.ordovician_early_compete_death = true;
@@ -161,11 +291,7 @@
     async _runOrdovicianRound(roundNum, retryMode = false) {
       if (!this.active || !this.isOrdovician()) return;
       const me = this.game.players[this.level.playerPid];
-      const cam = this.game.players[1];  // 房角石
-      const eur = this.game.players[2];  // 五桨翼鲎
-      const ort = this.game.players[3];  // 正形贝
-      const cri = this.game.players[4];  // 海百合
-      const moss = this.game.players[8]; // 原始苔藓
+      const cam = this.game.players[1];
 
       if (!retryMode) {
         this.game.roundNum = roundNum;
@@ -173,14 +299,12 @@
         for (const p of this.game.players) p.fedThisRound = false;
         this._addLog(`=== 第 ${roundNum} 回合开始 ===`, "round");
 
-        // 结算玩家延迟繁殖回血
         if (this.runState.playerReproPendingRound === roundNum && me.alive) {
           me.hp = clampHp(me.hp + 2);
           this.runState.playerReproPendingRound = -1;
           this._addLog(`你(萨卡班甲鱼) 繁殖生效，血量 +2 → ${fmtHp(me.hp)}`, "heal");
           this._emitAction(me.pid, me.pid, "heal", "cross", "繁殖生效 +2", "reproduce");
         }
-        // 结算食肉动物繁殖回血
         for (const pid of [1, 2]) {
           const carn = this.game.players[pid];
           if (this.runState.carnReproPending[pid] === roundNum && carn.alive) {
@@ -193,17 +317,14 @@
         this._pushState(false);
       }
 
-      // 第 4 回合：礁盘突袭四选一 + 点亮【骨质甲胄】
+      // 第 4 回合：礁盘突袭三选一（第 3 回合末已有预警）
       if (roundNum === 4) {
-        if (!retryMode) {
-          this.r4CheckpointGame = JSON.parse(JSON.stringify(this.game));
-          this.r4CheckpointRunState = copyRunState(this.runState);
-        }
+        if (!retryMode) this._saveOrdCheckpoint("cp_ord_r4");
         const survivedR4 = await this._runOrdovicianRound4Raid();
         if (!survivedR4 || !this.active) return;
       }
 
-      // 第 8 回合：0 血原始苔藓暴涨 10000 血 + 晚奥陶世大冰期 + 藻类减产至 +0.5 + 房角石重创 -3
+      // 第 8 回合：晚奥陶世大冰期（第 7 回合末已有预警）
       if (roundNum === 8 && !this.runState.iceAgeActive) {
         const okIce = await this._runOrdovicianRound8IceAge();
         if (!okIce || !this.active) return;
@@ -235,35 +356,48 @@
       await this._runOrdovicianPlayerTurn(roundNum);
       if (!this.active || !me.alive) return;
 
-      // 回合末饥饿结算（所有食肉/食草连续 2 回合未成功捕食 -1 血）
+      // 回合末饥饿结算
       const aliveAfterStarve = await this._resolveStarvation(roundNum);
       if (!aliveAfterStarve || !this.active) return;
 
-      // 检查房角石是否因饥饿灭绝！
       if (this.runState.iceAgeActive && !cam.alive) {
         await this._handleCamerocerasExtinction();
         return;
       }
 
-      // 钻孔海稚虫仅寄生有壳无脊椎动物（正形贝/海百合），不会因高血量转换寄生萨卡班甲鱼
-
-      // 第 3 回合末食物链提示
-      if (roundNum === 3) {
-        this._setHint(this.level.copy.r3FoodWebTip);
+      // 第 2 回合末：亲历房角石扑击后，触发护甲演化三选一
+      if (roundNum === 2) {
+        const okC1 = await this._runOrdChoice("c1_armor", 2);
+        if (!okC1 || !this.active) return;
       }
 
-      // 第 7 回合末：提前预警冰期降温与藻类减产（+0.5 血）
+      // 第 3 回合末：食物链提示 + 礁盘合围预警
+      if (roundNum === 3) {
+        this._setHint(this.level.copy.r3FoodWebTip);
+        warmArt(ordArt.raid);
+        await this._sleep(950);
+        if (!this.active) return;
+        await this._showNarrativeModal(this.level.copy.r3RaidWarning);
+        if (!this.active) return;
+      }
+
+      // 第 5 回合末：经历礁盘混战与暗流压迫后，触发感官演化三选一
+      if (roundNum === 5) {
+        const okC2 = await this._runOrdChoice("c2_sense", 5);
+        if (!okC2 || !this.active) return;
+      }
+
+      // 第 7 回合末：气候异变与大冰期预警
       if (roundNum === 7) {
         warmArt(ordArt.iceage);
-        await this._sleep(1300);
+        await this._sleep(1050);
         if (!this.active) return;
         await this._showNarrativeModal(this.level.copy.r7CoolingWarning);
         if (!this.active) return;
       }
 
-      // 最后一回合结束仍未淘汰房角石 → 专属失败
       if (roundNum >= this.level.maxRounds) {
-        await this._sleep(1100);
+        await this._sleep(1000);
         if (!this.active) return;
         if (!cam.alive) {
           await this._handleCamerocerasExtinction();
@@ -275,11 +409,10 @@
         return;
       }
 
-      await this._sleep(1100);
+      await this._sleep(1000);
       this._runOrdovicianRound(roundNum + 1);
     },
 
-    // ---------- 房角石血量归零灭绝演出 + 史实告知 + 胜利 ----------
     async _handleCamerocerasExtinction() {
       if (this.runState.ordCamerocerasExtinctShown) return;
       this.runState.ordCamerocerasExtinctShown = true;
@@ -287,63 +420,59 @@
       cam.hp = 0;
       cam.alive = false;
       cam.deathRound = this.game.roundNum;
-      this._addLog("🏆 巨型房角石在冰海饥荒中彻底灭绝！", "heal");
+      this._addLog("🏆 巨型房角石在冰海饥荒中彻底退场！", "heal");
       this._pushState(false);
-      await this._sleep(1200);
+      await this._sleep(1100);
       if (!this.active) return;
       await this._showNarrativeModal(this.level.copy.camerocerasExtinct);
       if (!this.active) return;
-      await this._triggerOrdovicianVictory();
+      await this._resolveOrdovicianEnding();
     },
 
-    // ---------- 奥陶纪被动防御响应与结算（与原版规则一致：被食肉动物捕食时弹出；底层静默应用骨质甲胄概率） ----------
-    async _resolveOrdovicianAttackOnPlayer(carn, baseDmg = 1, isR2MandatoryCheck = false) {
+    async _resolveOrdovicianAttackOnPlayer(carn, baseDmg = 1, isR2Check = false) {
       const me = this.game.players[this.level.playerPid];
       this._breakFacultative(carn, me);
 
-      // 进化特征 侧线：在捕食者发起捕食后、弹出防御前，按隐藏概率提前感知水流震动直接无伤逃脱（不向玩家披露概率；R2 强制防御检验跳过）
-      if (!isR2MandatoryCheck && !this.runState.ordMissedR2Defense && Math.random() < ORD_LATERAL_LINE_CHANCE) {
-        if (!this.runState.lateralLineTriggeredOnce) {
+      // 感官特征判定（第 5 回合末获得）：侧线 25% 抢先无伤脱身；大眼眶弱光视觉 10%
+      const sense = this.runState.ordSenseTrait;
+      const evadeChance = sense === "lateral_line" ? ORD_LATERAL_LINE_CHANCE : (sense === "low_light_eyes" ? 0.05 : 0);
+      if (!isR2Check && evadeChance > 0 && Math.random() < evadeChance) {
+        if (sense === "lateral_line" && !this.runState.lateralLineTriggeredOnce) {
           this.runState.lateralLineTriggeredOnce = true;
           await this._playLateralLineFx(carn.name);
           if (!this.active) return false;
         }
-        this._addLog(`🌊 【侧线】提前感知到 ${carn.name} 掀起的暗流震动！你在交锋前抢先逃脱，未受伤害，${carn.name} 捕食落空！`, "heal");
-        this._emitAction(me.pid, me.pid, "buff", "shield", "🌊 侧线预警 无伤脱身！", null, null, "defend");
+        const label = sense === "lateral_line" ? "侧线预警 无伤脱身！" : "弱光视觉 抢先避险！";
+        this._addLog(`🌊 【${sense === "lateral_line" ? "侧线" : "大眼眶弱光视觉"}】提前察觉 ${carn.name} 扑击，抢先无伤脱身！`, "heal");
+        this._emitAction(me.pid, me.pid, "buff", "shield", label, null, null, "defend");
         this._pushState(false);
-        await this._sleep(1250);
+        await this._sleep(1100);
         return true;
       }
 
-      // 与原版一致：遭到食肉动物捕食时弹出被动防御响应弹窗（不向玩家透露底层概率调整）
-      let reaction = "none";
-      if (!this.runState.ordMissedR2Defense) {
-        reaction = await this._waitPrompt({
-          pid: me.pid,
-          kind: "modal",
-          icon: "⚔️",
-          title: `萨卡班甲鱼 遭到 ${carn.name}(${carn.species}) 捕食！`,
-          desc: `当前血量：${fmtHp(me.hp)}（基础伤害 ${fmtHp(baseDmg)}）\n请选择你的被动响应：`,
-          options: [
-            { label: "🛡️ 防御 (25%免伤/50%-1/25%-2)", value: "defend", primary: true },
-            ...(!isR2MandatoryCheck ? [{ label: "💥 绝地反击 (自身-2,对方血量不变)", value: "counter", danger: true }] : []),
-            { label: "不操作 (承受基础伤害)", value: "none" }
-          ]
-        });
-        if (!this.active) return false;
-      }
+      const reaction = await this._waitPrompt({
+        pid: me.pid,
+        kind: "modal",
+        icon: "⚔️",
+        title: `萨卡班甲鱼 遭到 ${carn.name}(${carn.species}) 捕食！`,
+        desc: `当前血量：${fmtHp(me.hp)}（基础伤害 ${fmtHp(baseDmg)}）\n请选择你的被动响应：`,
+        options: [
+          { label: "🛡️ 防御 (25%免伤/50%-1/25%-2)", value: "defend", primary: true },
+          ...(!isR2Check ? [{ label: "💥 绝地反击 (自身-2,对方血量不变)", value: "counter", danger: true }] : []),
+          { label: "不操作 (承受基础伤害)", value: "none" }
+        ]
+      });
+      if (!this.active) return false;
 
-      // 第 2 回合若玩家放弃防御 → 重创 -3.5 血（不给重选）并标记后续嘲讽致死
-      if (isR2MandatoryCheck && reaction !== "defend") {
-        this.runState.ordMissedR2Defense = true;
-        me.hp = clampHp(me.hp - 3.5);
-        carn.hp = clampHp(carn.hp + 2);
+      if (isR2Check && reaction !== "defend") {
+        me.hp = clampHp(me.hp - 2.5);
+        carn.hp = clampHp(carn.hp + 1);
         this._markFed(carn);
-        this._addLog(`⚠ 你放弃了被动防御！${carn.name} 迎面重创 你(萨卡班甲鱼)（−3.5 → ${fmtHp(me.hp)}）！`, "dmg");
-        this._emitAction(carn.pid, me.pid, "attack", "sword", "未防御重创 -3.5！", "stealth_ambush");
+        this._addLog(`⚠ 你未启动被动防御！${carn.name} 迎面重创 你(萨卡班甲鱼)（-2.5 → ${fmtHp(me.hp)}）！`, "dmg");
+        this._emitAction(carn.pid, me.pid, "attack", "sword", "未防御重创 -2.5！", "stealth_ambush");
         this._shakeBoard();
         this._pushState(false);
-        await this._sleep(1300);
+        await this._sleep(1150);
         if (me.hp <= 0) {
           me.alive = false;
           me.deathRound = this.game.roundNum;
@@ -357,20 +486,29 @@
         return this.active;
       }
 
-      if (isR2MandatoryCheck && reaction === "defend") {
-        this.runState.ordR2Defended = true;
-      }
-
-      // 规则 5.18 绝地反击：自身 -2 血，捕食者血量不变（捕食失败计入饥饿）
       if (reaction === "counter") {
-        me.hp = clampHp(me.hp - 2);
-        if (carn.pid === 1 && this.runState.iceAgeActive && !this.game.players[3].alive && !this.game.players[4].alive) {
-          this.runState.ordCamerocerasRecoverThrough = this.game.roundNum + 2;
+        const noArmor = this.runState.ordArmorTrait === "cartilage_spines";
+        const noLat = this.runState.ordSenseTrait === "low_light_eyes";
+        const dodgedR4 = this.runState.ordR4Choice === "crevice_dodge";
+        const multiWrong = (noArmor ? 1 : 0) + (noLat ? 1 : 0) + (dodgedR4 ? 1 : 0) >= 2;
+        const blindIntercept = noLat && Math.random() < (multiWrong ? 0.16 : 0.34);
+        const counterSelfDmg = noArmor ? (multiWrong ? 2.15 : 2.8) : (blindIntercept ? 2.25 : 2.0);
+        me.hp = clampHp(me.hp - counterSelfDmg);
+        if (blindIntercept) {
+          carn.hp = clampHp(carn.hp + 1);
+          this._markFed(carn);
+          this._addLog(`💥 缺乏侧线预警，${carn.name} 从视觉盲区抢先切入打断了你的绝地反击！你 -${fmtHp(counterSelfDmg)} → ${fmtHp(me.hp)}，${carn.name} 顺势回血！`, "dmg");
+        } else {
+          if (carn.pid === 1 && this.runState.iceAgeActive && !this.game.players[3].alive && !this.game.players[4].alive) {
+            const stunChance = multiWrong ? 0.50 : (dodgedR4 ? 0.08 : 0.45);
+            const stunRounds = (!noArmor && !noLat && !dodgedR4) ? 2 : (Math.random() < stunChance ? 1 : 0);
+            if (stunRounds > 0) this.runState.ordCamerocerasRecoverThrough = this.game.roundNum + stunRounds;
+          }
+          this._addLog(`💥 你(萨卡班甲鱼) 发动绝地反击对抗 ${carn.name}！你 -${fmtHp(counterSelfDmg)} → ${fmtHp(me.hp)}，${carn.name} 未能回血！`, "dmg");
         }
-        this._addLog(`💥 你(萨卡班甲鱼) 发动绝地反击对抗 ${carn.name}！你 -2 → ${fmtHp(me.hp)}，${carn.name} 未能回血！`, "dmg");
         this._emitAction(me.pid, carn.pid, "attack", "sword", "💥 绝地反击！", "desperate_counter");
         this._pushState(false);
-        await this._sleep(1250);
+        await this._sleep(1100);
         if (me.hp <= 0) {
           me.alive = false;
           me.deathRound = this.game.roundNum;
@@ -385,52 +523,63 @@
       let dmg = baseDmg;
       let blockedZero = false;
       const didDefend = reaction === "defend";
+      const armor = this.runState.ordArmorTrait;
 
       if (didDefend) {
-        // 静默使用骨质甲胄优化概率：25% 免伤 / 65% -1 血 / 10% -2 血
         const roll = Math.random();
-        if (roll < 0.25) {
-          dmg = 0;
-          blockedZero = true;
-        } else if (roll < 0.90) {
-          dmg = 1;
+        if (armor === "bony_armor") {
+          // 骨质甲胄：25% 免伤 / 65% -1 / 10% -2
+          if (roll < 0.25) { dmg = 0; blockedZero = true; }
+          else if (roll < 0.90) dmg = 1;
+          else dmg = 2;
+        } else if (armor === "cartilage_spines") {
+          // 棘刺软骨棘突：10% 免伤 / 35% -1.5 / 55% -2.5
+          if (roll < 0.10) { dmg = 0; blockedZero = true; }
+          else if (roll < 0.45) dmg = 1.5;
+          else dmg = 2.5;
         } else {
-          dmg = 2;
+          // R2 尚未分化护甲：标准防御 25% 免伤 / 50% -1 / 25% -2（R2 必承受至少 1.5 让玩家直观感受无甲之痛）
+          if (isR2Check) {
+            dmg = 1.5;
+          } else if (roll < 0.25) { dmg = 0; blockedZero = true; }
+          else if (roll < 0.75) dmg = 1;
+          else dmg = 2;
         }
       }
 
-      if (blockedZero) {
-        this._addLog(`🛡️ 萨卡班甲鱼 防御大成功！免受伤害且 ${carn.name} 捕食失败。`, "heal");
+      if (blockedZero && !(sense === "low_light_eyes" && Math.random() < 0.55)) {
+        this._addLog(`🛡️ 萨卡班甲鱼 防御成功！免受伤害且 ${carn.name} 捕食落空。`, "heal");
         this._emitAction(me.pid, me.pid, "buff", "shield", "🛡️ 防御大成功！", null, null, "defend");
         this._pushState(false);
-        await this._sleep(1250);
+        await this._sleep(1100);
         return true;
       }
 
-      me.hp = clampHp(me.hp - dmg);
-      const carnHeal = 1;
-      carn.hp = clampHp(carn.hp + carnHeal);
-      this._markFed(carn);
-      const defLog = didDefend ? (dmg === 1 ? "（防御生效，承受 1 点伤害）" : "（防御失误，承受 2 点伤害）") : "";
+      // 大眼眶弱光视觉代价：缺乏侧线导致侧翼盲区暴露，掠食者 75% 概率打出侧翼突袭（+1.5 伤害，单次上限 2.75）
+      const blindsideBonus = (!isR2Check && sense === "low_light_eyes" && Math.random() < ((armor === "cartilage_spines" || this.runState.ordR4Choice === "crevice_dodge") ? 0.25 : 0.50)) ? 0.75 : 0;
+      const totalDmg = Math.min(2.5, dmg + blindsideBonus);
+      me.hp = clampHp(me.hp - totalDmg);
+      // 棘刺软骨棘突真实增益：30% 概率扎伤掠食者口腔使其无法回血也不算成功进食（加速饥饿！）
+      const spinesBlockedFeed = armor === "cartilage_spines" && Math.random() < 0.30;
+      if (!spinesBlockedFeed) {
+        carn.hp = clampHp(carn.hp + 1);
+        this._markFed(carn);
+      }
+      const defLog = spinesBlockedFeed
+        ? "（棘刺软骨棘突扎伤对方口腔，阻断回血！）"
+        : (didDefend ? (dmg <= 1 ? "（防御生效，承受较轻伤害）" : "（防御未能完全挡住，承受重创）") : "");
       this._addLog(`${carn.name} 捕食 你(萨卡班甲鱼)，血量 -${fmtHp(dmg)} → ${fmtHp(me.hp)}${defLog}`, "dmg");
       this._emitPredation(carn.pid, me.pid, `捕食 -${fmtHp(dmg)}`);
       this._pushState(false);
-      await this._sleep(1300);
+      await this._sleep(1150);
 
       if (me.hp <= 0) {
         me.alive = false;
         me.deathRound = this.game.roundNum;
         this._loseFacultativePartner(me);
         this._pushState(false);
-        await this._sleep(950);
-        const failReason = this.runState.ordMissedR2Defense
-          ? this.level.copy.deathReasons.noArmorMock
-          : this.level.copy.deathReasons.freePlay;
-        if (this.runState.ordMissedR2Defense) {
-          this.ledger.ordovician_no_armor_mock = true;
-          saveLedger(this.ledger);
-        }
-        this._showFailureScreen(failReason, false);
+        await this._sleep(900);
+        this._showFailureScreen(this._resolveOrdFailureReason(this.level.copy.deathReasons.freePlay), false);
         return false;
       }
 
@@ -438,7 +587,6 @@
       return this.active;
     },
 
-    // ---------- 奥陶纪食肉动物行动（房角石 & 五桨翼鲎） ----------
     async _runOrdovicianCarnivoresTurn(roundNum) {
       const cam = this.game.players[1];
       const eur = this.game.players[2];
@@ -446,7 +594,6 @@
       const cri = this.game.players[4];
       const me = this.game.players[this.level.playerPid];
 
-      // R1：房角石悬停盘旋锁定（未直接袭击玩家），五桨翼鲎捕食海百合
       if (roundNum === 1) {
         this.game.activePid = 1;
         this.game.waitingForName = cam.name;
@@ -474,21 +621,20 @@
         return true;
       }
 
-      // R2：房角石迎面扑向玩家，弹出原版被动防御检验！若玩家放弃防御则重创 -3.5 血（不给重选）并被迅速淘汰嘲讽
       if (roundNum === 2) {
         this.game.activePid = 1;
         this.game.waitingForName = cam.name;
         this._pushState(false);
-        await this._sleep(1450);
-        const okCam = await this._resolveOrdovicianAttackOnPlayer(cam, 1, true);
+        await this._sleep(1200);
+        const okCam = await this._resolveOrdovicianAttackOnPlayer(cam, 1.5, true);
         if (!okCam || !this.active) return false;
 
         this.game.activePid = 2;
         this.game.waitingForName = eur.name;
         this._pushState(false);
         await this._sleep(AI_CARNIVORE_MS);
-        if ((this.runState.ordMissedR2Defense || this.runState.ordEarlyCompeted) && me.alive) {
-          const okEur = await this._resolveOrdovicianAttackOnPlayer(eur, 2, false);
+        if (this.runState.ordEarlyCompeted && me.alive) {
+          const okEur = await this._resolveOrdovicianAttackOnPlayer(eur, 1.5, false);
           if (!okEur) return false;
         } else if (cri.alive) {
           cri.hp = clampHp(cri.hp - 1);
@@ -503,20 +649,16 @@
         return true;
       }
 
-      // 第 3 回合起：动态生态博弈
+      const isSpines = this.runState.ordArmorTrait === "cartilage_spines";
+      const isEyes = this.runState.ordSenseTrait === "low_light_eyes";
+      const isDodgedR4 = this.runState.ordR4Choice === "crevice_dodge";
+
       for (const carn of [cam, eur]) {
         if (!carn.alive || !me.alive) continue;
         this.game.activePid = carn.pid;
         this.game.waitingForName = carn.name;
         this._pushState(false);
         await this._sleep(AI_CARNIVORE_MS);
-
-        // 若玩家第 2 回合放弃防御，掠食者持续集火收割并触发嘲讽失败
-        if (this.runState.ordMissedR2Defense) {
-          const ok = await this._resolveOrdovicianAttackOnPlayer(carn, 2, false);
-          if (!ok) return false;
-          continue;
-        }
 
         if (carn.pid === 1 && this.runState.ordCamerocerasRecoverThrough >= roundNum) {
           this._addLog("❄ 房角石被绝地反击逼退，在冰海中休整，错过本轮捕食。", "info");
@@ -526,18 +668,17 @@
         }
 
         const otherHerbs = [ort, cri].filter(h => h.alive);
-        // 危机后，捕食者会追击因种间竞争暴露的邻居。
         const exposedHerbs = !this.runState.iceAgeActive && !this.runState.ordEarlyCompeted
           ? otherHerbs.filter(h => h.competedWith.includes(me.pid))
           : [];
-        // 第 7 回合海水骤冷，若食草邻居已清空且玩家未提前内卷，五桨翼鲎感知寒潮准备撤离，不再与房角石双打围攻玩家
+
         if (carn.pid === 2 && roundNum === 7 && otherHerbs.length === 0 && !this.runState.ordEarlyCompeted) {
           this._addLog("❄ 海水骤然变冷，五桨翼鲎察觉寒潮逼近，停止围攻并准备撤离浅海。", "info");
           this._pushState(false);
           await this._sleep(AI_CARNIVORE_MS);
           continue;
         }
-        // 食物充足时可以休整；有暴露的猎物或断粮时则继续围猎。
+
         if (carn.pid === 2 && otherHerbs.length > 0 && !exposedHerbs.length && (carn.hp <= 2.5 || (roundNum >= 5 && roundNum <= 7 && Math.random() < 0.30)) && (carn.roundsSinceFed || 0) < 1) {
           this.runState.carnReproPending[carn.pid] = roundNum + 1;
           this._addLog(`${carn.name} 暂停巡猎，选择繁殖休整。`, "heal");
@@ -550,20 +691,24 @@
         const healthyHerbs = otherHerbs.filter(h => h.hp > 2.0);
         let target = me;
 
-        if (exposedHerbs.length) {
+        if (exposedHerbs.length && !(isDodgedR4 && Math.random() < 0.45)) {
           target = exposedHerbs.reduce((weakest, herb) => herb.hp < weakest.hp ? herb : weakest);
         } else if (carn.pid === 1) {
           if (this.runState.iceAgeActive && healthyHerbs.length > 0) {
-            // 冰期优先捕食体力足够的邻居，避免仅靠冰期自然清空食物链。
             target = healthyHerbs.reduce((strongest, herb) => herb.hp > strongest.hp ? herb : strongest);
-          } else if (!this.runState.iceAgeActive && !this.runState.ordEarlyCompeted && healthyHerbs.length > 0 && Math.random() < 0.75) {
-            target = healthyHerbs[Math.floor(Math.random() * healthyHerbs.length)];
+          } else if (!this.runState.iceAgeActive && !this.runState.ordEarlyCompeted && healthyHerbs.length > 0) {
+            const pOther = isEyes ? 0.45 : (isSpines ? 0.55 : 0.75);
+            if (Math.random() < pOther) {
+              target = healthyHerbs[Math.floor(Math.random() * healthyHerbs.length)];
+            }
           }
         } else if (!this.runState.ordEarlyCompeted) {
-          const pHitMe = me.hp >= 4.0 ? 0.36 : (me.hp >= 2.5 ? 0.22 : 0.10);
+          let pHitMe = me.hp >= 4.0 ? 0.38 : (me.hp >= 2.5 ? 0.24 : 0.12);
+          if (isEyes) pHitMe = Math.min(0.85, pHitMe + 0.24);
+          if (isSpines) pHitMe = Math.min(0.85, pHitMe + 0.14);
           if (healthyHerbs.length > 0 && Math.random() > pHitMe) {
             target = healthyHerbs[Math.floor(Math.random() * healthyHerbs.length)];
-          } else if (otherHerbs.length > 0 && me.hp <= 2.0 && Math.random() < 0.80) {
+          } else if (otherHerbs.length > 0 && me.hp <= 2.0 && Math.random() < 0.75) {
             target = otherHerbs[Math.floor(Math.random() * otherHerbs.length)];
           }
         }
@@ -572,18 +717,16 @@
           const ok = await this._resolveOrdovicianAttackOnPlayer(carn, 1, false);
           if (!ok) return false;
         } else {
-          // 所有食草动物（正形贝/海百合）同样可以发动绝地反击（自身 -2 血，捕食者未进食不回血）
           if (target.hp >= 3.5 && Math.random() < 0.20) {
             target.hp = clampHp(target.hp - 2);
             this._addLog(`💥 ${target.name} 发动绝地反击对抗 ${carn.name}！（${target.name} -2 → ${fmtHp(target.hp)}，${carn.name} 捕食失败未回血）`, "dmg");
             this._emitAction(target.pid, carn.pid, "attack", "sword", "💥 绝地反击！", "desperate_counter");
             this._checkNpcWithdraw(target);
           } else {
-            const preyGain = 1;
             target.hp = clampHp(target.hp - 1);
-            carn.hp = clampHp(carn.hp + preyGain);
+            carn.hp = clampHp(carn.hp + 1);
             this._markFed(carn);
-            this._addLog(`${carn.name} 捕食 ${target.name}（${target.name} -1 → ${fmtHp(target.hp)}，${carn.name} +${fmtHp(preyGain)} → ${fmtHp(carn.hp)}）`, "dmg");
+            this._addLog(`${carn.name} 捕食 ${target.name}（${target.name} -1 → ${fmtHp(target.hp)}，${carn.name} +1 → ${fmtHp(carn.hp)}）`, "dmg");
             this._emitPredation(carn.pid, target.pid, "捕食 -1");
             this._checkNpcWithdraw(target);
           }
@@ -594,7 +737,6 @@
       return true;
     },
 
-    // ---------- 奥陶纪食草邻居行动（正形贝 & 海百合；R1-R2 啃光原始苔藓；R8起吃藻仅 +0.5） ----------
     async _runOrdovicianHerbNeighborsTurn(roundNum) {
       const ort = this.game.players[3];
       const cri = this.game.players[4];
@@ -608,7 +750,6 @@
         this._pushState(false);
         await this._sleep(AI_HERBIVORE_MS);
 
-        // R1–R2 优先啃食原始苔藓直至其变为 0 血假死态
         if (roundNum <= 2 && !this.runState.mossDormant && moss.hp > 0) {
           moss.hp = clampHp(moss.hp - 1);
           herb.hp = clampHp(herb.hp + 1);
@@ -633,8 +774,9 @@
       return true;
     },
 
-    // ---------- 奥陶纪第 4 回合：礁盘危机四选一（B 呆着不动让它咬一口 → 点亮【骨质甲胄】） ----------
+    // ---------- 第 4 回合：礁盘突袭三选一（A 硬扛 / B 呆萌瞪眼彩蛋 / C 礁缝迂回） ----------
     async _runOrdovicianRound4Raid() {
+      const cam = this.game.players[1];
       const ort = this.game.players[3];
       const cri = this.game.players[4];
       const me = this.game.players[this.level.playerPid];
@@ -643,15 +785,16 @@
       safeSound("event");
       this.game.currentEvent = "浅海礁盘危机";
       this.game.currentEventDesc = "房角石与五桨翼鲎合围礁盘；如何应对近在咫尺的撕咬？";
-      this._emitBanner("event", "突发危机 礁盘合围", "房角石自上方张口压下", "五桨翼鲎封死了侧翼退路");
+      this._emitBanner("event", "浅海危机 礁盘合围", "房角石自上方张口压下", "五桨翼鲎封死了侧翼退路");
       this._pushState(false);
-      await this._sleep(1750);
+      await this._sleep(1400);
 
-      const choiceKey = await this._showOrdovicianFourChoice();
+      const spec = this.level.choices.r4_raid;
+      const key = await this._showOrdChoiceModal(spec);
       if (!this.active) return false;
+      const picked = spec.options.find(o => o.key === key) || spec.options[0];
 
-      const choiceObj = this.level.copy.r4Choices.find(c => c.key === choiceKey);
-      if (!choiceObj || choiceObj.outcome === "death") {
+      if (picked.role === "egg") {
         me.hp = 0;
         me.alive = false;
         me.deathRound = 4;
@@ -659,99 +802,98 @@
         this._shakeBoard();
         safeSound("extinct");
         this._pushState(false);
-        if (!this.ledger.ordovician_raid_deaths.includes(choiceKey)) {
-          this.ledger.ordovician_raid_deaths.push(choiceKey);
-          saveLedger(this.ledger);
+        const ch = getChapterLedger(this.ledger, "ordovician");
+        if (!ch.choices.includes(picked.id)) ch.choices.push(picked.id);
+        if (!this.ledger.ordovician_raid_deaths.includes("B")) {
+          this.ledger.ordovician_raid_deaths.push("B");
         }
+        saveLedger(this.ledger);
         this._showFailureScreen({
-          kicker: `演化支系中断 礁盘危机（选项 ${choiceKey}）`,
-          title: choiceObj.deathTitle,
-          body: choiceObj.deathBody,
-          scienceTitle: choiceObj.scienceTitle,
-          scienceBody: choiceObj.scienceBody
-        }, true);
+          kicker: `演化支系中断 礁盘危机（选项 ${picked.key}）`,
+          title: picked.deathTitle,
+          body: picked.deathBody,
+          scienceTitle: picked.scienceTitle,
+          scienceBody: picked.scienceBody
+        }, "cp_ord_r4");
         return false;
       }
 
-      // 选了 B（呆着不动让它咬一口）→ 点亮【骨质甲胄】等待玩家点击！
-      this.awaitingNotochordClick = true;
-      this._updateCampaignBar();
-      this._decorateBoard();
-      safeSound("heal");
-      await this._waitForOrdovicianArmorClick();
-      if (!this.active) return false;
-
-      this.awaitingNotochordClick = false;
-      document.getElementById("sc-notochord-cta")?.classList.add("hidden");
-      await this._playArmorBlockFx();
-      if (!this.active) return false;
-
-      // 结算：玩家被房角石咬一口承受 -1 血；房角石硌牙松口，转头和五桨翼鲎重创正形贝与海百合（各 -2 血）
-      me.hp = clampHp(me.hp - 1);
-      for (const neighbor of [ort, cri]) {
-        if (!neighbor.alive) continue;
-        neighbor.hp = clampHp(neighbor.hp - 2.0);
-        this._checkNpcWithdraw(neighbor);
+      this.runState.ordR4Choice = picked.id;
+      if (picked.role === "wrong" && !this.runState.firstWrongCp) {
+        this.runState.firstWrongCp = "cp_ord_r4";
       }
-      this._addLog(`🛡 你点亮【骨质甲胄】硬扛房角石的啃咬（你 −1 → ${fmtHp(me.hp)}）！房角石硌得慌松口转向，正形贝与海百合双双受创（各 −2 血）！`, "heal");
-      if (me.hp <= 0) {
-        me.alive = false;
-        me.deathRound = 4;
-        this._loseFacultativePartner(me);
+
+      if (picked.id === "brace") {
+        if (this.runState.ordArmorTrait === "bony_armor") {
+          this.awaitingNotochordClick = true;
+          this._updateCampaignBar();
+          this._decorateBoard();
+          safeSound("heal");
+          await this._waitForOrdovicianArmorClick();
+          if (!this.active) return false;
+
+          this.awaitingNotochordClick = false;
+          document.getElementById("sc-notochord-cta")?.classList.add("hidden");
+          await this._playArmorBlockFx();
+          if (!this.active) return false;
+
+          me.hp = clampHp(me.hp - 1);
+          for (const neighbor of [ort, cri]) {
+            if (!neighbor.alive) continue;
+            neighbor.hp = clampHp(neighbor.hp - 2.0);
+            this._checkNpcWithdraw(neighbor);
+          }
+          this._addLog(`🛡 你点亮【骨质甲胄】硬扛房角石的啃咬（你 -1 → ${fmtHp(me.hp)}）！房角石硌得慌松口转向，正形贝与海百合双双受创（各 -2 血）！`, "heal");
+          if (me.hp <= 0) {
+            me.alive = false;
+            me.deathRound = 4;
+            this._loseFacultativePartner(me);
+            this._pushState(false);
+            this._showFailureScreen(this._resolveOrdFailureReason(this.level.copy.deathReasons.freePlay), "cp_ord_r4");
+            return false;
+          }
+          this._emitAction(me.pid, me.pid, "buff", "shield", "骨甲硬抗成功！", null, null, "shell_block");
+          this._pushState(false);
+          await this._showNarrativeModal(this.level.copy.r4AfterArmorBlock);
+        } else {
+          // 棘刺软骨棘突硬扛：自己 -2，扎伤房角石 -1，邻居 -1.5
+          me.hp = clampHp(me.hp - 2);
+          cam.hp = clampHp(cam.hp - 1);
+          for (const neighbor of [ort, cri]) {
+            if (!neighbor.alive) continue;
+            neighbor.hp = clampHp(neighbor.hp - 1.5);
+            this._checkNpcWithdraw(neighbor);
+          }
+          this._addLog(`🐡 你以【棘刺软骨棘突】硬扛房角石（你 -2 → ${fmtHp(me.hp)}，房角石被背棘扎伤 -1 → ${fmtHp(cam.hp)}），正形贝与海百合各 -1.5 血！`, "dmg");
+          this._pushState(false);
+          if (me.hp <= 0) {
+            me.alive = false;
+            me.deathRound = 4;
+            this._loseFacultativePartner(me);
+            this._pushState(false);
+            this._showFailureScreen(this._resolveOrdFailureReason(this.level.copy.deathReasons.freePlay), "cp_ord_r4");
+            return false;
+          }
+          await this._showNarrativeModal(this.level.copy.r4AfterSpinesBlock);
+        }
+      } else {
+        // C: 礁缝迂回：自己仅 -0.5，但房角石未受挫败且气势正盛（+1.5），邻居安然无恙
+        me.hp = clampHp(me.hp - 0.5);
+        cam.hp = clampHp(cam.hp + 0.5);
+        this._addLog(`🪨 你借礁石缝隙急速迂回脱身（你 -0.5 → ${fmtHp(me.hp)}）；房角石势头未减（+0.5），正形贝与海百合仅受轻伤（各 -0.5 血）。`, "info");
         this._pushState(false);
-        this._showFailureScreen(this._resolveOrdFailureReason(this.level.copy.deathReasons.freePlay), true);
-        return false;
+        if (me.hp <= 0) {
+          me.alive = false;
+          me.deathRound = 4;
+          this._loseFacultativePartner(me);
+          this._pushState(false);
+          this._showFailureScreen(this._resolveOrdFailureReason(this.level.copy.deathReasons.freePlay), "cp_ord_r4");
+          return false;
+        }
+        await this._showNarrativeModal(this.level.copy.r4AfterCreviceDodge);
       }
-      this._emitAction(me.pid, me.pid, "buff", "shield", "骨甲硬抗成功！", null, null, "shell_block");
-      this._pushState(false);
 
-      await this._showNarrativeModal(this.level.copy.r4AfterBlock);
       return this.active;
-    },
-
-    _showOrdovicianFourChoice() {
-      return new Promise(resolve => {
-        const intro = this.level.copy.r4RaidIntro;
-        const choices = this.level.copy.r4Choices;
-        const encounters = intro.encounters.map(({ species, result, body }) => `
-          <li class="sc-turbidity-encounter">
-            <div>${escapeHtml(species)}<span>${escapeHtml(result)}</span></div>
-            <p>${escapeHtml(body)}</p>
-          </li>
-        `).join("");
-        const btnsHtml = choices.map(c => `
-          <button type="button" class="sc-choice-btn" data-sc-choice="${c.key}">
-            <span class="sc-choice-key">${c.key}</span>
-            <div>
-              <div class="text-[#fff8e7] font-bold">${escapeHtml(c.label)}</div>
-              <div class="text-[11px] text-slate-300/80 mt-0.5">${escapeHtml(c.sub)}</div>
-            </div>
-          </button>
-        `).join("");
-
-        this._showCinemaHtml(`
-          <div class="sc-cinema-stage sc-cinema-choices">
-            ${buildSceneHtml("ord_raid")}
-            <div class="sc-cinema-body">
-              <div class="text-[11px] font-bold tracking-[0.14em] uppercase text-amber-300">${escapeHtml(intro.kicker)}</div>
-              <h2 class="text-lg sm:text-xl font-bold text-[#fff3d6] font-serif-title mt-1">${escapeHtml(intro.title)}</h2>
-              <p class="mt-1.5 text-xs sm:text-sm text-[#e6dec9] leading-relaxed whitespace-pre-line">${escapeHtml(intro.body)}</p>
-              <ul class="sc-turbidity-encounters" aria-label="危机现场">${encounters}</ul>
-              <p class="mt-2.5 text-xs sm:text-sm text-[#fff3d6] leading-relaxed whitespace-pre-line">${escapeHtml(intro.choiceLead)}</p>
-              <div class="mt-2.5 flex flex-col gap-2">${btnsHtml}</div>
-            </div>
-          </div>
-        `);
-
-        document.querySelectorAll("[data-sc-choice]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            safeSound("click");
-            const k = btn.dataset.scChoice;
-            this._hideCinema();
-            resolve(k);
-          });
-        });
-      });
     },
 
     _waitForOrdovicianArmorClick() {
@@ -775,12 +917,11 @@
             </div>
           `;
           cta.classList.remove("hidden");
-          document.getElementById("sc-cta-notochord-btn").onclick = () => this._onTraitIconClicked();
+          document.getElementById("sc-cta-notochord-btn").onclick = () => this._onTraitIconClicked("骨质甲胄");
         }
       });
     },
 
-    // ---------- 奥陶纪第 8 回合：0 血原始苔藓暴涨 10000 血 + 晚奥陶世大冰期 ----------
     async _runOrdovicianRound8IceAge() {
       const cam = this.game.players[1];
       const eur = this.game.players[2];
@@ -798,18 +939,22 @@
       if (!this.active) return false;
 
       this.game.currentEvent = "晚奥陶世大冰期";
-      this.game.currentEventDesc = "原始苔藓暴涨至 10000；全员食草 −2 血；房角石 −4 血（享竞争释放 +1）；藻类减产至 +0.5 血";
-      this._emitBanner("event", "大反转 晚奥陶世大冰期", "原始苔藓血量 0 ➔ 10000（占领陆地）", "全员食草 −2 房角石 −4（竞争释放 +1）  藻类 +0.5");
+      this.game.currentEventDesc = "原始苔藓暴涨至 10000；全员食草 -2 血；房角石 -4 血（享竞争释放 +1）；藻类减产";
+      this._emitBanner("event", "大反转 晚奥陶世大冰期", "原始苔藓血量 0 ➔ 10000（占领陆地）", "全员食草 -2 房角石 -4（竞争释放 +1） 藻类减产");
 
-      // 严格遵循规则 5.6：群体地质灾害先统一扣血、统计死亡，再统一结算竞争释放
       const ortWasAlive = ort && ort.alive;
       const criWasAlive = cri && cri.alive;
       const eurWasAlive = eur && eur.alive;
 
-      if (me.alive) me.hp = clampHp(me.hp - 2.0);
+      if (me.alive) me.hp = clampHp(me.hp - (this.runState.ordArmorTrait === "cartilage_spines" ? (this.runState.ordSenseTrait === "low_light_eyes" ? 2.0 : 2.5) : 2.0));
       if (ortWasAlive) ort.hp = clampHp(ort.hp - 2.0);
       if (criWasAlive) cri.hp = clampHp(cri.hp - 2.0);
-      if (cam.alive) cam.hp = clampHp(cam.hp - 4.0);
+      if (cam.alive) {
+        const dodged = this.runState.ordR4Choice === "crevice_dodge";
+        const otherWrong = this.runState.ordArmorTrait === "cartilage_spines" || this.runState.ordSenseTrait === "low_light_eyes";
+        const allThree = dodged && this.runState.ordArmorTrait === "cartilage_spines" && this.runState.ordSenseTrait === "low_light_eyes";
+        cam.hp = clampHp(cam.hp - (dodged ? (allThree ? 3.25 : (otherWrong ? 2.75 : (Math.random() < 0.55 ? 2.05 : 1.85))) : 4.0));
+      }
       if (eurWasAlive) {
         eur.hp = 0;
         eur.alive = false;
@@ -818,20 +963,19 @@
       }
 
       this._addLog("🌱 惊天反转！原始苔藓早已悄悄登陆并占领大陆，血量暴涨至 10000！", "heal");
-      this._addLog(`❄ 晚奥陶世大冰期降临！寒潮冲击全体食草动物（你 −2 → ${fmtHp(me.hp)}），房角石遭到一次性重创（−4 → ${fmtHp(cam.hp)}），藻类减产至 +0.5 血！`, "dmg");
+      this._addLog(`❄ 晚奥陶世大冰期降临！寒潮冲击全体食草动物（你 -2 → ${fmtHp(me.hp)}），房角石遭到一次性重创（-4 → ${fmtHp(cam.hp)}），海洋藻类全面减产！`, "dmg");
 
       if (me.hp <= 0) {
         me.alive = false;
         me.deathRound = 8;
         this._loseFacultativePartner(me);
         this._pushState(false);
-        await this._sleep(1100);
+        await this._sleep(1000);
         if (!this.active) return false;
         this._showFailureScreen(this._resolveOrdFailureReason(this.level.copy.deathReasons.freePlay), false);
         return false;
       }
 
-      // 统一结算群体灾变后的竞争释放
       for (const herb of [ort, cri]) {
         const wasAlive = herb === ort ? ortWasAlive : criWasAlive;
         if (wasAlive && herb.hp <= 0) {
@@ -848,14 +992,14 @@
         me.alive = false;
         me.deathRound = 8;
         this._pushState(false);
-        await this._sleep(1100);
+        await this._sleep(1000);
         if (!this.active) return false;
         this._showFailureScreen(this._resolveOrdFailureReason(this.level.copy.deathReasons.freePlay), false);
         return false;
       }
 
       this._pushState(false);
-      await this._sleep(1500);
+      await this._sleep(1300);
       if (!this.active) return false;
 
       await this._showNarrativeModal(this.level.copy.r8IceAgeTwist);
@@ -868,7 +1012,6 @@
       return true;
     },
 
-    // ---------- 奥陶纪玩家回合（开放防御受骨质甲胄强化 + 藻类冰期减产 + 原始苔藓不可选） ----------
     async _runOrdovicianPlayerTurn(roundNum) {
       const me = this.game.players[this.level.playerPid];
       if (!me.alive) return;
@@ -877,14 +1020,13 @@
       this.game.waitingForName = null;
       this.runState.playerActionsLeft = 3;
       this.runState.playerActedTypes = new Set();
-      this.runState.ordDefending = false;
 
       if (roundNum === 1) {
         this._setHint(this.level.copy.r1Hint);
       } else if (roundNum === 2) {
         this._setHint(this.level.copy.r2Hint);
       } else if (this.runState.iceAgeActive) {
-        this._setHint(`第 ${roundNum}/${this.level.maxRounds} 回合（大冰期）：善用【侧线】、防御与绝地反击耗死房角石！`);
+        this._setHint(`第 ${roundNum}/${this.level.maxRounds} 回合（大冰期）：善用防御与绝地反击耗死房角石！`);
       } else {
         this._setHint(`第 ${roundNum}/${this.level.maxRounds} 回合：目标「${this.level.goalShort}」`);
       }
@@ -909,12 +1051,15 @@
           this._emitAction(me.pid, me.pid, "heal", "cross", "繁殖 (下回合+2)", "reproduce");
           this.game.myPrompt = null;
           this._pushState(false);
-          await this._sleep(1000);
+          await this._sleep(900);
           return;
         }
       }
 
-      const algaeHeal = this.runState.iceAgeActive ? 0.5 : 1.0;
+      // 大眼眶弱光视觉在冰期可从稀疏藻群多获 +0.25（共 +0.75）
+      const algaeHeal = this.runState.iceAgeActive
+        ? (this.runState.ordSenseTrait === "low_light_eyes" ? 0.75 : 0.5)
+        : 1.0;
 
       while (this.active && me.alive && this.runState.playerActionsLeft > 0) {
         const plantIds = [6, 7];
@@ -930,9 +1075,9 @@
         const options = [
           {
             type: "animal_prey",
-            label: this.runState.iceAgeActive ? "捕食藻类 (+0.5)" : "捕食植物 (+1)",
+            label: this.runState.iceAgeActive ? `捕食藻类 (+${fmtHp(algaeHeal)})` : "捕食植物 (+1)",
             tip: this.runState.iceAgeActive
-              ? "受大冰期影响藻类减产，捕食浮游微藻或绿藻仅回复 +0.5 血（可重置饥饿计数）。"
+              ? `受大冰期影响藻类减产，当前摄食浮游微藻或绿藻回复 +${fmtHp(algaeHeal)} 血（可重置饥饿计数）。`
               : "摄食浮游微藻、绿藻（或尚未退离海域的原始苔藓），自身血量 +1。",
             color: "emerald",
             needsTarget: true,
@@ -942,7 +1087,7 @@
           {
             type: "compete",
             label: "种间竞争",
-            tip: "与正形贝或海百合掷骰比大小（平局各 -1；大者 -0.5，小者 -1.5）。淘汰竞争对手可切断房角石的食物来源！",
+            tip: "与正形贝或海百合掷标准六面骰比大小（平局各 -1；大者 -0.5，小者 -1.5）。淘汰竞争对手可切断房角石的食物来源！",
             color: "danger",
             needsTarget: true,
             validTargets: herbNeighbors,
@@ -981,16 +1126,7 @@
 
         if (actType === "end_turn") break;
 
-        if (actType === "defend") {
-          this.runState.ordDefending = true;
-          if (roundNum === 2) this.runState.ordR2Defended = true;
-          this.runState.playerActedTypes.add("defend");
-          this.runState.playerActionsLeft -= 1;
-          this._addLog("🛡 你(萨卡班甲鱼) 开启了防御，收拢身躯以骨质甲胄戒备！", "heal");
-          this._emitAction(me.pid, me.pid, "buff", "shield", "骨甲防御就绪", null, null, "shell_block");
-          this._pushState(false);
-          await this._sleep(500);
-        } else if (actType === "animal_prey") {
+        if (actType === "animal_prey") {
           const target = this.game.players[targetId] || this.game.players[6];
           const gain = target.pid === 8 ? 1 : algaeHeal;
           me.hp = clampHp(me.hp + gain);
@@ -1015,32 +1151,35 @@
           if (target && target.alive) {
             this.runState.playerActedTypes.add("compete");
             this.runState.playerActionsLeft -= 1;
-            // 严格执行《游戏规则（最高解释）》5.4 种间竞争与 5.8 互攻解除共生
             this._breakFacultative(me, target);
             if (!me.competedWith.includes(target.pid)) me.competedWith.push(target.pid);
             if (!target.competedWith.includes(me.pid)) target.competedWith.push(me.pid);
-            if (roundNum <= 3) {
-              this.runState.ordEarlyCompeted = true;
-            }
+            if (roundNum <= 3) this.runState.ordEarlyCompeted = true;
+
             const myRoll = Math.floor(Math.random() * 6) + 1;
             const oppRoll = Math.floor(Math.random() * 6) + 1;
+            const armor = this.runState.ordArmorTrait;
+            let myLoss = 1;
+            let oppLoss = 1;
             if (myRoll === oppRoll) {
-              me.hp = clampHp(me.hp - 1);
-              target.hp = clampHp(target.hp - 1);
-              this._addLog(`🎲 种间竞争平局（${myRoll} vs ${oppRoll}）：你与 ${target.name} 各 -1 血（你 → ${fmtHp(me.hp)}，${target.name} → ${fmtHp(target.hp)}）`, "dmg");
+              myLoss = armor === "cartilage_spines" ? 0.75 : 1;
+              oppLoss = 1;
+              this._addLog(`🎲 种间竞争平局（${myRoll} vs ${oppRoll}）：你 -${fmtHp(myLoss)}，${target.name} -${fmtHp(oppLoss)}`, "dmg");
             } else if (myRoll > oppRoll) {
-              me.hp = clampHp(me.hp - 0.5);
-              target.hp = clampHp(target.hp - 1.5);
-              this._addLog(`🎲 种间竞争占优（${myRoll} vs ${oppRoll}）：你 -0.5 → ${fmtHp(me.hp)}，${target.name} -1.5 → ${fmtHp(target.hp)}`, "dmg");
+              myLoss = 0.5;
+              oppLoss = 1.5;
+              this._addLog(`🎲 种间竞争占优（${myRoll} vs ${oppRoll}）：你 -0.5，${target.name} -1.5`, "dmg");
             } else {
-              me.hp = clampHp(me.hp - 1.5);
-              target.hp = clampHp(target.hp - 0.5);
-              this._addLog(`🎲 种间竞争落败（${myRoll} vs ${oppRoll}）：你 -1.5 → ${fmtHp(me.hp)}，${target.name} -0.5 → ${fmtHp(target.hp)}`, "dmg");
+              myLoss = armor === "bony_armor" ? 1.75 : 1.5;
+              oppLoss = 0.5;
+              this._addLog(`🎲 种间竞争落败（${myRoll} vs ${oppRoll}）：你 -${fmtHp(myLoss)}，${target.name} -0.5`, "dmg");
             }
+            me.hp = clampHp(me.hp - myLoss);
+            target.hp = clampHp(target.hp - oppLoss);
             this._emitCompetition(me.pid, target.pid, `种间竞争 ${myRoll}:${oppRoll}`, myRoll, oppRoll);
             this._checkNpcWithdraw(target);
             this._pushState(false);
-            await this._sleep(1050);
+            await this._sleep(950);
             if (me.hp <= 0) {
               me.alive = false;
               me.deathRound = roundNum;
@@ -1055,11 +1194,10 @@
           this.runState.playerActionsLeft -= 1;
           const target = this.game.players[targetId];
           if (global.GameIds ? global.GameIds.isHerbivore(target) : target.role === "食草动物") {
-            // 奥陶纪食草动物正常判定兼性互利共生（80% 概率同意）
             if (Math.random() < 0.80) {
               me.facultativePartnerId = target.pid;
               target.facultativePartnerId = me.pid;
-              this._addLog(`🤝 ${target.name}同意了你的兼性互利共生邀请！每回合开始双方各 +0.5 血。提示：若后期需要淘汰它以切断房角石粮道，向它发起种间竞争即可先解除共生（免受其退场时的 −2 血连坐）。`, "heal");
+              this._addLog(`🤝 ${target.name}同意了你的兼性互利共生邀请！每回合开始双方各 +0.5 血。`, "heal");
               this._emitAction(me.pid, target.pid, "symbiosis", "bond", "兼性互利共生达成！", null, null, "symbiosis_facultative");
               if (typeof showToast === "function") showToast(`已与 ${target.name} 达成兼性互利共生！`);
             } else {
@@ -1067,19 +1205,13 @@
               if (typeof showToast === "function") showToast(refusal);
               this._addLog(refusal, "info");
             }
-          } else if (global.GameIds ? global.GameIds.isCarnivore(target) : target.role === "食肉动物") {
-            // 食肉动物直接拒绝，不触发寒武纪专属即死陷阱
-            const refusal = `${target.name}冷冷扫了你一眼，拒绝了你的兼性互利共生邀请。`;
-            if (typeof showToast === "function") showToast(refusal);
-            this._addLog(refusal, "info");
           } else {
-            // 植物拒绝
-            const refusal = `${target.name}无法响应复杂的结盟信号，拒绝了你的兼性互利共生邀请。`;
+            const refusal = `${target.name}拒绝了你的兼性互利共生邀请。`;
             if (typeof showToast === "function") showToast(refusal);
             this._addLog(refusal, "info");
           }
           this._pushState(false);
-          await this._sleep(800);
+          await this._sleep(750);
         }
       }
 
@@ -1087,10 +1219,44 @@
       this._pushState(false);
     },
 
-    // ---------- 奥陶纪通关结算动画：解锁志留纪特征【初生颌】 ----------
+    // ---------- 终局判定：正史全对解锁志留纪；非正史触发四类演化奇迹 ----------
+    async _resolveOrdovicianEnding() {
+      const armor = this.runState.ordArmorTrait;
+      const r4 = this.runState.ordR4Choice;
+      const sense = this.runState.ordSenseTrait;
+
+      const wrongArmor = armor !== "bony_armor";
+      const wrongR4 = r4 !== "brace";
+      const wrongSense = sense !== "lateral_line";
+      const wrongCount = (wrongArmor ? 1 : 0) + (wrongR4 ? 1 : 0) + (wrongSense ? 1 : 0);
+
+      if (wrongCount === 0) {
+        await this._triggerOrdovicianVictory();
+        return;
+      }
+
+      let miracleId = "miracle_paradoxaspis";
+      if (wrongCount === 1) {
+        if (wrongArmor) miracleId = "miracle_acanthaspis";
+        else if (wrongSense) miracleId = "miracle_megops";
+        else if (wrongR4) miracleId = "miracle_cryptaspis";
+      }
+      const miracle = (this.level.miracles || []).find(m => m.id === miracleId) || this.level.miracles[0];
+      this._addLog(`✨ 演化奇迹达成！平行新物种【${miracle.speciesName}】在奥陶纪大冰期中逆势淘汰房角石！`, "heal");
+      this._pushState(false);
+      this._showMiracleVictoryScreen(miracle, {
+        chapterId: "ordovician",
+        scene: "ord_iceage",
+        replayLabel: "重温奥陶纪（挑战正史）",
+        onReplay: () => this.startOrdovician(true)
+      });
+    },
+
     async _triggerOrdovicianVictory() {
       this.runState.ordJawUnlocked = true;
       this.ledger.ordovician_cleared = true;
+      const ch = getChapterLedger(this.ledger, "ordovician");
+      ch.cleared = true;
       global.Platform?.unlockAchievement?.("ACH_ORDOVICIAN_CLEAR");
       for (const tr of ["bony_armor", "lateral_line", "primitive_jaw"]) {
         if (!this.ledger.unlocked_traits.includes(tr)) {
@@ -1099,17 +1265,11 @@
       }
       saveLedger(this.ledger);
       this._refreshLobbyChapters();
-      this._addLog("🏆 奥陶纪通关！解锁下一时代（志留纪）特征【初生颌】！", "heal");
+      this._addLog("🏆 奥陶纪正史通关！解锁志留纪与革命性特征【初生颌】！", "heal");
       this._pushState(false);
       safeSound("win");
 
       const v = this.level.copy.victory;
-      const deathNote = this.ledger.ordovician_raid_deaths.includes("D")
-        ? "哪怕你曾试图用清澈的眼神感化掠食者，"
-        : (this.ledger.ordovician_no_armor_mock
-          ? "尽管你曾一度忘了举起自己辛苦进化出的铠甲，"
-          : (this.ledger.ordovician_cameroceras_survived_fail ? "尽管你曾一度放任房角石吃饱过冬，" : ""));
-
       const renderPage = (showJaw) => {
         this._showCinemaHtml(`
           <div class="sc-cinema-stage sc-cinema-settlement">
@@ -1126,12 +1286,9 @@
                 </div>
               </div>
               <p class="text-xs sm:text-sm text-[#e6f1ee] leading-relaxed">${escapeHtml(v.upgradeNote)}</p>
-              <div class="mt-2.5 p-2.5 rounded-xl bg-emerald-950/50 border border-emerald-400/35">
-                <div class="text-xs font-bold text-emerald-300">🔬 ${escapeHtml(v.scienceTitle)}</div>
-                <p class="text-xs text-[#d6ebe2] mt-1 leading-relaxed">${escapeHtml(v.scienceBody)}</p>
-              </div>
+              ${buildScienceBoxHtml(v.scienceTitle, v.scienceBody, false)}
               <div class="mt-2.5 p-2 rounded-lg bg-black/30 border border-amber-400/25 text-[11px] text-amber-100/90">
-                📜 你的奥陶纪演化日志：历经 ${this.ledger.ordovician_attempts} 次自然选择试错，${deathNote}这条呆萌却倔强的萨卡班甲鱼终于熬走了房角石，带着【原始脊椎】、【骨质甲胄】与崭新的【初生颌】游向了志留纪的碧海。
+                📜 奥陶纪演化日志已更新：历经 ${this.ledger.ordovician_attempts} 次试错，萨卡班甲鱼带着【原始脊椎】、【骨质甲胄】、【侧线】与【初生颌】游向志留纪。
               </div>
               <p class="mt-2.5 text-xs sm:text-sm text-[#f7e7c4] leading-relaxed">${escapeHtml(v.epilogue)}</p>
               ` : `
@@ -1142,9 +1299,9 @@
             <div class="sc-cinema-footer flex items-center gap-2 flex-wrap">
               <span class="text-xs text-slate-400 mr-auto">第 ${showJaw ? 2 : 1} / 2 页</span>
               ${showJaw ? `
-                <button type="button" id="sc-win-prev" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-100 text-xs font-semibold transition">上一页</button>
-                <button type="button" id="sc-win-replay" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-100 text-xs font-semibold transition">重温奥陶纪</button>
-                <button type="button" id="sc-win-exit" class="sc-lobby-btn-primary px-5 py-2 rounded-xl text-sm font-bold">保存特征并返回大厅</button>
+                <button type="button" id="sc-win-prev" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-100 text-xs font-semibold transition">上一页</button>
+                <button type="button" id="sc-win-ledger" class="px-3.5 py-2 rounded-xl bg-amber-950/75 hover:bg-amber-900 text-amber-200 border border-amber-400/35 text-xs font-semibold transition">📜 查看演化日志</button>
+                <button type="button" id="sc-win-exit" class="sc-lobby-btn-primary px-5 py-2 rounded-xl text-sm font-bold">返回大厅</button>
               ` : `
                 <button type="button" id="sc-win-next" class="sc-lobby-btn-primary px-5 py-2 rounded-xl text-sm font-bold">下一页</button>
               `}
@@ -1160,15 +1317,14 @@
           warmArt(ordArt.birth);
           return;
         }
-
         document.getElementById("sc-win-prev").onclick = () => {
           safeSound("click");
           renderPage(false);
         };
-        document.getElementById("sc-win-replay").onclick = () => {
+        document.getElementById("sc-win-ledger").onclick = () => {
           safeSound("click");
           this._hideCinema();
-          this.startOrdovician(false);
+          this.openLedger("ordovician");
         };
         document.getElementById("sc-win-exit").onclick = () => {
           safeSound("click");
@@ -1176,12 +1332,7 @@
         };
       };
       renderPage(false);
-    },
-
-
-    // ========================================================================
-    // 志留纪第三关：非遮挡角色箭头引导框 + 场外种间竞争替补动画 + 完整状态机
-
+    }
   });
 
   Shared.registerChapter({
@@ -1194,6 +1345,10 @@
     isExtinctBoss: (p) => p.pid === 1,
     level: ordovician,
     portraits: global.ORDOVICIAN_PORTRAITS || {},
+    traitIcons: {
+      cartilage_spines: CARTILAGE_SPINES_ICON,
+      low_light_eyes: LOW_LIGHT_EYES_ICON
+    },
     sceneArt: {
       ord_prologue: ordArt.prologue,
       ord_birth: ordArt.birth,
@@ -1212,9 +1367,10 @@
       currentEventDesc: "浅海礁盘空前繁荣；房角石与五桨翼鲎主宰海洋，原始苔藓悄悄登陆"
     },
     createRunState: () => ({
-      ordDefending: false,
-      ordR2Defended: false,
-      ordMissedR2Defense: false,
+      ordArmorTrait: null,
+      ordR4Choice: null,
+      ordSenseTrait: null,
+      firstWrongCp: null,
       ordCamerocerasRecoverThrough: -1,
       ordEarlyCompeted: false,
       mossDormant: false,
@@ -1226,24 +1382,28 @@
     }),
     onBeginMatch: (engine) => {
       engine._addLog("=== 奥陶纪 4.6 亿年前 冈瓦纳浅海 ===", "round");
-      engine._addLog("你作为披甲无颌鱼萨卡班甲鱼登场，携带进化特征【原始脊椎】与【骨质甲胄】。", "info");
-      engine._addLog("浮游微藻与绿藻血量为无穷大（∞）；遭到食肉动物捕食时可触发被动防御。", "info");
-      engine._emitBanner("era", "奥陶纪 冈瓦纳浅海", "进化特征【骨质甲胄】+【原始脊椎】已载入", `目标：${engine.level.goalShort}`);
+      engine._addLog("你作为继承【原始脊椎】的早期无颌鱼登场，将在巨型头足类压迫下演化护甲与感官。", "info");
+      engine._addLog("浮游微藻与绿藻血量为无穷大；遭到食肉动物捕食时可触发被动防御。", "info");
+      engine._emitBanner("era", "奥陶纪 冈瓦纳浅海", "继承特征【原始脊椎】已载入", `目标：${engine.level.goalShort}`);
       engine._pushState(true);
       warmArt(ordArt.raid);
       warmArt(ordArt.iceage);
       engine._runOrdovicianRound(1);
     },
     getGoalText: (engine) => `目标：${engine.level.goalShort}（第 ${engine.game.roundNum}/${engine.level.maxRounds} 回合）`,
-    getBarTraitState: (engine) => ({
-      iconKey: engine.runState.ordJawUnlocked ? "ord_jaw" : "ord_armor",
-      iconHtml: engine.runState.ordJawUnlocked ? JAW_ICON : ARMOR_ICON,
-      text: engine.awaitingNotochordClick
-        ? "点击点亮：骨质甲胄硬抗！"
-        : (engine.runState.ordJawUnlocked ? "进化特征：初生颌已解锁" : "进化特征：骨质甲胄 侧线 原始脊椎"),
-      urgent: Boolean(engine.awaitingNotochordClick)
-    }),
-    getIntroTraitIcon: () => ARMOR_ICON,
+    getBarTraitState: (engine) => {
+      const me = engine.game.players[engine.level.playerPid];
+      const count = (me?.traits || []).length;
+      return {
+        iconKey: engine.runState.ordJawUnlocked ? "ord_jaw" : `ord_t_${count}_${engine.runState.ordArmorTrait || "base"}`,
+        iconHtml: engine.runState.ordJawUnlocked ? JAW_ICON : (engine.runState.ordArmorTrait === "cartilage_spines" ? CARTILAGE_SPINES_ICON : (engine.runState.ordArmorTrait === "bony_armor" ? ARMOR_ICON : SPINE_ICON)),
+        text: engine.awaitingNotochordClick
+          ? "点击点亮：骨质甲胄硬抗！"
+          : (engine.runState.ordJawUnlocked ? "进化特征：初生颌已解锁" : `进化特征(${count}) · 点击查看`),
+        urgent: Boolean(engine.awaitingNotochordClick)
+      };
+    },
+    getIntroTraitIcon: () => SPINE_ICON,
     decorateCard: (engine, p, card) => {
       if (p.pid === 8) {
         if (engine.runState.mossLanded) {
@@ -1260,46 +1420,20 @@
             card._parts.hpNumber.className = "sc-moss-dormant-num";
           }
           if (card._parts.hpSlot) {
-            card._parts.hpSlot.innerHTML = `<div class="sc-moss-dormant-track" title="奇怪……它血量归零却没有灭绝"></div>`;
+            card._parts.hpSlot.innerHTML = `<div class="sc-moss-dormant-track" title="奇怪……它血量归零却没有退场"></div>`;
           }
         }
         return false;
       }
       if (!p.isSelf || !card._parts.attrs) return false;
-      let row = card.querySelector(".sc-card-trait-row");
-      if (!row) {
-        row = document.createElement("div");
-        row.className = "sc-card-trait-row";
-        card._parts.attrs.insertAdjacentElement("afterend", row);
+      const row = engine._renderStandardTraitRow(p, card);
+      if (row) {
+        row.querySelector("[data-sc-trait='骨质甲胄']")?.classList.toggle("sc-trait-urgent", Boolean(engine.awaitingNotochordClick));
       }
-      const key = engine.runState.ordJawUnlocked ? "ord_jaw" : "ord_base";
-      if (row.dataset.trait !== key) {
-        row.dataset.trait = key;
-        row.innerHTML = `
-          <span class="sc-card-trait-label">进化特征</span>
-          <span class="sc-card-trait-pill" title="继承自寒武纪，本关常驻">${SPINE_ICON}<span>原始脊椎</span></span>
-          <button type="button" class="sc-card-trait-pill" data-sc-trait="armor">
-            ${ARMOR_ICON}<span>骨质甲胄</span>
-          </button>
-          <button type="button" class="sc-card-trait-pill" data-sc-trait="lateral_line" title="点击查看侧线说明">
-            ${LATERAL_LINE_ICON}<span>侧线</span>
-          </button>
-          ${engine.runState.ordJawUnlocked ? `<span class="sc-card-trait-pill">${JAW_ICON}<span>初生颌</span></span>` : ""}
-        `;
-        row.querySelector("[data-sc-trait='armor']").onclick = (e) => {
-          e.stopPropagation();
-          engine._onTraitIconClicked("armor");
-        };
-        row.querySelector("[data-sc-trait='lateral_line']").onclick = (e) => {
-          e.stopPropagation();
-          engine._onTraitIconClicked("lateral_line");
-        };
-      }
-      row.querySelector("[data-sc-trait='armor']")?.classList.toggle("sc-trait-urgent", engine.awaitingNotochordClick);
       return true;
     },
     onTraitClick: (engine, traitKey) => {
-      if (engine.awaitingNotochordClick && engine._notochordClickResolve && traitKey !== "lateral_line") {
+      if (engine.awaitingNotochordClick && engine._notochordClickResolve) {
         safeSound("click");
         const fn = engine._notochordClickResolve;
         engine._notochordClickResolve = null;
@@ -1307,69 +1441,75 @@
         return;
       }
       safeSound("click");
-      let trait = "";
-      if (traitKey === "lateral_line") {
-        trait = "进化特征 侧线分布于萨卡班甲鱼头盾与体侧的感觉沟与神经孔（寒武纪昆明鱼尚不具备）。能在掠食者扑来时提前感知水流震动，有一定概率在防御前直接无伤逃脱！";
-      } else if (engine.runState.ordJawUnlocked) {
-        trait = "进化特征 初生颌由鳃弓演化而来，将继承至下一地质年代（志留纪）。";
-      } else {
-        trait = "进化特征 骨质甲胄 & 侧线厚重骨质头盾助你在捕食中发动被动防御硬扛冲击；【侧线】可提前感知水流压差、有概率在交锋前无伤逃脱；同时常驻继承自寒武纪的【原始脊椎】。";
-      }
-      if (typeof showToast === "function") showToast(trait);
+      engine._showStandardTraitsModal(traitKey);
     },
     getFailureView: (engine, reason, retryMode) => {
       const retryButtons = [];
-      const isR4Quiz = (retryMode === true || retryMode === "r4");
-      if (engine.r4CheckpointGame) {
-        retryButtons.push({
-          label: isR4Quiz ? "回到第 4 回合重新选择（推荐）" : "回到第 4 回合重新选择",
-          primary: isR4Quiz,
-          onClick: () => {
-            engine.ledger.ordovician_attempts += 1;
-            saveLedger(engine.ledger);
-            engine.game = JSON.parse(JSON.stringify(engine.r4CheckpointGame));
-            engine.runState = copyRunState(engine.r4CheckpointRunState);
-            engine._pushState(true);
-            engine._runOrdovicianRound(4, true);
-          }
-        });
+      const recCp = (retryMode === "cp_ord_c1" || retryMode === "cp_ord_r4" || retryMode === "cp_ord_c2")
+        ? retryMode
+        : (engine.runState.firstWrongCp || null);
+
+      const cpLabels = [
+        ["cp_ord_c1", "回到第 2 回合末重选护甲"],
+        ["cp_ord_r4", "回到第 4 回合重选礁盘应对"],
+        ["cp_ord_c2", "回到第 5 回合末重选感官"]
+      ];
+      for (const [k, baseLabel] of cpLabels) {
+        if (engine.checkpoints[k]) {
+          const isRec = recCp === k;
+          retryButtons.push({
+            label: isRec ? `${baseLabel}（推荐）` : baseLabel,
+            primary: isRec,
+            onClick: () => engine._resumeOrdCheckpoint(k)
+          });
+        }
       }
       return {
         scene: "ord_fossil",
-        logSummary: `📜 演化日志已记录：第 ${engine.ledger.ordovician_attempts} 次奥陶纪试错${engine.ledger.ordovician_raid_deaths.length ? ` 已解锁礁盘危机错误选项 [${engine.ledger.ordovician_raid_deaths.join("/")}]` : ""}`,
+        logSummary: `📜 演化日志已记录：第 ${engine.ledger.ordovician_attempts} 次奥陶纪试错`,
         retryButtons
       };
     },
     start: (campaign, skipIntro = false) => campaign.startOrdovician(skipIntro),
     readArchive: ledger => {
-      const allChoices = ordovician.copy.r4Choices
-        .filter(choice => choice.outcome === "death")
-        .map(choice => ({
-          ...choice,
-          unlocked: ledger.ordovician_raid_deaths.includes(choice.key)
-        }));
+      const ch = getChapterLedger(ledger, "ordovician");
+      const eggOpts = [
+        ...ordovician.choices.c1_armor.options.filter(o => o.role === "egg"),
+        ...ordovician.choices.r4_raid.options.filter(o => o.role === "egg"),
+        ...ordovician.choices.c2_sense.options.filter(o => o.role === "egg")
+      ];
+      const allChoices = eggOpts.map(opt => ({
+        key: opt.key,
+        label: opt.label,
+        deathTitle: opt.deathTitle,
+        unlocked: (ch.choices || []).includes(opt.id) || (opt.id === "egg_stare" && (ledger.ordovician_raid_deaths || []).length > 0)
+      }));
       const collected = allChoices.filter(c => c.unlocked);
+      const miracles = (ordovician.miracles || []).map(m => ({
+        ...m,
+        unlocked: (ch.miracles || []).includes(m.id)
+      }));
       return {
         attempts: ledger.ordovician_attempts,
-        cleared: ledger.ordovician_cleared,
+        cleared: Boolean(ledger.ordovician_cleared),
         allChoices,
         collected,
         totalChoices: allChoices.length,
-        choiceTitle: "礁盘危机 错误选项图鉴",
-        choiceCountLabel: "已解锁错误选项",
+        choiceTitle: "奥陶纪彩蛋死法图鉴",
+        choiceCountLabel: "已解锁彩蛋选项",
         notesTitle: "奥陶纪演化观察笔记",
         notes: [
           {
             id: "ord_early_compete",
             title: "激进的战争狂魔",
             unlocked: Boolean(ledger.ordovician_early_compete_death),
-            text: "刚刚升级好甲胄就在前 3 回合开始欺负邻居，没意识到种间竞争本质是双输的，在错误时机开始竞争导致自己率先出局。"
+            text: "在前 3 回合急着欺负邻居，没意识到种间竞争本质是双输消耗战，导致自己率先出局。"
           },
           {
             id: "ord_no_armor",
-            title: "铠甲白长了",
+            title: "站着挨打的鱼",
             unlocked: Boolean(ledger.ordovician_no_armor_mock),
-            text: "第 2 回合房角石扑到脑门上了都没点防御，白白浪费了辛苦进化出的骨质甲胄。"
+            text: "第 2 回合房角石扑到脑门上了都没点防御，硬是用脸去接角质喙。"
           },
           {
             id: "ord_cameroceras_survived",
@@ -1378,7 +1518,8 @@
             text: `撑满 ${ordovician.maxRounds} 回合却没切断房角石的食物链，眼睁睁看着旧霸主活过了大冰期。`
           }
         ],
-        traitHint: "通关后收藏骨质甲胄、侧线与初生颌。",
+        miracles,
+        traitHint: "正史通关后收藏骨质甲胄、侧线与初生颌。",
         traits: ledger.ordovician_cleared ? ["primitive_spine", "bony_armor", "lateral_line", "primitive_jaw"] : []
       };
     }

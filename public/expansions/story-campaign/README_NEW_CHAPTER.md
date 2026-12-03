@@ -1,39 +1,26 @@
-# 单机剧情新章节开发规范（给 AI Agent 的硬约束）
+# 单机剧情新章节开发规范（2.0 演化博弈版）
 
-本目录已完成**彻底的插件化章节解耦**。后续开发 **泥盆纪 → 第四纪**（包括石炭/二叠纪的 **合弓纲 vs 蜥形纲** 分叉路线）时，请把以下规则直接发给负责写代码的 AI Agent：
+本目录采用**插件化章节解耦架构**，并内置**演化奇迹、可折叠科普框、已固化进化特征（泥盆纪起）与纪元解锁控制**。开发新章节或重构旧章节时，请同步阅读 `CHAPTER_CONTRACT.md` 与根目录 `ai_chapter_dev_guide.md`。
 
-## 1. 铁律：严禁修改核心公共文件
-新增任何地质年代章节时，**禁止修改**以下 4 个核心文件：
-- `public/expansions/story-campaign/campaign-shared.js`
-- `public/expansions/story-campaign/campaign-core.js`
-- `public/audio-engine.js`
-- `public/js/main.js`
-
-只需做两件事：
-1. 参考 `CHAPTER_TEMPLATE.js`，新建本章的剧本数据与状态机文件（例如 `devonian-level4.js` + `devonian-engine.js`），并在文件末尾调用 `StoryCampaignShared.registerChapter({ ... })`。
-2. 在 `public/index.html` 中，于 `campaign-core.js` 之后、`campaign-engine.js` 之前引入本章的 `<script defer>`。
+## 1. 核心玩法红线（必须遵守）
+1. **三选一 + 随机位置即死彩蛋**：每道演化/危机题含 1 正史、1 合理错选（有真实增益与代价，继续对局）、1 离谱即死彩蛋（位置打乱，不固定在末尾）。
+2. **胜率区间与双面权衡**：单题错选胜率 `25%–40%`，多题错选胜率 `> 15%`（严禁 0%）；正错选项均须有真实增益与代价，语气保持中性。
+3. **演化奇迹与解锁控制**：非正史通关调用 `engine._showMiracleVictoryScreen(miracle, opts)` 诞生平行新物种（归类为约 3–4 种核心奇迹），收录演化日志但不解锁下一关；仅正史全对通关设置 `cleared = true` 解锁下一关。
+4. **先威胁后选择 + 地质事件必预警**：禁止开场白送本关进化特征；每个地质事件或大灭绝前至少提前 1 回合给出预警。
+5. **折叠科普与已固化特征**：科普框统一使用 `StoryCampaignShared.buildScienceBoxHtml(title, body)`；泥盆纪及以后核心引擎自动将前序继承特征折叠入“已固化的进化特征”。
 
 ## 2. 章节插件接口清单（`registerChapter`）
 | 字段 / 钩子 | 作用 | 是否必填 |
 | :--- | :--- | :--- |
-| `id`, `level`, `start` | 章节唯一 ID、关卡配置对象、启动函数（内部直接调用 `engine._prepareChapterStart(id, { recordGenericAttempt: true })`） | 必填 |
-| `dlcId`, `storeUrl` | 免费章填 `null`；付费 DLC 填 Steam DLC ID，大厅自动加锁并走 `Platform.hasDlc()` | 必填 |
-| `bgmTrack` | 本章专属 BGM 轨道名（音频系统自动读取，无需改 `audio-engine.js`） | 推荐 |
-| `portraits`, `sceneArt`, `specimenScenes`, `customSceneRenderers`, `traitIcons` | 本章所有立绘、场景图、标本框样式、自定义演出 HTML 与特征图标，注册时自动注入全局表 | 按需 |
-| `bodyClasses`, `transientBodyClasses` | 本章激活时自动挂在 `document.body` 的样式类，退出时核心引擎自动清理 | 按需 |
+| `id`, `level`, `start` | 章节唯一 ID、关卡配置、启动函数（兼容 `skipIntro`） | 必填 |
+| `dlcId`, `storeUrl` | 免费章填 `null`；付费 DLC 填 Steam DLC ID | 必填 |
+| `bgmTrack` | 本章专属 BGM 轨道名 | 推荐 |
+| `portraits`, `sceneArt`, `specimenScenes`, `customSceneRenderers`, `traitIcons` | 本章立绘、场景图、标本框样式、自定义演出与多色特征 SVG 图标 | 按需 |
+| `bodyClasses`, `transientBodyClasses` | 本章激活时挂在 `document.body` 的样式类 | 按需 |
 | `initialGameConfig` | 初始 `currentEraBuffs` / `currentEvent` / `currentEventDesc` | 推荐 |
-| `createRunState(engine)` | 返回本章专属的 `runState` 初始字段，核心引擎自动合并且存档点自动深拷贝（支持 `Set` / `Map` / 嵌套对象） | 按需 |
+| `createRunState(engine)` | 本章专属 `runState` 初始字段（含 `firstWrongCp` 与抉择记录） | 必填 |
 | `onBeginMatch(engine)` | 序幕结束后调用，负责开场日志、横幅和启动第 1 回合 | 必填 |
-| `getGoalText(engine)` / `getBarTraitState(engine)` | 自定义顶栏目标与进化特征按钮（省略则使用默认通用渲染） | 可选 |
-| `decorateCard(engine, p, card)` / `onTraitClick(engine, traitKey)` | 自定义卡牌特殊血条或特征交互（省略则自动渲染 `p.traits` 并弹出通用说明窗） | 可选 |
-| `getFailureView(engine, reason, retryMode)` | 自定义失败化石图、试错日志与任意数量的存档点重试按钮（推荐使用 `engine.checkpoints[key]`） | 推荐 |
-| `readArchive(ledger)` | 读取本章演化日志。**新章节务必使用 `Shared.getChapterLedger(ledger, CHAPTER_ID)`**，它已内置 `attempts / cleared / branch / choices / notes / flags`，自动兼容本地存档、Steam 云存档和基因码导入导出！ | 必填 |
-
-## 3. 合弓纲 vs 蜥形纲分支存档建议
-在分叉节点（如石炭纪末或二叠纪初）让玩家做出选择后，写入：
-```js
-const ch = Shared.getChapterLedger(engine.ledger, "carboniferous");
-ch.branch = "synapsid"; // 或 "sauropsid"
-Shared.saveLedger(engine.ledger);
-```
-后续分支章节在 `registerChapter` 中标记 `branch: "synapsid"` 或 `branch: "sauropsid"`，即可清晰区分两条演化线，且基因码 `EVO2-...` 会自动完整保存。
+| `getGoalText(engine)` / `getBarTraitState(engine)` | 顶栏目标与进化特征按钮 | 可选 |
+| `decorateCard(engine, p, card)` / `onTraitClick(engine, traitKey)` | 卡牌定制（泥盆纪起自动支持已固化特征折叠） | 可选 |
+| `getFailureView(engine, reason, retryMode)` | 失败化石图与检查点重试（推荐指向 `firstWrongCp`） | 推荐 |
+| `readArchive(ledger)` | 返回 `attempts / cleared / allChoices / notes / miracles / traits`，存档统一经 `Shared.getChapterLedger(ledger, id)` 持久化并自动兼容基因码 `EVO2-...` | 必填 |

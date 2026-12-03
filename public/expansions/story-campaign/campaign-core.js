@@ -32,6 +32,8 @@
     getPortraitUrl,
     NOTOCHORD_ICON,
     JAW_ICON,
+    buildScienceBoxHtml,
+    usesSolidifiedTraits,
     buildSceneHtml
   } = Shared;
 
@@ -399,6 +401,46 @@
       }
     },
 
+    _splitSolidifiedTraits(p) {
+      const chapter = this.getActiveChapter();
+      const all = (p?.traits || []).map(t => (typeof t === "string" ? { id: t, name: t, desc: "" } : t)).filter(t => t && t.name);
+      if (!chapter || !usesSolidifiedTraits(chapter.id)) {
+        return { useSplit: false, currentTraits: all, solidifiedTraits: [] };
+      }
+      const baseRoster = this.level?.roster?.[this.level?.playerPid];
+      const inheritedSet = new Set();
+      (baseRoster?.traits || []).forEach(t => {
+        if (typeof t === "string") inheritedSet.add(t);
+        else if (t) {
+          if (t.id) inheritedSet.add(String(t.id));
+          if (t.name) inheritedSet.add(String(t.name));
+        }
+      });
+      const solidifiedTraits = [];
+      const currentTraits = [];
+      for (const t of all) {
+        if ((t.id && inheritedSet.has(String(t.id))) || inheritedSet.has(String(t.name))) {
+          solidifiedTraits.push(t);
+        } else {
+          currentTraits.push(t);
+        }
+      }
+      return { useSplit: true, currentTraits, solidifiedTraits };
+    },
+
+    _showSolidifiedTraitsModal(solidifiedTraits = []) {
+      const list = Array.isArray(solidifiedTraits) ? solidifiedTraits : [];
+      const body = list.length
+        ? list.map(t => `• 【${getTraitDisplayName(t.name)}】：${t.desc || "由前序地质年代演化并固化的基础特征。"}`).join("\n\n")
+        : "暂无已固化的前序进化特征。";
+      this._showNarrativeModal({
+        kicker: `${this.level?.era || "单机剧情"} · 已固化的进化特征`,
+        title: `已固化的进化特征（共 ${list.length} 项）`,
+        body,
+        btnText: "知道了"
+      });
+    },
+
     _renderStandardTraitRow(p, card) {
       let row = card.querySelector(".sc-card-trait-row");
       if (!row) {
@@ -406,13 +448,23 @@
         row.className = "sc-card-trait-row";
         card._parts.attrs.insertAdjacentElement("afterend", row);
       }
-      const names = (p.traits || []).map(t => (typeof t === "string" ? t : t.name)).filter(Boolean);
-      const key = `${this.level?.id || "std"}:${names.join("|")}`;
+      const { useSplit, currentTraits, solidifiedTraits } = this._splitSolidifiedTraits(p);
+      const visible = useSplit ? currentTraits : (p.traits || []).map(t => (typeof t === "string" ? { name: t } : t)).filter(t => t && t.name);
+      const names = visible.map(t => t.name);
+      const key = `${this.level?.id || "std"}:${names.join("|")}:sol=${solidifiedTraits.length}`;
       if (row.dataset.trait !== key) {
         row.dataset.trait = key;
+        const solidifiedBtn = useSplit && solidifiedTraits.length
+          ? `<button type="button" class="sc-card-trait-pill sc-solidified-traits-btn" data-sc-solidified="1" title="查看来自前序地质年代的已固化进化特征"><span>🧬 已固化(${solidifiedTraits.length})</span></button>`
+          : "";
+        const emptyHint = useSplit && !names.length
+          ? `<span class="sc-solidified-empty">本关尚未获得新特征</span>`
+          : "";
         row.innerHTML = `
           <span class="sc-card-trait-label">进化特征</span>
           ${names.map(n => `<button type="button" class="sc-card-trait-pill" data-sc-trait="${escapeHtml(n)}">${getTraitIcon(n) || TRAIT_ICONS[n] || ""}<span>${escapeHtml(getTraitDisplayName(n))}</span></button>`).join("")}
+          ${emptyHint}
+          ${solidifiedBtn}
         `;
         row.querySelectorAll("[data-sc-trait]").forEach(btn => {
           btn.onclick = (e) => {
@@ -420,6 +472,14 @@
             this._onTraitIconClicked(btn.dataset.scTrait);
           };
         });
+        const solEl = row.querySelector("[data-sc-solidified]");
+        if (solEl) {
+          solEl.onclick = (e) => {
+            e.stopPropagation();
+            safeSound("click");
+            this._showSolidifiedTraitsModal(solidifiedTraits);
+          };
+        }
       }
       return row;
     },
@@ -584,7 +644,39 @@
           image.addEventListener("load", reveal, { once: true });
         }
       }
+      this._upgradeScienceBoxes(overlay);
       requestAnimationFrame(() => overlay.classList.add("sc-visible"));
+    },
+
+    _upgradeScienceBoxes(container) {
+      if (!container || typeof document === "undefined") return;
+      container.querySelectorAll("div.border-emerald-400\/35").forEach(box => {
+        if (box.closest("details.sc-science-details")) return;
+        const children = Array.from(box.children);
+        if (children.length < 2) return;
+        const headerEl = children[0];
+        if (!headerEl || !String(headerEl.textContent || "").includes("🔬")) return;
+        const details = document.createElement("details");
+        details.className = "sc-science-details mt-2.5 rounded-xl bg-emerald-950/50 border border-emerald-400/35";
+        const summary = document.createElement("summary");
+        summary.className = "sc-science-summary";
+        const titleSpan = document.createElement("span");
+        titleSpan.className = "sc-science-summary-title";
+        titleSpan.textContent = headerEl.textContent.trim();
+        const hintSpan = document.createElement("span");
+        hintSpan.className = "sc-science-toggle-hint";
+        hintSpan.setAttribute("aria-hidden", "true");
+        hintSpan.textContent = "展开科普";
+        summary.appendChild(titleSpan);
+        summary.appendChild(hintSpan);
+        details.appendChild(summary);
+        for (let i = 1; i < children.length; i++) {
+          const bodyNode = children[i].cloneNode(true);
+          bodyNode.classList.add("sc-science-body");
+          details.appendChild(bodyNode);
+        }
+        box.replaceWith(details);
+      });
     },
 
     _hideCinema() {
@@ -1071,11 +1163,7 @@
             <div class="text-[11px] font-bold tracking-[0.14em] uppercase text-rose-400">${escapeHtml(reason.kicker)}</div>
             <h2 class="text-lg sm:text-xl font-bold text-rose-100 font-serif-title mt-1">${escapeHtml(reason.title)}</h2>
             <p class="mt-2.5 text-sm sm:text-base text-[#f0e2e5] leading-relaxed whitespace-pre-line">${escapeHtml(reason.body)}</p>
-            ${reason.scienceTitle && reason.scienceBody ? `
-            <div class="mt-2.5 p-2.5 rounded-xl bg-emerald-950/50 border border-emerald-400/35">
-              <div class="text-xs font-bold text-emerald-300">${String(reason.scienceTitle).startsWith("🔬") ? escapeHtml(reason.scienceTitle) : `🔬 ${escapeHtml(reason.scienceTitle)}`}</div>
-              <p class="text-xs text-[#d6ebe2] mt-1 leading-relaxed whitespace-pre-line">${escapeHtml(reason.scienceBody)}</p>
-            </div>` : ""}
+            ${reason.scienceTitle && reason.scienceBody ? buildScienceBoxHtml(reason.scienceTitle, reason.scienceBody, false) : ""}
             <div class="mt-2.5 p-2 rounded-lg bg-black/30 border border-white/10 text-[11px] text-slate-300 sc-fail-log-row">
               ${getNoteBadgeIcon(failView.noteBadgeTitle || reason.title || logSummary, true)}
               <span>${logSummary}</span>
@@ -1121,6 +1209,75 @@
       if (typeof failView.bindCustomEvents === "function") {
         failView.bindCustomEvents(this);
       }
+    },
+
+    // ========================================================================
+    // 演化奇迹胜利页面（非正史路线通关：诞生平行新物种，收录日志但不解锁下一关）
+    // ========================================================================
+    _showMiracleVictoryScreen(miracle, opts = {}) {
+      document.getElementById("sc-turbidity-backdrop")?.classList.add("hidden");
+      document.getElementById("sc-notochord-cta")?.classList.add("hidden");
+      safeSound("win");
+
+      const chapter = this.getActiveChapter();
+      const chapterId = opts.chapterId || chapter?.id || "cambrian";
+      const chLedger = getChapterLedger(this.ledger, chapterId);
+      if (miracle && miracle.id && !chLedger.miracles.includes(miracle.id)) {
+        chLedger.miracles.push(miracle.id);
+        saveLedger(this.ledger);
+      }
+      this._refreshLobbyChapters();
+
+      const sceneKey = opts.scene || miracle.scene || "victory";
+      const scienceHtml = buildScienceBoxHtml(
+        miracle.scienceTitle || "演化奇迹复盘：为何历史上此路不通，而你却通关了？",
+        miracle.scienceBody || "",
+        false
+      );
+
+      this._showCinemaHtml(`
+        <div class="sc-cinema-stage sc-miracle-stage">
+          ${buildSceneHtml(sceneKey)}
+          <div class="sc-cinema-body">
+            <div class="sc-miracle-badge">✨ 演化奇迹 · ${escapeHtml(miracle.kicker || "平行演化支系")}</div>
+            <h2 class="text-lg sm:text-xl font-bold text-[#f5e8ff] font-serif-title mt-1.5">${escapeHtml(miracle.title || "逆流而上的演化奇迹")}</h2>
+            <div class="sc-miracle-species-card mt-2.5">
+              <div class="sc-miracle-species-emoji" aria-hidden="true">${escapeHtml(miracle.emoji || "🧬")}</div>
+              <div>
+                <div class="text-xs font-bold text-fuchsia-200">新物种诞生 · ${escapeHtml(miracle.speciesName || "未知平行种")}</div>
+                ${miracle.latinName ? `<div class="text-[11px] italic text-fuchsia-300/80">${escapeHtml(miracle.latinName)}</div>` : ""}
+                ${miracle.traitSummary ? `<div class="text-[11px] text-slate-200/90 mt-0.5">${escapeHtml(miracle.traitSummary)}</div>` : ""}
+              </div>
+            </div>
+            <p class="mt-2.5 text-xs sm:text-sm text-[#efe7f8] leading-relaxed whitespace-pre-line">${escapeHtml(miracle.body || "")}</p>
+            ${scienceHtml}
+            <div class="sc-miracle-lock-note mt-2.5">
+              🔒 此胜利属于平行「演化奇迹」，已永久收录至演化日志，但不会解锁下一纪元关卡。唯有在关键演化节点走通真实演化主线，方可解锁下一关。
+            </div>
+          </div>
+          <div class="sc-cinema-footer flex items-center justify-end gap-2 flex-wrap">
+            <button type="button" id="sc-miracle-ledger" class="px-3.5 py-2 rounded-xl bg-amber-950/75 hover:bg-amber-900 text-amber-200 border border-amber-400/35 text-xs font-semibold transition">📜 查看演化日志</button>
+            <button type="button" id="sc-miracle-replay" class="px-3.5 py-2 rounded-xl bg-white/12 hover:bg-white/20 text-fuchsia-100 text-xs font-bold transition">${escapeHtml(opts.replayLabel || "重温本关（挑战正史）")}</button>
+            <button type="button" id="sc-miracle-exit" class="sc-lobby-btn-primary px-5 py-2 rounded-xl text-xs sm:text-sm font-bold">返回大厅</button>
+          </div>
+        </div>
+      `);
+
+      document.getElementById("sc-miracle-ledger").onclick = () => {
+        safeSound("click");
+        this._hideCinema();
+        this.openLedger(chapterId);
+      };
+      document.getElementById("sc-miracle-replay").onclick = () => {
+        safeSound("click");
+        this._hideCinema();
+        if (typeof opts.onReplay === "function") opts.onReplay();
+        else this.restartLevel(true);
+      };
+      document.getElementById("sc-miracle-exit").onclick = () => {
+        safeSound("click");
+        this.exit();
+      };
     },
 
 
@@ -1374,21 +1531,51 @@
       const list = document.getElementById("sc-lobby-chapters");
       if (!list) return;
 
+      const prereqLockedInfo = (chapter) => {
+        if (chapter.id === "ordovician" && !this.ledger.cambrian_cleared) {
+          return { reqName: "第一关 寒武纪浅海", desc: "请先在寒武纪走通真实演化主线（获得【脊索】与【原始肌节与尾鳍强化】并存活通关），即可解锁奥陶纪浅海。触发平行演化奇迹不会解锁下一关。" };
+        }
+        if (chapter.id === "silurian" && !this.ledger.ordovician_cleared) {
+          return { reqName: "第二关 奥陶纪浅海", desc: "请先在奥陶纪走通真实演化主线（获得【骨质甲胄】与【侧线】、硬扛礁盘危机并淘汰房角石），即可解锁志留纪。触发平行演化奇迹不会解锁下一关。" };
+        }
+        return null;
+      };
+
       list.replaceChildren(...CHAPTERS.map(chapter => {
         const item = document.createElement("li");
         const hasAccess = !chapter.dlcId || (global.Platform ? global.Platform.hasDlc(chapter.dlcId) : true);
+        const eraLock = hasAccess ? prereqLockedInfo(chapter) : null;
+        const archiveInfo = chapter.readArchive(this.ledger);
         const status = !hasAccess
           ? (global.I18n ? global.I18n.t("dlc.locked_status") : "🔒 DLC")
-          : (chapter.readArchive(this.ledger).cleared ? "已通关" : "试玩");
+          : (eraLock ? "🔒 待解锁" : (archiveInfo.cleared ? "已通关" : "试玩"));
         item.innerHTML = `
-          <button type="button" class="sc-lobby-chapter${hasAccess ? "" : " sc-lobby-chapter--dlc-locked"}" id="btn-start-${chapter.id}-story">
+          <button type="button" class="sc-lobby-chapter${hasAccess ? "" : " sc-lobby-chapter--dlc-locked"}${eraLock ? " sc-lobby-chapter--era-locked" : ""}" id="btn-start-${chapter.id}-story">
             <span class="sc-lobby-chapter-copy"><strong>${escapeHtml(chapter.level.chapterName)}</strong><small>${escapeHtml(chapter.level.chapterSubtitle)}</small></span>
-            <span class="sc-lobby-chapter-status">${status}${hasAccess ? ' <span aria-hidden="true">→</span>' : ""}</span>
+            <span class="sc-lobby-chapter-status">${status}${hasAccess && !eraLock ? ' <span aria-hidden="true">→</span>' : ""}</span>
           </button>`;
         item.firstElementChild.addEventListener("click", () => {
           safeSound("click");
           if (!hasAccess) {
             this._showDlcLockedModal(chapter);
+            return;
+          }
+          if (eraLock) {
+            this._ensureDomScaffold();
+            this._showCinemaHtml(`
+              <div class="sc-cinema-stage">
+                <div class="sc-cinema-body">
+                  <div class="text-[11px] font-bold tracking-[0.14em] uppercase text-amber-300">纪元尚未解锁</div>
+                  <h2 class="text-lg sm:text-xl font-bold text-[#fff5dd] font-serif-title mt-1">需先通关${escapeHtml(eraLock.reqName)}</h2>
+                  <p class="mt-2.5 text-xs sm:text-sm text-[#e6f0ed] leading-relaxed">${escapeHtml(eraLock.desc)}</p>
+                </div>
+                <div class="sc-cinema-footer flex items-center justify-end">
+                  <button type="button" id="sc-era-lock-ok" class="sc-lobby-btn-primary px-5 py-2 rounded-xl text-sm font-bold">知道了</button>
+                </div>
+              </div>
+            `);
+            const ok = document.getElementById("sc-era-lock-ok");
+            if (ok) ok.onclick = () => { safeSound("click"); this._hideCinema(); };
             return;
           }
           chapter.start(this);
@@ -1461,23 +1648,28 @@
         {
           id: "cambrian",
           era: "寒武纪 · 518 Ma",
-          title: "第一关：寒武纪大爆发",
+          title: "第一关：寒武纪浅海",
           choices: [
-            { q: "第 4 回合 · 海底浊流危机", a: "选择【C. 用脊索驱动肌肉全力摆尾向上冲刺】，随后点击亮起的【脊索】徽章完成觉醒。" },
-            { q: "第 9 回合 · 互利共生抉择", a: "切勿与食肉动物（奇虾等）建立互利共生；仅可与同为食草猎物的伙伴结盟或拒绝。" }
+            { q: "第 2 回合末 · 身体支撑分化（三选一）", a: "正史选【B. 演化脊索】；错选【A. 增厚胶质外膜】可继续对局并有机会触发演化奇迹；【C. 原地装死释放香甜体液】为即死彩蛋。" },
+            { q: "第 5 回合末 · 浊流后生态位分化（三选一）", a: "正史选【C. 原始肌节与尾鳍强化】；错选【B. 底栖钻沙习性】可继续对局并有机会触发演化奇迹；【A. 狂饮浑浊泥沙】为即死彩蛋。" },
+            { q: "第 9 回合 · 全齿虫互利共生邀请", a: "果断拒绝，切勿与顶级掠食者结盟。" }
           ],
-          strategy: "核心原则：能繁殖就繁殖，不能繁殖就捕食藻类，绝对避免发动种间竞争。\n前期稳步保持高血线，遭遇掠食者时切勿盲目绝地反击，平稳熬过 12 回合即可稳步通关。",
-          simRate: "模拟胜率参考：遵循“繁殖优先 + 捕食续航 + 零种间竞争”的标准策略，通关胜率稳定在 95% 以上。"
+          strategy: "核心原则：第 1 回合优先繁殖或摄食菌藻拉高血线，切忌前期主动挑起种间竞争。\n第 4 回合海底浊流前已有明确预警，拥有【脊索】时点亮徽章冲出泥流；后半程稳健交替繁殖与摄食菌藻，熬过 10 回合即可通关。仅正史全对可解锁奥陶纪。",
+          simRate: "1,000 局模拟引擎数据：正史路线（脊索 + 原始肌节与尾鳍强化）稳健打法胜率约 99.2%；若开局盲目挑起种间竞争，胜率骤降至约 0.7%。",
+          miracleSimRate: "1,000 局模拟数据：单错一（胶膜浮游脊索虫）触发概率约 25.9%；单错二（潜沙隐脊鱼）约 34.6%；双错路线（泥膜穴居原索体）约 26.4%。"
         },
         {
           id: "ordovician",
           era: "奥陶纪 · 460 Ma",
-          title: "第二关：奥陶纪生物大辐射与大冰期",
+          title: "第二关：奥陶纪浅海与大冰期",
           choices: [
-            { q: "第 4 回合 · 浅海礁盘突袭", a: "选择【B. 呆着不动，让它咬一口】，随后点击亮起的【骨质甲胄】徽章硬扛，迫使房角石转头重创正形贝与海百合（各 -2 血）。" }
+            { q: "第 2 回合末 · 体表防护分化（三选一）", a: "正史选【C. 骨质甲胄】；错选【A. 棘刺软骨棘突】可继续对局；【B. 荧光纹路威慑】为即死彩蛋。" },
+            { q: "第 4 回合 · 浅海礁盘危机（三选一）", a: "正史选【A. 沉底硬扛】；错选【C. 礁缝迂回】可继续对局；【B. 清澈呆萌大眼瞪住它】为即死彩蛋。" },
+            { q: "第 5 回合末 · 感官系统分化（三选一）", a: "正史选【A. 侧线】；错选【B. 大眼眶弱光视觉】可继续对局；【C. 闭眼盲游冲锋】为即死彩蛋。" }
           ],
-          strategy: "前 3 回合：积极繁殖与捕食，鼓励与同为猎物的食草动物建立兼性互利共生，积攒血量（第 2 回合遭房角石扑击必须点防御）；严禁在前 3 回合发动种间竞争。\n第 4 回合起：食草对手受创后，立刻积极发动种间竞争与似然竞争，尽快淘汰正形贝与海百合。\n第 8 回合大冰期后：清空场上其余食草动物，多用【绝地反击】阻断房角石回血，借“连续 2 回合未成功捕食 -1 血”将其活活饿死。",
-          simRate: "2,000 局模拟引擎数据：第 4 回合起竞争 + 尝试共生 + 第 3 回合繁殖，胜率 95.0%（第 2 回合繁殖 94.8%，无共生稳健竞争 88.5%–92.0%）；若在前 1–3 回合提前竞争，胜率依然低至 3.0%–17.7%。"
+          strategy: "前 3 回合：稳健捕食与繁殖，可与食草邻居结盟，第 2 回合遭房角石扑击必须点防御，切忌前 3 回合提前种间竞争。\n第 4 回合起：邻居在危机中受创后，积极发动种间竞争与似然竞争清空正形贝与海百合。\n第 8 回合大冰期后：活用被动防御与绝地反击切断房角石回血，在 13 回合内将其饿死即可通关。仅正史全对可解锁志留纪。",
+          simRate: "1,000 局模拟引擎数据：正史路线（骨质甲胄 + 硬扛礁盘 + 侧线）配合第 4 回合起积极竞争与绝地反击，胜率约 99.3%。",
+          miracleSimRate: "1,000 局模拟数据：单错棘背无甲鱼约 39.2%；单错缝隙隐匿甲鱼约 32.8%；单错大眼冰海鱼约 38.8%；多重错选（畸变逆潮鱼）视组合不同触发概率约 16.6%–45.1%（全错线约 16.6%）。"
         },
         {
           id: "silurian",
@@ -1642,6 +1834,7 @@
               <h4>标准正确打法</h4>
               <p class="sc-cheat-strategy">${escapeHtml(ch.strategy)}</p>
               <div class="sc-cheat-sim-box"><strong>📊 模拟引擎胜率数据：</strong>${escapeHtml(ch.simRate)}</div>
+              ${ch.miracleSimRate ? `<div class="sc-cheat-miracle-box"><strong>✨ 演化奇迹触发概率模拟：</strong>${escapeHtml(ch.miracleSimRate)}</div>` : ""}
             </div>
           </article>
         `;
@@ -1664,7 +1857,7 @@
       };
     },
 
-    openLedger() {
+    openLedger(initialChapterId = null) {
       const back = document.getElementById("sc-collection-back");
       const returnView = this.active ? "game" : "lobby";
       const opener = document.activeElement;
@@ -1678,7 +1871,7 @@
         const stage = document.querySelector("#sc-cinema-overlay.sc-visible .sc-cinema-stage");
         (stage || opener)?.focus({ preventScroll: true });
       };
-      this._renderLedger();
+      this._renderLedger(initialChapterId || this.activeChapter?.id || CHAPTERS[0].id);
       showView("ledger");
       global.scrollTo(0, 0);
       document.getElementById("sc-collection-title").focus({ preventScroll: true });
@@ -1686,9 +1879,11 @@
 
     _renderLedger(chapterId = CHAPTERS[0].id, status = "", toolsOpen = false) {
       const chapter = CHAPTERS.find(item => item.id === chapterId) || CHAPTERS[0];
-      const { attempts, cleared, allChoices, collected, totalChoices, choiceTitle, choiceCountLabel, notesTitle, notes, noteTitle, note, traits, traitHint } = chapter.readArchive(this.ledger);
+      const { attempts, cleared, allChoices, collected, totalChoices, choiceTitle, choiceCountLabel, notesTitle, notes, noteTitle, note, miracles, traits, traitHint } = chapter.readArchive(this.ledger);
       const archiveNotes = Array.isArray(notes) ? notes : (noteTitle ? [{ title: noteTitle, text: note, unlocked: true }] : []);
       const unlockedNotesCount = archiveNotes.filter(n => n.unlocked).length;
+      const archiveMiracles = Array.isArray(miracles) ? miracles : [];
+      const unlockedMiraclesCount = archiveMiracles.filter(m => m.unlocked).length;
       const title = `${chapter.level.chapterName} · ${chapter.level.chapterSubtitle}`;
       const nav = document.getElementById("sc-collection-nav");
       nav.innerHTML = `
@@ -1735,6 +1930,31 @@
               ? `<div class="sc-collection-trap"><div class="sc-trap-head">${getNoteBadgeIcon(item.title, true)}<strong>${escapeHtml(item.title)}</strong></div><span>${escapeHtml(item.text)}</span></div>`
               : `<div class="sc-collection-trap sc-trap-locked"><div class="sc-trap-head">${getNoteBadgeIcon(item.title, false)}<strong>🔒 ${escapeHtml(item.title)}</strong></div></div>`
             ).join("")}
+            ${archiveMiracles.length ? `
+            <div class="sc-collection-miracles">
+              <h4 class="sc-ledger-miracles-heading">✨ 演化奇迹<span class="sc-ledger-count-badge">${unlockedMiraclesCount} / ${archiveMiracles.length}</span></h4>
+              <div class="sc-miracle-list">
+                ${archiveMiracles.map(m => m.unlocked
+                  ? `<div class="sc-miracle-entry">
+                       <div class="sc-miracle-entry-head">
+                         <span class="sc-miracle-entry-emoji" aria-hidden="true">${escapeHtml(m.emoji || "🧬")}</span>
+                         <div>
+                           <strong>${escapeHtml(m.speciesName)} · ${escapeHtml(m.title)}</strong>
+                           ${m.latinName ? `<span class="sc-miracle-entry-latin">${escapeHtml(m.latinName)}</span>` : ""}
+                         </div>
+                       </div>
+                       <p class="sc-miracle-entry-desc">${escapeHtml(m.summary || m.body || "")}</p>
+                     </div>`
+                  : `<div class="sc-miracle-entry sc-miracle-entry-locked">
+                       <div class="sc-miracle-entry-head">
+                         <span class="sc-miracle-entry-emoji" aria-hidden="true">🔒</span>
+                         <strong>未发现的演化奇迹</strong>
+                       </div>
+                       <p class="sc-miracle-entry-desc">以非真实演化路线逆势通关本关后解锁对应平行新物种档案。</p>
+                     </div>`
+                ).join("")}
+              </div>
+            </div>` : ""}
             <div class="sc-collection-traits">
               <h4>继承的进化特征</h4>
               ${cleared && traits.length
@@ -1874,6 +2094,45 @@
         safeSound("click");
         this.openCheatWarning();
       });
+
+      // 从泥盆纪开始，将来自上一关及以前的进化特征折叠进“已固化的进化特征”按钮，特征栏仅展示本关新增特征
+      if (typeof this._renderIconOnlyTraitRow === "function" && !this._renderIconOnlyTraitRow.__scSolidifiedWrapped) {
+        const origIconRow = this._renderIconOnlyTraitRow;
+        const wrappedIconRow = function (p, card) {
+          const split = this._splitSolidifiedTraits(p);
+          if (!split.useSplit || !split.solidifiedTraits.length) {
+            return origIconRow.call(this, p, card);
+          }
+          const proxyPlayer = { ...p, traits: split.currentTraits };
+          const row = origIconRow.call(this, proxyPlayer, card);
+          if (row) {
+            if (!split.currentTraits.length && !row.querySelector(".sc-solidified-empty")) {
+              const empty = document.createElement("span");
+              empty.className = "sc-solidified-empty";
+              empty.textContent = "本关尚未获得新特征";
+              row.appendChild(empty);
+            }
+            let solBtn = row.querySelector("[data-sc-solidified]");
+            if (!solBtn) {
+              solBtn = document.createElement("button");
+              solBtn.type = "button";
+              solBtn.className = "sc-card-trait-pill sc-solidified-traits-btn";
+              solBtn.dataset.scSolidified = "1";
+              solBtn.title = "查看来自前序地质年代的已固化进化特征";
+              row.appendChild(solBtn);
+            }
+            solBtn.innerHTML = `<span>🧬 已固化(${split.solidifiedTraits.length})</span>`;
+            solBtn.onclick = (e) => {
+              e.stopPropagation();
+              safeSound("click");
+              this._showSolidifiedTraitsModal(split.solidifiedTraits);
+            };
+          }
+          return row;
+        };
+        wrappedIconRow.__scSolidifiedWrapped = true;
+        this._renderIconOnlyTraitRow = wrappedIconRow;
+      }
 
     }
   };

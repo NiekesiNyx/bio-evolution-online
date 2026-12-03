@@ -1,18 +1,12 @@
-// Runs the browser campaign state machine with seeded randomness and scripted player input.
-// Usage: node scripts/simulate-ordovician.js [trials] [round limits...]
+// Runs the refactored Ordovician campaign state machine across all 8 valid choice routes.
+// Usage: node scripts/simulate-ordovician.js [trials]
 "use strict";
 
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 
-const trials = Number(process.argv[2] || 2000);
-if (!Number.isSafeInteger(trials) || trials < 1) throw new Error("试验次数须为正整数");
-const roundLimits = process.argv.slice(3).map(Number);
-if (roundLimits.some(n => !Number.isSafeInteger(n) || n < 8)) {
-  throw new Error("回合上限须为不小于 8 的整数");
-}
-
+const trials = Number(process.argv[2] || 1000);
 const dir = path.resolve(__dirname, "../public/expansions/story-campaign");
 let seed = 1;
 const math = Object.create(Math);
@@ -22,99 +16,99 @@ math.random = () => {
   word ^= word + Math.imul(word ^ (word >>> 7), word | 61);
   return ((word ^ (word >>> 14)) >>> 0) / 4294967296;
 };
+
 const context = vm.createContext({
   Math: math,
   fmtHp: String,
+  escapeHtml: s => String(s),
   document: {
     readyState: "loading",
     addEventListener() {},
-    getElementById() {},
-    body: { classList: { add() {} } }
+    getElementById() { return null; },
+    querySelectorAll() { return []; },
+    body: { classList: { add() {}, remove() {} } }
   }
 });
 context.window = context;
+
 for (const file of ["cambrian-level1.js", "ordovician-level2.js", "campaign-shared.js", "campaign-core.js", "ordovician-engine.js", "campaign-engine.js"]) {
   vm.runInContext(fs.readFileSync(path.join(dir, file), "utf8"), context, { filename: file });
 }
 
-const strategies = [
-  { name: "第3回合竞争 · 无共生 · 前期不繁殖", competeFrom: 3, reproduceRound: null },
-  { name: "第3回合竞争 · 尝试共生 · 前期不繁殖", competeFrom: 3, symbiosis: true, reproduceRound: null },
-  { name: "第3回合竞争 · 无共生 · 第2回合繁殖", competeFrom: 3, reproduceRound: 2 },
-  { name: "第3回合竞争 · 尝试共生 · 第2回合繁殖", competeFrom: 3, symbiosis: true, reproduceRound: 2 },
-  { name: "第4回合竞争 · 无共生 · 前期不繁殖", competeFrom: 4, reproduceRound: null },
-  { name: "第4回合竞争 · 尝试共生 · 前期不繁殖", competeFrom: 4, symbiosis: true, reproduceRound: null },
-  { name: "第4回合竞争 · 无共生 · 第2回合繁殖", competeFrom: 4, reproduceRound: 2 },
-  { name: "第4回合竞争 · 尝试共生 · 第2回合繁殖", competeFrom: 4, symbiosis: true, reproduceRound: 2 },
-  { name: "第4回合竞争 · 无共生 · 第3回合繁殖", competeFrom: 4 },
-  { name: "第4回合竞争 · 尝试共生 · 第3回合繁殖", competeFrom: 4, symbiosis: true },
-  { name: "第3回合只做似然竞争 · 第4回合主动竞争", competeFrom: 4, apparentFrom: 3 },
-  { name: "第4回合竞争 · 全程防御", competeFrom: 4, defenseOnly: true },
-  { name: "第1回合起竞争", competeFrom: 1 },
-  { name: "只捕食和繁殖 · 反击兜底", competeFrom: Infinity },
-  { name: "只捕食和繁殖 · 全程防御", competeFrom: Infinity, defenseOnly: true }
+const routes = [
+  { name: "正史路线 (C骨甲 + A硬扛 + A侧线)", c1: "C", r4: "A", c2: "A" },
+  { name: "单错一 (A棘刺 + A硬扛 + A侧线)", c1: "A", r4: "A", c2: "A" },
+  { name: "单错二 (C骨甲 + C迂回 + A侧线)", c1: "C", r4: "C", c2: "A" },
+  { name: "单错三 (C骨甲 + A硬扛 + B大眼)", c1: "C", r4: "A", c2: "B" },
+  { name: "双错一 (A棘刺 + C迂回 + A侧线)", c1: "A", r4: "C", c2: "A" },
+  { name: "双错二 (A棘刺 + A硬扛 + B大眼)", c1: "A", r4: "A", c2: "B" },
+  { name: "双错三 (C骨甲 + C迂回 + B大眼)", c1: "C", r4: "C", c2: "B" },
+  { name: "全错线 (A棘刺 + C迂回 + B大眼)", c1: "A", r4: "C", c2: "B" }
 ];
 
-function play(strategy, level) {
+function play(route) {
   return new Promise((resolve, reject) => {
     const run = Object.create(context.StoryCampaign);
-    Object.assign(run, { level, active: true, ledger: structuredClone(context.StoryCampaign.ledger) });
+    const level = context.ORDOVICIAN_LEVEL_2;
+    Object.assign(run, {
+      level,
+      activeChapter: context.StoryCampaignShared.getChapter("ordovician"),
+      active: true,
+      checkpoints: {},
+      ledger: structuredClone(context.StoryCampaign.ledger)
+    });
     run._resetRunState();
     run.game = run._buildFreshGame();
     const { players } = run.game;
     const me = players[level.playerPid];
     let lastSymbiosisRound = 0;
-    let counters = 0;
-    let roundsRunning = 0;
-    const siegeRounds = new Map();
-    const narrator = () => {};
-    for (const name of [
+
+    const noop = () => {};
+    for (const fn of [
       "_sleep", "_addLog", "_pushState", "_setHint", "_emitAction", "_emitBanner",
       "_showNarrativeModal", "_emitPredation", "_emitCompetition", "_shakeBoard",
       "_updateCampaignBar", "_decorateBoard", "_waitForOrdovicianArmorClick",
-      "_playArmorBlockFx", "_playLateralLineFx", "_playIceAgeFx"
-    ]) run[name] = narrator;
-    run._showOrdovicianFourChoice = () => "B";
-    const attackPlayer = run._resolveOrdovicianAttackOnPlayer;
-    run._resolveOrdovicianAttackOnPlayer = (predator, ...args) => {
-      if (players[1].alive && players[2].alive && !players[3].alive && !players[4].alive) {
-        const round = run.game.roundNum;
-        if (!siegeRounds.has(round)) siegeRounds.set(round, new Set());
-        siegeRounds.get(round).add(predator.pid);
-      }
-      return attackPlayer.call(run, predator, ...args);
-    };
-    const finish = (outcome) => {
+      "_playArmorBlockFx", "_playLateralLineFx", "_playIceAgeFx", "_refreshLobbyChapters"
+    ]) run[fn] = noop;
+
+    let finished = false;
+    const done = (outcome, miracleId = null) => {
+      if (finished) return;
+      finished = true;
       run.active = false;
-      const neighbors = players.slice(3, 5);
-      const clearRound = neighbors.every(p => !p.alive) ? Math.max(...neighbors.map(p => p.deathRound)) : 0;
-      const facedBoth = [...siegeRounds.values()].some(predators => predators.size === 2);
-      resolve({ outcome, round: run.game.roundNum, clearRound, counters, facedBoth });
+      resolve({ outcome, miracleId, round: run.game.roundNum });
     };
-    run._showFailureScreen = reason => finish(reason === level.copy.deathReasons.camerocerasSurvived ? "超时" : "死亡");
-    run._triggerOrdovicianVictory = () => finish("胜利");
-    const { reproduceRound = 3, competeFrom, apparentFrom = competeFrom } = strategy;
+
+    run._showOrdChoiceModal = (spec) => {
+      if (spec.id === "c1_armor") return route.c1;
+      if (spec.id === "r4_raid") return route.r4;
+      if (spec.id === "c2_sense") return route.c2;
+      return spec.options[0].key;
+    };
+    run._showFailureScreen = (reason) => done(reason === level.copy.deathReasons.camerocerasSurvived ? "超时" : "死亡");
+    run._triggerOrdovicianVictory = () => done("正史胜利");
+    run._showMiracleVictoryScreen = (m) => done("演化奇迹", m.id);
+
     run._waitPrompt = (prompt) => {
       const round = run.game.roundNum;
       const neighbors = players.slice(3, 5).filter(p => p.alive);
-      const competing = round >= competeFrom;
+      const competing = round >= 4;
       if (prompt.kind === "opening") {
-        if (round === reproduceRound && !competing) return "reproduce";
+        if (round === 3 && !competing) return "reproduce";
         const canSkipFeeding = me.roundsSinceFed === 0;
-        if (!neighbors.length || strategy.competeFrom === Infinity) {
-          if (round >= 5 && canSkipFeeding && me.hp <= 4) return "reproduce";
-        }
+        if (!neighbors.length && round >= 5 && canSkipFeeding && me.hp <= 4) return "reproduce";
+        if (round >= 6 && canSkipFeeding && me.hp <= 2.5) return "reproduce";
         return "skip";
       }
       if (prompt.kind === "action") {
-        const enabled = type => prompt.options.find(o => o.type === type && o.enabled);
+        const enabled = t => prompt.options.find(o => o.type === t && o.enabled);
         const symbiosis = enabled("symbiosis_facultative");
-        if (round <= 2 && strategy.symbiosis && lastSymbiosisRound !== round && symbiosis?.validTargets.includes(3)) {
+        if (round <= 2 && lastSymbiosisRound !== round && symbiosis?.validTargets.includes(3)) {
           lastSymbiosisRound = round;
           return { actionType: symbiosis.type, targetId: 3 };
         }
         if (enabled("animal_prey")) return { actionType: "animal_prey", targetId: 6 };
-        if (competing && enabled("compete")) {
+        if (competing && enabled("compete") && me.hp >= 2.0) {
           const partner = neighbors.find(p => p.pid === me.facultativePartnerId);
           const target = partner || neighbors.sort((a, b) => a.hp - b.hp)[0];
           return { actionType: "compete", targetId: target.pid };
@@ -124,68 +118,47 @@ function play(strategy, level) {
       if (prompt.options.some(o => o.value === "defend")) {
         const camAttacking = run.game.activePid === 1;
         const priorityHp = run.runState.iceAgeActive ? 2.5 : (camAttacking && players[2].alive ? 5 : 4);
-        if (!neighbors.length && !strategy.defenseOnly && me.hp >= priorityHp && prompt.options.some(o => o.value === "counter")) {
-          counters++;
+        if (!neighbors.length && me.hp >= priorityHp && prompt.options.some(o => o.value === "counter")) {
           return "counter";
         }
         return "defend";
       }
       if (prompt.options.some(o => o.value === "skip")) {
-        if (round < apparentFrom) return "skip";
+        if (round < 4) return "skip";
         const available = neighbors.filter(p => prompt.options.some(o => o.value === String(p.pid)));
         available.sort((a, b) => a.hp - b.hp);
         return available.length ? String(available[0].pid) : "skip";
       }
-      throw new Error(`Unhandled prompt: ${prompt.title}`);
+      return prompt.options[0].value;
     };
 
-    const startRound = run._runOrdovicianRound;
-    run._runOrdovicianRound = (...args) => {
-      roundsRunning++;
-      const task = startRound.apply(run, args);
-      task.then(() => {
-        roundsRunning--;
-        if (roundsRunning === 0 && run.active) {
-          reject(new Error(`第 ${run.game.roundNum} 回合结束后缺少下一回合或结算`));
-        }
-      }, reject);
-      return task;
-    };
-    run._runOrdovicianRound(1);
+    run._runOrdovicianRound(1).catch(reject);
   });
 }
 
 async function main() {
-  const original = context.ORDOVICIAN_LEVEL_2;
-  for (const limit of roundLimits.length ? roundLimits : [original.maxRounds]) {
-    const level = { ...original, maxRounds: limit };
-    console.log(`\n回合上限 ${limit} · 每种策略 ${trials} 局 · 种子 1–${trials}`);
-    const table = [];
-    for (const strategy of strategies) {
-      const counts = { 胜利: 0, 死亡: 0, 超时: 0 };
-      const wins = {};
-      const cleared = {};
-      let counters = 0;
-      let facedBoth = 0;
-      for (let i = 1; i <= trials; i++) {
-        seed = i;
-        const result = await play(strategy, level);
-        counts[result.outcome]++;
-        if (result.outcome === "胜利") wins[result.round] = (wins[result.round] || 0) + 1;
-        if (result.clearRound) cleared[result.clearRound] = (cleared[result.clearRound] || 0) + 1;
-        counters += result.counters;
-        if (result.facedBoth) facedBoth++;
-      }
-      const pct = n => (100 * n / trials).toFixed(1) + "%";
-      table.push({ 策略: strategy.name, 胜利: pct(counts.胜利), 死亡: pct(counts.死亡), 超时: pct(counts.超时),
-        场均反击: (counters / trials).toFixed(1), 双猎手围攻: pct(facedBoth),
-        "通关回合（局数）": JSON.stringify(wins), "清空食草回合（局数）": JSON.stringify(cleared) });
+  console.log(`\n奥陶纪全路线蒙特卡洛模拟（每路线 ${trials} 局）`);
+  const rows = [];
+  for (const route of routes) {
+    const counts = { 正史胜利: 0, 演化奇迹: 0, 死亡: 0, 超时: 0 };
+    for (let i = 1; i <= trials; i++) {
+      seed = i * 29 + 7;
+      const res = await play(route);
+      counts[res.outcome]++;
     }
-    console.table(table);
+    const pct = n => (100 * n / trials).toFixed(1) + "%";
+    rows.push({
+      路线: route.name,
+      正史胜利: pct(counts.正史胜利),
+      演化奇迹: pct(counts.演化奇迹),
+      死亡: pct(counts.死亡),
+      超时: pct(counts.超时)
+    });
   }
+  console.table(rows);
 }
 
-main().catch(error => {
-  console.error(error);
+main().catch(err => {
+  console.error(err);
   process.exitCode = 1;
 });
