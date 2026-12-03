@@ -53,7 +53,7 @@
   Object.assign(StoryCampaign, {
     _playArmorBlockFx() {
       return new Promise(resolve => {
-        const imgUrl = ordArt.armorFx || "/expansions/story-campaign/fx-ord-armor-plate.webp?v=1";
+        const imgUrl = ordArt.armorFx || "/expansions/story-campaign/fx-ord-armor-plate.webp?v=2";
         const fx = document.createElement("div");
         fx.className = "sc-oil-fx-layer sc-oil-fx-armor";
         fx.setAttribute("aria-hidden", "true");

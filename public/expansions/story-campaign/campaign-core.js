@@ -199,6 +199,9 @@
       this.game = this._buildFreshGame();
       document.getElementById("sc-turbidity-backdrop")?.classList.add("hidden");
       document.getElementById("sc-notochord-cta")?.classList.add("hidden");
+      if (chapter.bgmTrack && typeof global.Sound?.preloadBgm === "function") {
+        global.Sound.preloadBgm(chapter.bgmTrack);
+      }
       this._warmChapterArt(chapter, false);
       return chapter;
     },
@@ -226,7 +229,7 @@
       const sceneArtObj = chapter.sceneArt || {};
       const isImg = u => typeof u === "string" && /\.(webp|png|jpg)(\?|$)/i.test(u);
       const priorityScenes = [...new Set([
-        artObj.prologue, artObj.birth, artObj.xiushan, artObj.paradise, artObj.predators,
+        artObj.prologue, artObj.birth, artObj.ocean, artObj.xiushan, artObj.paradise, artObj.predators,
         ...Object.values(sceneArtObj).slice(0, 3)
       ].filter(isImg))];
       await Promise.all(priorityScenes.map(u => warmArt(u, "high")));
@@ -1719,16 +1722,17 @@
         },
         {
           id: "devonian",
-          era: "泥盆纪 · 380 Ma",
-          title: "第四关：鱼类时代与迈向陆地",
+          era: "泥盆纪 · 382–359 Ma",
+          title: "第四关：泥盆纪大逃杀与迈向陆地",
           choices: [
-            { q: "第 1 次抉择 · 生境迁徙", a: "选择【C. 淡水河口】。" },
-            { q: "第 2 次抉择 · 淡水适应革新", a: "选择【A. 泌尿系统革新（高效肾脏）】。" },
-            { q: "第 3 次抉择 · 氧气利用革新", a: "选择【A. 呼吸系统革新（原始肺）】。" },
-            { q: "第 4 次抉择 · 寻找食物来源", a: "选择【A. 改造偶鳍为【承重四肢】并向泥岸试探】。" }
+            { q: "第 1 次抉择 · 生境迁徙（三选一）", a: "正史选【C. 淡水入海河口】；错选【A. 近海珊瑚浅滩】可继续对局并有机会触发演化奇迹；【B. 海底火山热泉】为即死彩蛋。" },
+            { q: "第 2 次抉择 · 水体与渗透压适应（三选一）", a: "正史选【B. 泌尿系统革新与鳃部离子泵】获得【高效肾脏】；错选【A. 循环加固与体表黏液屏障】获得【厚壁循环】可继续对局；【C. 狂吞河底咸泥与贝壳碎渣补盐】为即死彩蛋。" },
+            { q: "第 3 次抉择 · 呼吸与氧气利用革新（三选一）", a: "正史选【B. 特化前肠气囊为原始肺与内鼻孔】获得【原始肺】；错选【C. 血红蛋白高亲和力变异】保留鱼鳔潜行伏击可继续对局；【A. 紧闭鳃盖硬憋过黑潮】为即死彩蛋。" },
+            { q: "第 4 次抉择 · 寻找新的食物出路（三选一）", a: "正史选【C. 改造偶鳍为承重四肢并强化骨盆】获得【承重四肢】；错选【A. 强化尾鳍与流线型躯干】获得【强力尾鳍】可继续对局；【B. 降低代谢并钻泥结茧休眠】为即死彩蛋（睡美鱼）。" }
           ],
-          strategy: "阶段一（海洋）：切忌主动对邓氏鱼发动种间竞争，面对扑击稳健使用防御或绝地反击，同时保持捕食续航。\n阶段二（淡水河口）：迅速捕食回血至 ≥ 5 血触发下一阶段。\n阶段三（缺氧河口）：获得【原始肺】免疫缺氧后，趁河口棘鱼持续掉血将其淘汰。\n阶段四（登岸）：获得【承重四肢】上岸后，积极捕食陆生节肢动物（肺马陆、泥盆纪原始蝎子）即可完成登陆。",
-          simRate: "1,000 局模拟引擎数据：稳健防御 + 优先捕食 + 四选全对胜率 99.4%；阶段一善用绝地反击 + 四选全对胜率 99.9%；善用潜行伏击 + 四选全对胜率 95.1%（阶段一对邓氏鱼主动竞争胜率跌至 46.2%）。"
+          strategy: "阶段一（泥盆纪海洋）：切忌主动对邓氏鱼发起种间竞争，面对扑击稳健使用防御或绝地反击，同时保持捕食续航。\n阶段二（休整与渗透压警报）：进入新水域经历渗透压冲击后，抓紧捕食或繁殖把血量拉至 ≥ 4.5 触发第 2 次抉择。\n阶段三（凯尔瓦塞预警与黑潮）：收到藻华腐叶预警后迎接缺氧黑潮；正史凭【原始肺】免疫缺氧并淘汰河口棘鱼，错选【高亲和血红蛋白】则靠保留的鱼鳔潜行伏击抢先击溃对手。\n阶段四（海纳鱼与汉根贝格海退）：收到寒风退潮预警后迎来海退泥岸决战，淘汰搁浅的海纳鱼并捕食肺马陆与泥盆纪原始蝎子即可结算（仅正史全对解锁石炭纪，非正史通关触发 6 种演化奇迹之一）。",
+          simRate: "1,000 局模拟引擎数据：正史路线（C河口 + B高效肾脏 + B原始肺 + C承重四肢）稳健防御 + 优先捕食胜率 99.6%；善用潜行伏击胜率 94.3%（阶段一对邓氏鱼主动竞争胜率跌至 69.2%）。",
+          miracleSimRate: "1,000 局模拟数据（6 种奇迹）：礁潮游龙鱼（单错C1）约 32.8%；厚膜耐盐鱼（单错C2）约 26.6%；暗血汲氧鱼（单错C3）约 29.0%；跃泥疾尾鱼（单错C4）约 35.7%；潮汐潜行鱼（C1+C3 / C2+C3等双错）约 16.8%–29.3%；泥盆纪逆潮奇鱼（其余多错及全错线）约 21.7%–25.7%（四题全错约 23.3%）。"
         },
         {
           id: "carboniferous",
