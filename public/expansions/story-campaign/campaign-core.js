@@ -650,7 +650,7 @@
 
     _upgradeScienceBoxes(container) {
       if (!container || typeof document === "undefined") return;
-      container.querySelectorAll("div.border-emerald-400\/35").forEach(box => {
+      container.querySelectorAll('div[class*="border-emerald-400/35"]').forEach(box => {
         if (box.closest("details.sc-science-details")) return;
         const children = Array.from(box.children);
         if (children.length < 2) return;
