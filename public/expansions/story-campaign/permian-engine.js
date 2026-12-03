@@ -916,7 +916,7 @@
       this._showFailureScreen({
         kicker: ext.kicker,
         title: noteTitle(finalNoteId, ext.title),
-        body: isWrongTraitDeath ? `${ext.bodyPrefix}\n\n${epitaph}\n\n${ext.directionHint}` : `${ext.bodyPrefix}\n\n${epitaph}`,
+        body: isWrongTraitDeath ? `${ext.bodyPrefix}\n${epitaph}\n${ext.directionHint}` : `${ext.bodyPrefix}\n${epitaph}`,
         scienceTitle: ext.scienceTitle,
         scienceBody: ext.scienceBody
       }, { permDiscardLevel: rs.permDiscardsDone });
@@ -1384,10 +1384,10 @@
 
         // 狼蜥兽登场首回合（R11）必然发动压制性竞争且玩家必输，后续只要血量充沛就会多次主动施压
         const isBossDebutStrike = roundNum === 11 && rs.permBossArrived;
-        const bossHpFloor = rs.permBossArrived ? 5 : 3.5;
+        const bossHpFloor = 3.5;
         const shouldCompete = isBossDebutStrike
           || (roundNum === 12 && aiCarn.hp >= bossHpFloor)
-          || (roundNum === 13 && aiCarn.hp >= 5)
+          || (roundNum === 13 && aiCarn.hp >= 3.5)
           || (roundNum === 15 && aiCarn.hp >= bossHpFloor)
           || (roundNum === 17 && aiCarn.hp >= bossHpFloor)
           || (roundNum === 20 && aiCarn.hp >= bossHpFloor)
@@ -1569,7 +1569,7 @@
             {
               type: "self_clean",
               label: "自我清洁",
-              tip: "发动后下一回合免疫寄生虫的捕食。",
+              tip: "发动后下一回合可避开寄生虫的吸食。",
               color: "default",
               needsTarget: false,
               enabled: Boolean(!usedClean && para && para.alive)
