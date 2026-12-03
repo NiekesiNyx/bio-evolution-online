@@ -1241,12 +1241,27 @@
           <div class="sc-cinema-body">
             <div class="sc-miracle-badge">✨ 演化奇迹 · ${escapeHtml(miracle.kicker || "平行演化支系")}</div>
             <h2 class="text-lg sm:text-xl font-bold text-[#f5e8ff] font-serif-title mt-1.5">${escapeHtml(miracle.title || "逆流而上的演化奇迹")}</h2>
-            <div class="sc-miracle-species-card mt-2.5">
-              <div class="sc-miracle-species-emoji" aria-hidden="true">${escapeHtml(miracle.emoji || "🧬")}</div>
-              <div>
-                <div class="text-xs font-bold text-fuchsia-200">新物种诞生 · ${escapeHtml(miracle.speciesName || "未知平行种")}</div>
-                ${miracle.latinName ? `<div class="text-[11px] italic text-fuchsia-300/80">${escapeHtml(miracle.latinName)}</div>` : ""}
-                ${miracle.traitSummary ? `<div class="text-[11px] text-slate-200/90 mt-0.5">${escapeHtml(miracle.traitSummary)}</div>` : ""}
+            <div class="sc-miracle-hero-plaque mt-3">
+              <div class="sc-miracle-trophy-wrap"><svg class="sc-miracle-trophy-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="scTrophyGold" x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#fff3b0"/>
+                    <stop offset="45%" stop-color="#f5c451"/>
+                    <stop offset="100%" stop-color="#b45309"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="32" cy="30" r="27" fill="rgba(147,51,234,0.22)" stroke="rgba(245,196,81,0.45)" stroke-width="1.4" stroke-dasharray="3 2.5"/>
+                <path d="M18 14h28v11c0 9-6 15.5-14 16.5C24 40.5 18 34 18 25V14Z" fill="url(#scTrophyGold)" stroke="#fef3c7" stroke-width="1.4" stroke-linejoin="round"/>
+                <path d="M18 17h-6c0 8.5 3.5 13 8.5 13.5M46 17h6c0 8.5-3.5 13-8.5 13.5" stroke="#f6d586" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M28 41.5h8v7.5h-8v-7.5Z" fill="#d99a2b"/>
+                <rect x="20" y="49" width="24" height="5.5" rx="2.5" fill="url(#scTrophyGold)" stroke="#fef3c7" stroke-width="1.1"/>
+                <path d="M32 19.5l2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7 2.2-4.5Z" fill="#fffbeb" opacity="0.92"/>
+              </svg></div>
+              <div class="sc-miracle-plaque-info">
+                <div class="sc-miracle-plaque-kicker">平行演化新物种表彰</div>
+                <div class="sc-miracle-species-name">${escapeHtml(miracle.speciesName || "未知平行种")}</div>
+                ${miracle.latinName ? `<div class="sc-miracle-species-latin">${escapeHtml(miracle.latinName)}</div>` : ""}
+                ${miracle.traitSummary ? `<div class="sc-miracle-species-traits">${escapeHtml(miracle.traitSummary)}</div>` : ""}
               </div>
             </div>
             <p class="mt-2.5 text-xs sm:text-sm text-[#efe7f8] leading-relaxed whitespace-pre-line">${escapeHtml(miracle.body || "")}</p>
@@ -1265,7 +1280,7 @@
 
       document.getElementById("sc-miracle-ledger").onclick = () => {
         safeSound("click");
-        this._hideCinema();
+        this.exit();
         this.openLedger(chapterId);
       };
       document.getElementById("sc-miracle-replay").onclick = () => {
@@ -1533,10 +1548,10 @@
 
       const prereqLockedInfo = (chapter) => {
         if (chapter.id === "ordovician" && !this.ledger.cambrian_cleared) {
-          return { reqName: "第一关 寒武纪浅海", desc: "请先在寒武纪走通真实演化主线（获得【脊索】与【原始肌节与尾鳍强化】并存活通关），即可解锁奥陶纪浅海。触发平行演化奇迹不会解锁下一关。" };
+          return { reqName: "第一关 寒武纪浅海", desc: "请先在寒武纪走通真实演化主线（获得【脊索】与【原始肌节与尾鳍强化】并存活通关），即可解锁奥陶纪礁盘。触发平行演化奇迹不会解锁下一关。" };
         }
         if (chapter.id === "silurian" && !this.ledger.ordovician_cleared) {
-          return { reqName: "第二关 奥陶纪浅海", desc: "请先在奥陶纪走通真实演化主线（获得【骨质甲胄】与【侧线】、硬扛礁盘危机并淘汰房角石），即可解锁志留纪。触发平行演化奇迹不会解锁下一关。" };
+          return { reqName: "第二关 奥陶纪礁盘", desc: "请先在奥陶纪走通真实演化主线（获得【骨质甲胄】与【侧线】、硬扛礁盘危机并淘汰房角石），即可解锁志留纪。触发平行演化奇迹不会解锁下一关。" };
         }
         return null;
       };
@@ -1656,12 +1671,12 @@
           ],
           strategy: "核心原则：第 1 回合优先繁殖或摄食菌藻拉高血线，切忌前期主动挑起种间竞争。\n第 4 回合海底浊流前已有明确预警，拥有【脊索】时点亮徽章冲出泥流；后半程稳健交替繁殖与摄食菌藻，熬过 10 回合即可通关。仅正史全对可解锁奥陶纪。",
           simRate: "1,000 局模拟引擎数据：正史路线（脊索 + 原始肌节与尾鳍强化）稳健打法胜率约 99.2%；若开局盲目挑起种间竞争，胜率骤降至约 0.7%。",
-          miracleSimRate: "1,000 局模拟数据：单错一（胶膜浮游脊索虫）触发概率约 25.9%；单错二（潜沙隐脊鱼）约 34.6%；双错路线（泥膜穴居原索体）约 26.4%。"
+          miracleSimRate: "1,000 局模拟数据：单错一（胶膜浮游脊索虫）触发概率约 25.9%；单错二（潜沙隐脊鱼）约 33.2%；双错路线（泥膜穴居原索体）约 18.9%。"
         },
         {
           id: "ordovician",
           era: "奥陶纪 · 460 Ma",
-          title: "第二关：奥陶纪浅海与大冰期",
+          title: "第二关：奥陶纪礁盘与大冰期",
           choices: [
             { q: "第 2 回合末 · 体表防护分化（三选一）", a: "正史选【C. 骨质甲胄】；错选【A. 棘刺软骨棘突】可继续对局；【B. 荧光纹路威慑】为即死彩蛋。" },
             { q: "第 4 回合 · 浅海礁盘危机（三选一）", a: "正史选【A. 沉底硬扛】；错选【C. 礁缝迂回】可继续对局；【B. 清澈呆萌大眼瞪住它】为即死彩蛋。" },
@@ -1937,7 +1952,7 @@
                 ${archiveMiracles.map(m => m.unlocked
                   ? `<div class="sc-miracle-entry">
                        <div class="sc-miracle-entry-head">
-                         <span class="sc-miracle-entry-emoji" aria-hidden="true">${escapeHtml(m.emoji || "🧬")}</span>
+                         <span class="sc-miracle-entry-emoji" aria-hidden="true"><svg class="sc-miracle-mini-trophy" viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z" fill="#f5c451" stroke="#fef3c7" stroke-width="1.2"/><path d="M7 6H4c0 3.2 1.4 5 3.5 5.2M17 6h3c0 3.2-1.4 5-3.5 5.2" stroke="#f6d586" stroke-width="1.4" stroke-linecap="round"/><path d="M10.5 14h3v3.5h-3V14Z" fill="#d99a2b"/><rect x="7.5" y="17.5" width="9" height="2.5" rx="1.2" fill="#f5c451"/></svg></span>
                          <div>
                            <strong>${escapeHtml(m.speciesName)} · ${escapeHtml(m.title)}</strong>
                            ${m.latinName ? `<span class="sc-miracle-entry-latin">${escapeHtml(m.latinName)}</span>` : ""}

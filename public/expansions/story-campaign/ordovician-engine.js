@@ -28,6 +28,7 @@
     CARTILAGE_SPINES_ICON,
     LOW_LIGHT_EYES_ICON,
     buildScienceBoxHtml,
+    buildChoiceOptionHtml,
     buildSceneHtml
   } = Shared;
 
@@ -178,12 +179,7 @@
 
     _showOrdChoiceModal(spec) {
       return new Promise(resolve => {
-        const btnsHtml = spec.options.map(opt => `
-          <button type="button" class="sc-milestone-option text-left" data-sc-ord-opt="${opt.key}">
-            <div class="text-xs sm:text-sm font-bold text-[#fff8e7]">${escapeHtml(opt.key)}. ${escapeHtml(opt.label)}</div>
-            <div class="text-[11px] sm:text-xs text-slate-300/90 mt-1 leading-relaxed">${escapeHtml(opt.sub)}</div>
-          </button>
-        `).join("");
+        const btnsHtml = spec.options.map(opt => buildChoiceOptionHtml(opt, "data-sc-ord-opt")).join("");
 
         this._showCinemaHtml(`
           <div class="sc-cinema-stage sc-cinema-choices">
@@ -492,7 +488,7 @@
         const dodgedR4 = this.runState.ordR4Choice === "crevice_dodge";
         const multiWrong = (noArmor ? 1 : 0) + (noLat ? 1 : 0) + (dodgedR4 ? 1 : 0) >= 2;
         const blindIntercept = noLat && Math.random() < (multiWrong ? 0.16 : 0.34);
-        const counterSelfDmg = noArmor ? (multiWrong ? 2.15 : 2.8) : (blindIntercept ? 2.25 : 2.0);
+        const counterSelfDmg = noArmor ? (multiWrong ? 2.0 : (Math.random() < 0.6 ? 3.0 : 2.5)) : (blindIntercept ? 2.5 : 2.0);
         me.hp = clampHp(me.hp - counterSelfDmg);
         if (blindIntercept) {
           carn.hp = clampHp(carn.hp + 1);
@@ -556,7 +552,7 @@
       }
 
       // 大眼眶弱光视觉代价：缺乏侧线导致侧翼盲区暴露，掠食者 75% 概率打出侧翼突袭（+1.5 伤害，单次上限 2.75）
-      const blindsideBonus = (!isR2Check && sense === "low_light_eyes" && Math.random() < ((armor === "cartilage_spines" || this.runState.ordR4Choice === "crevice_dodge") ? 0.25 : 0.50)) ? 0.75 : 0;
+      const blindsideBonus = (!isR2Check && sense === "low_light_eyes" && Math.random() < ((armor === "cartilage_spines" || this.runState.ordR4Choice === "crevice_dodge") ? 0.25 : 0.45)) ? 1.0 : 0;
       const totalDmg = Math.min(2.5, dmg + blindsideBonus);
       me.hp = clampHp(me.hp - totalDmg);
       // 棘刺软骨棘突真实增益：30% 概率扎伤掠食者口腔使其无法回血也不算成功进食（加速饥饿！）
@@ -688,7 +684,8 @@
           continue;
         }
 
-        const healthyHerbs = otherHerbs.filter(h => h.hp > 2.0);
+        // 未被玩家通过种间竞争动摇生态位的固着邻居在礁石缝里较稳固（血量 <= 3.0 时掠食者更倾向捕食游动的你）
+        const healthyHerbs = otherHerbs.filter(h => h.competedWith.includes(me.pid) ? h.hp > 2.0 : h.hp > 3.5);
         let target = me;
 
         if (exposedHerbs.length && !(isDodgedR4 && Math.random() < 0.45)) {
@@ -717,7 +714,7 @@
           const ok = await this._resolveOrdovicianAttackOnPlayer(carn, 1, false);
           if (!ok) return false;
         } else {
-          if (target.hp >= 3.5 && Math.random() < 0.20) {
+          if (target.competedWith.includes(me.pid) && target.hp >= 3.5 && Math.random() < 0.20) {
             target.hp = clampHp(target.hp - 2);
             this._addLog(`💥 ${target.name} 发动绝地反击对抗 ${carn.name}！（${target.name} -2 → ${fmtHp(target.hp)}，${carn.name} 捕食失败未回血）`, "dmg");
             this._emitAction(target.pid, carn.pid, "attack", "sword", "💥 绝地反击！", "desperate_counter");
@@ -947,13 +944,13 @@
       const eurWasAlive = eur && eur.alive;
 
       if (me.alive) me.hp = clampHp(me.hp - (this.runState.ordArmorTrait === "cartilage_spines" ? (this.runState.ordSenseTrait === "low_light_eyes" ? 2.0 : 2.5) : 2.0));
-      if (ortWasAlive) ort.hp = clampHp(ort.hp - 2.0);
-      if (criWasAlive) cri.hp = clampHp(cri.hp - 2.0);
+      if (ortWasAlive) ort.hp = clampHp(ort.hp - (ort.competedWith.includes(me.pid) ? 2.0 : 1.0));
+      if (criWasAlive) cri.hp = clampHp(cri.hp - (cri.competedWith.includes(me.pid) ? 2.0 : 1.0));
       if (cam.alive) {
         const dodged = this.runState.ordR4Choice === "crevice_dodge";
         const otherWrong = this.runState.ordArmorTrait === "cartilage_spines" || this.runState.ordSenseTrait === "low_light_eyes";
         const allThree = dodged && this.runState.ordArmorTrait === "cartilage_spines" && this.runState.ordSenseTrait === "low_light_eyes";
-        cam.hp = clampHp(cam.hp - (dodged ? (allThree ? 3.25 : (otherWrong ? 2.75 : (Math.random() < 0.55 ? 2.05 : 1.85))) : 4.0));
+        cam.hp = clampHp(cam.hp - (dodged ? (allThree ? 3.5 : (otherWrong ? 3.0 : (Math.random() < 0.25 ? 2.5 : 2.0))) : 4.0));
       }
       if (eurWasAlive) {
         eur.hp = 0;
@@ -1058,7 +1055,7 @@
 
       // 大眼眶弱光视觉在冰期可从稀疏藻群多获 +0.25（共 +0.75）
       const algaeHeal = this.runState.iceAgeActive
-        ? (this.runState.ordSenseTrait === "low_light_eyes" ? 0.75 : 0.5)
+        ? (this.runState.ordSenseTrait === "low_light_eyes" ? 1.0 : 0.5)
         : 1.0;
 
       while (this.active && me.alive && this.runState.playerActionsLeft > 0) {
@@ -1162,7 +1159,7 @@
             let myLoss = 1;
             let oppLoss = 1;
             if (myRoll === oppRoll) {
-              myLoss = armor === "cartilage_spines" ? 0.75 : 1;
+              myLoss = armor === "cartilage_spines" ? 0.5 : 1;
               oppLoss = 1;
               this._addLog(`🎲 种间竞争平局（${myRoll} vs ${oppRoll}）：你 -${fmtHp(myLoss)}，${target.name} -${fmtHp(oppLoss)}`, "dmg");
             } else if (myRoll > oppRoll) {
@@ -1170,7 +1167,7 @@
               oppLoss = 1.5;
               this._addLog(`🎲 种间竞争占优（${myRoll} vs ${oppRoll}）：你 -0.5，${target.name} -1.5`, "dmg");
             } else {
-              myLoss = armor === "bony_armor" ? 1.75 : 1.5;
+              myLoss = armor === "bony_armor" ? 2.0 : 1.5;
               oppLoss = 0.5;
               this._addLog(`🎲 种间竞争落败（${myRoll} vs ${oppRoll}）：你 -${fmtHp(myLoss)}，${target.name} -0.5`, "dmg");
             }
@@ -1323,7 +1320,7 @@
         };
         document.getElementById("sc-win-ledger").onclick = () => {
           safeSound("click");
-          this._hideCinema();
+          this.exit();
           this.openLedger("ordovician");
         };
         document.getElementById("sc-win-exit").onclick = () => {
@@ -1384,7 +1381,7 @@
       engine._addLog("=== 奥陶纪 4.6 亿年前 冈瓦纳浅海 ===", "round");
       engine._addLog("你作为继承【原始脊椎】的早期无颌鱼登场，将在巨型头足类压迫下演化护甲与感官。", "info");
       engine._addLog("浮游微藻与绿藻血量为无穷大；遭到食肉动物捕食时可触发被动防御。", "info");
-      engine._emitBanner("era", "奥陶纪 冈瓦纳浅海", "继承特征【原始脊椎】已载入", `目标：${engine.level.goalShort}`);
+      engine._emitBanner("era", "奥陶纪 冈瓦纳礁盘", "继承特征【原始脊椎】已载入", `目标：${engine.level.goalShort}`);
       engine._pushState(true);
       warmArt(ordArt.raid);
       warmArt(ordArt.iceage);

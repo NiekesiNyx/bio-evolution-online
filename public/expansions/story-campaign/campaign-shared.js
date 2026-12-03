@@ -658,6 +658,26 @@
     return !NON_SOLIDIFIED_CHAPTERS.has(String(chapterId));
   }
 
+  function buildChoiceOptionHtml(opt, dataAttrName = "data-sc-opt") {
+    const key = escHtmlSafe(opt.key || "");
+    const label = escHtmlSafe(opt.label || "");
+    const bio = escHtmlSafe(opt.bio || opt.sub || "");
+    const gain = opt.gain ? `<div class="sc-mech-row sc-mech-gain"><span class="sc-mech-tag">收益</span><span>${escHtmlSafe(opt.gain)}</span></div>` : "";
+    const cost = opt.cost ? `<div class="sc-mech-row sc-mech-cost"><span class="sc-mech-tag">代价</span><span>${escHtmlSafe(opt.cost)}</span></div>` : "";
+    const mechFallback = (!gain && !cost && opt.mech)
+      ? `<div class="sc-mech-row"><span class="sc-mech-tag">机制</span><span>${escHtmlSafe(opt.mech)}</span></div>`
+      : "";
+    const hasMech = Boolean(gain || cost || mechFallback);
+    return `
+      <button type="button" class="sc-milestone-option sc-choice-split-option text-left" ${dataAttrName}="${key}">
+        <div class="sc-choice-bio-col">
+          <div class="sc-choice-title-gold">${key}. ${label}</div>
+          <div class="sc-choice-bio-text">${bio}</div>
+        </div>
+        ${hasMech ? `<div class="sc-choice-mech-box">${gain}${cost}${mechFallback}</div>` : ""}
+      </button>`;
+  }
+
   function buildSceneHtml(scene, extra = null) {
     const custom = CUSTOM_SCENE_RENDERERS[scene];
     if (typeof custom === "function") {
@@ -717,6 +737,7 @@
     CARTILAGE_SPINES_ICON,
     LOW_LIGHT_EYES_ICON,
     buildScienceBoxHtml,
+    buildChoiceOptionHtml,
     usesSolidifiedTraits,
     buildSceneHtml
   };

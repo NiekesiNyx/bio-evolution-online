@@ -27,6 +27,7 @@
     BURROW_ICON,
     getTraitIcon,
     buildScienceBoxHtml,
+    buildChoiceOptionHtml,
     buildSceneHtml
   } = Shared;
 
@@ -107,12 +108,7 @@
 
     _showCambrianChoiceModal(choiceSpec) {
       return new Promise(resolve => {
-        const btnsHtml = choiceSpec.options.map(opt => `
-          <button type="button" class="sc-milestone-option text-left" data-sc-cam-opt="${opt.key}">
-            <div class="text-xs sm:text-sm font-bold text-[#fff8e7]">${escapeHtml(opt.key)}. ${escapeHtml(opt.label)}</div>
-            <div class="text-[11px] sm:text-xs text-slate-300/90 mt-1 leading-relaxed">${escapeHtml(opt.sub)}</div>
-          </button>
-        `).join("");
+        const btnsHtml = choiceSpec.options.map(opt => buildChoiceOptionHtml(opt, "data-sc-cam-opt")).join("");
 
         this._showCinemaHtml(`
           <div class="sc-cinema-stage sc-cinema-choices">
@@ -290,7 +286,7 @@
 
       // 追踪玩家高血量连击（第 4 回合起，连续 2 回合结束血量 ≥ 4.0 将吸引寄生虫转换宿主）
       if (roundNum >= 4 && me.alive) {
-        const lockThreshold = this.runState.camNicheTrait === "myomere_fin" ? 3.75 : 4.25;
+        const lockThreshold = this.runState.camNicheTrait === "myomere_fin" ? 4.0 : 4.5;
         if (me.hp >= lockThreshold) this.runState.highHpStreak += 1;
         else this.runState.highHpStreak = 0;
       }
@@ -362,7 +358,7 @@
       this._pushState(false);
       await this._sleep(AI_HERBIVORE_MS);
 
-      const drain = host.isSelf && this.runState.camSupportTrait === "mucous_coat" ? 0.25 : 0.5;
+      const drain = (host.isSelf && this.runState.camSupportTrait === "mucous_coat" && Math.random() < 0.5) ? 0 : 0.5;
       para.hp = clampHp(para.hp + 0.5);
       host.hp = clampHp(host.hp - drain);
       const coatNote = host.isSelf && drain < 0.5 ? "（增厚胶质外膜缓冲了部分吸取）" : "";
@@ -394,7 +390,7 @@
         }
         p.roundsSinceFed = (p.roundsSinceFed || 0) + 1;
         if (p.roundsSinceFed >= 2) {
-          const starveDmg = (p.isSelf && this.runState.camSupportTrait === "notochord") ? 1.25 : 1;
+          const starveDmg = (p.isSelf && this.runState.camSupportTrait === "notochord") ? 1.5 : 1;
           p.hp = clampHp(p.hp - starveDmg);
           this._addLog(`🍽 ${p.name} 连续 ${p.roundsSinceFed} 回合未成功捕食，因饥饿血量 -${fmtHp(starveDmg)} → ${fmtHp(p.hp)}`, "dmg");
           this._emitAction(p.pid, p.pid, "attack", "dmg", `饥饿 -${fmtHp(starveDmg)}`);
@@ -770,7 +766,7 @@
           playerProvoked
             ? (helc.hp >= 2 && Math.random() < (recentlyCompeted ? 0.85 : 0.72))
             : (isBurrow
-              ? (helc.hp >= 2.5 && Math.random() < (isMucous ? 0.46 : 0.56))
+              ? (helc.hp >= 2.5 && Math.random() < (isMucous ? 0.44 : 0.50))
               : (me.hp >= 3.0 && helc.hp >= 3.0 && Math.random() < (isMucous ? 0.78 : (me.hp >= 4.0 ? 0.52 : 0.32))))
         ));
         if (helcShouldCompete) {
@@ -815,7 +811,7 @@
           playerProvoked
             ? (trilo.hp >= 2.0 && Math.random() < (recentlyCompeted ? 0.78 : 0.65))
             : (isBurrow
-              ? (trilo.hp >= 2.5 && Math.random() < (isMucous ? 0.48 : 0.58))
+              ? (trilo.hp >= 2.5 && Math.random() < (isMucous ? 0.46 : 0.52))
               : (me.hp >= 3.5 && trilo.hp >= 3.0 && Math.random() < (isMucous ? 0.74 : 0.36)))
         );
         if (triloShouldCompete) {
@@ -987,7 +983,7 @@
         }
       }
 
-      const algaeHeal = this.runState.camNicheTrait === "benthic_burrow" ? 0.75 : 1;
+      const algaeHeal = this.runState.camNicheTrait === "benthic_burrow" ? 0.5 : 1;
 
       while (this.active && me.alive && this.runState.playerActionsLeft > 0) {
         const algaeIds = [6, 7, 8];
@@ -1071,7 +1067,7 @@
             // 严格遵守标准六面骰，严禁暗改骰子
             const myRoll = Math.floor(Math.random() * 6) + 1;
             const oppRoll = Math.floor(Math.random() * 6) + 1;
-            const extraWear = this.runState.camNicheTrait === "myomere_fin" ? 0.25 : 0;
+            const extraWear = this.runState.camNicheTrait === "myomere_fin" ? 0.5 : 0;
             this._breakFacultative(me, target);
             if (myRoll === oppRoll) {
               me.hp = clampHp(me.hp - (1 + extraWear));
@@ -1222,7 +1218,7 @@
 
       document.getElementById("sc-win-ledger").onclick = () => {
         safeSound("click");
-        this._hideCinema();
+        this.exit();
         this.openLedger("cambrian");
       };
       document.getElementById("sc-win-replay").onclick = () => {
@@ -1335,25 +1331,12 @@
     },
     getFailureView: (engine, reason, retryMode) => {
       const retryButtons = [];
-      const recCp = (retryMode === "cp_c1" || retryMode === "cp_c2")
-        ? retryMode
-        : (engine.runState.firstWrongCp || null);
+      const isR9Sym = retryMode === "r9_symbiosis";
+      const recCp = isR9Sym
+        ? "r9_symbiosis"
+        : ((retryMode === "cp_c1" || retryMode === "cp_c2") ? retryMode : (engine.runState.firstWrongCp || null));
 
-      if (retryMode === "r9_symbiosis" && engine.r9SymbiosisCheckpoint) {
-        retryButtons.push({
-          label: "回到第 9 回合重新选择（推荐）",
-          primary: true,
-          onClick: () => {
-            engine.ledger.cambrian_attempts += 1;
-            saveLedger(engine.ledger);
-            const cp = engine.r9SymbiosisCheckpoint;
-            engine.game = JSON.parse(JSON.stringify(cp.game));
-            engine.runState = copyRunState(cp.runState);
-            engine._pushState(true);
-            engine._runRound(9, "r9_symbiosis");
-          }
-        });
-      }
+      // 严格按回合先后顺序排列：第 2 回合末 -> 第 5 回合末 -> 第 9 回合
       if (engine.checkpoints.cp_c1) {
         const isRec = recCp === "cp_c1";
         retryButtons.push({
@@ -1368,6 +1351,22 @@
           label: isRec ? "回到第 5 回合末重选演化（推荐）" : "回到第 5 回合末重选演化",
           primary: isRec,
           onClick: () => engine._resumeCambrianCheckpoint("cp_c2")
+        });
+      }
+      if (engine.r9SymbiosisCheckpoint) {
+        const isRec = recCp === "r9_symbiosis";
+        retryButtons.push({
+          label: isRec ? "回到第 9 回合重选共生（推荐）" : "回到第 9 回合重选共生",
+          primary: isRec,
+          onClick: () => {
+            engine.ledger.cambrian_attempts += 1;
+            saveLedger(engine.ledger);
+            const cp = engine.r9SymbiosisCheckpoint;
+            engine.game = JSON.parse(JSON.stringify(cp.game));
+            engine.runState = copyRunState(cp.runState);
+            engine._pushState(true);
+            engine._runRound(9, "r9_symbiosis");
+          }
         });
       }
       return {
