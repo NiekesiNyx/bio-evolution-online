@@ -1498,12 +1498,12 @@
     readArchive: ledger => {
       const ch = getChapterLedger(ledger, "ordovician");
       const eggOpts = [
-        ...ordovician.choices.c1_armor.options.filter(o => o.role === "egg"),
-        ...ordovician.choices.r4_raid.options.filter(o => o.role === "egg"),
-        ...ordovician.choices.c2_sense.options.filter(o => o.role === "egg")
+        ...ordovician.choices.c1_armor.options.filter(o => o.role === "egg").map(o => ({ ...o, qNum: 1 })),
+        ...ordovician.choices.r4_raid.options.filter(o => o.role === "egg").map(o => ({ ...o, qNum: 2 })),
+        ...ordovician.choices.c2_sense.options.filter(o => o.role === "egg").map(o => ({ ...o, qNum: 3 }))
       ];
       const allChoices = eggOpts.map(opt => ({
-        key: opt.key,
+        key: `${opt.qNum}${opt.key}`,
         label: opt.label,
         deathTitle: opt.deathTitle,
         unlocked: (ch.choices || []).includes(opt.id) || (opt.id === "egg_stare" && (ledger.ordovician_raid_deaths || []).length > 0)
@@ -1519,8 +1519,8 @@
         allChoices,
         collected,
         totalChoices: allChoices.length,
-        choiceTitle: "奥陶纪彩蛋死法图鉴",
-        choiceCountLabel: "已解锁彩蛋选项",
+        choiceTitle: "奥陶纪 错误选项图鉴",
+        choiceCountLabel: "已解锁错误选项",
         notesTitle: "奥陶纪演化观察笔记",
         notes: [
           {

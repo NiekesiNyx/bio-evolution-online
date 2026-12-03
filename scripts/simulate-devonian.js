@@ -83,7 +83,7 @@ const strategies = [
     dunkReact: "defend", competeDunk: false, useAmbush: false, skipFeed: false, shoreHunt: true, reproBelow: 3.0
   },
   {
-    name: "【单错2·厚膜耐盐鱼】C2选厚壁循环 (C-A-B-C)",
+    name: "【单错2·尿素逆流鱼】C2选保尿素调节 (C-A-B-C)",
     c1: "C", c2: "A", c3: "B", c4: "C",
     dunkReact: "defend", competeDunk: false, useAmbush: false, skipFeed: false, shoreHunt: true, reproBelow: 3.0
   },
@@ -313,11 +313,12 @@ function playOne(strategy) {
     let wins = 0;
     let miracles = 0;
     let c1 = 0, c2 = 0, c3 = 0, c4 = 0;
+    const winRounds = [];
     const reasons = {};
     for (let i = 0; i < trials; i++) {
       const res = await playOne(st);
-      if (res.outcome === "win") wins++;
-      if (res.outcome === "miracle") miracles++;
+      if (res.outcome === "win") { wins++; winRounds.push(res.round); }
+      if (res.outcome === "miracle") { miracles++; winRounds.push(res.round); }
       if (res.reached.c1) c1++;
       if (res.reached.c2) c2++;
       if (res.reached.c3) c3++;
@@ -326,8 +327,12 @@ function playOne(strategy) {
     }
     const pct = (n) => ((n / trials) * 100).toFixed(1) + "%";
     const totalPass = wins + miracles;
+    winRounds.sort((a, b) => a - b);
+    const avgR = winRounds.length ? (winRounds.reduce((a, b) => a + b, 0) / winRounds.length).toFixed(1) : "-";
+    const p95R = winRounds.length ? winRounds[Math.min(winRounds.length - 1, Math.floor(winRounds.length * 0.95))] : "-";
+    const maxR = winRounds.length ? winRounds[winRounds.length - 1] : "-";
     console.log(`${st.name}`);
-    console.log(`  总通关率: ${pct(totalPass)} (正史:${pct(wins)} / 奇迹:${pct(miracles)}) | 到达率: 选1=${pct(c1)} -> 选2=${pct(c2)} -> 选3=${pct(c3)} -> 选4=${pct(c4)}`);
+    console.log(`  总通关率: ${pct(totalPass)} (正史:${pct(wins)} / 奇迹:${pct(miracles)}) | 通关回合 avg=${avgR} p95=${p95R} max=${maxR} | 到达率: 选1=${pct(c1)} -> 选2=${pct(c2)} -> 选3=${pct(c3)} -> 选4=${pct(c4)}`);
     console.log(`  结局分布: ${Object.entries(reasons).map(([k, v]) => `${k}:${v}`).join(", ")}\n`);
   }
 })();

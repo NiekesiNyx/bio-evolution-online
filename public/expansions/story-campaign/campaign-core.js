@@ -450,15 +450,43 @@
 
     _showSolidifiedTraitsModal(solidifiedTraits = []) {
       const list = Array.isArray(solidifiedTraits) ? solidifiedTraits : [];
-      const body = list.length
-        ? list.map(t => `• 【${getTraitDisplayName(t.name)}】：${t.desc || "由前序地质年代演化并固化的基础特征。"}`).join("\n\n")
-        : "暂无已固化的前序进化特征。";
-      this._showNarrativeModal({
-        kicker: `${this.level?.era || "单机剧情"} · 已固化的进化特征`,
-        title: `已固化的进化特征（共 ${list.length} 项）`,
-        body,
-        btnText: "知道了"
-      });
+      const itemsHtml = list.length
+        ? list.map(t => {
+            const name = getTraitDisplayName(t.name || t.id);
+            const icon = getTraitIcon(t.id) || getTraitIcon(t.name) || TRAIT_ICONS[t.name] || "";
+            const desc = t.desc || "由前序地质年代演化并固化的基础特征。";
+            return `
+              <div class="rounded-xl border border-amber-400/45 bg-amber-950/35 px-3 py-2">
+                <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-amber-200">
+                  ${icon ? `<span class="inline-flex items-center shrink-0">${icon}</span>` : `<span aria-hidden="true">🧬</span>`}
+                  <span>${escapeHtml(name)}</span>
+                </div>
+                <div class="mt-1 text-[11px] sm:text-xs text-[#e6dfd0] leading-snug">${escapeHtml(desc)}</div>
+              </div>`;
+          }).join("")
+        : `<p class="text-xs sm:text-sm text-slate-300">暂无已固化的前序进化特征。</p>`;
+
+      this._showCinemaHtml(`
+        <div class="sc-cinema-stage">
+          <div class="sc-cinema-body">
+            <div class="text-[11px] tracking-[0.14em] uppercase text-amber-300">${escapeHtml(this.level?.era || "单机剧情")} · 已固化的进化特征</div>
+            <h2 class="text-lg sm:text-xl text-[#fff5dd] font-serif-title mt-1">已固化的进化特征（共 ${list.length} 项）</h2>
+            <div class="mt-3 max-h-[58vh] overflow-y-auto pr-1 space-y-2">
+              ${itemsHtml}
+            </div>
+          </div>
+          <div class="sc-cinema-footer flex items-center justify-end">
+            <button type="button" id="sc-solidified-close" class="sc-lobby-btn-primary px-5 py-2 rounded-xl text-sm">知道了</button>
+          </div>
+        </div>
+      `);
+      const closeBtn = document.getElementById("sc-solidified-close");
+      if (closeBtn) {
+        closeBtn.onclick = () => {
+          safeSound("click");
+          this._hideCinema();
+        };
+      }
     },
 
     _renderStandardTraitRow(p, card) {
@@ -1726,13 +1754,13 @@
           title: "第四关：泥盆纪大逃杀与迈向陆地",
           choices: [
             { q: "第 1 次抉择 · 生境迁徙（三选一）", a: "正史选【C. 淡水入海河口】；错选【A. 近海珊瑚浅滩】可继续对局并有机会触发演化奇迹；【B. 海底火山热泉】为即死彩蛋。" },
-            { q: "第 2 次抉择 · 水体与渗透压适应（三选一）", a: "正史选【B. 泌尿系统革新与鳃部离子泵】获得【高效肾脏】；错选【A. 循环加固与体表黏液屏障】获得【厚壁循环】可继续对局；【C. 狂吞河底咸泥与贝壳碎渣补盐】为即死彩蛋。" },
-            { q: "第 3 次抉择 · 呼吸与氧气利用革新（三选一）", a: "正史选【B. 特化前肠气囊为原始肺与内鼻孔】获得【原始肺】；错选【C. 血红蛋白高亲和力变异】保留鱼鳔潜行伏击可继续对局；【A. 紧闭鳃盖硬憋过黑潮】为即死彩蛋。" },
-            { q: "第 4 次抉择 · 寻找新的食物出路（三选一）", a: "正史选【C. 改造偶鳍为承重四肢并强化骨盆】获得【承重四肢】；错选【A. 强化尾鳍与流线型躯干】获得【强力尾鳍】可继续对局；【B. 降低代谢并钻泥结茧休眠】为即死彩蛋（睡美鱼）。" }
+            { q: "第 2 次抉择 · 水体与渗透压适应（三选一）", a: "正史选【B. 强化肾小球滤过与鳃部离子泵】获得【高效肾脏】；错选【A. 血液保尿素与直肠腺排盐】获得【尿素渗透调节】可继续对局；【C. 狂吞河底咸泥与贝壳碎渣补盐】为即死彩蛋。" },
+            { q: "第 3 次抉择 · 呼吸与氧气利用革新（三选一）", a: "正史选【B. 特化前肠气囊为原始肺与内鼻孔】获得【原始肺】；错选【C. 血红蛋白高亲和力变异与鳃丝密血管网】获得【高亲和血红蛋白】与【密网鳃丝】并保留鱼鳔潜行伏击可继续对局；【A. 紧闭鳃盖硬憋过黑潮】为即死彩蛋。" },
+            { q: "第 4 次抉择 · 寻找新的食物出路（三选一）", a: "正史选【C. 强化偶鳍内骨骼与肩带骨盆】获得【承重四肢】；错选【A. 强化尾鳍推进与流线型躯干】获得【强力尾鳍】可继续对局；【B. 降低代谢并钻泥结茧休眠】为即死彩蛋（睡美鱼）。" }
           ],
-          strategy: "阶段一（泥盆纪海洋）：切忌主动对邓氏鱼发起种间竞争，面对扑击稳健使用防御或绝地反击，同时保持捕食续航。\n阶段二（休整与渗透压警报）：进入新水域经历渗透压冲击后，抓紧捕食或繁殖把血量拉至 ≥ 4.5 触发第 2 次抉择。\n阶段三（凯尔瓦塞预警与黑潮）：收到藻华腐叶预警后迎接缺氧黑潮；正史凭【原始肺】免疫缺氧并淘汰河口棘鱼，错选【高亲和血红蛋白】则靠保留的鱼鳔潜行伏击抢先击溃对手。\n阶段四（海纳鱼与汉根贝格海退）：收到寒风退潮预警后迎来海退泥岸决战，淘汰搁浅的海纳鱼并捕食肺马陆与泥盆纪原始蝎子即可结算（仅正史全对解锁石炭纪，非正史通关触发 6 种演化奇迹之一）。",
-          simRate: "1,000 局模拟引擎数据：正史路线（C河口 + B高效肾脏 + B原始肺 + C承重四肢）稳健防御 + 优先捕食胜率 99.6%；善用潜行伏击胜率 94.3%（阶段一对邓氏鱼主动竞争胜率跌至 69.2%）。",
-          miracleSimRate: "1,000 局模拟数据（6 种奇迹）：礁潮游龙鱼（单错C1）约 32.8%；厚膜耐盐鱼（单错C2）约 26.6%；暗血汲氧鱼（单错C3）约 29.0%；跃泥疾尾鱼（单错C4）约 35.7%；潮汐潜行鱼（C1+C3 / C2+C3等双错）约 16.8%–29.3%；泥盆纪逆潮奇鱼（其余多错及全错线）约 21.7%–25.7%（四题全错约 23.3%）。"
+          strategy: "阶段一（泥盆纪海洋）：切忌主动对邓氏鱼发起种间竞争，首回合防御大概率受 1 点伤，稳健保持捕食续航。\n阶段二（休整与渗透压警报）：进入新水域经历渗透压冲击后，抓紧捕食或繁殖把血量拉至 ≥ 4.5 触发第 2 次抉择。\n阶段三（凯尔瓦塞预警与黑潮）：收到藻华腐叶预警后迎接缺氧黑潮；正史凭【原始肺】免疫缺氧并淘汰河口棘鱼，错选【高亲和血红蛋白】+【密网鳃丝】则靠保留的鱼鳔潜行伏击抢先击溃对手。\n阶段四（海纳鱼与汉根贝格海退）：收到寒风退潮预警后迎来海退泥岸决战，限 28 回合内淘汰搁浅的海纳鱼并捕食肺马陆与泥盆纪原始蝎子即可结算（仅正史全对解锁石炭纪，非正史通关触发 6 种演化奇迹之一）。",
+          simRate: "1,000 局模拟引擎数据（28 回合上限）：正史路线（C河口 + B高效肾脏 + B原始肺 + C强化偶鳍）稳健防御 + 优先捕食胜率 99.8%（平均 22.4 回合通关）；善用潜行伏击胜率 92.9%（阶段一对邓氏鱼主动竞争胜率跌至 80.5%）。",
+          miracleSimRate: "1,000 局模拟数据（6 种奇迹）：礁潮游龙鱼（单错C1）约 33.3%；尿素逆流鱼（单错C2）约 30.3%；暗血汲氧鱼（单错C3）约 32.4%；跃泥疾尾鱼（单错C4）约 33.7%；潮汐潜行鱼（C1+C3 / C2+C3等双错）约 19.6%–36.9%；泥盆纪逆潮奇鱼（其余多错及全错线）约 22.4%–36.1%（四题全错约 30.8%）。"
         },
         {
           id: "carboniferous",

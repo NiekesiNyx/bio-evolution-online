@@ -1404,11 +1404,11 @@
     readArchive: ledger => {
       const ch = getChapterLedger(ledger, "cambrian");
       const eggOpts = [
-        ...cambrian.choices.c1_support.options.filter(o => o.role === "egg"),
-        ...cambrian.choices.c2_niche.options.filter(o => o.role === "egg")
+        ...cambrian.choices.c1_support.options.filter(o => o.role === "egg").map(o => ({ ...o, qNum: 1 })),
+        ...cambrian.choices.c2_niche.options.filter(o => o.role === "egg").map(o => ({ ...o, qNum: 2 }))
       ];
       const allChoices = eggOpts.map(opt => ({
-        key: opt.key,
+        key: `${opt.qNum}${opt.key}`,
         label: opt.label,
         deathTitle: opt.deathTitle,
         unlocked: (ch.choices || []).includes(opt.id) || (opt.id === "egg_eat_mud" && (ledger.cambrian_turbidity_deaths || []).length > 0)
@@ -1424,8 +1424,8 @@
         allChoices,
         collected,
         totalChoices: allChoices.length,
-        choiceTitle: "寒武纪彩蛋死法图鉴",
-        choiceCountLabel: "已解锁彩蛋选项",
+        choiceTitle: "寒武纪 错误选项图鉴",
+        choiceCountLabel: "已解锁错误选项",
         notesTitle: "寒武纪演化观察笔记",
         notes: [
           {

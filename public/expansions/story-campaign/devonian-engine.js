@@ -60,6 +60,12 @@
       <path d="M17.5 11h1" stroke="#fde68a" stroke-width="1.6" stroke-linecap="round"/>
     </svg>`;
 
+  const DENSE_GILLS_ICON = `
+    <svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true">
+      <path d="M8 5c3 4 3 8 0 12M14 4c3 5 3 9 0 14M20 4c3 5 3 9 0 14M26 5c3 4 3 8 0 12" fill="none" stroke="#fb7185" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M6 11h24" stroke="#7dd3fc" stroke-width="1" stroke-dasharray="2 2"/>
+    </svg>`;
+
   const LIMBS_ICON = `
     <svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true">
       <path d="M5 10c6-2 13-2 20 0" fill="none" stroke="#e5c787" stroke-width="2.1" stroke-linecap="round"/>
@@ -623,12 +629,13 @@
         if (!this.active) return;
 
         if (reaction === "defend") {
+          const isR1Dunk = this.game.roundNum === 1;
           const r = Math.random();
-          if (r < 0.25) {
+          if (!isR1Dunk && r < 0.25) {
             this._emitAction(me.pid, dunk.pid, "defense", "shield", "防御大成功！", "defense");
             this._addLog(`🛡️ 你触发防御大成功！免受伤害且邓氏鱼本回合捕食失败！`, "heal");
           } else {
-            const dmg = r < 0.75 ? 1 : 2;
+            const dmg = isR1Dunk ? (r < 0.80 ? 1 : 2) : (r < 0.75 ? 1 : 2);
             this.runState.devLastDamageCause = "dunkleosteus";
             applyHpDelta(me, -dmg);
             applyHpDelta(dunk, 1);
@@ -764,10 +771,10 @@
         recordDevChoice(this, picked.id);
         me.traits.push({
           id: "thick_circulation",
-          name: "厚壁循环",
-          desc: "增厚心肌与体表黏液屏障，种间竞争平局/落败时少受 0.5 伤；但缺乏高效排水器官，低渗水体中持续承受慢性代谢损耗。"
+          name: "尿素渗透调节",
+          desc: "保留高浓度血尿素并特化直肠腺，种间竞争平局/落败时少受 0.5 伤；但在低盐水体中反而加剧水分内渗与慢性水肿损耗。"
         });
-        this._addLog("🧬 你完成了循环与体表黏液改造，获得进化特征【厚壁循环】！", "info");
+        this._addLog("🧬 你完成了血液保尿素与直肠腺改造，获得进化特征【尿素渗透调节】！", "info");
         this._pushState(false);
         await this._showDevScienceModal(devonian.copy.circulationAdopted);
       }
@@ -805,7 +812,9 @@
         this._pushState(false);
         await this._playDevFirstBreathFx();
         if (!this.active) return;
-        await this._showDevScienceModal(devonian.copy.lungSuccess);
+        const rivalName = (this.game.players[1] && this.game.players[1].name) || "河口棘鱼";
+        const lungCfg = { ...devonian.copy.lungSuccess, body: devonian.copy.lungSuccess.body.replace(/\{rival\}/g, rivalName) };
+        await this._showDevScienceModal(lungCfg);
       } else {
         if (!this.runState.devFirstWrongCp) this.runState.devFirstWrongCp = "cp_choice3";
         recordDevChoice(this, picked.id);
@@ -814,11 +823,18 @@
           name: "高亲和血红蛋白",
           desc: "保留【鱼鳔】与潜行伏击能力，可从稀薄水体抓取残氧；但波尔效应受阻导致卸氧迟缓，缺氧水域中每回合易受窒息损耗。"
         });
+        me.traits.push({
+          id: "dense_gills",
+          name: "密网鳃丝",
+          desc: "扩增鳃丝折叠面积与微血管密度，残血（≤3.5）时常规捕食额外回复 0.5 血。"
+        });
+        const rivalName = (this.game.players[1] && this.game.players[1].name) || "河口棘鱼";
         this.game.currentEvent = "凯尔瓦塞缺氧黑潮";
-        this.game.currentEventDesc = "黑潮抽干水中溶解氧，趁保留的潜行伏击尽快淘汰当前食肉对手！";
-        this._addLog("🩸 你完成了【高亲和血红蛋白】改造，保留了【鱼鳔】潜行伏击能力，但黑潮缺氧仍会持续消耗体力。", "warn");
+        this.game.currentEventDesc = `黑潮抽干水中溶解氧，趁保留的潜行伏击尽快淘汰${rivalName}！`;
+        this._addLog("🩸 你完成了【高亲和血红蛋白】与【密网鳃丝】改造，保留了【鱼鳔】潜行伏击能力，但黑潮缺氧仍会持续消耗体力。", "warn");
         this._pushState(false);
-        await this._showDevScienceModal(devonian.copy.hemoglobinAdopted);
+        const hbCfg = { ...devonian.copy.hemoglobinAdopted, body: devonian.copy.hemoglobinAdopted.body.replace(/\{rival\}/g, rivalName) };
+        await this._showDevScienceModal(hbCfg);
       }
 
       if (!this.active) return;
@@ -1634,6 +1650,8 @@
                   heal = 1.5;
                 } else if (this.runState.devFoodChoice === "tail_speed") {
                   heal = 1.5;
+                } else if (this.runState.devO2Choice === "hemoglobin" && me.hp <= 3.5) {
+                  heal = 1.5;
                 }
                 applyHpDelta(target, -1);
                 applyHpDelta(me, heal);
@@ -1849,12 +1867,15 @@
       "spine": SPINE_ICON,
       "高效肾脏": KIDNEY_ICON,
       "efficient_kidney": KIDNEY_ICON,
+      "尿素渗透调节": CIRCULATION_ICON,
       "厚壁循环": CIRCULATION_ICON,
       "thick_circulation": CIRCULATION_ICON,
       "原始肺": DEV_LUNG_ICON,
       "primitive_lung": DEV_LUNG_ICON,
       "高亲和血红蛋白": HB_ICON,
       "high_affinity_hb": HB_ICON,
+      "密网鳃丝": DENSE_GILLS_ICON,
+      "dense_gills": DENSE_GILLS_ICON,
       "承重四肢": LIMBS_ICON,
       "weight_bearing_limbs": LIMBS_ICON,
       "强力尾鳍": POWER_TAIL_ICON,
@@ -2080,8 +2101,8 @@
         allChoices,
         collected,
         totalChoices: allChoices.length,
-        choiceTitle: "泥盆纪大逃杀 即死彩蛋图鉴",
-        choiceCountLabel: "已解锁彩蛋",
+        choiceTitle: "泥盆纪 错误选项图鉴",
+        choiceCountLabel: "已解锁错误选项",
         miracles,
         notesTitle: "泥盆纪演化观察笔记",
         notes: [
@@ -2090,10 +2111,10 @@
           { title: "泥盆纪憋气冠军", unlocked: ch.notes.includes("eggHoldBreath"), text: "缺氧黑潮中试图靠紧闭鳃盖无氧硬憋，结果被乳酸酸成了泥盆纪闭气纪录。" },
           { title: "睡美鱼", unlocked: ch.notes.includes("wrongFoodEstivation"), text: "钻泥结茧成功熬过干涸，却因睡得太香彻底错过了离开水域的窗口。" },
           { title: "回马枪", unlocked: ch.notes.includes("shallowsCollapse"), text: "退守近海浅滩，在礁盘崩盘与外海邓氏鱼巡弋袭扰中血量归零。" },
-          { title: "水肿患者", unlocked: ch.notes.includes("wrongOsmoregCirculation"), text: "未演化高效肾脏而仅靠厚壁循环硬扛低渗水体，最终在慢性水肿中倒下。" },
+          { title: "水肿患者", unlocked: ch.notes.includes("wrongOsmoregCirculation"), text: "未演化高效肾脏而套用血液保尿素方案硬扛低渗水体，最终在慢性水肿中倒下。" },
           { title: "无氧黑水的窒息陷阱", unlocked: ch.notes.includes("wrongO2Hemoglobin"), text: "未演化原始肺而选高亲和血红蛋白，最终在缺氧黑潮与波尔效应受阻中耗尽体力。" },
           { title: "在水里溺死的鱼", unlocked: ch.notes.includes("wrongFoodTail"), text: "未演化承重四肢而靠强力尾鳍在退水泥滩搏命，最终因扑空与离水失水搁浅。" },
-          { title: "以卵击石：叫板邓氏鱼", unlocked: ch.notes.includes("dunkCompete"), text: "在泥盆纪海洋主动向盾皮鱼霸主邓氏鱼发起种间竞争，直接被对方当成了开胃点心。" },
+          { title: "以卵击石", unlocked: ch.notes.includes("dunkCompete"), text: "在泥盆纪海洋主动向盾皮鱼霸主邓氏鱼发起种间竞争，直接被对方当成了开胃点心。" },
           { title: "铡刀颌板下的亡魂", unlocked: ch.notes.includes("dunkleosteusDeath"), text: "第一阶段未能稳住血线或防住邓氏鱼的捕食与潜行伏击，提前化作海底化石。" },
           { title: "寄生吸虫的移动餐车", unlocked: ch.notes.includes("parasiteDrainedDev"), text: "被寄生虫锁定吸血后未能及时做自我清洁，在激战间隙被这位小小房客拿了最后一击。" },
           { title: "折戟浅水霸主之争", unlocked: ch.notes.includes("rivalDuelKO"), text: "在近海浅滩或淡水河口与裂口鲨、河口棘鱼的正面种间竞争中耗尽体力出局。" },
@@ -2101,7 +2122,7 @@
           { title: "慢了一步的河口休整", unlocked: ch.notes.includes("stageGoalFailed"), text: "进入新水域后迟迟未能把血量稳住，在环境剧变到来前错失了休整窗口。" },
           { title: "吃绝户的代价", unlocked: ch.notes.includes("collapseDeath"), text: "场上食草动物被彻底清空且 3 回合内未能恢复，触发食物链崩溃连带出局。" },
           { title: "挑食的肉鳍鱼", unlocked: ch.notes.includes("starvation"), text: "在危机四伏的泥盆纪水域里连续两回合未能成功捕食，硬生生把自己饿成了化石。" },
-          { title: "站在岸边却忘了捕猎", unlocked: ch.notes.includes("timeout"), text: "熬到第 32 回合上限仍未完成淘汰海纳鱼与捕食两种陆生节肢动物的目标。" }
+          { title: "站在岸边却忘了捕猎", unlocked: ch.notes.includes("timeout"), text: "熬到第 28 回合上限仍未完成淘汰海纳鱼与捕食两种陆生节肢动物的目标。" }
         ],
         traitHint: "正史全对通关后获得【登陆】，保留全部陆生通用特征并清空水生专属特征，解锁石炭纪。",
         traits: ch.cleared ? allDevonianClearTraits : []

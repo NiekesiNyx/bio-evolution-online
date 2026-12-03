@@ -1785,13 +1785,13 @@
     readArchive: ledger => {
       const ch = getChapterLedger(ledger, "silurian");
       const eggOpts = [
-        ...silurian.reincarnation.choices.filter(c => c.outcome === "death"),
-        ...silurian.milestones.r4Choice.options.filter(o => o.role === "egg"),
-        ...silurian.milestones.r7Choice.options.filter(o => o.role === "egg"),
-        ...silurian.milestones.r10DiscardAndChoose.options.filter(o => o.role === "egg")
+        ...silurian.reincarnation.choices.filter(c => c.outcome === "death").map(o => ({ ...o, qNum: 1 })),
+        ...silurian.milestones.r4Choice.options.filter(o => o.role === "egg").map(o => ({ ...o, qNum: 2 })),
+        ...silurian.milestones.r7Choice.options.filter(o => o.role === "egg").map(o => ({ ...o, qNum: 3 })),
+        ...silurian.milestones.r10DiscardAndChoose.options.filter(o => o.role === "egg").map(o => ({ ...o, qNum: 4 }))
       ];
       const allChoices = eggOpts.map(opt => ({
-        key: opt.key,
+        key: `${opt.qNum}${opt.key}`,
         label: opt.label,
         deathTitle: opt.deathTitle,
         unlocked: (ch.choices || []).includes(opt.id)
@@ -1809,8 +1809,8 @@
         allChoices,
         collected,
         totalChoices: allChoices.length,
-        choiceTitle: "志留纪彩蛋死法图鉴",
-        choiceCountLabel: "已解锁彩蛋选项",
+        choiceTitle: "志留纪 错误选项图鉴",
+        choiceCountLabel: "已解锁错误选项",
         notesTitle: "志留纪演化观察笔记",
         notes: [
           {
