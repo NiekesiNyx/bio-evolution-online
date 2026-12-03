@@ -164,6 +164,21 @@ function playOne(chapterId, st) {
       }
     };
 
+    run._showMiracleVictoryScreen = (miracle) => {
+      if (!ended) {
+        ended = true;
+        run.active = false;
+        resolve({
+          outcome: "miracle",
+          reason: `奇迹:${miracle ? miracle.speciesName : "unknown"}`,
+          round: run.game.roundNum,
+          form: run.runState.permFormId,
+          milestones: Number(run.runState.permM1) + Number(run.runState.permM2) + Number(run.runState.permM3),
+          hatched: Boolean(run.runState.permHatchUsed)
+        });
+      }
+    };
+
     run.exit = () => {
       if (!ended) {
         ended = true;
@@ -190,7 +205,7 @@ function playOne(chapterId, st) {
       if (prompt.kind === "opening") {
         const herbs = run.game.players.filter(p => p.roleId === "herbivore" && p.alive);
         const canRepro = !prompt.options.find(o => o.value === "reproduce")?.disabled;
-        const needRepro = rs.permIsFireKeeper && r >= 21 && r <= 27 && rs.permPostCrisisRepro < 2;
+        const needRepro = r >= 21 && r <= 27 && rs.permPostCrisisRepro < 2;
         const lowHp = me.hp <= 3.5 && me.roundsSinceFed === 0;
         const onlyWeakHerb = herbs.length === 1 && herbs[0].hp <= 2.5;
         if (canRepro && ((needRepro && me.hp >= 2) || lowHp || (st.protectLastHerb && r >= 21 && onlyWeakHerb))) {
@@ -246,11 +261,12 @@ function playOne(chapterId, st) {
 async function runBranch(chapterId, label, strategies) {
   console.log(`\n==================== ${label} (真实引擎 ${trials} 局/策略) ====================`);
   for (const st of strategies) {
-    let wins = 0, fullM = 0, hatchCnt = 0, roundSum = 0;
+    let wins = 0, mirs = 0, fullM = 0, hatchCnt = 0, roundSum = 0;
     const forms = {}, reasons = {};
     for (let i = 0; i < trials; i++) {
       const res = await playOne(chapterId, st);
       if (res.outcome === "win") wins++;
+      if (res.outcome === "miracle") mirs++;
       if (res.milestones === 3) fullM++;
       if (res.hatched) hatchCnt++;
       roundSum += res.round;
@@ -260,30 +276,30 @@ async function runBranch(chapterId, label, strategies) {
     const fStr = Object.entries(forms).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k}:${v}`).join(", ");
     const rStr = Object.entries(reasons).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k}:${v}`).join(", ");
     console.log(`- ${st.name}`);
-    console.log(`  胜率: ${(wins / trials * 100).toFixed(1)}% | 全统治达标: ${(fullM / trials * 100).toFixed(1)}% | 平均结束: R${(roundSum / trials).toFixed(1)} | 孵化触发: ${(hatchCnt / trials * 100).toFixed(1)}%`);
+    console.log(`  总通关率: ${((wins + mirs) / trials * 100).toFixed(1)}% (正史:${(wins / trials * 100).toFixed(1)}% / 奇迹:${(mirs / trials * 100).toFixed(1)}%) | 全统治达标: ${(fullM / trials * 100).toFixed(1)}% | 平均结束: R${(roundSum / trials).toFixed(1)} | 孵化触发: ${(hatchCnt / trials * 100).toFixed(1)}%`);
     console.log(`  终局形态: ${fStr}`);
     console.log(`  结算原因: ${rStr}`);
   }
 }
 
 (async () => {
-  await runBranch("permian_synapsid", "第六关A 二叠纪合弓纲线（哺乳类分支）", [
-    { name: "【正确打法A】积极争霸 + 精准舍弃S1/S2/S3 + 保护最后食草 + 活用孵化", discardOrder: ["S1", "S2", "S3"], aggressiveEarly: true, protectLastHerb: true, useHatch: true, useAmbush: true },
-    { name: "【正确打法B】稳健发育 + 精准舍弃S2/S1/S3 + 潜行伏击 + 活用孵化", discardOrder: ["S2", "S1", "S3"], aggressiveEarly: false, protectLastHerb: true, useHatch: true, useAmbush: true },
-    { name: "【消极无脑打法】选对特征但不用潜行伏击也不开孵化", discardOrder: ["S1", "S2", "S3"], aggressiveEarly: false, protectLastHerb: true, useHatch: false, useAmbush: false },
-    { name: "【错误路线1】留巨型剑齿(S2) → 狼蜥兽实战战死", discardOrder: ["S1", "S3", "B1"], aggressiveEarly: true, protectLastHerb: true, useHatch: true, useAmbush: true },
-    { name: "【错误路线2】留巨型背帆(S1) → 异齿龙实战战死", discardOrder: ["S2", "S3", "B3"], aggressiveEarly: true, protectLastHerb: true, useHatch: true, useAmbush: true },
-    { name: "【错误路线3】留重型骨盾(S3) → 安蒂欧兽实战战死", discardOrder: ["S1", "S2", "B2"], aggressiveEarly: true, protectLastHerb: true, useHatch: true, useAmbush: true },
-    { name: "【错误路线4】三神技全留（全丢B1/B2/B3）→ 终极巨兽战死", discardOrder: ["B1", "B2", "B3"], aggressiveEarly: true, protectLastHerb: true, useHatch: true, useAmbush: true }
+  await runBranch("permian_synapsid", "第六关A 二叠纪合弓纲线（哺乳类分支 · 2.0）", [
+    { name: "【正史·原犬鳄龙】稳健发育 + 舍弃S2/S1/S3 + 潜行伏击 + 活用孵化", discardOrder: ["S2", "S1", "S3"], aggressiveEarly: false, protectLastHerb: true, useHatch: true, useAmbush: true },
+    { name: "【单错1·异齿龙】留S1背帆 (舍S2/S3/B3)", discardOrder: ["S2", "S3", "B3"], aggressiveEarly: false, protectLastHerb: true, useHatch: true, useAmbush: true },
+    { name: "【单错2·狼蜥兽】留S2剑齿 (舍S1/S3/B1)", discardOrder: ["S1", "S3", "B1"], aggressiveEarly: false, protectLastHerb: true, useHatch: true, useAmbush: true },
+    { name: "【单错3·安蒂欧兽】留S3骨盾 (舍S1/S2/B2)", discardOrder: ["S1", "S2", "B2"], aggressiveEarly: false, protectLastHerb: true, useHatch: true, useAmbush: true },
+    { name: "【双错·雷塞兽】留S2+S3 (舍S1/B1/B2)", discardOrder: ["S1", "B1", "B2"], aggressiveEarly: false, protectLastHerb: true, useHatch: true, useAmbush: true },
+    { name: "【双错·冠鳄兽】留S1+S3 (舍S2/B1/B3)", discardOrder: ["S2", "B1", "B3"], aggressiveEarly: false, protectLastHerb: true, useHatch: true, useAmbush: true },
+    { name: "【多错·赛氏龙】三强全留S1+S2+S3 (全丢B1/B2/B3)", discardOrder: ["B1", "B2", "B3"], aggressiveEarly: false, protectLastHerb: true, useHatch: true, useAmbush: true }
   ]);
 
-  await runBranch("permian_sauropsid", "第六关B 二叠纪蜥形纲线（恐龙分支）", [
-    { name: "【正确打法A】积极发育 + 精准舍弃S1/S2/S3 + 保护最后食草 + 活用孵化", discardOrder: ["S1", "S2", "S3"], aggressiveEarly: true, protectLastHerb: true, useHatch: true, useAmbush: true },
-    { name: "【正确打法B】稳健发育 + 精准舍弃S3/S2/S1 + 潜行伏击 + 活用孵化", discardOrder: ["S3", "S2", "S1"], aggressiveEarly: false, protectLastHerb: true, useHatch: true, useAmbush: true },
-    { name: "【消极无脑打法】选对特征但不用潜行伏击也不开孵化", discardOrder: ["S1", "S2", "S3"], aggressiveEarly: false, protectLastHerb: true, useHatch: false, useAmbush: false },
-    { name: "【错误路线1】留重型骨甲(S1) → 盾甲龙实战战死", discardOrder: ["S2", "S3", "B1"], aggressiveEarly: true, protectLastHerb: true, useHatch: true, useAmbush: true },
-    { name: "【错误路线2】留水生桨肢(S2) → 中龙实战战死", discardOrder: ["S1", "S3", "B3"], aggressiveEarly: true, protectLastHerb: true, useHatch: true, useAmbush: true },
-    { name: "【错误路线3】留滑翔翼膜(S3) → 空尾蜥实战战死", discardOrder: ["S1", "S2", "B2"], aggressiveEarly: true, protectLastHerb: true, useHatch: true, useAmbush: true },
-    { name: "【错误路线4】三外挂全留（全丢B1/B2/B3）→ 终极爬虫战死", discardOrder: ["B1", "B2", "B3"], aggressiveEarly: true, protectLastHerb: true, useHatch: true, useAmbush: true }
+  await runBranch("permian_sauropsid", "第六关B 二叠纪蜥形纲线（恐龙分支 · 2.0）", [
+    { name: "【正史·古鳄】稳健发育 + 舍弃S3/S2/S1 + 潜行伏击 + 活用孵化", discardOrder: ["S3", "S2", "S1"], aggressiveEarly: false, protectLastHerb: true, useHatch: true, useAmbush: true },
+    { name: "【单错1·盾甲龙】留S1骨甲 (舍S2/S3/B1)", discardOrder: ["S2", "S3", "B1"], aggressiveEarly: false, protectLastHerb: true, useHatch: true, useAmbush: true },
+    { name: "【单错2·中龙】留S2桨肢 (舍S1/S3/B3)", discardOrder: ["S1", "S3", "B3"], aggressiveEarly: false, protectLastHerb: true, useHatch: true, useAmbush: true },
+    { name: "【单错3·空尾蜥】留S3翼膜 (舍S1/S2/B2)", discardOrder: ["S1", "S2", "B2"], aggressiveEarly: false, protectLastHerb: true, useHatch: true, useAmbush: true },
+    { name: "【双错·霍瓦蜥】留S1+S2 (舍S3/B1/B2)", discardOrder: ["S3", "B1", "B2"], aggressiveEarly: false, protectLastHerb: true, useHatch: true, useAmbush: true },
+    { name: "【双错·魏格替蜥】留S1+S3 (舍S2/B1/B3)", discardOrder: ["S2", "B1", "B3"], aggressiveEarly: false, protectLastHerb: true, useHatch: true, useAmbush: true },
+    { name: "【多错·埃尔金龙】三强全留S1+S2+S3 (全丢B1/B2/B3)", discardOrder: ["B1", "B2", "B3"], aggressiveEarly: false, protectLastHerb: true, useHatch: true, useAmbush: true }
   ]);
 })();

@@ -20,7 +20,8 @@
     copyRunState,
     safeSound,
     warmArt,
-    buildSceneHtml
+    buildSceneHtml,
+    buildScienceBoxHtml
   } = Shared;
 
   const CP_ORDER = ["cp_discard1", "cp_discard2", "cp_discard3"];
@@ -118,6 +119,9 @@
     permian_synapsid: [
       { title: "剑齿帅不过三秒", how: "在三次演化权衡后仍保留【长刃犬齿】，演化为狼蜥兽并在二叠纪末大灭绝中耗尽血量。" },
       { title: "自带太阳能板", how: "放弃【长刃犬齿】但保留【血管背帆】，演化为异齿龙并在二叠纪末大灭绝中耗尽血量。" },
+      { title: "重甲剑齿的黄昏", how: "同时保留【长刃犬齿】与【厚颅骨盾】演化为雷塞兽，并在二叠纪末大灭绝中耗尽血量。" },
+      { title: "骨冠折于焦土", how: "同时保留【血管背帆】与【厚颅骨盾】演化为冠鳄兽，并在二叠纪末大灭绝中耗尽血量。" },
+      { title: "长吻帆影消散", how: "保留【血管背帆】与【长刃犬齿】（或三强全留）演化为赛氏龙，并在二叠纪末大灭绝中耗尽血量。" },
       { title: "头铁是真的铁", how: "放弃【血管背帆】与【长刃犬齿】但保留【厚颅骨盾】，演化为安蒂欧兽并在二叠纪末大灭绝中耗尽血量。" },
       { title: "差点就差那么一点", how: "在第 10 回合前未凑齐全部 6 项特征（或未完成全部三次演化权衡）便在第 18 回合及以后耗尽血量。" },
       { title: "贪多嚼不烂", how: "在第 10、14 或 19 回合的构型过载（代谢透支、热应激或繁衍储备枯竭）扣血中血量归零或被压至 1 点及以下。" },
@@ -132,6 +136,9 @@
     permian_sauropsid: [
       { title: "行走的滚烫铁锅", how: "放弃【划水桨肢】但保留【皮内骨甲】，演化为盾甲龙并在二叠纪末大灭绝中耗尽血量。" },
       { title: "下水一时爽", how: "在三次演化权衡后仍保留【划水桨肢】，演化为中龙并在二叠纪末大灭绝中耗尽血量。" },
+      { title: "沉入毒湖的压载石", how: "同时保留【皮内骨甲】与【划水桨肢】演化为霍瓦蜥，并在二叠纪末大灭绝中耗尽血量。" },
+      { title: "林冠尽毁无枝可依", how: "同时保留【皮内骨甲】与【体侧翼膜】演化为魏格替蜥，并在二叠纪末大灭绝中耗尽血量。" },
+      { title: "武装过载的刺角坦克", how: "保留【划水桨肢】与【体侧翼膜】（或三强全留）演化为埃尔金龙，并在二叠纪末大灭绝中耗尽血量。" },
       { title: "风太大我飞不动", how: "放弃【皮内骨甲】与【划水桨肢】但保留【体侧翼膜】，演化为空尾蜥并在二叠纪末大灭绝中耗尽血量。" },
       { title: "差点就差那么一点", how: "在第 10 回合前未凑齐全部 6 项特征（或未完成全部三次演化权衡）便在第 18 回合及以后耗尽血量。" },
       { title: "贪多嚼不烂", how: "在第 10、14 或 19 回合的构型过载（代谢透支、热应激或繁衍储备枯竭）扣血中血量归零或被压至 1 点及以下。" },
@@ -755,7 +762,7 @@
                   const opt = level.discardOptionCopy[k];
                   return `
                     <button type="button" class="sc-milestone-option text-left" data-perm-discard="${escapeHtml(k)}">
-                      <div class="text-xs sm:text-sm text-amber-200 whitespace-nowrap overflow-hidden text-ellipsis">${escapeHtml(opt.label)}</div>
+                      <div class="sc-choice-title-gold">${escapeHtml(opt.label)}</div>
                       <div class="text-[11px] text-slate-300 mt-0.5 leading-snug">${escapeHtml(opt.sub)}</div>
                     </button>
                   `;
@@ -894,9 +901,15 @@
       else if (formId === "inostrancevia") finalNoteId = "form_inostrancevia";
       else if (formId === "dimetrodon") finalNoteId = "form_dimetrodon";
       else if (formId === "anteosaurus") finalNoteId = "form_anteosaurus";
+      else if (formId === "rubidgea") finalNoteId = "form_rubidgea";
+      else if (formId === "estemmenosuchus") finalNoteId = "form_estemmenosuchus";
+      else if (formId === "secodontosaurus") finalNoteId = "form_secodontosaurus";
       else if (formId === "scutosaurus") finalNoteId = "form_scutosaurus";
       else if (formId === "mesosaurus") finalNoteId = "form_mesosaurus";
       else if (formId === "coelurosauravus") finalNoteId = "form_coelurosauravus";
+      else if (formId === "hovasaurus") finalNoteId = "form_hovasaurus";
+      else if (formId === "weigeltisaurus") finalNoteId = "form_weigeltisaurus";
+      else if (formId === "elginia") finalNoteId = "form_elginia";
       recordPermNote(this, chId, finalNoteId);
 
       const isWrongTraitDeath = !rs.permIsFireKeeper;
@@ -969,17 +982,22 @@
         rs.permIsFireKeeper = true;
         nextForm = isSyn ? "procynosuchus" : "archosaurus";
         nextName = isSyn ? "原犬鳄龙" : "古鳄";
-      } else if (hasS2) {
-        nextForm = isSyn ? "inostrancevia" : "mesosaurus";
-        nextName = isSyn ? "狼蜥兽" : "中龙";
-      } else if (hasS1) {
-        nextForm = isSyn ? "dimetrodon" : "scutosaurus";
-        nextName = isSyn ? "异齿龙" : "盾甲龙";
-      } else if (hasS3) {
-        nextForm = isSyn ? "anteosaurus" : "coelurosauravus";
-        nextName = isSyn ? "安蒂欧兽" : "空尾蜥";
-      } else if (isFinalStage && !hasAllB) {
-        nextForm = isSyn ? "incomplete_therapsid" : "incomplete_diapsid";
+      } else if (isSyn) {
+        if (hasS1 && hasS2) { nextForm = "secodontosaurus"; nextName = "赛氏龙"; }
+        else if (hasS2 && hasS3) { nextForm = "rubidgea"; nextName = "雷塞兽"; }
+        else if (hasS1 && hasS3) { nextForm = "estemmenosuchus"; nextName = "冠鳄兽"; }
+        else if (hasS2) { nextForm = "inostrancevia"; nextName = "狼蜥兽"; }
+        else if (hasS1) { nextForm = "dimetrodon"; nextName = "异齿龙"; }
+        else if (hasS3) { nextForm = "anteosaurus"; nextName = "安蒂欧兽"; }
+        else if (isFinalStage) { nextForm = "incomplete_therapsid"; }
+      } else {
+        if (hasS2 && hasS3) { nextForm = "elginia"; nextName = "埃尔金龙"; }
+        else if (hasS1 && hasS2) { nextForm = "hovasaurus"; nextName = "霍瓦蜥"; }
+        else if (hasS1 && hasS3) { nextForm = "weigeltisaurus"; nextName = "魏格替蜥"; }
+        else if (hasS2) { nextForm = "mesosaurus"; nextName = "中龙"; }
+        else if (hasS1) { nextForm = "scutosaurus"; nextName = "盾甲龙"; }
+        else if (hasS3) { nextForm = "coelurosauravus"; nextName = "空尾蜥"; }
+        else if (isFinalStage) { nextForm = "incomplete_diapsid"; }
       }
 
       if (nextForm !== rs.permFormId) {
@@ -1066,7 +1084,7 @@
         this._permApplyHp(me, 2);
         if (typeof this._emitAction === "function") this._emitAction(me.pid, me.pid, "heal", "cross", "繁殖生效 +2", "reproduce");
         this._addLog(`🐣 繁殖生效，你的血量回复至 ${fmtHp(me.hp)}！`, "heal");
-        if (roundNum >= 21 && rs.permIsFireKeeper) {
+        if (roundNum >= 21) {
           rs.permPostCrisisRepro += 1;
           this._addLog(`🔥 灾变期火种繁殖进度：${rs.permPostCrisisRepro}/2`, "heal");
         }
@@ -1214,6 +1232,7 @@
           if (!rs.permTraits.has("B1") && roundNum >= 17) earlyPen += 0.5;
           if (rs.permTraits.has("S1") && roundNum >= 17) earlyPen += 0.5;
         }
+        if (earlyPen > 0.5) earlyPen = 0.5;
         if (earlyPen > 0) {
           await this._permHurtPlayer(level, earlyPen, `🔥 干热空气令你保留的身体构型出现不适（-${fmtHp(earlyPen)} 血）。`);
           if (!this.active) return;
@@ -1284,26 +1303,25 @@
         });
 
         let crisisDmg = (roundNum >= 24 && roundNum <= 26) ? 1.5 : (roundNum === 28 ? 0.5 : 1.0);
-        const bPen = roundNum <= 23 ? 0.5 : 1.0;
-        const sPen = roundNum <= 23 ? 0.0 : 1.5;
-        const s2Pen = roundNum <= 23 ? 0.5 : 2.0;
-        if (isSyn) {
-          if (!rs.permTraits.has("B1")) crisisDmg += bPen;
-          if (!rs.permTraits.has("B2")) crisisDmg += bPen;
-          if (!rs.permTraits.has("B3")) crisisDmg += bPen;
-          if (rs.permTraits.has("S1")) crisisDmg += sPen;
-          if (rs.permTraits.has("S3")) crisisDmg += sPen;
-          if (rs.permTraits.has("S2") && roundNum >= 22) crisisDmg += s2Pen;
-        } else {
-          if (!rs.permTraits.has("B1")) crisisDmg += bPen;
-          if (!rs.permTraits.has("B2")) crisisDmg += bPen;
-          if (!rs.permTraits.has("B3")) crisisDmg += bPen;
-          if (rs.permTraits.has("S1")) crisisDmg += sPen;
-          if (rs.permTraits.has("S2")) crisisDmg += s2Pen;
-          if (rs.permTraits.has("S3")) crisisDmg += sPen;
-        }
-        if (!rs.permIsFireKeeper && roundNum >= 24 && roundNum <= 26) {
-          crisisDmg += 1.5;
+        const sCount = (rs.permTraits.has("S1") ? 1 : 0) + (rs.permTraits.has("S2") ? 1 : 0) + (rs.permTraits.has("S3") ? 1 : 0);
+        const missingB = (!rs.permTraits.has("B1") ? 1 : 0) + (!rs.permTraits.has("B2") ? 1 : 0) + (!rs.permTraits.has("B3") ? 1 : 0);
+        const deviation = Math.max(sCount, missingB);
+        if (!rs.permIsFireKeeper && deviation > 0) {
+          // 非正史特化构型在灭绝期承受额外生理负荷（严格 0.5 步长，单错目标 25–38%，多错目标 18–28%）
+          const isSynSmallNerf = isSyn && (rs.permTraits.has("S2") || !rs.permTraits.has("B1"));
+          let extraChance;
+          let heavyChance;
+          if (deviation === 1) {
+            extraChance = isSynSmallNerf ? 0.70 : 0.90;
+            heavyChance = isSynSmallNerf ? 0.45 : 0.76;
+          } else {
+            extraChance = isSynSmallNerf ? 0.82 : 0.94;
+            heavyChance = isSynSmallNerf ? 0.62 : 0.84;
+          }
+          if (Math.random() < extraChance) {
+            const peakWindow = isSyn ? (roundNum >= 23 && roundNum <= 26) : (roundNum >= 22 && roundNum <= 26);
+            crisisDmg += (peakWindow && Math.random() < heavyChance) ? 1.0 : 0.5;
+          }
         }
         await this._permHurtPlayer(level, crisisDmg, `🌋 二叠纪末大灭绝持续炙烤荒原，你本回合承受 -${fmtHp(crisisDmg)} 血损耗（→ ${fmtHp(Math.max(0, me.hp - crisisDmg))}）。`);
         if (!this.active) return;
@@ -1375,8 +1393,8 @@
           || (roundNum === 20 && aiCarn.hp >= bossHpFloor)
           || (roundNum >= 5 && roundNum <= 9 && roundNum % 3 === 0 && aiCarn.hp >= 4);
         if (shouldCompete) {
-          const aiRoll = isBossDebutStrike ? 6 : Math.min(6, Math.floor(Math.random() * 6) + (rs.permBossArrived ? 3 : 1));
-          const myRoll = isBossDebutStrike ? (1 + Math.floor(Math.random() * 3)) : (Math.floor(Math.random() * 6) + 1);
+          const aiRoll = Math.floor(Math.random() * 6) + 1;
+          const myRoll = Math.floor(Math.random() * 6) + 1;
           let myDmg = 0;
           let aiDmg = 0;
           if (aiRoll === myRoll) {
@@ -1445,14 +1463,7 @@
       let fedThisTurn = false;
       let skipMainActions = false;
 
-      if (roundNum === 21 && !rs.permIsFireKeeper) {
-        if (["archaeothyris", "youngina", "incomplete_therapsid", "incomplete_diapsid"].includes(rs.permFormId)) {
-          this._addLog("⚠️ 早中二叠世未能完成关键底层结构的演化积累，残缺的生理构型在极端酷热与低氧下加速衰竭，且已无法支撑繁衍。", "warn");
-        } else {
-          this._addLog("🥚 极端低氧与荒原匮乏彻底压垮了当前特化构型的能量代谢，第 21 回合起已无法再腾出卵黄与钙质储备执行繁殖。", "warn");
-        }
-      }
-      const reproLocked = roundNum >= 21 && !rs.permIsFireKeeper;
+      const reproLocked = false;
       const canRepro = rs.permReproCd === 0 && !rs.permPendingRepro && !(roundNum === 19 && rs.permO3Done);
       if (canRepro) {
         const startRes = await this._waitPrompt({
@@ -1709,7 +1720,7 @@
             actionsLeft -= 1;
             // 狼蜥兽登场后具备顶级兽孔目掠食者掷骰压制（+2 修正，上限 6），伤害维持标准 0.5/1.5 与 1/1
             const myRoll = Math.floor(Math.random() * 6) + 1;
-            const aiRoll = Math.min(6, Math.floor(Math.random() * 6) + (rs.permBossArrived ? 3 : 1));
+            const aiRoll = Math.floor(Math.random() * 6) + 1;
             let myDmg = 0;
             let aiDmg = 0;
             if (myRoll === aiRoll) {
@@ -1738,10 +1749,7 @@
       else me.roundsSinceFed += 1;
 
       if (me.alive) {
-        if (isSyn && rs.permTraits.has("S2") && roundNum >= 21 && !fedThisTurn) {
-          rs.permLastFailTag = "starve_hit"; recordPermNote(this, chId, "starve_hit");
-          await this._permHurtPlayer(level, 1.5, "🩸 庞大高代谢身躯未能及时进食，饥饿令你损失 1.5 点血量。");
-        } else if (me.roundsSinceFed >= 2) {
+        if (me.roundsSinceFed >= 2) {
           rs.permLastFailTag = "starve_hit"; recordPermNote(this, chId, "starve_hit");
           await this._permHurtPlayer(level, 1, "🩸 连续两回合未成功进食，饥饿令你损失 1 点血量。");
         }
@@ -1783,9 +1791,25 @@
 
       this._pushState(true);
 
-      // 终局第 28 回合胜利结算（须完成 2 次灾变繁殖 + 保住食草 + 正确火种形态存活）
+      // 终局第 28 回合结算（正史火种解锁三叠纪；非正史真实物种触发演化奇迹，收录日志但不解锁三叠纪）
       if (roundNum >= level.maxRounds) {
         const herbAlive = this.game.players.some(p => isHerbivore(p) && p.alive);
+        if (me.alive && herbAlive && rs.permPostCrisisRepro >= 2 && !rs.permIsFireKeeper) {
+          const miracle = (level.miracles || []).find(m => m.formId === rs.permFormId) || (level.miracles || [])[0];
+          if (miracle) {
+            this._addLog(`✨ 触发二叠纪演化奇迹：你以「${miracle.speciesName}」身份逆势跨过大灭绝！（不解锁三叠纪）`, "heal");
+            this._pushState(false);
+            await this._sleep(500);
+            if (!this.active) return;
+            this._showMiracleVictoryScreen(miracle, {
+              chapterId: chId,
+              scene: "perm_pangaea",
+              replayLabel: "重温二叠纪（挑战正史）",
+              onReplay: () => this.startChapter(chId, true)
+            });
+            return;
+          }
+        }
         if (me.alive && rs.permIsFireKeeper && herbAlive && rs.permPostCrisisRepro >= 2) {
           const ch = getChapterLedger(this.ledger, chId);
           ch.cleared = true;
@@ -1941,19 +1965,18 @@
         if (r <= 9) return `目标：淘汰1号位对手或累计捕食四次（${Math.min(4, rs.permTotalFeeds || 0)}/4），确立主导权${tag}`;
         if (r <= 15) return `目标：解除构型过载损耗并在狼蜥兽压迫下守住血线${tag}`;
         if (r <= 20) return `目标：顶住干热损耗与狼蜥兽的压迫${tag}`;
-        if (rs.permIsFireKeeper) {
-          return `目标：火种留存（熬过第28回合 + 保住食草 + 灾变繁殖 ${rs.permPostCrisisRepro || 0}/2）${tag}`;
-        }
-        return `目标：在西伯利亚火山与大灭绝焦土中坚持存活${tag}`;
+        return `目标：熬过第28回合 + 保住食草 + 灾变繁殖 ${rs.permPostCrisisRepro || 0}/2${tag}`;
       },
       getBarTraitState: (engine) => {
         const me = engine.game.players[level.playerPid];
-        const count = (me?.traits || []).length;
+        const split = typeof engine._splitSolidifiedTraits === "function"
+          ? engine._splitSolidifiedTraits(me)
+          : { currentTraits: me?.traits || [], solidifiedTraits: [] };
         const r = engine.game?.roundNum || 1;
         return {
           iconKey: r >= 21 ? "perm_volcano" : (isSyn ? "perm_syn" : "perm_sau"),
           iconHtml: r >= 21 ? PERM_BAR_ICONS.volcano : (isSyn ? PERM_BAR_ICONS.synapsid : PERM_BAR_ICONS.sauropsid),
-          text: `进化特征(${count})`,
+          text: `本关特征(${split.currentTraits.length}) · 已固化(${split.solidifiedTraits.length})`,
           urgent: false
         };
       },
@@ -2034,13 +2057,18 @@
           unlocked: savedChoices.some(c => c === item.id || c.endsWith(`_${item.traitKey}`))
         }));
         const collected = allChoices.filter(c => c.unlocked);
+        const miracles = (level.miracles || []).map(m => ({
+          ...m,
+          unlocked: (ch.miracles || []).includes(m.id)
+        }));
         return {
           attempts: ch.attempts,
           cleared: ch.cleared,
           allChoices,
           collected,
           totalChoices: allChoices.length,
-          choiceTitle: `${level.chapterName} 演化记录`,
+          choiceTitle: isSyn ? "二叠纪（合弓纲） 错误选项图鉴" : "二叠纪（蜥形纲） 错误选项图鉴",
+          miracles,
           choiceCountLabel: "已解锁错误选项",
           notesTitle: isSyn ? "二叠纪合弓纲演化观察笔记" : "二叠纪蜥形纲演化观察笔记",
           notes: (level.archiveNotes || []).map(item => ({
