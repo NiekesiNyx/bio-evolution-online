@@ -199,6 +199,7 @@
       this.game = this._buildFreshGame();
       document.getElementById("sc-turbidity-backdrop")?.classList.add("hidden");
       document.getElementById("sc-notochord-cta")?.classList.add("hidden");
+      this._warmChapterArt(chapter, false);
       return chapter;
     },
 
@@ -219,20 +220,36 @@
       }
     },
 
+    async _warmChapterArt(chapter, introOnly = false) {
+      if (!chapter) return;
+      const artObj = (chapter.level && chapter.level.art) || {};
+      const sceneArtObj = chapter.sceneArt || {};
+      const isImg = u => typeof u === "string" && /\.(webp|png|jpg)(\?|$)/i.test(u);
+      const priorityScenes = [...new Set([
+        artObj.prologue, artObj.birth, artObj.xiushan, artObj.paradise, artObj.predators,
+        ...Object.values(sceneArtObj).slice(0, 3)
+      ].filter(isImg))];
+      await Promise.all(priorityScenes.map(u => warmArt(u, "high")));
+      if (introOnly) return;
+
+      const map = chapter.portraits || PORTRAIT_REGISTRY;
+      const portraitUrls = [...new Set(Object.values(map).filter(isImg))];
+      for (let i = 0; i < portraitUrls.length; i += 6) {
+        await Promise.all(portraitUrls.slice(i, i + 6).map(u => warmArt(u, "high")));
+      }
+
+      const allScenes = [...new Set([
+        ...Object.values(artObj),
+        ...Object.values(sceneArtObj)
+      ].filter(isImg))];
+      for (let i = 0; i < allScenes.length; i += 4) {
+        await Promise.all(allScenes.slice(i, i + 4).map(u => warmArt(u, "auto")));
+      }
+    },
+
     async _warmPortraits() {
-      const game = this.game;
       const chapter = this.getActiveChapter();
-      const map = (chapter && chapter.portraits) || PORTRAIT_REGISTRY;
-      const portraitUrls = [...new Set(Object.values(map).filter(Boolean))];
-      for (let i = 0; i < portraitUrls.length && this.active && this.game === game; i += 3) {
-        await Promise.all(portraitUrls.slice(i, i + 3).map(warmArt));
-      }
-      // 接着低并发静默预热本章节的剧情插图（2 张一组），避免切幕时移动端临时等待下载
-      const sceneMap = (chapter && chapter.level && chapter.level.art) || {};
-      const sceneUrls = [...new Set(Object.values(sceneMap).filter(u => typeof u === "string" && /\.(webp|png|jpg)(\?|$)/i.test(u)))];
-      for (let i = 0; i < sceneUrls.length && this.active && this.game === game; i += 2) {
-        await Promise.all(sceneUrls.slice(i, i + 2).map(warmArt));
-      }
+      await this._warmChapterArt(chapter, false);
     },
 
     _buildFreshGame() {
@@ -1074,7 +1091,7 @@
       return Promise.resolve({ ok: true });
     },
 
-    _showNarrativeModal({ kicker, title, pageTitles = null, body, scene, btnText = "继续" }) {
+    _showNarrativeModal({ kicker, title, pageTitles = null, body, scene, btnText = "继续", scienceTitle = null, scienceBody = null }) {
       return new Promise(resolve => {
         const rawPages = String(body || "").split(/\n\n+/).map(s => s.trim()).filter(Boolean);
         const pages = rawPages.length ? rawPages : [""];
@@ -1096,6 +1113,7 @@
                 <div class="text-[11px] font-bold tracking-[0.14em] uppercase text-amber-300">${escapeHtml(kicker || "剧情演出")}</div>
                 <h2 class="text-lg sm:text-xl font-bold text-[#fff5dd] font-serif-title mt-1">${escapeHtml(curTitle)}</h2>
                 <p class="mt-2.5 text-sm sm:text-base text-[#ece4d2] leading-relaxed whitespace-pre-line">${escapeHtml(pages[pageIdx])}</p>
+                ${(isLast && (scienceTitle || scienceBody)) ? buildScienceBoxHtml(scienceTitle, scienceBody, false) : ""}
               </div>
               <div class="sc-cinema-footer flex items-center justify-between gap-2">
                 ${pageBadge}
@@ -1616,8 +1634,7 @@
         const btn = document.getElementById(`btn-start-${chapter.id}-story`);
         if (!btn) return;
         const warmChapter = () => {
-          const birthUrl = chapter.level?.art?.birth;
-          if (birthUrl) warmArt(birthUrl);
+          this._warmChapterArt(chapter, true);
           if (chapter.bgmTrack && typeof global.Sound?.preloadBgm === "function") {
             global.Sound.preloadBgm(chapter.bgmTrack);
           }
@@ -1679,8 +1696,8 @@
           title: "第二关：奥陶纪礁盘与大冰期",
           choices: [
             { q: "第 2 回合末 · 体表防护分化（三选一）", a: "正史选【C. 骨质甲胄】；错选【A. 棘刺软骨棘突】可继续对局；【B. 荧光纹路威慑】为即死彩蛋。" },
-            { q: "第 4 回合 · 浅海礁盘危机（三选一）", a: "正史选【A. 沉底硬扛】；错选【C. 礁缝迂回】可继续对局；【B. 清澈呆萌大眼瞪住它】为即死彩蛋。" },
-            { q: "第 5 回合末 · 感官系统分化（三选一）", a: "正史选【A. 侧线】；错选【B. 大眼眶弱光视觉】可继续对局；【C. 闭眼盲游冲锋】为即死彩蛋。" }
+            { q: "第 4 回合 · 浅海礁盘危机（三选一）", a: "正史选【B. 沉底硬扛】；错选【A. 礁缝迂回】可继续对局；【C. 清澈呆萌大眼瞪住它】为即死彩蛋。" },
+            { q: "第 5 回合末 · 感官系统分化（三选一）", a: "正史选【C. 侧线】；错选【B. 大眼眶弱光视觉】可继续对局；【A. 闭眼盲游冲锋】为即死彩蛋。" }
           ],
           strategy: "前 3 回合：稳健捕食与繁殖，可与食草邻居结盟，第 2 回合遭房角石扑击必须点防御，切忌前 3 回合提前种间竞争。\n第 4 回合起：邻居在危机中受创后，积极发动种间竞争与似然竞争清空正形贝与海百合。\n第 8 回合大冰期后：活用被动防御与绝地反击切断房角石回血，在 13 回合内将其饿死即可通关。仅正史全对可解锁志留纪。",
           simRate: "1,000 局模拟引擎数据：正史路线（骨质甲胄 + 硬扛礁盘 + 侧线）配合第 4 回合起积极竞争与绝地反击，胜率约 99.3%。",
@@ -1691,14 +1708,14 @@
           era: "志留纪 · 436 Ma",
           title: "第三关：志留纪乐园与红皇后竞赛",
           choices: [
-            { q: "开场投胎抉择（三选一）", a: "正史选【B. 奇迹秀山鱼】；【A. 加拿大奇虾】与【C. 蠕纹沈氏棘鱼】为即死彩蛋分支。" },
-            { q: "第 4 回合末 · 攻防路线分化（三选一）", a: "正史选【C. 演化【颌齿】与【粗大前鳍棘】】；错选【A. 骨甲再加固与厚重颌板】可继续对局并有机会触发演化奇迹；【B. 巨型吸盘嘴搭便车】为即死彩蛋。" },
-            { q: "第 7 回合末 · 神经与感官跃迁（三选一）", a: "正史选【B. 演化【髓鞘】与【成对鼻孔】】；错选【C. 电感受器与强化脑叶】可继续对局并有机会触发演化奇迹；【A. 无脑加速专线】为即死彩蛋。" },
-            { q: "第 10 回合末 · 断舍离与终极三选一", a: "主动舍弃【骨质甲胄】与【粗大前鳍棘】，正史选【A. 【灵活偶鳍】+【三对半规管】+【鱼鳔】+【颈关节雏形】】觉醒【潜行伏击】；错选【B. 全身软骨化+多排替换齿】或留甲可继续搏出演化奇迹；【C. 原始肺抢滩登陆】为即死彩蛋。" }
+            { q: "开场投胎抉择（三选一）", a: "正史选【C. 奇迹秀山鱼】；【A. 加拿大奇虾】与【B. 蠕纹沈氏棘鱼】为即死分支彩蛋。" },
+            { q: "第 4 回合末 · 攻防路线分化（三选一）", a: "正史选【C. 演化【颌齿】与【粗大前鳍棘】】；错选【A. 骨甲再加固与厚重颌板】可继续对局；【B. 巨型吸盘嘴搭便车】为即死彩蛋。" },
+            { q: "第 7 回合末 · 神经与感官跃迁（三选一）", a: "正史选【C. 演化【髓鞘】与【成对鼻孔】】；错选【B. 电感受器与强化脑叶】可继续对局；【A. 无脑加速专线】为即死彩蛋。" },
+            { q: "第 10 回合末 · 断舍离与终极三选一", a: "主动舍弃【骨质甲胄】与【粗大前鳍棘】，正史选【B. 【灵活偶鳍】+【三对半规管】+【鱼鳔】+【颈关节雏形】】觉醒【潜行伏击】；错选【A. 全身软骨化+多排替换齿】或留甲可继续对局；【C. 原始肺抢滩登陆】为即死彩蛋。" }
           ],
-          strategy: "前 10 回合：优先捕食食草猎物并按 4 回合冷却稳步繁殖，未加固骨甲前切忌连续主动挑衅海洋霸主（第 2 次警告、第 3 次彻底激怒）。第 8 回合末会收到长吻麒麟鱼与超级食草动物逼近的预警。\n第 11 回合起：正史路线觉醒【潜行伏击】后，积极向长吻麒麟鱼发起种间竞争将其淘汰，并用【潜行伏击】击穿至少 2 种超级食草动物（仅正史全对解锁泥盆纪）；非正史路线可凭各自特征正面强攻超级食草动物，逆势通关触发专属演化奇迹。",
-          simRate: "1,000 局模拟引擎数据：正史路线（颌齿 + 髓鞘 + 卸甲 + 鱼鳔偶鳍）配合 R11 起积极竞争与潜行伏击，胜率约 86.1%（觉醒潜行后若全程不用潜行伏击胜率 0.0%）。",
-          miracleSimRate: "1,000 局模拟数据：单错 R4 铁甲撼海鱼约 28.4%；单错 R10 留甲铁甲撼海鱼约 33.7%；单错 R7 电感暗流鱼约 36.3%；单错 R10 巡航棘鲨鱼约 34.5%；多重错选（逆潮奇颌鱼）视组合不同触发概率约 19.3%–31.7%（全错线约 20.1%）。"
+          strategy: "前 10 回合：优先捕食食草猎物并按 4 回合冷却稳步繁殖，未加固骨甲前切忌连续主动挑衅海洋霸主（第 2 次警告、第 3 次激怒）。第 8 回合末会收到长吻麒麟鱼与超级食草动物逼近的预警。\n第 11 回合起：正史路线觉醒【潜行伏击】后，积极向长吻麒麟鱼发起种间竞争将其淘汰，并用【潜行伏击】击穿至少 2 种超级食草动物（仅正史全对解锁泥盆纪）；非正史路线可凭各自特征正面击穿超级食草动物，逆势通关触发 6 种平行演化奇迹之一。",
+          simRate: "1,000 局模拟引擎数据：正史路线（C颌齿 + C髓鞘 + 卸甲 + B鱼鳔偶鳍）配合 R11 起积极竞争与潜行伏击，胜率约 86.1%（觉醒潜行后若全程不用潜行伏击胜率 0.0%）。",
+          miracleSimRate: "1,000 局模拟数据（6 种奇迹）：铁甲撼海鱼（单错R4）约 28.4%；留甲棘盾鱼（R10留甲）约 33.7%；电感暗流鱼（单错R7）约 36.3%；巡航棘鲨鱼（单错R10）约 34.5%；电感巡航鲨（R7+R10组合）约 28.5%；逆潮奇颌鱼（其余多错组合）约 19.3%–31.7%（全错线约 20.1%）。"
         },
         {
           id: "devonian",

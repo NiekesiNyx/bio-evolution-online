@@ -624,9 +624,26 @@
     return CHAPTERS.find(c => c.level === level) || null;
   }
 
-  function warmArt(url) {
-    if (!url || global.navigator?.connection?.saveData || typeof decodeImageUrl !== "function") return;
-    return decodeImageUrl(url, "low");
+  const WARMED_ART_CACHE = new Map();
+
+  function warmArt(url, priority = "auto") {
+    if (!url || global.navigator?.connection?.saveData) return Promise.resolve();
+    if (WARMED_ART_CACHE.has(url)) return WARMED_ART_CACHE.get(url);
+    const p = (typeof decodeImageUrl === "function")
+      ? Promise.resolve(decodeImageUrl(url, priority))
+      : new Promise(resolve => {
+          if (typeof Image === "undefined") return resolve();
+          const img = new Image();
+          img.decoding = "async";
+          try { img.fetchPriority = priority; } catch (e) {}
+          const done = () => resolve();
+          img.onload = done;
+          img.onerror = done;
+          img.src = url;
+          if (typeof img.decode === "function") img.decode().then(done, done);
+        });
+    WARMED_ART_CACHE.set(url, p);
+    return p;
   }
 
   function escHtmlSafe(str) {
@@ -687,7 +704,7 @@
     const imgUrl = sceneArt[scene] || defaultSceneFallbackUrl || "";
     return `
       <div class="sc-cinema-canvas-wrap sc-scene-${scene}${specimen}" aria-hidden="true">
-        <img class="sc-scene-art" src="${imgUrl}" alt="" decoding="async">
+        <img class="sc-scene-art" src="${imgUrl}" alt="" loading="eager" fetchpriority="high" decoding="async">
       </div>`;
   }
 

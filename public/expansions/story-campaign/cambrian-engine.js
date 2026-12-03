@@ -106,6 +106,31 @@
       }
     },
 
+    _resolveCambrianFailureReason(cause) {
+      const dr = this.level.copy.deathReasons;
+      const rs = this.runState || {};
+      let chosen = dr.freePlay;
+      if (cause === "turbidity" && dr.turbidityBuried) {
+        chosen = dr.turbidityBuried;
+      } else if (cause === "parasite" && dr.parasiteDrained) {
+        chosen = dr.parasiteDrained;
+      } else if (cause === "compete" && dr.burrowNeighborSqueezed) {
+        chosen = dr.burrowNeighborSqueezed;
+      } else if (cause === "predator" && rs.camSupportTrait === "mucous_coat" && dr.mucousAmbushSnapped) {
+        chosen = dr.mucousAmbushSnapped;
+      } else if (rs.camNicheTrait === "benthic_burrow" && dr.burrowNeighborSqueezed) {
+        chosen = dr.burrowNeighborSqueezed;
+      }
+      if (chosen && chosen.noteId) {
+        const ch = getChapterLedger(this.ledger, "cambrian");
+        if (!ch.notes.includes(chosen.noteId)) {
+          ch.notes.push(chosen.noteId);
+          saveLedger(this.ledger);
+        }
+      }
+      return chosen;
+    },
+
     _showCambrianChoiceModal(choiceSpec) {
       return new Promise(resolve => {
         const btnsHtml = choiceSpec.options.map(opt => buildChoiceOptionHtml(opt, "data-sc-cam-opt")).join("");
@@ -268,7 +293,7 @@
       const aliveAfterCarns = await this._runCarnivoresTurn(roundNum, isR9Retry);
       if (!aliveAfterCarns || !this.active) return;
       if (!me.alive) {
-        this._showFailureScreen(this.level.copy.deathReasons.freePlay, false);
+        this._showFailureScreen(this._resolveCambrianFailureReason("parasite"), false);
         return;
       }
 
@@ -371,7 +396,7 @@
         this._pushState(false);
         await this._sleep(950);
         if (!this.active) return;
-        this._showFailureScreen(this.level.copy.deathReasons.freePlay, false);
+        this._showFailureScreen(this._resolveCambrianFailureReason("parasite"), false);
         return;
       }
       this._checkNpcWithdraw(host);
@@ -730,7 +755,7 @@
         this._loseFacultativePartner(me);
         this._pushState(false);
         await this._sleep(950);
-        this._showFailureScreen(this.level.copy.deathReasons.freePlay, false);
+        this._showFailureScreen(this._resolveCambrianFailureReason("predator"), false);
         return false;
       }
 
@@ -786,7 +811,7 @@
             me.deathRound = roundNum;
             this._loseFacultativePartner(me);
             this._pushState(false);
-            this._showFailureScreen(this.level.copy.deathReasons.freePlay, false);
+            this._showFailureScreen(this._resolveCambrianFailureReason("compete"), false);
             return false;
           }
         }
@@ -831,7 +856,7 @@
             me.deathRound = roundNum;
             this._loseFacultativePartner(me);
             this._pushState(false);
-            this._showFailureScreen(this.level.copy.deathReasons.freePlay, false);
+            this._showFailureScreen(this._resolveCambrianFailureReason("compete"), false);
             return false;
           }
         }
@@ -889,7 +914,7 @@
           me.deathRound = 4;
           this._loseFacultativePartner(me);
           this._pushState(false);
-          this._showFailureScreen(this.level.copy.deathReasons.freePlay, false);
+          this._showFailureScreen(this._resolveCambrianFailureReason("turbidity"), false);
           return false;
         }
         await this._showNarrativeModal(this.level.copy.r4AfterNotochordDodge);
@@ -906,7 +931,7 @@
           me.deathRound = 4;
           this._loseFacultativePartner(me);
           this._pushState(false);
-          this._showFailureScreen(this.level.copy.deathReasons.freePlay, false);
+          this._showFailureScreen(this._resolveCambrianFailureReason("turbidity"), false);
           return false;
         }
         await this._showNarrativeModal(this.level.copy.r4AfterMucousSurvive);
@@ -1091,7 +1116,7 @@
               me.deathRound = roundNum;
               this._loseFacultativePartner(me);
               this._pushState(false);
-              this._showFailureScreen(this.level.copy.deathReasons.freePlay, false);
+              this._showFailureScreen(this._resolveCambrianFailureReason("compete"), false);
               return;
             }
           }
@@ -1412,6 +1437,26 @@
             title: "上门送餐服务",
             unlocked: Boolean(ledger.cambrian_predator_symbiosis_death),
             text: "试图与奇虾或全齿虫谈兼性互利共生，成功把自己送进了对方胃里。"
+          },
+          {
+            title: "浊流中的泥塑标本",
+            unlocked: (ch.notes || []).includes("cam_turbidity_buried"),
+            text: "在第 4 回合海底浊流冲击下未能挣脱，直接被封进了澄江页岩。"
+          },
+          {
+            title: "被蠕虫吸干的胖小鱼",
+            unlocked: (ch.notes || []).includes("cam_parasite_drained"),
+            text: "被原始寄生蠕虫盯上后一直没清理，最终失血出局。"
+          },
+          {
+            title: "滑得过小咬，滑不过伏击",
+            unlocked: (ch.notes || []).includes("cam_mucous_snapped"),
+            text: "选了增厚胶质外膜却在掠食者突袭下未能脱身。"
+          },
+          {
+            title: "地盘没抢过三叶虫",
+            unlocked: (ch.notes || []).includes("cam_burrow_squeezed"),
+            text: "底栖钻沙或与带壳邻居硬耗，反倒被挤出了生态位。"
           }
         ],
         miracles,

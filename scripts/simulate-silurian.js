@@ -51,55 +51,55 @@ for (const file of [
 
 const strategies = [
   {
-    name: "正史路线 (C颌齿 + B髓鞘 + 卸甲 + A鱼鳔)",
+    name: "正史路线 (C颌齿 + C髓鞘 + 卸甲 + B鱼鳔)",
     r4: "teeth_spine", r7: "myelin_nostrils",
     r10Discard: ["bony_armor", "fin_spine"], r10Pick: "fins_bladder_neck",
     useAmbush: true, competeFrom: 11, rivalHpThreshold: 6.0, reproHp: 3.0, useSelfClean: true
   },
   {
-    name: "单错R4 (A重甲 + B髓鞘 + 卸旧甲 + A鱼鳔)",
+    name: "单错R4 (A重甲 + C髓鞘 + 卸旧甲 + B鱼鳔)",
     r4: "thick_armor", r7: "myelin_nostrils",
     r10Discard: ["bony_armor", "thick_armor"], r10Pick: "fins_bladder_neck",
     useAmbush: false, competeFrom: 11, rivalHpThreshold: 6.0, reproHp: 3.0, useSelfClean: true
   },
   {
-    name: "单错R7 (C颌齿 + C电感 + 卸甲 + A鱼鳔)",
+    name: "单错R7 (C颌齿 + B电感 + 卸甲 + B鱼鳔)",
     r4: "teeth_spine", r7: "electro_brain",
     r10Discard: ["bony_armor", "fin_spine"], r10Pick: "fins_bladder_neck",
     useAmbush: false, competeFrom: 11, rivalHpThreshold: 6.0, reproHp: 3.0, useSelfClean: true
   },
   {
-    name: "单错R10选 (C颌齿 + B髓鞘 + 卸甲 + B软骨)",
+    name: "单错R10选 (C颌齿 + C髓鞘 + 卸甲 + A软骨)",
     r4: "teeth_spine", r7: "myelin_nostrils",
     r10Discard: ["bony_armor", "fin_spine"], r10Pick: "cartilage_body",
     useAmbush: false, competeFrom: 11, rivalHpThreshold: 6.0, reproHp: 3.0, useSelfClean: true
   },
   {
-    name: "单错R10留甲 (C颌齿 + B髓鞘 + 留甲 + A鱼鳔)",
+    name: "单错R10留甲 (C颌齿 + C髓鞘 + 留甲 + B鱼鳔)",
     r4: "teeth_spine", r7: "myelin_nostrils",
     r10Discard: ["lateral_line", "nostrils"], r10Pick: "fins_bladder_neck",
     useAmbush: false, competeFrom: 11, rivalHpThreshold: 6.0, reproHp: 3.0, useSelfClean: true
   },
   {
-    name: "双错 R4+R7 (A重甲 + C电感 + A鱼鳔)",
+    name: "双错 R4+R7 (A重甲 + B电感 + B鱼鳔)",
     r4: "thick_armor", r7: "electro_brain",
     r10Discard: ["bony_armor", "thick_armor"], r10Pick: "fins_bladder_neck",
     useAmbush: false, competeFrom: 11, rivalHpThreshold: 6.0, reproHp: 3.0, useSelfClean: true
   },
   {
-    name: "双错 R4+R10 (A重甲 + B髓鞘 + B软骨)",
+    name: "双错 R4+R10 (A重甲 + C髓鞘 + A软骨)",
     r4: "thick_armor", r7: "myelin_nostrils",
     r10Discard: ["bony_armor", "thick_armor"], r10Pick: "cartilage_body",
     useAmbush: false, competeFrom: 11, rivalHpThreshold: 6.0, reproHp: 3.0, useSelfClean: true
   },
   {
-    name: "双错 R7+R10 (C颌齿 + C电感 + B软骨)",
+    name: "双错 R7+R10 (C颌齿 + B电感 + A软骨)",
     r4: "teeth_spine", r7: "electro_brain",
     r10Discard: ["bony_armor", "fin_spine"], r10Pick: "cartilage_body",
     useAmbush: false, competeFrom: 11, rivalHpThreshold: 6.0, reproHp: 3.0, useSelfClean: true
   },
   {
-    name: "全错线 (A重甲 + C电感 + B软骨)",
+    name: "全错线 (A重甲 + B电感 + A软骨)",
     r4: "thick_armor", r7: "electro_brain",
     r10Discard: ["bony_armor", "thick_armor"], r10Pick: "cartilage_body",
     useAmbush: false, competeFrom: 11, rivalHpThreshold: 6.0, reproHp: 3.0, useSelfClean: true

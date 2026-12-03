@@ -36,14 +36,14 @@ for (const file of ["cambrian-level1.js", "ordovician-level2.js", "campaign-shar
 }
 
 const routes = [
-  { name: "正史路线 (C骨甲 + A硬扛 + A侧线)", c1: "C", r4: "A", c2: "A" },
-  { name: "单错一 (A棘刺 + A硬扛 + A侧线)", c1: "A", r4: "A", c2: "A" },
-  { name: "单错二 (C骨甲 + C迂回 + A侧线)", c1: "C", r4: "C", c2: "A" },
-  { name: "单错三 (C骨甲 + A硬扛 + B大眼)", c1: "C", r4: "A", c2: "B" },
-  { name: "双错一 (A棘刺 + C迂回 + A侧线)", c1: "A", r4: "C", c2: "A" },
-  { name: "双错二 (A棘刺 + A硬扛 + B大眼)", c1: "A", r4: "A", c2: "B" },
-  { name: "双错三 (C骨甲 + C迂回 + B大眼)", c1: "C", r4: "C", c2: "B" },
-  { name: "全错线 (A棘刺 + C迂回 + B大眼)", c1: "A", r4: "C", c2: "B" }
+  { name: "正史路线 (C骨甲 + B硬扛 + C侧线)", c1: "C", r4: "B", c2: "C" },
+  { name: "单错一 (A棘刺 + B硬扛 + C侧线)", c1: "A", r4: "B", c2: "C" },
+  { name: "单错二 (C骨甲 + A迂回 + C侧线)", c1: "C", r4: "A", c2: "C" },
+  { name: "单错三 (C骨甲 + B硬扛 + B大眼)", c1: "C", r4: "B", c2: "B" },
+  { name: "双错一 (A棘刺 + A迂回 + C侧线)", c1: "A", r4: "A", c2: "C" },
+  { name: "双错二 (A棘刺 + B硬扛 + B大眼)", c1: "A", r4: "B", c2: "B" },
+  { name: "双错三 (C骨甲 + A迂回 + B大眼)", c1: "C", r4: "A", c2: "B" },
+  { name: "全错线 (A棘刺 + A迂回 + B大眼)", c1: "A", r4: "A", c2: "B" }
 ];
 
 function play(route) {

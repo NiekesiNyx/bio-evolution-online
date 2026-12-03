@@ -72,6 +72,7 @@
       this.runState.silAmbushUnlocked = false;
       this.runState.silEverUsedAmbush = false;
       this.runState.silWrongBuildReason = null;
+      this.runState.silDeathCause = null;
       this.runState.silFirstAmbushShown = false;
       this.runState.silRivalWeakShown = false;
       this.runState.silLastAmbushRound = -99;
@@ -197,6 +198,7 @@
           <div class="sc-cinema-body">
             <h2 class="text-lg sm:text-xl font-bold text-[#fbf4e4] font-serif-title">${escapeHtml(s.title)}</h2>
             <p class="mt-2.5 text-xs sm:text-sm text-[#e6f0ed] leading-relaxed whitespace-pre-line">${escapeHtml(s.body)}</p>
+            ${(s.scienceTitle || s.scienceBody) ? buildScienceBoxHtml(s.scienceTitle, s.scienceBody, false) : ""}
           </div>
           <div class="sc-cinema-footer flex items-center justify-between gap-2">
             <span class="text-[11px] text-slate-400">战前简报 ${idx + 1} / ${slides.length}</span>
@@ -297,7 +299,7 @@
       }
 
       if (rival.hp <= 0) this._silKillPlayer(rival);
-      if (me.hp <= 0) this._silKillPlayer(me);
+      if (me.hp <= 0) { if (!this.runState.silDeathCause && rival.wave === 1) this.runState.silDeathCause = "rival"; this._silKillPlayer(me); }
       return { pRoll, rRoll, pLoss, rLoss };
     },
 
@@ -554,7 +556,7 @@
         p.fedThisRound = true;
         this._emitPredation(0, host.pid, "寄生吸血 (-0.5)");
         this._addLog(`🪱 角管虫吸取 ${host.name} 生机 -0.5 血（→ ${fmtHp(host.hp)}）`, "danger");
-        if (host.hp <= 0) this._silKillPlayer(host);
+        if (host.hp <= 0) { if (host.isSelf) this.runState.silDeathCause = "parasite"; this._silKillPlayer(host); }
       } else {
         p.hp = clampHp(p.hp - 1);
         this._addLog(`🪱 角管虫本回合未能吸血，饥饿 -1 血（→ ${fmtHp(p.hp)}）`, "info");
@@ -1107,8 +1109,8 @@
         this.runState.silHasTeeth = true;
         this.runState.silHasSpine = true;
         me.traits.push(
-          { id: "teeth", name: "颌齿", desc: "长在嘴里的真正牙齿，咬穿硬壳猎物更轻松（一代食草阻挡降至 25%）。" },
-          { id: "fin_spine", name: "粗大前鳍棘", desc: "胸鳍前缘的粗大硬刺，能辅助破甲，但前端负重较沉、仍保留早期体格压制。" }
+          { id: "teeth", name: "颌齿", desc: "长在颌缘的真正牙齿，能在正面撕咬中更有效地穿透硬壳猎物。" },
+          { id: "fin_spine", name: "粗大前鳍棘", desc: "胸鳍前缘生出的粗大硬刺，辅助破甲之余也让躯体前端更加沉重。" }
         );
         this._addLog("🦷 演化获得【颌齿】与【粗大前鳍棘】！", "heal");
       } else {
@@ -1116,8 +1118,8 @@
         this.runState.silHasThickArmor = true;
         if (!this.runState.silFirstWrongCp) this.runState.silFirstWrongCp = "sil_r4";
         me.traits.push(
-          { id: "thick_armor", name: "骨甲再加固", desc: "加厚头胸骨甲：取消早期体格压制与霸主震怒，种间竞争平局少损 0.5 血。" },
-          { id: "heavy_jaw_plate", name: "厚重颌板", desc: "加厚嘴缘硬骨板：种间竞争胜出额外令对手 -0.5 血，正面可强撬超级食草（-1.5 伤）。" }
+          { id: "thick_armor", name: "骨甲再加固", desc: "全面加厚的头胸骨板，在正面硬撼与种间竞争中提供扎实缓冲，无惧霸主早期压迫。" },
+          { id: "heavy_jaw_plate", name: "厚重颌板", desc: "加厚的下颌硬骨板，种间碰撞时极具冲击力，正面也能强行撬动重盾猎物。" }
         );
         this._addLog("🛡️ 演化获得【骨甲再加固】与【厚重颌板】！", "info");
       }
@@ -1138,7 +1140,7 @@
         this.runState.silR7Pick = "myelin_nostrils";
         this.runState.silHasMyelin = true;
         me.traits.push(
-          { id: "myelin", name: "髓鞘", desc: "包在神经外面的绝缘套，信号跳跃式飞速传导；高代谢维护令连续断粮时扣 1.5 血。" },
+          { id: "myelin", name: "髓鞘", desc: "包裹在神经轴突外的脂质绝缘层，让指令跳跃式高速传导，但日常代谢消耗也偏高。" },
           { id: "nostrils", name: "成对鼻孔", desc: "左右一对鼻孔，借助水流双侧浓度差实现精准立体嗅觉定位。" }
         );
         this._addLog("⚡ 演化获得【髓鞘】与【成对鼻孔】！", "heal");
@@ -1147,7 +1149,7 @@
         this.runState.silHasElectro = true;
         if (!this.runState.silFirstWrongCp) this.runState.silFirstWrongCp = "sil_r7";
         me.traits.push(
-          { id: "electro", name: "电感受器", desc: "探测猎物微弱电流，提升正面捕食命中率，正面击穿超级食草可造 -1.5 伤并回 +1 血。" },
+          { id: "electro", name: "电感受器", desc: "密布吻端的生物电感受器，能穿透泥沙与重盾捕捉猎物心跳破绽，提升正面捕食把握。" },
           { id: "brain_lobe", name: "强化脑叶", desc: "扩大的中枢脑叶，处理水下信号更稳健，无额外饥饿耗能，但爆发反应略慢。" }
         );
         this._addLog("⚡ 演化获得【电感受器】与【强化脑叶】！", "info");
@@ -1282,10 +1284,10 @@
         this.runState.silR10Pick = "cartilage_body";
         this.runState.silHasCartilage = true;
         me.traits.push(
-          { id: "cartilage", name: "全身软骨化", desc: "把沉重硬骨换成轻便软骨，持续巡航令连续断粮时扣 1.5 血。" },
+          { id: "cartilage", name: "全身软骨化", desc: "将沉重硬骨替换为轻盈柔韧的软骨骨架，需要持续游动维持浮力，饥饿消耗偏高。" },
           { id: "tail_fin", name: "宽大尾鳍", desc: "大而有力的尾巴，推力十足。" },
           { id: "placoid", name: "楯鳞", desc: "像细沙一样顺滑的小鳞片，减少游动时的水流阻力。" },
-          { id: "multi_teeth", name: "多排替换齿", desc: "多排尖牙：正面击穿超级食草造 -1.5 伤并回 +1 血，竞争胜出额外令对手 -0.5 血。" }
+          { id: "multi_teeth", name: "多排替换齿", desc: "不断更替的多排锋利尖牙，正面撕咬与种间碰撞都颇具威力。" }
         );
         if (!this.runState.silFirstWrongCp) this.runState.silFirstWrongCp = "sil_r10";
         this.runState.silWrongBuildReason = "wrongCartilage";
@@ -1304,9 +1306,17 @@
       const wrongR7 = rs.silR7Pick !== "myelin_nostrils";
       const wrongR10Pick = rs.silR10Pick !== "fins_bladder_neck";
       const discardedCore = Boolean(rs.silDiscardedCore);
-      const keptArmorOnly = !wrongR4 && !discardedCore && Boolean(rs.silKeptArmorAfterR10);
+      const keptArmorOnly = !wrongR4 && !wrongR7 && !wrongR10Pick && !discardedCore && Boolean(rs.silKeptArmorAfterR10);
 
-      const devCount = (wrongR4 ? 1 : 0) + (wrongR7 ? 1 : 0) + (wrongR10Pick ? 1 : 0) + (discardedCore ? 1 : 0) + (keptArmorOnly ? 1 : 0);
+      // 特殊经典趋同组合：电感受器 + 全身软骨化（现代鲨鱼蓝图）
+      if (!wrongR4 && wrongR7 && wrongR10Pick && !discardedCore) {
+        return byId("miracle_bathygnathus");
+      }
+      // 单错断舍离留甲：前三题全对仅舍不得脱甲
+      if (keptArmorOnly) {
+        return byId("miracle_spinopleura");
+      }
+      const devCount = (wrongR4 ? 1 : 0) + (wrongR7 ? 1 : 0) + (wrongR10Pick ? 1 : 0) + (discardedCore ? 1 : 0);
       if (devCount >= 2 || discardedCore) {
         return byId("miracle_paradoxosteus");
       }
@@ -1408,7 +1418,21 @@
           this.ledger.silurian_death_keys.push("starvation");
           saveLedger(this.ledger);
         }
-        this._triggerSilurianFailure(this.runState.silWrongBuildReason || (this.runState.silBossEnraged ? "enragedBossDeath" : (me.roundsSinceFed >= 2 ? "starvation" : "freePlay")));
+        let failKey = this.runState.silWrongBuildReason;
+        if (this.runState.silDeathCause === "parasite") {
+          failKey = "parasiteDrainedSil";
+        } else if (this.runState.silBossEnraged) {
+          failKey = "enragedBossDeath";
+        } else if (this.runState.silHasThickArmor && this.runState.silHasCartilage) {
+          failKey = "armorCartilageConflict";
+        } else if (this.runState.silHasThickArmor && this.runState.silHasElectro) {
+          failKey = "toothlessHunter";
+        } else if (this.runState.silDeathCause === "rival" && !failKey) {
+          failKey = "rivalShowdownKO";
+        } else if (!failKey) {
+          failKey = me.roundsSinceFed >= 2 ? "starvation" : "freePlay";
+        }
+        this._triggerSilurianFailure(failKey);
         return true;
       }
       // 胜利条件：淘汰全部食肉对手 + 击穿至少 2 种不同超级食草动物防线
@@ -1443,7 +1467,7 @@
       const base = reasons[recordKey];
       const reasonObj = { ...base };
       if (!this.runState.silAmbushUnlocked && this.runState.silR10Done) {
-        reasonObj.body = `${reasonObj.body}\n\n提示：你在本局中还没有解锁【潜行伏击】——虽然当前构型仍有机会搏出演化奇迹，但解锁潜行伏击才是通往正史主线与泥盆纪的最优解。`;
+        reasonObj.body = `${reasonObj.body}\n\n提示：你在本局中还没有解锁【潜行伏击】。`;
       }
       this._showFailureScreen(reasonObj, { silFailureKey: recordKey });
     },
@@ -1799,6 +1823,26 @@
             title: "背着沉重鱼刺去潜行",
             unlocked: (ledger.silurian_death_keys || []).includes("keptSpineFin"),
             text: "第 10 回合舍弃了骨甲却舍不得丢掉【粗大前鳍棘】，拖着沉重的前鳍棘根本无法在水中静默悬停，潜行伏击功亏一篑。"
+          },
+          {
+            title: "又想穿重甲，又想当鲨鱼",
+            unlocked: (ledger.silurian_death_keys || []).includes("armorCartilageConflict"),
+            text: "R4 加厚骨甲、R10 又点出全身软骨化，前后两种截然相反的生存路线在体内打了一架。"
+          },
+          {
+            title: "光有下巴没长牙",
+            unlocked: (ledger.silurian_death_keys || []).includes("toothlessHunter"),
+            text: "点出重甲与电感受器却始终没长出真正的颌齿，看清猎物破绽也咬不下去。"
+          },
+          {
+            title: "角管虫的移动血包",
+            unlocked: (ledger.silurian_death_keys || []).includes("parasiteDrainedSil"),
+            text: "忙着和海蝎与麒麟鱼周旋，忘了自我清洁，最终被角管虫吸干了最后一滴血。"
+          },
+          {
+            title: "倒在长吻麒麟鱼的铁蹄下",
+            unlocked: (ledger.silurian_death_keys || []).includes("rivalShowdownKO"),
+            text: "在与重装盾皮鱼长吻麒麟鱼的正面种间竞争中耗尽了最后一口生机。"
           }
         ],
         miracles,

@@ -275,13 +275,34 @@
       return this.active;
     },
 
-    _resolveOrdFailureReason(fallbackReason) {
-      if (this.runState && this.runState.ordEarlyCompeted && this.level?.copy?.deathReasons?.earlyCompeteWarlord) {
+    _resolveOrdFailureReason(fallbackReason, cause = null) {
+      const dr = this.level?.copy?.deathReasons || {};
+      const rs = this.runState || {};
+      let chosen = fallbackReason;
+      if (rs.ordEarlyCompeted && dr.earlyCompeteWarlord) {
         this.ledger.ordovician_early_compete_death = true;
         saveLedger(this.ledger);
-        return this.level.copy.deathReasons.earlyCompeteWarlord;
+        return dr.earlyCompeteWarlord;
       }
-      return fallbackReason;
+      if (cause === "iceage" && dr.iceAgeFreeze) {
+        chosen = dr.iceAgeFreeze;
+      } else if (cause === "parasite" && dr.parasiteDrainedOrd) {
+        chosen = dr.parasiteDrainedOrd;
+      } else if (cause === "counter" && dr.counterSelfKO) {
+        chosen = dr.counterSelfKO;
+      } else if ((cause === "raid" || cause === "predator") && rs.ordArmorTrait === "cartilage_spines" && dr.spinesBroken) {
+        chosen = dr.spinesBroken;
+      } else if (cause === "predator" && rs.ordSenseTrait === "low_light_eyes" && dr.blindFlankAmbush) {
+        chosen = dr.blindFlankAmbush;
+      }
+      if (chosen && chosen.noteId) {
+        const ch = getChapterLedger(this.ledger, "ordovician");
+        if (!ch.notes.includes(chosen.noteId)) {
+          ch.notes.push(chosen.noteId);
+          saveLedger(this.ledger);
+        }
+      }
+      return chosen;
     },
 
     async _runOrdovicianRound(roundNum, retryMode = false) {
@@ -336,7 +357,7 @@
         if (!resolved || !this.active) return;
       }
       if (!me.alive) {
-        this._showFailureScreen(this._resolveOrdFailureReason(this.level.copy.deathReasons.freePlay), false);
+        this._showFailureScreen(this._resolveOrdFailureReason(this.level.copy.deathReasons.freePlay, "iceage"), false);
         return;
       }
       if (this.runState.iceAgeActive && !cam.alive) {
@@ -437,6 +458,10 @@
           this.runState.lateralLineTriggeredOnce = true;
           await this._playLateralLineFx(carn.name);
           if (!this.active) return false;
+          if (this.level.copy.firstLateralLineModal) {
+            await this._showNarrativeModal(this.level.copy.firstLateralLineModal);
+            if (!this.active) return false;
+          }
         }
         const label = sense === "lateral_line" ? "侧线预警 无伤脱身！" : "弱光视觉 抢先避险！";
         this._addLog(`🌊 【${sense === "lateral_line" ? "侧线" : "大眼眶弱光视觉"}】提前察觉 ${carn.name} 扑击，抢先无伤脱身！`, "heal");
@@ -510,7 +535,7 @@
           me.deathRound = this.game.roundNum;
           this._loseFacultativePartner(me);
           this._pushState(false);
-          this._showFailureScreen(this._resolveOrdFailureReason(this.level.copy.deathReasons.freePlay), false);
+          this._showFailureScreen(this._resolveOrdFailureReason(this.level.copy.deathReasons.freePlay, "counter"), false);
           return false;
         }
         return true;
@@ -575,7 +600,7 @@
         this._loseFacultativePartner(me);
         this._pushState(false);
         await this._sleep(900);
-        this._showFailureScreen(this._resolveOrdFailureReason(this.level.copy.deathReasons.freePlay), false);
+        this._showFailureScreen(this._resolveOrdFailureReason(this.level.copy.deathReasons.freePlay, "predator"), false);
         return false;
       }
 
@@ -801,8 +826,8 @@
         this._pushState(false);
         const ch = getChapterLedger(this.ledger, "ordovician");
         if (!ch.choices.includes(picked.id)) ch.choices.push(picked.id);
-        if (!this.ledger.ordovician_raid_deaths.includes("B")) {
-          this.ledger.ordovician_raid_deaths.push("B");
+        if (!this.ledger.ordovician_raid_deaths.includes(picked.key)) {
+          this.ledger.ordovician_raid_deaths.push(picked.key);
         }
         saveLedger(this.ledger);
         this._showFailureScreen({
@@ -846,7 +871,7 @@
             me.deathRound = 4;
             this._loseFacultativePartner(me);
             this._pushState(false);
-            this._showFailureScreen(this._resolveOrdFailureReason(this.level.copy.deathReasons.freePlay), "cp_ord_r4");
+            this._showFailureScreen(this._resolveOrdFailureReason(this.level.copy.deathReasons.freePlay, "raid"), "cp_ord_r4");
             return false;
           }
           this._emitAction(me.pid, me.pid, "buff", "shield", "骨甲硬抗成功！", null, null, "shell_block");
@@ -868,7 +893,7 @@
             me.deathRound = 4;
             this._loseFacultativePartner(me);
             this._pushState(false);
-            this._showFailureScreen(this._resolveOrdFailureReason(this.level.copy.deathReasons.freePlay), "cp_ord_r4");
+            this._showFailureScreen(this._resolveOrdFailureReason(this.level.copy.deathReasons.freePlay, "raid"), "cp_ord_r4");
             return false;
           }
           await this._showNarrativeModal(this.level.copy.r4AfterSpinesBlock);
@@ -884,7 +909,7 @@
           me.deathRound = 4;
           this._loseFacultativePartner(me);
           this._pushState(false);
-          this._showFailureScreen(this._resolveOrdFailureReason(this.level.copy.deathReasons.freePlay), "cp_ord_r4");
+          this._showFailureScreen(this._resolveOrdFailureReason(this.level.copy.deathReasons.freePlay, "raid"), "cp_ord_r4");
           return false;
         }
         await this._showNarrativeModal(this.level.copy.r4AfterCreviceDodge);
@@ -969,7 +994,7 @@
         this._pushState(false);
         await this._sleep(1000);
         if (!this.active) return false;
-        this._showFailureScreen(this._resolveOrdFailureReason(this.level.copy.deathReasons.freePlay), false);
+        this._showFailureScreen(this._resolveOrdFailureReason(this.level.copy.deathReasons.freePlay, "iceage"), false);
         return false;
       }
 
@@ -991,7 +1016,7 @@
         this._pushState(false);
         await this._sleep(1000);
         if (!this.active) return false;
-        this._showFailureScreen(this._resolveOrdFailureReason(this.level.copy.deathReasons.freePlay), false);
+        this._showFailureScreen(this._resolveOrdFailureReason(this.level.copy.deathReasons.freePlay, "iceage"), false);
         return false;
       }
 
@@ -1182,7 +1207,7 @@
               me.deathRound = roundNum;
               this._loseFacultativePartner(me);
               this._pushState(false);
-              this._showFailureScreen(this._resolveOrdFailureReason(this.level.copy.deathReasons.freePlay), false);
+              this._showFailureScreen(this._resolveOrdFailureReason(this.level.copy.deathReasons.freePlay, "predator"), false);
               return;
             }
           }
@@ -1513,6 +1538,36 @@
             title: "帮霸主渡过难关",
             unlocked: Boolean(ledger.ordovician_cameroceras_survived_fail),
             text: `撑满 ${ordovician.maxRounds} 回合却没切断房角石的食物链，眼睁睁看着旧霸主活过了大冰期。`
+          },
+          {
+            id: "ord_iceage_freeze",
+            title: "冰海里的鱼干标本",
+            unlocked: (ch.notes || []).includes("ord_iceage_freeze"),
+            text: "在第 8 回合晚奥陶世大冰期的首波寒潮冲击中血线见底。"
+          },
+          {
+            id: "ord_parasite_drained",
+            title: "钻孔海稚虫的长期饭票",
+            unlocked: (ch.notes || []).includes("ord_parasite_drained"),
+            text: "顾着防备房角石却忘了清理钻孔海稚虫，最终被吸干出局。"
+          },
+          {
+            id: "ord_counter_self_ko",
+            title: "玉石俱焚，先碎的是自己",
+            unlocked: (ch.notes || []).includes("ord_counter_self_ko"),
+            text: "低血量强行发动绝地反击，被反震之力抢先送走。"
+          },
+          {
+            id: "ord_spines_broken",
+            title: "背棘虽尖，终究怕锤",
+            unlocked: (ch.notes || []).includes("ord_spines_broken"),
+            text: "选了软骨背棘却没扛住房角石或礁盘的正面重击。"
+          },
+          {
+            id: "ord_blind_flank",
+            title: "看得见微藻，看不见背后",
+            unlocked: (ch.notes || []).includes("ord_blind_flank"),
+            text: "选了大眼眶弱光视觉却在缺乏侧线预警时遭掠食者突袭淘汰。"
           }
         ],
         miracles,
