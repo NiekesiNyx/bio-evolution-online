@@ -106,6 +106,7 @@
     "骨质甲胄": "Bony Armor",
     "侧线": "Lateral Line",
     "初生颌": "Primitive Jaw",
+    "次生颌": "Secondary Jaw",
     "颌齿": "Jaw Teeth",
     "粗大前鳍棘": "Fin Spines",
     "骨甲再加固": "Reinforced Armor",
@@ -11353,7 +11354,7 @@
       "Milestone evolutionary trait unlocked: [Landfall]"
     ],
     [
-      "保留的陆生脊椎动物通用特征：【脊椎】、【初生颌】、【颌齿】、【髓鞘】、【成对鼻孔】、【颈关节雏形】、【三对半规管】、【高效肾脏】、【原始肺】、【承重四肢】与【登陆】将随你步入下一个纪元。",
+      "保留的陆生脊椎动物通用特征：【脊椎】、【次生颌】、【颌齿】、【髓鞘】、【成对鼻孔】、【颈关节雏形】、【三对半规管】、【高效肾脏】、【原始肺】、【承重四肢】与【登陆】将随你步入下一个纪元。",
       "Retained terrestrial vertebrate traits carrying into the next period: [True Spine], [Primitive Jaw], [Jaw Teeth], [Myelin Sheath], [Paired Nostrils], [Proto-Neck Joint], [Three Semicircular Canals], [Efficient Kidneys], [Primitive Lungs], [Weight-Bearing Limbs], and [Landfall]."
     ],
     [

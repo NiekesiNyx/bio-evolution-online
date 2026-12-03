@@ -159,7 +159,7 @@ function playOne(strategy) {
     const run = Object.create(context.StoryCampaign);
     const ch = context.StoryCampaignShared.getChapter("devonian");
     const ledger = {
-      unlocked_traits: ["primitive_spine", "lateral_line", "primitive_jaw", "teeth", "myelin", "paired_nostrils", "neck_joint", "paired_fins", "semicircular", "swim_bladder"],
+      unlocked_traits: ["primitive_spine", "lateral_line", "secondary_jaw", "teeth", "myelin", "paired_nostrils", "neck_joint", "paired_fins", "semicircular", "swim_bladder"],
       chapters: {}
     };
     const reached = { c1: false, c2: false, c3: false, c4: false, win: false, miracle: null };

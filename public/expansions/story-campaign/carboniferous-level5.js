@@ -93,7 +93,7 @@
         attributes: ["适应高氧", "喜湿"],
         traits: [
           { id: "spine", name: "脊椎", desc: "结实的骨质脊柱，离开水也能稳稳撑起体重。" },
-          { id: "primitive_jaw", name: "初生颌", desc: "可以张合的上下巴，让你能主动咬住猎物。" },
+          { id: "secondary_jaw", name: "次生颌", desc: "由前颌骨、上颌骨与齿骨包覆加固的次生颌，咬合稳固而有力。" },
           { id: "teeth", name: "颌齿", desc: "长在嘴里的真正牙齿，咬穿猎物更轻松。" },
           { id: "myelin", name: "髓鞘", desc: "包在神经外面的绝缘套，让信号传得飞快，反应速度大增。" },
           { id: "paired_nostrils", name: "成对鼻孔", desc: "左右一对鼻孔，帮你精准闻出猎物在哪边。" },

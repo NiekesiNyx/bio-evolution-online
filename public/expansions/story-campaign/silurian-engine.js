@@ -1543,7 +1543,14 @@
       const ch = getChapterLedger(this.ledger, "silurian");
       ch.cleared = true;
       global.Platform?.unlockAchievement?.("ACH_SILURIAN_CLEAR");
-      for (const tr of ["teeth", "myelin", "paired_fins", "swim_bladder", "semicircular", "neck_joint"]) {
+      const me = this.game.players[silurian.playerPid];
+      if (me && Array.isArray(me.traits)) {
+        me.traits = me.traits.map(t => (t && t.id === "primitive_jaw")
+          ? { id: "secondary_jaw", name: "次生颌", desc: "由前颌骨、上颌骨与齿骨包覆加固的次生颌，咬合稳固而有力。" }
+          : t);
+      }
+      this.ledger.unlocked_traits = (this.ledger.unlocked_traits || []).filter(tr => tr !== "primitive_jaw");
+      for (const tr of ["secondary_jaw", "teeth", "myelin", "paired_fins", "swim_bladder", "semicircular", "neck_joint"]) {
         if (!this.ledger.unlocked_traits.includes(tr)) {
           this.ledger.unlocked_traits.push(tr);
         }
@@ -1901,7 +1908,7 @@
         ],
         miracles,
         traitHint: "正史通关后收藏硬骨鱼核心蓝图（颌齿、髓鞘、灵活偶鳍、鱼鳔等）。",
-        traits: ledger.silurian_cleared ? ["primitive_spine", "lateral_line", "primitive_jaw", "teeth", "myelin", "nostrils", "neck_joint", "paired_fins", "semicircular", "swim_bladder"] : []
+        traits: ledger.silurian_cleared ? ["primitive_spine", "lateral_line", "secondary_jaw", "teeth", "myelin", "nostrils", "neck_joint", "paired_fins", "semicircular", "swim_bladder"] : []
       };
     }
   });

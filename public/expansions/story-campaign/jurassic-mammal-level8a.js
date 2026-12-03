@@ -109,7 +109,7 @@
         isSelf: true,
         traits: [
           { id: "spine", name: "脊椎", desc: "结实的骨质脊柱，支撑陆地躯体活动。" },
-          { id: "primitive_jaw", name: "初生颌", desc: "可张合的上下颌结构，支持主动捕食。" },
+          { id: "secondary_jaw", name: "次生颌", desc: "由前颌骨、上颌骨与齿骨包覆加固的次生颌，咬合稳固而有力。" },
           { id: "teeth", name: "颌齿", desc: "咬合稳固的真正牙齿。" },
           { id: "myelin", name: "髓鞘", desc: "包裹神经的绝缘层，大幅提升反应速度。" },
           { id: "paired_nostrils", name: "成对鼻孔", desc: "精准辨别气味与猎物方位。" },

@@ -561,6 +561,8 @@ window.__SPECIES_PACK_VER__ = "10b1e577";
       "trait.bony_armor": "骨质甲胄",
       "trait.lateral_line": "侧线",
       "trait.primitive_jaw": "初生颌",
+      "trait.secondary_jaw": "次生颌",
+      "trait.secondary_jaw.short": "次生颌",
       "trait.teeth": "颌齿",
       "trait.fin_spine": "粗大前鳍棘",
       "trait.thick_armor": "骨甲再加固",
@@ -750,6 +752,8 @@ window.__SPECIES_PACK_VER__ = "10b1e577";
       "trait.lateral_line.short": "Lateral Line",
       "trait.primitive_jaw": "Primitive Jaw",
       "trait.primitive_jaw.short": "Proto-Jaw",
+      "trait.secondary_jaw": "Secondary Jaw",
+      "trait.secondary_jaw.short": "Sec. Jaw",
       "trait.teeth": "Jaw Teeth",
       "trait.teeth.short": "Jaw Teeth",
       "trait.fin_spine": "Fin Spines",
@@ -9531,6 +9535,7 @@ window.addEventListener("DOMContentLoaded", () => {
     "骨质甲胄": "Bony Armor",
     "侧线": "Lateral Line",
     "初生颌": "Primitive Jaw",
+    "次生颌": "Secondary Jaw",
     "颌齿": "Jaw Teeth",
     "粗大前鳍棘": "Fin Spines",
     "骨甲再加固": "Reinforced Armor",
@@ -20778,7 +20783,7 @@ window.addEventListener("DOMContentLoaded", () => {
       "Milestone evolutionary trait unlocked: [Landfall]"
     ],
     [
-      "保留的陆生脊椎动物通用特征：【脊椎】、【初生颌】、【颌齿】、【髓鞘】、【成对鼻孔】、【颈关节雏形】、【三对半规管】、【高效肾脏】、【原始肺】、【承重四肢】与【登陆】将随你步入下一个纪元。",
+      "保留的陆生脊椎动物通用特征：【脊椎】、【次生颌】、【颌齿】、【髓鞘】、【成对鼻孔】、【颈关节雏形】、【三对半规管】、【高效肾脏】、【原始肺】、【承重四肢】与【登陆】将随你步入下一个纪元。",
       "Retained terrestrial vertebrate traits carrying into the next period: [True Spine], [Primitive Jaw], [Jaw Teeth], [Myelin Sheath], [Paired Nostrils], [Proto-Neck Joint], [Three Semicircular Canals], [Efficient Kidneys], [Primitive Lungs], [Weight-Bearing Limbs], and [Landfall]."
     ],
     [
