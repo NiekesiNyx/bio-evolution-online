@@ -521,9 +521,11 @@
           this._addLog(`💥 缺乏侧线预警，${carn.name} 从视觉盲区抢先切入打断了你的绝地反击！你 -${fmtHp(counterSelfDmg)} → ${fmtHp(me.hp)}，${carn.name} 顺势回血！`, "dmg");
         } else {
           if (carn.pid === 1 && this.runState.iceAgeActive && !this.game.players[3].alive && !this.game.players[4].alive) {
-            const stunChance = multiWrong ? 0.50 : (dodgedR4 ? 0.08 : 0.45);
-            const stunRounds = (!noArmor && !noLat && !dodgedR4) ? 2 : (Math.random() < stunChance ? 1 : 0);
-            if (stunRounds > 0) this.runState.ordCamerocerasRecoverThrough = this.game.roundNum + stunRounds;
+            // 绝地反击可震慑房角石、降低其下一回合攻击倾向，但最多休整 1 回合，绝不连续数回合发呆
+            const stunChance = (!noArmor && !noLat && !dodgedR4) ? 0.65 : (multiWrong ? 0.55 : (dodgedR4 ? 0.08 : 0.42));
+            if (Math.random() < stunChance) {
+              this.runState.ordCamerocerasRecoverThrough = this.game.roundNum + 1;
+            }
           }
           this._addLog(`💥 你(萨卡班甲鱼) 发动绝地反击对抗 ${carn.name}！你 -${fmtHp(counterSelfDmg)} → ${fmtHp(me.hp)}，${carn.name} 未能回血！`, "dmg");
         }

@@ -258,9 +258,15 @@
         rLoss = 0.5;
       }
 
-      const preR10SizeGap = !this.runState.silR10Done && !this.runState.silHasThickArmor;
+      const preR10 = !this.runState.silR10Done;
+      const preR10SizeGap = preR10 && !this.runState.silHasThickArmor;
       const notes = [];
 
+      // R10 成长前：霸主凭借体格优势，无论谁发起竞争，打平或玩家获胜时对手均少扣 0.5 血
+      if (preR10 && pRoll >= rRoll) {
+        rLoss = Math.max(0.5, rLoss - 0.5);
+        notes.push("霸主体格优势减伤0.5");
+      }
       if (preR10SizeGap && pRoll <= rRoll) {
         pLoss += 0.5;
         notes.push("3厘米体格悬殊额外-0.5");
@@ -269,7 +275,7 @@
         if (pRoll === rRoll) {
           pLoss = Math.max(0.5, pLoss - 0.5);
           notes.push("厚重骨甲减伤0.5");
-        } else if (pRoll > rRoll) {
+        } else if (!preR10 && pRoll > rRoll) {
           rLoss += 0.5;
           notes.push("厚重颌板重击对手+0.5");
         }
@@ -923,7 +929,7 @@
             this.runState.playerActedTypes.add("compete");
             this.runState.playerActionsLeft -= 1;
 
-            const isFirstEarly = roundNum <= 3 && !this.runState.silCompeteFailShown;
+            const isFirstEarly = !this.runState.silR10Done && !this.runState.silCompeteFailShown;
             this._silResolveCarnivoreCompete(me, tgt, true, "种间竞争");
             this._pushState(false);
             await this._sleep(750);
@@ -1212,6 +1218,14 @@
           render();
         });
 
+        // 若玩家拟舍弃【原始脊椎 / 侧线 / 初生颌】中的至少一项，先弹出“逆天而行”软拦截确认窗
+        const foundationalHits = discardedIds.filter(id => ["primitive_spine", "lateral_line", "primitive_jaw"].includes(id));
+        if (foundationalHits.length && cfg.foundationalWarn) {
+          const proceedAnyway = await this._confirmSilurianFoundationalDiscard(foundationalHits, cfg.foundationalWarn);
+          if (!this.active) return false;
+          if (!proceedAnyway) continue;
+        }
+
         finalPick = await this._showSilurianOptionModal({
           kicker: cfg.kicker,
           title: "志留纪终极演化抉择（三选一）",
@@ -1296,6 +1310,46 @@
       }
       this._pushState(false);
       return true;
+    },
+
+    _confirmSilurianFoundationalDiscard(hitIds, warnCfg) {
+      return new Promise(resolve => {
+        safeSound("event");
+        const title = hitIds.length >= 2
+          ? warnCfg.titleMulti
+          : (warnCfg.titles[hitIds[0]] || warnCfg.titleMulti);
+        const detailLines = hitIds.map(id => warnCfg.lines[id]).filter(Boolean);
+        const bodyText = [...detailLines, warnCfg.closing].join("\n");
+        this._showCinemaHtml(`
+          <div class="sc-cinema-stage">
+            <div class="sc-cinema-body">
+              <div class="text-[11px] font-bold tracking-[0.14em] uppercase text-rose-300">${escapeHtml(warnCfg.kicker)}</div>
+              <h2 class="text-lg sm:text-xl font-bold text-[#fff5dd] font-serif-title mt-1">${escapeHtml(title)}</h2>
+              <p class="mt-2.5 text-xs sm:text-sm text-[#f0e2e5] leading-relaxed whitespace-pre-line">${escapeHtml(bodyText)}</p>
+            </div>
+            <div class="sc-cinema-footer flex items-center justify-between gap-2 flex-wrap">
+              <button type="button" id="sc-sil-warn-proceed" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-rose-200 text-xs font-semibold transition">${escapeHtml(warnCfg.proceedBtn)}</button>
+              <button type="button" id="sc-sil-warn-reselect" class="sc-lobby-btn-primary px-5 py-2 rounded-xl text-xs sm:text-sm font-bold">${escapeHtml(warnCfg.reselectBtn)}</button>
+            </div>
+          </div>
+        `);
+        const proceedBtn = document.getElementById("sc-sil-warn-proceed");
+        const reselectBtn = document.getElementById("sc-sil-warn-reselect");
+        if (proceedBtn) {
+          proceedBtn.onclick = () => {
+            safeSound("click");
+            this._hideCinema();
+            resolve(true);
+          };
+        }
+        if (reselectBtn) {
+          reselectBtn.onclick = () => {
+            safeSound("click");
+            this._hideCinema();
+            resolve(false);
+          };
+        }
+      });
     },
 
     _resolveSilurianMiracle() {

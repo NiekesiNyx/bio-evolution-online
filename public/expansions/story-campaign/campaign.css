@@ -3355,18 +3355,23 @@ body.sc-dev-landing #view-game {
 }
 .sc-science-toggle-hint {
   flex-shrink: 0;
-  font-size: 0.7rem;
+  font-size: 0;
+  line-height: 1.2;
   color: #a7f3d0;
-  padding: 0.12rem 0.48rem;
+  padding: 0.14rem 0.5rem;
   border-radius: 999px;
   background: rgba(16, 185, 129, 0.16);
   border: 1px solid rgba(52, 211, 153, 0.35);
 }
+.sc-science-toggle-hint::after {
+  content: "展开科普";
+  font-size: 0.7rem;
+}
 .sc-science-details[open] .sc-science-toggle-hint {
   background: rgba(16, 185, 129, 0.28);
 }
-.sc-science-details[open] .sc-science-toggle-hint::before {
-  content: "收起 ";
+.sc-science-details[open] .sc-science-toggle-hint::after {
+  content: "收起科普";
 }
 .sc-science-body {
   padding: 0 0.72rem 0.68rem;

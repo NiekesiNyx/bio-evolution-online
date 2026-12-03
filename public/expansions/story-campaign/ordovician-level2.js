@@ -7,7 +7,7 @@
   "use strict";
 
   function artUrl(filename) {
-    return `/expansions/story-campaign/${filename}?v=8`;
+    return `/expansions/story-campaign/${filename}?v=9`;
   }
 
   const ORDOVICIAN_PORTRAITS = {
