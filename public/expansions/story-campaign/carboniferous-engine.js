@@ -2201,7 +2201,11 @@
         unlocked: (ch.choices || []).includes(item.id)
       }));
       const collected = allChoices.filter(c => c.unlocked);
-      const clearTraits = ["唾液腺与肌肉舌", "角质鳞片", "双循环心脏", "羊膜卵"];
+      const clearTraits = [
+        "脊椎", "次生颌", "颌齿", "髓鞘", "成对鼻孔", "颈关节雏形",
+        "三对半规管", "高效肾脏", "原始肺", "承重四肢", "登陆",
+        "唾液腺与肌肉舌", "角质鳞片", "双循环心脏", "羊膜卵"
+      ];
       if ((ch.choices || []).includes("branch:synapsid")) clearTraits.push("单下颞颥孔");
       if ((ch.choices || []).includes("branch:sauropsid")) clearTraits.push("双颞颥孔");
 

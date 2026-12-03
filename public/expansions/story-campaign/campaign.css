@@ -1229,7 +1229,17 @@ body.is-ledger-view .sc-dodge-fx-layer {
   font-size: 0.8125rem;
 }
 .sc-collection-trap strong { color: #edd8a8; }
-.sc-collection-traits { margin-top: 0.9rem; }
+.sc-collection-traits {
+  margin-top: 0.9rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.4rem;
+}
+.sc-collection-traits h4,
+.sc-collection-traits p {
+  flex: 1 0 100%;
+}
 
 .sc-gene-box { margin-top: 1rem; padding: 0.85rem 1rem; }
 .sc-gene-box summary { cursor: pointer; color: #e9cf99; font-weight: 700; }
@@ -3277,7 +3287,17 @@ body.sc-dev-landing #view-game {
 
 #view-ledger .sc-card-trait-pill {
   font-size: 0.88rem;
-  padding: 0.28rem 0.72rem;
+  line-height: 1;
+  padding: 0 0.72rem;
+  height: 1.95rem;
+  box-sizing: border-box;
+  vertical-align: middle;
+}
+
+#view-ledger .sc-card-trait-pill svg {
+  height: 0.95rem;
+  width: auto;
+  flex-shrink: 0;
 }
 
 #sc-cheat-backdrop,
@@ -3650,4 +3670,21 @@ body.sc-dev-landing #view-game {
   .sc-miracle-species-name {
     font-size: 1.22rem;
   }
+}
+
+/* 稳定进化特征橙色徽章高度与排版，避免回合切换或图标对齐引起上下起伏 */
+.sc-card-trait-row .sc-card-trait-pill {
+  height: 22px;
+  line-height: 1;
+  box-sizing: border-box;
+  vertical-align: middle;
+}
+.sc-card-trait-row .sc-solidified-traits-btn {
+  height: 22px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+}
+.sc-campaign-active .species-card:not(.card-fossil):is(.card-active, :hover, :focus-visible) {
+  translate: none;
 }
