@@ -1,4 +1,4 @@
-// Runs the Silurian Level 3 campaign state machine with seeded randomness and scripted player input.
+// Runs the refactored Silurian Level 3 campaign state machine across canon + all single/multi-mistake miracle routes.
 // Usage: node scripts/simulate-silurian.js [trials] [round limits...]
 "use strict";
 
@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 
-const trials = Number(process.argv[2] || 2000);
+const trials = Number(process.argv[2] || 1000);
 if (!Number.isSafeInteger(trials) || trials < 1) throw new Error("试验次数须为正整数");
 const roundLimits = process.argv.slice(3).map(Number);
 if (roundLimits.some(n => !Number.isSafeInteger(n) || n < 12)) {
@@ -26,7 +26,7 @@ math.random = () => {
 const context = vm.createContext({
   Math: math,
   fmtHp: String,
-  escapeHtml: String,
+  escapeHtml: s => String(s),
   document: {
     readyState: "loading",
     addEventListener() {},
@@ -51,64 +51,70 @@ for (const file of [
 
 const strategies = [
   {
-    name: "标准正确路线 · 稳健伏击 + 残血收割对手",
+    name: "正史路线 (C颌齿 + B髓鞘 + 卸甲 + A鱼鳔)",
     r4: "teeth_spine", r7: "myelin_nostrils",
     r10Discard: ["bony_armor", "fin_spine"], r10Pick: "fins_bladder_neck",
-    useAmbush: true, competeFrom: 12, rivalHpThreshold: 4.5, reproHp: 3.0
+    useAmbush: true, competeFrom: 11, rivalHpThreshold: 6.0, reproHp: 3.0, useSelfClean: true
   },
   {
-    name: "标准正确路线 · R11 起积极竞争收割对手",
-    r4: "teeth_spine", r7: "myelin_nostrils",
-    r10Discard: ["bony_armor", "fin_spine"], r10Pick: "fins_bladder_neck",
-    useAmbush: true, competeFrom: 11, rivalHpThreshold: 6.0, reproHp: 3.0
-  },
-  {
-    name: "标准正确路线 · 自我清洁防寄生 + 稳健伏击",
-    r4: "teeth_spine", r7: "myelin_nostrils",
-    r10Discard: ["bony_armor", "fin_spine"], r10Pick: "fins_bladder_neck",
-    useAmbush: true, competeFrom: 12, rivalHpThreshold: 4.5, reproHp: 3.0, useSelfClean: true
-  },
-  {
-    name: "正确路线 · 觉醒后完全不用潜行伏击",
-    r4: "teeth_spine", r7: "myelin_nostrils",
-    r10Discard: ["bony_armor", "fin_spine"], r10Pick: "fins_bladder_neck",
-    useAmbush: false, competeFrom: 11, rivalHpThreshold: 6.0, reproHp: 3.0
-  },
-  {
-    name: "前期连续挑衅霸主（R1-R10 主动竞争）",
-    r4: "teeth_spine", r7: "myelin_nostrils",
-    r10Discard: ["bony_armor", "fin_spine"], r10Pick: "fins_bladder_neck",
-    useAmbush: true, competeFrom: 1, rivalHpThreshold: 6.0, reproHp: 2.5
-  },
-  {
-    name: "错误路线 · R4 骨甲再加固（路径依赖）",
+    name: "单错R4 (A重甲 + B髓鞘 + 卸旧甲 + A鱼鳔)",
     r4: "thick_armor", r7: "myelin_nostrils",
     r10Discard: ["bony_armor", "thick_armor"], r10Pick: "fins_bladder_neck",
-    useAmbush: false, competeFrom: 11, rivalHpThreshold: 6.0, reproHp: 3.0
+    useAmbush: false, competeFrom: 11, rivalHpThreshold: 6.0, reproHp: 3.0, useSelfClean: true
   },
   {
-    name: "错误路线 · R7 电感受器（缺髓鞘）",
+    name: "单错R7 (C颌齿 + C电感 + 卸甲 + A鱼鳔)",
     r4: "teeth_spine", r7: "electro_brain",
     r10Discard: ["bony_armor", "fin_spine"], r10Pick: "fins_bladder_neck",
-    useAmbush: false, competeFrom: 11, rivalHpThreshold: 6.0, reproHp: 3.0
+    useAmbush: false, competeFrom: 11, rivalHpThreshold: 6.0, reproHp: 3.0, useSelfClean: true
   },
   {
-    name: "错误路线 · R10 原始肺（远视主义）",
-    r4: "teeth_spine", r7: "myelin_nostrils",
-    r10Discard: ["bony_armor", "fin_spine"], r10Pick: "primitive_lung",
-    useAmbush: false, competeFrom: 11, rivalHpThreshold: 6.0, reproHp: 3.0
-  },
-  {
-    name: "错误路线 · R10 全身软骨化（失悬停）",
+    name: "单错R10选 (C颌齿 + B髓鞘 + 卸甲 + B软骨)",
     r4: "teeth_spine", r7: "myelin_nostrils",
     r10Discard: ["bony_armor", "fin_spine"], r10Pick: "cartilage_body",
-    useAmbush: false, competeFrom: 11, rivalHpThreshold: 6.0, reproHp: 3.0
+    useAmbush: false, competeFrom: 11, rivalHpThreshold: 6.0, reproHp: 3.0, useSelfClean: true
   },
   {
-    name: "错误路线 · R10 保留骨质甲胄选鱼鳔",
+    name: "单错R10留甲 (C颌齿 + B髓鞘 + 留甲 + A鱼鳔)",
     r4: "teeth_spine", r7: "myelin_nostrils",
     r10Discard: ["lateral_line", "nostrils"], r10Pick: "fins_bladder_neck",
-    useAmbush: false, competeFrom: 11, rivalHpThreshold: 6.0, reproHp: 3.0
+    useAmbush: false, competeFrom: 11, rivalHpThreshold: 6.0, reproHp: 3.0, useSelfClean: true
+  },
+  {
+    name: "双错 R4+R7 (A重甲 + C电感 + A鱼鳔)",
+    r4: "thick_armor", r7: "electro_brain",
+    r10Discard: ["bony_armor", "thick_armor"], r10Pick: "fins_bladder_neck",
+    useAmbush: false, competeFrom: 11, rivalHpThreshold: 6.0, reproHp: 3.0, useSelfClean: true
+  },
+  {
+    name: "双错 R4+R10 (A重甲 + B髓鞘 + B软骨)",
+    r4: "thick_armor", r7: "myelin_nostrils",
+    r10Discard: ["bony_armor", "thick_armor"], r10Pick: "cartilage_body",
+    useAmbush: false, competeFrom: 11, rivalHpThreshold: 6.0, reproHp: 3.0, useSelfClean: true
+  },
+  {
+    name: "双错 R7+R10 (C颌齿 + C电感 + B软骨)",
+    r4: "teeth_spine", r7: "electro_brain",
+    r10Discard: ["bony_armor", "fin_spine"], r10Pick: "cartilage_body",
+    useAmbush: false, competeFrom: 11, rivalHpThreshold: 6.0, reproHp: 3.0, useSelfClean: true
+  },
+  {
+    name: "全错线 (A重甲 + C电感 + B软骨)",
+    r4: "thick_armor", r7: "electro_brain",
+    r10Discard: ["bony_armor", "thick_armor"], r10Pick: "cartilage_body",
+    useAmbush: false, competeFrom: 11, rivalHpThreshold: 6.0, reproHp: 3.0, useSelfClean: true
+  },
+  {
+    name: "正史觉醒但完全不用潜行伏击",
+    r4: "teeth_spine", r7: "myelin_nostrils",
+    r10Discard: ["bony_armor", "fin_spine"], r10Pick: "fins_bladder_neck",
+    useAmbush: false, competeFrom: 11, rivalHpThreshold: 6.0, reproHp: 3.0, useSelfClean: true
+  },
+  {
+    name: "前期连续挑衅霸主 (R1-R10 主动竞争)",
+    r4: "teeth_spine", r7: "myelin_nostrils",
+    r10Discard: ["bony_armor", "fin_spine"], r10Pick: "fins_bladder_neck",
+    useAmbush: true, competeFrom: 1, rivalHpThreshold: 6.0, reproHp: 2.5, useSelfClean: false
   }
 ];
 
@@ -117,6 +123,7 @@ function play(strategy, level) {
     const run = Object.create(context.StoryCampaign);
     Object.assign(run, {
       level,
+      activeChapter: context.StoryCampaignShared.getChapter("silurian"),
       active: true,
       silurianCheckpoints: {},
       ledger: structuredClone(context.StoryCampaign.ledger)
@@ -129,12 +136,23 @@ function play(strategy, level) {
     run.runState.silAmbushW2Species = new Set();
     run.runState.silPreyFailShown = false;
     run.runState.silCompeteFailShown = false;
+    run.runState.silR8WarningShown = false;
     run.runState.silEarlyCompeteCount = 0;
+    run.runState.silBossWarned = false;
     run.runState.silBossEnraged = false;
+    run.runState.silR4Pick = null;
+    run.runState.silR7Pick = null;
+    run.runState.silR10Pick = null;
+    run.runState.silR10DiscardWrong = false;
+    run.runState.silDiscardedCore = false;
+    run.runState.silFirstWrongCp = null;
     run.runState.silHasTeeth = false;
     run.runState.silHasSpine = false;
     run.runState.silHasThickArmor = false;
     run.runState.silHasMyelin = false;
+    run.runState.silHasElectro = false;
+    run.runState.silHasCartilage = false;
+    run.runState.silKeptArmorAfterR10 = false;
     run.runState.silR10Done = false;
     run.runState.silAmbushUnlocked = false;
     run.runState.silEverUsedAmbush = false;
@@ -156,30 +174,35 @@ function play(strategy, level) {
     const { players } = run.game;
     const me = players[level.playerPid];
     let roundsRunning = 0;
-    let ambushCount = 0;
     const noop = () => {};
     for (const name of [
       "_sleep", "_addLog", "_pushState", "_setHint", "_emitAction", "_emitBanner",
       "_showNarrativeModal", "_emitPredation", "_emitCompetition", "_shakeBoard",
       "_updateCampaignBar", "_decorateBoard", "_showCardCalloutQueue",
-      "_playOffboardReplacementAnimation", "_hideCinema", "_hideCardCallout"
+      "_playOffboardReplacementAnimation", "_hideCinema", "_hideCardCallout", "_refreshLobbyChapters"
     ]) run[name] = noop;
 
-    // 模拟 R4 / R7 / R10 演化抉择
     run._showSilurianOptionModal = (cfg) => {
       if (cfg === level.milestones.r4Choice) return Promise.resolve(strategy.r4);
       if (cfg === level.milestones.r7Choice) return Promise.resolve(strategy.r7);
       return Promise.resolve(strategy.r10Pick);
     };
+
     run._runSilurianMilestoneR10 = async function () {
       const droppedIds = strategy.r10Discard;
       me.traits = me.traits.filter(t => !droppedIds.includes(t.id));
       this.runState.silR10Done = true;
 
+      const droppedJaw = droppedIds.includes("primitive_jaw") || droppedIds.includes("teeth");
+      const droppedSpine = droppedIds.includes("primitive_spine");
       const stillHasArmor = me.traits.some(t => ["bony_armor", "fin_spine", "thick_armor", "heavy_jaw_plate"].includes(t.id));
-      const keptCore = me.traits.some(t => t.id === "teeth") && me.traits.some(t => t.id === "myelin") && me.traits.some(t => t.id === "primitive_jaw");
+      const keptCore = me.traits.some(t => t.id === "teeth") && me.traits.some(t => t.id === "myelin") && me.traits.some(t => t.id === "primitive_jaw") && me.traits.some(t => t.id === "primitive_spine");
+      this.runState.silKeptArmorAfterR10 = stillHasArmor;
+      this.runState.silDiscardedCore = droppedJaw || droppedSpine || droppedIds.includes("myelin");
+      this.runState.silR10DiscardWrong = stillHasArmor || !keptCore;
 
       if (strategy.r10Pick === "fins_bladder_neck") {
+        this.runState.silR10Pick = "fins_bladder_neck";
         me.traits.push(
           { id: "paired_fins", name: "灵活偶鳍", desc: "" },
           { id: "swim_bladder", name: "鱼鳔", desc: "" },
@@ -193,25 +216,24 @@ function play(strategy, level) {
         } else {
           this.runState.silWrongBuildReason = "keptArmor";
         }
-      } else if (strategy.r10Pick === "primitive_lung") {
-        this.runState.silWrongBuildReason = "wrongLung";
       } else {
+        this.runState.silR10Pick = "cartilage_body";
+        this.runState.silHasCartilage = true;
+        me.traits.push(
+          { id: "cartilage", name: "全身软骨化", desc: "" },
+          { id: "tail_fin", name: "宽大尾鳍", desc: "" },
+          { id: "placoid", name: "楯鳞", desc: "" },
+          { id: "multi_teeth", name: "多排替换齿", desc: "" }
+        );
         this.runState.silWrongBuildReason = "wrongCartilage";
       }
+      return true;
     };
 
-    const finish = (outcome, failKey = "") => {
+    const finish = (outcome, extra = "") => {
       if (!run.active) return;
       run.active = false;
-      resolve({
-        outcome,
-        failKey,
-        round: run.game.roundNum,
-        ambushCount,
-        w2SpeciesHit: run.runState.silAmbushW2Species.size,
-        rivalExhausted: run.runState.silRivalExhausted,
-        checkpointsSaved: Object.keys(run.silurianCheckpoints).length
-      });
+      resolve({ outcome, extra, round: run.game.roundNum });
     };
 
     run._showFailureScreen = (reason, retryMode) => {
@@ -219,7 +241,8 @@ function play(strategy, level) {
       const isTimeout = run.game.roundNum >= level.maxRounds && me.alive;
       finish(isTimeout ? "超时" : "死亡", key);
     };
-    run._triggerSilurianVictory = () => finish("胜利", "");
+    run._triggerSilurianVictory = () => finish("正史胜利", "canon");
+    run._showMiracleVictoryScreen = (m) => finish("演化奇迹", m.speciesName);
 
     run._waitPrompt = (prompt) => {
       const round = run.game.roundNum;
@@ -233,7 +256,6 @@ function play(strategy, level) {
       );
 
       if (prompt.kind === "opening") {
-        // 若潜行已就绪，优先打出伏击；否则仅在血量偏低且不会立刻饿死时繁殖
         if (!armedValid && me.hp <= strategy.reproHp && me.roundsSinceFed === 0) {
           return "reproduce";
         }
@@ -243,31 +265,33 @@ function play(strategy, level) {
       if (prompt.kind === "action") {
         const enabled = type => prompt.options.find(o => o.type === type && o.enabled);
 
-        // 1. 若上一回合已潜行锁定有效目标，优先捕食触发伏击
         if (armedValid && enabled("animal_prey")) {
-          ambushCount++;
           return { actionType: "animal_prey", targetId: armed.targetId };
         }
 
-        // 2. 若已解锁潜行伏击且策略允许，优先锁定尚未被伏击过的超级食草动物（wave === 2）
         if (strategy.useAmbush && enabled("stealth_ambush")) {
           const w2Unseen = herbs.filter(h => h.wave === 2 && !run.runState.silAmbushW2Species.has(h.species));
           const w2Any = herbs.filter(h => h.wave === 2);
           const pool = w2Unseen.length ? w2Unseen : (w2Any.length ? w2Any : herbs);
-          // 优先选血量相对健康的，降低下回合初被生态演替顶掉的概率
           pool.sort((a, b) => b.hp - a.hp);
           if (pool.length && (w2Unseen.length || me.roundsSinceFed === 0 || me.hp >= 2.5)) {
             return { actionType: "stealth_ambush", targetId: pool[0].pid };
           }
         }
 
-        // 3. 常规捕食：优先选 wave 最低（防御最弱）、血量适中的食草动物稳血线
         if (enabled("animal_prey") && herbs.length) {
+          // 非正史 R11+ 主动优先攻击尚未击穿的 Wave 2 超级食草动物，血线紧张时优先挑低 wave 稳血
+          if (run.runState.silR10Done && !run.runState.silAmbushUnlocked && me.hp >= 2.5) {
+            const w2Unseen = herbs.filter(h => h.wave === 2 && !run.runState.silAmbushW2Species.has(h.species));
+            if (w2Unseen.length) {
+              w2Unseen.sort((a, b) => a.hp - b.hp);
+              return { actionType: "animal_prey", targetId: w2Unseen[0].pid };
+            }
+          }
           const sorted = [...herbs].sort((a, b) => (a.wave - b.wave) || (a.hp - b.hp));
           return { actionType: "animal_prey", targetId: sorted[0].pid };
         }
 
-        // 4. 种间竞争：按策略回合与对手血量阈值发起
         if (enabled("compete") && rival.alive && round >= strategy.competeFrom) {
           const safeHp = me.hp >= 2.5 || rival.hp <= 1.5;
           if (safeHp && rival.hp <= strategy.rivalHpThreshold) {
@@ -275,7 +299,6 @@ function play(strategy, level) {
           }
         }
 
-        // 5. 自我清洁防角管虫吸血
         if (strategy.useSelfClean && enabled("self_clean") && players[0].alive && players[0].finalHostId === me.pid) {
           return { actionType: "self_clean" };
         }
@@ -307,33 +330,27 @@ async function main() {
   const original = context.SILURIAN_LEVEL_3;
   for (const limit of roundLimits.length ? roundLimits : [original.maxRounds]) {
     const level = { ...original, maxRounds: limit };
-    console.log(`\n志留纪模拟 · 回合上限 ${limit} · 每种策略 ${trials} 局 · 种子 1–${trials}`);
+    console.log(`\n志留纪 2.0 模拟 · 回合上限 ${limit} · 每种策略 ${trials} 局 · 种子 1–${trials}`);
     const table = [];
     for (const strategy of strategies) {
-      const counts = { 胜利: 0, 死亡: 0, 超时: 0 };
-      const failKeys = {};
-      const wins = {};
-      let totalAmbush = 0;
+      const counts = { 正史胜利: 0, 演化奇迹: 0, 死亡: 0, 超时: 0 };
+      const miracles = {};
       for (let i = 1; i <= trials; i++) {
         seed = i;
         const result = await play(strategy, level);
         counts[result.outcome]++;
-        totalAmbush += result.ambushCount;
-        if (result.outcome === "胜利") {
-          wins[result.round] = (wins[result.round] || 0) + 1;
-        } else if (result.failKey) {
-          failKeys[result.failKey] = (failKeys[result.failKey] || 0) + 1;
+        if (result.outcome === "演化奇迹") {
+          miracles[result.extra] = (miracles[result.extra] || 0) + 1;
         }
       }
       const pct = n => (100 * n / trials).toFixed(1) + "%";
       table.push({
         策略: strategy.name,
-        胜利: pct(counts.胜利),
+        正史胜率: pct(counts.正史胜利),
+        演化奇迹: pct(counts.演化奇迹),
         死亡: pct(counts.死亡),
         超时: pct(counts.超时),
-        场均伏击: (totalAmbush / trials).toFixed(1),
-        "主要失败原因": JSON.stringify(failKeys),
-        "通关回合分布": JSON.stringify(wins)
+        奇迹物种: Object.keys(miracles).join("/") || "-"
       });
     }
     console.table(table);

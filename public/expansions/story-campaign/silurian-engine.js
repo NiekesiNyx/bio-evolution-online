@@ -1,6 +1,6 @@
 // ============================================================================
-// 《竞生岛》单机剧情战役 第三关：志留纪乐园（扬子古海）状态机模块
-// 路径：public/expansions/story-campaign/engine/silurian-engine.js
+// 《竞生岛》单机剧情战役 第三关：志留纪乐园（扬子古海）状态机模块（2.0 演化博弈版）
+// 路径：public/expansions/story-campaign/silurian-engine.js
 // ============================================================================
 
 (function (global) {
@@ -15,15 +15,22 @@
     AI_CARNIVORE_MS,
     AI_PARASITE_RESULT_MS,
     saveLedger,
+    getChapterLedger,
     copyRunState,
     clampHp,
     safeSound,
     JAW_ICON,
     FIN_ICON,
-    buildSceneHtml
+    buildSceneHtml,
+    buildScienceBoxHtml,
+    buildChoiceOptionHtml
   } = Shared;
 
   const silArt = silurian.art || {};
+
+  function rollD6() {
+    return 1 + Math.floor(Math.random() * 6);
+  }
 
   Object.assign(StoryCampaign, {
     startSilurian(skipIntro = false) {
@@ -31,7 +38,10 @@
       this._prepareChapterStart("silurian");
       this.silurianCheckpoints = {};
       this.ledger.silurian_attempts = (this.ledger.silurian_attempts || 0) + 1;
+      const ch = getChapterLedger(this.ledger, "silurian");
+      ch.attempts = (ch.attempts || 0) + 1;
       saveLedger(this.ledger);
+
       this.runState.silWave1Pool = JSON.parse(JSON.stringify(this.level.replacementPools.herbivoreWave1));
       this.runState.silWave2Pool = JSON.parse(JSON.stringify(this.level.replacementPools.herbivoreWave2));
       this.runState.silCarnPool = JSON.parse(JSON.stringify(this.level.replacementPools.carnivoreWave1));
@@ -39,12 +49,25 @@
       this.runState.silAmbushW2Species = new Set();
       this.runState.silPreyFailShown = false;
       this.runState.silCompeteFailShown = false;
+      this.runState.silR8WarningShown = false;
       this.runState.silEarlyCompeteCount = 0;
+      this.runState.silBossWarned = false;
       this.runState.silBossEnraged = false;
+
+      this.runState.silR4Pick = null;
+      this.runState.silR7Pick = null;
+      this.runState.silR10Pick = null;
+      this.runState.silR10DiscardWrong = false;
+      this.runState.silDiscardedCore = false;
+      this.runState.silFirstWrongCp = null;
+
       this.runState.silHasTeeth = false;
       this.runState.silHasSpine = false;
       this.runState.silHasThickArmor = false;
       this.runState.silHasMyelin = false;
+      this.runState.silHasElectro = false;
+      this.runState.silHasCartilage = false;
+      this.runState.silKeptArmorAfterR10 = false;
       this.runState.silR10Done = false;
       this.runState.silAmbushUnlocked = false;
       this.runState.silEverUsedAmbush = false;
@@ -52,7 +75,7 @@
       this.runState.silFirstAmbushShown = false;
       this.runState.silRivalWeakShown = false;
       this.runState.silLastAmbushRound = -99;
-      this.runState.silAmbushArmed = null; // { targetId, activeRound }
+      this.runState.silAmbushArmed = null; // { targetId, targetSpecies, activeRound }
       this.runState.silLastReproByPid = {};
       this.runState.silPendingReproByPid = {};
       this.runState.silParasiteCd = 0;
@@ -122,13 +145,8 @@
             <div class="text-[11px] font-bold tracking-[0.14em] uppercase text-amber-300">${escapeHtml(rc.kicker)}</div>
             <h2 class="text-lg sm:text-xl font-bold text-[#fff5dd] font-serif-title mt-1">${escapeHtml(rc.title)}</h2>
             <p class="mt-2 text-xs sm:text-sm text-[#e6f0ed] leading-relaxed">${escapeHtml(rc.body)}</p>
-            <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
-              ${rc.choices.map(c => `
-                <button type="button" class="sc-milestone-option" data-reinc-key="${escapeHtml(c.key)}">
-                  <div class="text-xs sm:text-sm font-bold text-amber-200">${escapeHtml(c.key)}. ${escapeHtml(c.label)}</div>
-                  <div class="text-[11px] text-slate-300 mt-0.5">${escapeHtml(c.sub)}</div>
-                </button>
-              `).join("")}
+            <div class="mt-3 grid grid-cols-1 gap-2">
+              ${rc.choices.map(c => buildChoiceOptionHtml(c, "data-reinc-key")).join("")}
             </div>
           </div>
         </div>
@@ -141,10 +159,14 @@
             safeSound("heal");
             this._playSilurianPostIntro(0);
           } else {
+            const ch = getChapterLedger(this.ledger, "silurian");
+            if (picked.id && !ch.choices.includes(picked.id)) {
+              ch.choices.push(picked.id);
+            }
             if (!this.ledger.silurian_reincarnation_deaths.includes(picked.key)) {
               this.ledger.silurian_reincarnation_deaths.push(picked.key);
-              saveLedger(this.ledger);
             }
+            saveLedger(this.ledger);
             this._showFailureScreen({
               kicker: `投胎分支彩蛋 选项 ${picked.key}`,
               title: picked.deathTitle,
@@ -217,6 +239,96 @@
       }
     },
 
+    // 标准 6 面骰种间竞争结算（绝不暗改骰子点数，仅按显性生理特征结算 0.5 步长额外冲击/缓冲）
+    _silResolveCarnivoreCompete(me, rival, playerInitiated, tagPrefix = "种间竞争") {
+      const pRoll = rollD6();
+      const rRoll = rollD6();
+      me.competedWith.push(rival.pid);
+      rival.competedWith.push(me.pid);
+
+      let pLoss = 1.0;
+      let rLoss = 1.0;
+      if (pRoll > rRoll) {
+        pLoss = 0.5;
+        rLoss = 1.5;
+      } else if (pRoll < rRoll) {
+        pLoss = 1.5;
+        rLoss = 0.5;
+      }
+
+      const preR10SizeGap = !this.runState.silR10Done && !this.runState.silHasThickArmor;
+      const notes = [];
+
+      if (preR10SizeGap && pRoll <= rRoll) {
+        pLoss += 0.5;
+        notes.push("3厘米体格悬殊额外-0.5");
+      }
+      if (this.runState.silHasThickArmor) {
+        if (pRoll === rRoll) {
+          pLoss = Math.max(0.5, pLoss - 0.5);
+          notes.push("厚重骨甲减伤0.5");
+        } else if (pRoll > rRoll) {
+          rLoss += 0.5;
+          notes.push("厚重颌板重击对手+0.5");
+        }
+      } else if (this.runState.silKeptArmorAfterR10 && pRoll === rRoll) {
+        pLoss = Math.max(0.5, pLoss - 0.5);
+        notes.push("留甲缓冲0.5");
+      }
+      if (this.runState.silHasCartilage && !this.runState.silHasThickArmor && pRoll > rRoll) {
+        rLoss += 0.5;
+        notes.push("多排替换齿撕咬+0.5");
+      }
+      if (this.runState.silAmbushUnlocked && pRoll > rRoll) {
+        rLoss += 0.5;
+        notes.push("灵活偶鳍精准突刺+0.5");
+      }
+
+      me.hp = clampHp(me.hp - pLoss);
+      rival.hp = clampHp(rival.hp - rLoss);
+
+      const noteStr = notes.length ? `（${notes.join("，")}）` : "";
+      if (playerInitiated) {
+        this._emitCompetition(me.pid, rival.pid, `${tagPrefix} (${pRoll} vs ${rRoll})`, pRoll, rRoll);
+        this._addLog(`🎲 你对 ${rival.name} 发起${tagPrefix}（${pRoll} vs ${rRoll}）${noteStr}，你 -${fmtHp(pLoss)} → ${fmtHp(me.hp)}，对手 -${fmtHp(rLoss)} → ${fmtHp(rival.hp)}`, pRoll >= rRoll ? "heal" : "danger");
+      } else {
+        this._emitCompetition(rival.pid, me.pid, `${tagPrefix} (${rRoll} vs ${pRoll})`, rRoll, pRoll);
+        this._addLog(`🎲 ${rival.name} 向你发起${tagPrefix}（${rRoll} vs ${pRoll}）${noteStr}，你 -${fmtHp(pLoss)} → ${fmtHp(me.hp)}，对手 -${fmtHp(rLoss)} → ${fmtHp(rival.hp)}`, pRoll > rRoll ? "heal" : "danger");
+      }
+
+      if (rival.hp <= 0) this._silKillPlayer(rival);
+      if (me.hp <= 0) this._silKillPlayer(me);
+      return { pRoll, rRoll, pLoss, rLoss };
+    },
+
+    // 计算非正史构型对 Wave 2 超级食草动物的正面捕食命中率与伤害/回血（全 0.5 步长）
+    _silGetWave2FrontalProfile() {
+      const rs = this.runState;
+      const wrongR4 = rs.silR4Pick !== "teeth_spine";
+      const wrongR7 = rs.silR7Pick !== "myelin_nostrils";
+      const wrongR10Pick = rs.silR10Pick !== "fins_bladder_neck";
+      const discardedCore = Boolean(rs.silDiscardedCore);
+      const keptArmorOnly = !wrongR4 && !discardedCore && Boolean(rs.silKeptArmorAfterR10);
+      const devCount = (wrongR4 ? 1 : 0) + (wrongR7 ? 1 : 0) + (wrongR10Pick ? 1 : 0) + (discardedCore ? 1 : 0) + (keptArmorOnly ? 1 : 0);
+
+      if (devCount >= 3 || discardedCore) {
+        return { hitProb: 0.20, dmg: 1.0, heal: 1.0 };
+      }
+      if (devCount === 2) {
+        return { hitProb: 0.22, dmg: 1.0, heal: 1.0 };
+      }
+      if (wrongR7) {
+        return { hitProb: 0.26, dmg: 1.5, heal: 1.0 };
+      }
+      if (wrongR10Pick) {
+        return { hitProb: 0.26, dmg: 1.5, heal: 1.0 };
+      }
+      if (wrongR4) {
+        return { hitProb: 0.29, dmg: 1.5, heal: 1.0 };
+      }
+      return { hitProb: 0.27, dmg: 1.0, heal: 1.0 };
+    },
+
     _silPickReplacementSpec(p, roundNum) {
       if (global.GameIds ? global.GameIds.isHerbivore(p) : p.role === "食草动物") {
         if (roundNum >= 10 && this.runState.silWave2Pool.length) return this.runState.silWave2Pool.shift();
@@ -231,7 +343,6 @@
     async _silProcessReplacements(roundNum) {
       for (const p of this.game.players) {
         if (p.isSelf || (global.GameIds ? !global.GameIds.isAnimal(p) : (p.role === "植物" || p.role === "寄生虫"))) continue;
-        // 当非玩家动物灭绝，或生命降至危急线（≤ 1.5 血）且有更进化替补时，由场外新物种通过种间竞争击杀取代！
         const isCritical = p.alive && p.hp <= 1.5;
         const canReplace = (!p.alive || isCritical) && (
           ((global.GameIds ? global.GameIds.isHerbivore(p) : p.role === "食草动物") && ((roundNum < 10 && p.wave === 0 && this.runState.silWave1Pool.length) || (roundNum >= 10 && p.wave < 2 && this.runState.silWave2Pool.length) || (!p.alive && (this.runState.silWave1Pool.length || this.runState.silWave2Pool.length)))) ||
@@ -243,7 +354,6 @@
         if (!nextSpec) continue;
 
         if (p.alive) {
-          // 场外新物种滑出卡牌，播放种间竞争击杀动画！
           this._addLog(`⚔ 生态演替：${p.name} 生命降至 ${fmtHp(p.hp)} 血，场外更进化的 ${nextSpec.name} 发起种间竞争将其击败取代！`, "round");
           this._pushState(false);
           await this._playOffboardReplacementAnimation(p, nextSpec);
@@ -256,19 +366,18 @@
           await this._sleep(500);
         }
 
-        // 若玩家上一回合潜行锁定了即将被取代的目标，则清除失效的潜行蓄力
         if (this.runState.silAmbushArmed && this.runState.silAmbushArmed.targetId === p.pid) {
           this.runState.silAmbushArmed = null;
           this._addLog(`💨 你潜行锁定的目标 ${p.name} 已被生态演替取代，潜行伏击蓄力随之失效。`, "info");
         }
 
-        // 正式替换入场
         p.name = nextSpec.name;
         p.species = nextSpec.species;
         p.emoji = nextSpec.emoji;
         p.talent = nextSpec.talent;
         p.taxonomicGroup = nextSpec.taxonomicGroup;
         p.hp = nextSpec.hp;
+        p.maxHp = nextSpec.maxHp || 6;
         p.alive = true;
         p.deathRound = null;
         p.wave = nextSpec.wave;
@@ -350,18 +459,24 @@
       await this._runSilurianPlayerTurn(roundNum);
       if (!this.active || this._checkSilurianEnd()) return;
 
-      // 4. 第 3 顺位：食草动物（吃植物、2回合繁殖、建立兼性互利共生、种间竞争演替）
+      // 4. 第 3 顺位：食草动物
       await this._runSilurianHerbivoresTurn(roundNum);
       if (!this.active || this._checkSilurianEnd()) return;
 
-      // 5. 回合末：严格遵守原版饥饿扣血规则（仅连续 2 回合未成功捕食才扣 1 血）
+      // 5. 回合末：饥饿扣血规则（连续 2 回合未成功捕食扣 1 血；高能耗神经/巡航特征额外 -0.5）
       for (const p of this.game.players.slice(1, 6)) {
         if (!p.alive) continue;
         if (!p.fedThisRound) {
           p.roundsSinceFed += 1;
           if (p.roundsSinceFed >= 2) {
-            p.hp = clampHp(p.hp - 1);
-            this._addLog(`⚠ ${p.name} 连续 ${p.roundsSinceFed} 回合未成功捕食，因饥饿 -1 血（→ ${fmtHp(p.hp)}）`, "danger");
+            let starveDmg = 1.0;
+            let extraNote = "";
+            if (p.isSelf && (this.runState.silHasMyelin || this.runState.silHasCartilage)) {
+              starveDmg = 1.5;
+              extraNote = this.runState.silHasCartilage ? "（持续巡航高耗能）" : "（髓鞘高代谢维持）";
+            }
+            p.hp = clampHp(p.hp - starveDmg);
+            this._addLog(`⚠ ${p.name} 连续 ${p.roundsSinceFed} 回合未成功捕食，因饥饿 -${fmtHp(starveDmg)} 血${extraNote}（→ ${fmtHp(p.hp)}）`, "danger");
             if (p.hp <= 0) this._silKillPlayer(p);
           }
         } else {
@@ -369,34 +484,43 @@
         }
       }
       this._pushState(false);
-      await this._sleep(700);
+      await this._sleep(650);
       if (!this.active || this._checkSilurianEnd()) return;
 
-      // 检查回合末是否有非玩家动物降至危急线（≤ 1.5 血）触发场外竞争取代
+      // 检查回合末生态演替
       await this._silProcessReplacements(roundNum);
       if (!this.active || this._checkSilurianEnd()) return;
 
       // 长吻麒麟鱼跌至残血时弹窗提醒收割
       const rival = this.game.players[1];
-      if (roundNum >= 12 && rival.alive && rival.wave === 1 && rival.hp <= 3 && this.runState.silAmbushUnlocked && !this.runState.silRivalWeakShown) {
+      if (roundNum >= 12 && rival.alive && rival.wave === 1 && rival.hp <= 3 && !this.runState.silRivalWeakShown) {
         this.runState.silRivalWeakShown = true;
         await this._showNarrativeModal(this.level.copy.rivalWeakModal);
         if (!this.active) return;
       }
 
-      // 6. 特征演化里程碑（R4 末、R7 末、R10 末）——进入抉择前自动记录中盘检查点
+      // 6. 特征演化里程碑与地质/生态剧变预警（R4 末、R7 末、R8 末预警、R10 末）
       if (roundNum === 4) {
         this._saveSilurianCheckpoint("sil_r4", 4, "第 4 回合演化前");
-        await this._runSilurianMilestoneR4();
-        if (!this.active) return;
+        const aliveAfter = await this._runSilurianMilestoneR4();
+        if (!this.active || !aliveAfter) return;
       } else if (roundNum === 7) {
         this._saveSilurianCheckpoint("sil_r7", 7, "第 7 回合演化前");
-        await this._runSilurianMilestoneR7();
+        const aliveAfter = await this._runSilurianMilestoneR7();
+        if (!this.active || !aliveAfter) return;
+      } else if (roundNum === 8 && !this.runState.silR8WarningShown) {
+        this.runState.silR8WarningShown = true;
+        this.game.currentEvent = "扬子古海礁盘异动";
+        this.game.currentEventDesc = "重装全颌盾皮鱼与超级食草动物大军即将压境";
+        this._emitBanner("event", "礁盘暗流预警", "长吻麒麟鱼与重盾超级食草动物正在逼近", "提前做好第 9–10 回合的演替准备");
+        this._pushState(false);
+        await this._sleep(500);
+        await this._showNarrativeModal(this.level.copy.r8ReefShiftWarning);
         if (!this.active) return;
       } else if (roundNum === 10) {
         this._saveSilurianCheckpoint("sil_r10", 10, "第 10 回合终极演化前");
-        await this._runSilurianMilestoneR10();
-        if (!this.active) return;
+        const aliveAfter = await this._runSilurianMilestoneR10();
+        if (!this.active || !aliveAfter) return;
       }
 
       if (roundNum >= this.level.maxRounds) {
@@ -453,16 +577,10 @@
         return;
       }
 
-      // 要求 7 & 8：若玩家前 3 回合未主动发起种间竞争，则在 R3 由翼肢鲎主动发起并确保玩家失败，弹窗解释
+      // 前 3 回合若玩家尚未经历过与翼肢鲎的种间竞争，R3 由翼肢鲎主动发起标准 6 面骰交锋（含显性体格压制机制）
       if (roundNum === 3 && !this.runState.silCompeteFailShown && me.alive) {
         this.runState.silCompeteFailShown = true;
-        rival.competedWith.push(me.pid);
-        me.competedWith.push(rival.pid);
-        rival.hp = clampHp(rival.hp - 0.5);
-        me.hp = clampHp(me.hp - 1.5);
-        this._emitCompetition(rival.pid, me.pid, "种间竞争 (6 vs 2)", 6, 2);
-        this._addLog(`🎲 ${rival.name} 主动向你发起种间竞争（6 vs 2），你落败 -1.5 血（→ ${fmtHp(me.hp)}）！`, "danger");
-        if (me.hp <= 0) this._silKillPlayer(me);
+        this._silResolveCarnivoreCompete(me, rival, false, "种间竞争");
         this._pushState(false);
         await this._sleep(AI_CARNIVORE_MS);
         if (me.alive) {
@@ -471,7 +589,7 @@
         return;
       }
 
-      // 要求 17：严格遵守 K 策略（4回合繁殖）与常规捕食逻辑，绝不无故跳过捕食或额外扣血
+      // K 策略（4 回合繁殖）
       const lastRep = this.runState.silLastReproByPid[rival.pid] ?? -99;
       if (rival.hp <= 2.5 && (roundNum - lastRep >= 4) && rival.roundsSinceFed === 0) {
         this.runState.silLastReproByPid[rival.pid] = roundNum;
@@ -501,8 +619,7 @@
             this._addLog(`${rival.emoji}${rival.name} 捕食了 ${tgt.name}（自身 +1 → ${fmtHp(rival.hp)}，猎物 → ${fmtHp(tgt.hp)}）`, "attack");
           }
         } else if (tgt.wave === 1) {
-          const r = Math.random();
-          if (r < 0.45) {
+          if (Math.random() < 0.45) {
             this._emitAction(rival.pid, tgt.pid, "buff", "shield", "厚壳防御免伤");
             this._addLog(`🛡️ ${tgt.name} 凭硬壳防御成功免伤，${rival.name} 捕食失败！`, "info");
           } else {
@@ -513,7 +630,7 @@
             this._addLog(`${rival.emoji}${rival.name} 咬穿了 ${tgt.name}（自身 +1 → ${fmtHp(rival.hp)}，猎物 → ${fmtHp(tgt.hp)}）`, "attack");
           }
         } else {
-          // 要求 19 & 20：最后登场的超级食草动物高度倾向于防御且 80% 免伤
+          // 超级食草动物对重甲正面扑咬保持 80% 免伤
           if (Math.random() < 0.8) {
             this._emitAction(rival.pid, tgt.pid, "buff", "shield", "重盾防御免伤!");
             this._addLog(`🛡️ 超级食草动物 ${tgt.name} 发动防御并完全免伤，${rival.name} 正面扑空（捕食失败）！`, "info");
@@ -528,38 +645,15 @@
         if (tgt.hp <= 0) this._silKillPlayer(tgt);
       }
 
-      // 若海洋霸主被前中期 3 次挑衅彻底激怒，或在 R11+ 面对未解锁潜行的玩家，顺手发起种间竞争反击
+      // 被激怒的霸主每回合主动发起标准 6 面骰种间竞争反击；R11+ 若玩家未解锁潜行且对手血量健康，对手会择机发起公平竞争压迫
       const enragedAttack = this.runState.silBossEnraged && rival.alive && me.alive;
-      const lateWrongAttack = roundNum >= 11 && rival.alive && rival.wave === 1 && me.alive && !this.runState.silAmbushUnlocked && rival.hp >= 3;
-      if (enragedAttack || lateWrongAttack) {
-        await this._sleep(600);
-        let r1, r2;
-        if (enragedAttack && !this.runState.silR10Done && !this.runState.silHasThickArmor) {
-          // 激怒状态下，霸主在 R10 蜕变前占据绝对压制优势
-          r1 = 4 + Math.floor(Math.random() * 3);
-          r2 = 1 + Math.floor(Math.random() * 3);
-        } else {
-          r1 = 1 + Math.floor(Math.random() * 6);
-          r2 = 1 + Math.floor(Math.random() * 6);
+      const latePressureAttack = roundNum >= 11 && rival.alive && rival.wave === 1 && me.alive && !this.runState.silAmbushUnlocked && rival.hp >= 3.0 && Math.random() < 0.65;
+      if (enragedAttack || latePressureAttack) {
+        await this._sleep(550);
+        this._silResolveCarnivoreCompete(me, rival, false, enragedAttack ? "震怒反击" : "种间竞争");
+        if (!me.alive && enragedAttack && !this.runState.silWrongBuildReason) {
+          this.runState.silWrongBuildReason = "enragedBossDeath";
         }
-        rival.competedWith.push(me.pid);
-        me.competedWith.push(rival.pid);
-        if (r1 === r2) {
-          rival.hp = clampHp(rival.hp - 1); me.hp = clampHp(me.hp - 1);
-        } else if (r1 > r2) {
-          rival.hp = clampHp(rival.hp - 0.5); me.hp = clampHp(me.hp - 1.5);
-        } else {
-          rival.hp = clampHp(rival.hp - 1.5); me.hp = clampHp(me.hp - 0.5);
-        }
-        this._emitCompetition(rival.pid, me.pid, `${enragedAttack ? "震怒反击" : "种间竞争"} (${r1} vs ${r2})`, r1, r2);
-        this._addLog(`🎲 ${enragedAttack ? "被激怒的 " : ""}${rival.name} 向你发起种间竞争（${r1} vs ${r2}），你 → ${fmtHp(me.hp)}，对手 → ${fmtHp(rival.hp)}`, "danger");
-        if (me.hp <= 0) {
-          if (enragedAttack && !this.runState.silWrongBuildReason) {
-            this.runState.silWrongBuildReason = "enragedBossDeath";
-          }
-          this._silKillPlayer(me);
-        }
-        if (rival.hp <= 0) this._silKillPlayer(rival);
       }
 
       this._pushState(false);
@@ -573,7 +667,6 @@
       this.runState.playerActionsLeft = 3;
       this.runState.playerActedTypes = new Set();
 
-      // 清理过期、目标已阵亡或已被新物种顶替的潜行伏击蓄力
       if (this.runState.silAmbushArmed) {
         const armed = this.runState.silAmbushArmed;
         const t = this.game.players[armed.targetId];
@@ -592,7 +685,6 @@
           ? this.level.copy.r1Hint
           : `第 ${roundNum}/${this.level.maxRounds} 回合 K策略繁殖冷却 4 回合${this.runState.silAmbushUnlocked ? " 可使用潜行伏击" : ""}`));
 
-      // K策略繁殖：每 4 回合冷却一次
       const lastRep = this.runState.silLastReproByPid[me.pid] ?? -99;
       const canRepro = (roundNum - lastRep >= 4);
       if (canRepro) {
@@ -626,9 +718,10 @@
         const armedPlayer = armedObj ? this.game.players[armedObj.targetId] : null;
         const hasArmedNow = Boolean(armedObj && armedObj.activeRound === roundNum && armedPlayer?.alive && (!armedObj.targetSpecies || armedPlayer.species === armedObj.targetSpecies));
         const armedName = hasArmedNow ? this.game.players[this.runState.silAmbushArmed.targetId].name : "";
+        const usedPred = this.runState.playerActedTypes.has("animal_prey");
         const canAmbush = this.runState.silAmbushUnlocked
           && (roundNum - this.runState.silLastAmbushRound >= 2)
-          && !this.runState.playerActedTypes.has("animal_prey")
+          && !usedPred
           && !this.runState.playerActedTypes.has("stealth_ambush")
           && herbs.length > 0;
 
@@ -642,12 +735,12 @@
             color: "emerald",
             needsTarget: true,
             validTargets: herbs,
-            enabled: herbs.length > 0 && !this.runState.playerActedTypes.has("animal_prey") && !this.runState.playerActedTypes.has("stealth_ambush")
+            enabled: herbs.length > 0 && !usedPred && !this.runState.playerActedTypes.has("stealth_ambush")
           },
           ...(this.runState.silAmbushUnlocked ? [{
             type: "stealth_ambush",
             label: "🥷 潜行伏击",
-            tip: "放弃本回合捕食并锁定一只食草动物，下一回合亲自点击“捕食”选中该目标即可无视防御与绝地反击造成 3 伤、自身 +2 血（冷却 1 回合）。",
+            tip: "放弃本回合捕食并锁定一只食草动物，下一回合亲自点击“捕食”选中该目标即可无视防御造成 3 伤、自身 +2 血（冷却 1 回合）。",
             color: "purple",
             needsTarget: true,
             validTargets: herbs,
@@ -656,7 +749,7 @@
           {
             type: "compete",
             label: "种间竞争",
-            tip: "与另一位食肉动物掷骰比大小（平局各 -1；大者 -0.5，小者 -1.5）。淘汰对手触发竞争释放！",
+            tip: "与另一位食肉动物掷标准 6 面骰比大小（平局各 -1；胜者 -0.5，败者 -1.5；特征可能带来显性重击或减伤）。淘汰对手触发竞争释放！",
             color: "danger",
             needsTarget: true,
             validTargets: rival.alive ? [rival.pid] : [],
@@ -713,7 +806,6 @@
             this.runState.playerActedTypes.add("animal_prey");
             this.runState.playerActionsLeft -= 1;
 
-            // 要求 15：玩家手动点击捕食，若命中上一回合潜行锁定的目标，结算潜行伏击！
             const isAmbushHit = Boolean(
               this.runState.silAmbushArmed &&
               this.runState.silAmbushArmed.activeRound === roundNum &&
@@ -739,7 +831,6 @@
                 await this._showNarrativeModal(this.level.copy.firstAmbushModal);
               }
             } else if (roundNum <= 4 && !this.runState.silPreyFailShown && (roundNum >= 2 || tgt.pid === 3)) {
-              // R1-R3 优先保底（若前3回合未捕食则R4兜底），确保玩家在 R4 选特征前至少遭遇一次捕食失败并弹窗说明
               this.runState.silPreyFailShown = true;
               this._emitAction(me.pid, tgt.pid, "buff", "shield", "防御弹开 (捕食失败)");
               this._addLog(`🛡️ ${this.level.copy.r2PreyFailNote}`, "danger");
@@ -769,8 +860,8 @@
                 this._addLog(`🐟 你捕食了 ${tgt.name}（你 +1 → ${fmtHp(me.hp)}，猎物 → ${fmtHp(tgt.hp)}）`, "heal");
               }
             } else if (tgt.wave === 1) {
-              // 第一代替补（始石燕/王冠虫/修水鱼）：高防御，有【颌齿】显著提高咬穿率
-              const blockProb = this.runState.silHasTeeth ? 0.25 : 0.65;
+              let blockProb = this.runState.silHasTeeth ? 0.25 : 0.55;
+              if (this.runState.silHasElectro) blockProb = Math.max(0.15, blockProb - 0.15);
               if (Math.random() < blockProb) {
                 this._emitAction(me.pid, tgt.pid, "buff", "shield", "硬壳防御免伤");
                 this._addLog(`🛡️ ${tgt.name} 凭借厚壳防御成功免伤，你的普通捕食扑空了！`, "danger");
@@ -782,17 +873,42 @@
                 this._addLog(`🦷 你成功咬穿 ${tgt.name}（你 +1 → ${fmtHp(me.hp)}，猎物 → ${fmtHp(tgt.hp)}）`, "heal");
               }
             } else {
-              // 要求 19 & 20：最后登场的超级食草动物（中华盔甲鱼/志留纪翼蛤/冠海百合）
-              // 强烈倾向防御且 80% 完全免伤（不送绝地反击！）
-              if (Math.random() < 0.8) {
-                this._emitAction(me.pid, tgt.pid, "buff", "shield", "重盾防御免伤!");
-                this._addLog(`🛡️ 超级食草动物 ${tgt.name} 发动防御完全免伤！正面普通捕食极难奏效！`, "danger");
+              // 超级食草动物（Wave 2）：正史解锁潜行者需用潜行伏击；非正史构型可凭自身特征正面强攻破防
+              if (this.runState.silAmbushUnlocked) {
+                if (Math.random() < 0.8) {
+                  this._emitAction(me.pid, tgt.pid, "buff", "shield", "重盾防御免伤!");
+                  this._addLog(`🛡️ 超级食草动物 ${tgt.name} 发动防御完全免伤！请使用【潜行伏击】破防！`, "danger");
+                } else {
+                  tgt.hp = clampHp(tgt.hp - 1);
+                  me.hp = clampHp(me.hp + 1);
+                  me.fedThisRound = true;
+                  this._emitPredation(me.pid, tgt.pid, "勉强擦伤 (+1)");
+                  this._addLog(`🐟 你勉强擦伤了 ${tgt.name}（你 +1 → ${fmtHp(me.hp)}，猎物 → ${fmtHp(tgt.hp)}），但并未触发潜行破防。`, "info");
+                }
+              } else if (this.runState.silR10Done) {
+                const prof = this._silGetWave2FrontalProfile();
+                if (Math.random() < prof.hitProb) {
+                  tgt.hp = clampHp(tgt.hp - prof.dmg);
+                  me.hp = clampHp(me.hp + prof.heal);
+                  me.fedThisRound = true;
+                  this.runState.silAmbushW2Species.add(tgt.species);
+                  this._emitPredation(me.pid, tgt.pid, `强攻破防 (-${fmtHp(prof.dmg)}/+${fmtHp(prof.heal)})`);
+                  this._addLog(`💥 你凭独特构型正面撕开了超级食草动物 ${tgt.name} 的防线（猎物 -${fmtHp(prof.dmg)} → ${fmtHp(tgt.hp)}，你 +${fmtHp(prof.heal)} → ${fmtHp(me.hp)}）！`, "heal");
+                } else {
+                  this._emitAction(me.pid, tgt.pid, "buff", "shield", "重盾防御免伤!");
+                  this._addLog(`🛡️ 超级食草动物 ${tgt.name} 凭厚重防线挡住了你的正面强攻（捕食失败）！`, "danger");
+                }
               } else {
-                tgt.hp = clampHp(tgt.hp - 1);
-                me.hp = clampHp(me.hp + 1);
-                me.fedThisRound = true;
-                this._emitPredation(me.pid, tgt.pid, "勉强擦伤 (+1)");
-                this._addLog(`🐟 你勉强擦伤了 ${tgt.name}（你 +1 → ${fmtHp(me.hp)}，猎物 → ${fmtHp(tgt.hp)}），但并未触发潜行破防。`, "info");
+                if (Math.random() < 0.8) {
+                  this._emitAction(me.pid, tgt.pid, "buff", "shield", "重盾防御免伤!");
+                  this._addLog(`🛡️ 超级食草动物 ${tgt.name} 发动防御完全免伤！正面普通捕食极难奏效！`, "danger");
+                } else {
+                  tgt.hp = clampHp(tgt.hp - 1);
+                  me.hp = clampHp(me.hp + 1);
+                  me.fedThisRound = true;
+                  this._emitPredation(me.pid, tgt.pid, "勉强擦伤 (+1)");
+                  this._addLog(`🐟 你勉强擦伤了 ${tgt.name}（你 +1 → ${fmtHp(me.hp)}，猎物 → ${fmtHp(tgt.hp)}）。`, "info");
+                }
               }
             }
             if (tgt.hp <= 0) this._silKillPlayer(tgt);
@@ -804,43 +920,9 @@
           if (tgt && tgt.alive) {
             this.runState.playerActedTypes.add("compete");
             this.runState.playerActionsLeft -= 1;
-            me.competedWith.push(tgt.pid);
-            tgt.competedWith.push(me.pid);
 
-            let r1, r2;
-            const forceEarlyFail = roundNum <= 3 && !this.runState.silCompeteFailShown;
-            if (forceEarlyFail) {
-              r1 = 2;
-              r2 = 6;
-            } else if (!this.runState.silR10Done) {
-              if (this.runState.silHasThickArmor) {
-                r1 = 1 + Math.floor(Math.random() * 6);
-                r2 = 1 + Math.floor(Math.random() * 6);
-              } else {
-                // 未点骨甲再加固时，前中期种间竞争大概率失败（隐藏概率）
-                r1 = 1 + Math.floor(Math.random() * 3);
-                r2 = 4 + Math.floor(Math.random() * 3);
-              }
-            } else if (this.runState.silAmbushUnlocked) {
-              // 完成最终正确选择后，提高种间竞争胜率
-              r1 = 3 + Math.floor(Math.random() * 4);
-              r2 = 1 + Math.floor(Math.random() * 4);
-            } else {
-              r1 = 1 + Math.floor(Math.random() * 6);
-              r2 = 1 + Math.floor(Math.random() * 6);
-            }
-
-            if (r1 === r2) {
-              me.hp = clampHp(me.hp - 1); tgt.hp = clampHp(tgt.hp - 1);
-            } else if (r1 > r2) {
-              me.hp = clampHp(me.hp - 0.5); tgt.hp = clampHp(tgt.hp - 1.5);
-            } else {
-              me.hp = clampHp(me.hp - 1.5); tgt.hp = clampHp(tgt.hp - 0.5);
-            }
-            this._emitCompetition(me.pid, tgt.pid, `种间竞争 (${r1} vs ${r2})`, r1, r2);
-            this._addLog(`🎲 你对 ${tgt.name} 发起种间竞争（${r1} vs ${r2}），你 → ${fmtHp(me.hp)}，对手 → ${fmtHp(tgt.hp)}`, r1 >= r2 ? "heal" : "danger");
-            if (tgt.hp <= 0) this._silKillPlayer(tgt);
-            if (me.hp <= 0) this._silKillPlayer(me);
+            const isFirstEarly = roundNum <= 3 && !this.runState.silCompeteFailShown;
+            this._silResolveCarnivoreCompete(me, tgt, true, "种间竞争");
             this._pushState(false);
             await this._sleep(750);
 
@@ -850,19 +932,16 @@
             if (!me.alive && this.runState.silBossEnraged && !this.runState.silWrongBuildReason) {
               this.runState.silWrongBuildReason = "enragedBossDeath";
             }
-            // 首次种间竞争失败弹窗
-            if (forceEarlyFail && me.alive) {
+            if (isFirstEarly && me.alive) {
               this.runState.silCompeteFailShown = true;
               await this._showNarrativeModal(this.level.copy.firstCompeteFailModal);
             }
-            // 前 10 回合内第 2 次主动发动种间竞争且未选【骨甲再加固】：海洋霸主第一人称严厉警告
             if (roundNum <= 10 && !this.runState.silHasThickArmor && !this.runState.silBossWarned && this.runState.silEarlyCompeteCount === 2 && me.alive) {
               this.runState.silBossWarned = true;
               this._addLog("⚠️ 海洋霸主向你发出低沉警告：不要再继续挑衅，否则将面临严重后果！", "danger");
               const warnScene = tgt.species === "翼肢鲎" ? "sil_pterygotus_warn" : "sil_hunt";
               await this._showNarrativeModal({ ...this.level.copy.bossWarningModal, scene: warnScene });
             }
-            // 前 10 回合内第 3 次主动发动种间竞争且未选【骨甲再加固】：激怒海洋霸主！
             if (roundNum <= 10 && !this.runState.silHasThickArmor && !this.runState.silBossEnraged && this.runState.silEarlyCompeteCount >= 3 && me.alive) {
               this.runState.silBossEnraged = true;
               this._addLog("💢 你连续三次主动挑衅，彻底激怒了海洋霸主！对手接下来每回合都会积极反击！", "danger");
@@ -891,18 +970,15 @@
         if (!h.alive) continue;
         this.game.activePid = h.pid;
         const lastRep = this.runState.silLastReproByPid[h.pid] ?? -99;
-        // 食草动物保持原版 2 回合繁殖一次
         if (h.hp <= 2.5 && (roundNum - lastRep >= 2)) {
           this.runState.silLastReproByPid[h.pid] = roundNum;
           this.runState.silPendingReproByPid[h.pid] = roundNum + 1;
           this._addLog(`🐣 ${h.name} 选择了繁殖（下回合 +2 血）`, "info");
           continue;
         }
-        // 摄食植物 +1
         h.hp = clampHp(h.hp + 1);
         h.fedThisRound = true;
 
-        // 要求 18：食草动物之间主动建立兼性互利共生（每回合 +0.5 血），带连线动画与日志！
         if (h.facultativePartnerId == null && (h.wave >= 1 || roundNum >= 8)) {
           const peer = this.game.players.slice(3, 6).find(x => x.alive && x.pid !== h.pid && x.facultativePartnerId == null && (x.wave >= 1 || roundNum >= 8));
           if (peer) {
@@ -918,46 +994,39 @@
           h.hp = clampHp(h.hp + 0.5);
         }
 
-        // 用种间竞争自然推动老旧食草降至危急线并触发场外替补
-        if (roundNum >= 6 && h.wave === 1) {
-          const old = this.game.players.slice(3, 6).find(x => x.alive && x.wave === 0);
+        // 标准 6 面骰推动老旧食草自然演替（高代厚甲物种额外 -0.5 压制）
+        if ((roundNum >= 6 && h.wave === 1) || (roundNum >= 10 && h.wave === 2)) {
+          const old = this.game.players.slice(3, 6).find(x => x.alive && x.wave < h.wave);
           if (old) {
-            h.competedWith.push(old.pid); old.competedWith.push(h.pid);
-            h.hp = clampHp(h.hp - 0.5); old.hp = clampHp(old.hp - 1.5);
-            this._emitCompetition(h.pid, old.pid, "种间竞争 (5 vs 2)", 5, 2);
-            this._addLog(`🎲 ${h.name} 向初代食草 ${old.name} 发起种间竞争挤压生态位（${old.name} → ${fmtHp(old.hp)}）`, "info");
+            const rNew = rollD6();
+            const rOld = rollD6();
+            h.competedWith.push(old.pid);
+            old.competedWith.push(h.pid);
+            let newLoss = rNew > rOld ? 0.5 : (rNew === rOld ? 1.0 : 1.5);
+            let oldLoss = rNew > rOld ? 2.0 : (rNew === rOld ? 1.5 : 0.5);
+            h.hp = clampHp(h.hp - newLoss);
+            old.hp = clampHp(old.hp - oldLoss);
+            this._emitCompetition(h.pid, old.pid, `种间竞争 (${rNew} vs ${rOld})`, rNew, rOld);
+            this._addLog(`🎲 ${h.name} 向旧代食草 ${old.name} 发起种间竞争（${rNew} vs ${rOld}，${old.name} → ${fmtHp(old.hp)}）`, "info");
             if (old.hp <= 0) this._silKillPlayer(old);
+            if (h.hp <= 0) this._silKillPlayer(h);
             this._pushState(false);
-            await this._sleep(600);
-          }
-        }
-        if (roundNum >= 10 && h.wave === 2) {
-          const old = this.game.players.slice(3, 6).find(x => x.alive && x.wave < 2);
-          if (old) {
-            h.competedWith.push(old.pid); old.competedWith.push(h.pid);
-            h.hp = clampHp(h.hp - 0.5); old.hp = clampHp(old.hp - 1.5);
-            this._emitCompetition(h.pid, old.pid, "种间竞争 (6 vs 2)", 6, 2);
-            this._addLog(`🎲 ${h.name} 向旧代食草 ${old.name} 发起种间竞争（${old.name} → ${fmtHp(old.hp)}）`, "info");
-            if (old.hp <= 0) this._silKillPlayer(old);
-            this._pushState(false);
-            await this._sleep(600);
+            await this._sleep(550);
           }
         }
       }
 
-      // 若 R6 末 3 只初代食草全活，将最弱一只压入 1.5 血危急线，让场外始石燕通过种间竞争动画登场
       if (roundNum === 6 && this.game.players.slice(3, 6).every(h => h.alive && h.wave === 0) && this.runState.silWave1Pool.length) {
         const weakest = this.game.players.slice(3, 6).sort((a, b) => a.hp - b.hp)[0];
         weakest.hp = Math.min(weakest.hp, 1.5);
       }
-      // 若 R10 末场上还没有最后登场的超级食草动物，将最弱旧食草压入 1.5 血触发场外中华盔甲鱼竞争取代
       if (roundNum === 10 && this.game.players.slice(3, 6).every(h => h.alive && h.wave < 2) && this.runState.silWave2Pool.length) {
         const weakest = this.game.players.slice(3, 6).sort((a, b) => a.hp - b.hp)[0];
         weakest.hp = Math.min(weakest.hp, 1.5);
       }
 
       this._pushState(false);
-      await this._sleep(550);
+      await this._sleep(500);
     },
 
     _showSilurianOptionModal(cfg) {
@@ -969,16 +1038,8 @@
               <div class="text-[11px] font-bold tracking-[0.14em] uppercase text-amber-300">${escapeHtml(cfg.kicker)}</div>
               <h2 class="text-lg sm:text-xl font-bold text-[#fff5dd] font-serif-title mt-1">${escapeHtml(cfg.title)}</h2>
               <p class="mt-2 text-xs sm:text-sm text-[#e6f0ed] leading-relaxed whitespace-pre-line">${escapeHtml(cfg.body)}</p>
-              <div class="mt-3 flex flex-col gap-2">
-                ${cfg.options.map(o => `
-                  <button type="button" class="sc-milestone-option" data-sil-opt="${escapeHtml(o.id)}">
-                    <div class="flex items-center justify-between gap-2">
-                      <span class="text-xs sm:text-sm font-bold text-amber-200">${escapeHtml(o.title)}</span>
-                      <span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-900/70 text-sky-200 border border-sky-400/35">${escapeHtml(o.badge)}</span>
-                    </div>
-                    <p class="text-[11px] sm:text-xs text-slate-300 mt-1 leading-relaxed">${escapeHtml(o.desc)}</p>
-                  </button>
-                `).join("")}
+              <div class="mt-3 grid grid-cols-1 gap-2">
+                ${cfg.options.map(o => buildChoiceOptionHtml(o, "data-sil-opt")).join("")}
               </div>
             </div>
             ${cfg.backBtnText ? `
@@ -998,56 +1059,101 @@
         }
         document.querySelectorAll("[data-sil-opt]").forEach(btn => {
           btn.onclick = () => {
-            safeSound("heal");
+            const key = btn.dataset.silOpt;
+            const picked = cfg.options.find(o => o.key === key || o.id === key);
+            safeSound(picked && picked.role === "egg" ? "extinct" : "heal");
             this._hideCinema();
-            resolve(btn.dataset.silOpt);
+            resolve(picked ? picked.id : key);
           };
         });
       });
     },
 
+    _triggerSilurianEggDeath(opt, cpId) {
+      const me = this.game.players[this.level.playerPid];
+      me.alive = false;
+      me.hp = 0;
+      me.deathRound = this.game.roundNum;
+      const ch = getChapterLedger(this.ledger, "silurian");
+      if (opt.id && !ch.choices.includes(opt.id)) {
+        ch.choices.push(opt.id);
+      }
+      if (!Array.isArray(this.ledger.silurian_death_keys)) this.ledger.silurian_death_keys = [];
+      if (opt.id === "egg_lung" && !this.ledger.silurian_death_keys.includes("wrongLung")) {
+        this.ledger.silurian_death_keys.push("wrongLung");
+      }
+      saveLedger(this.ledger);
+      this._pushState(false);
+      this._showFailureScreen({
+        kicker: `演化彩蛋淘汰 选项 ${opt.key}`,
+        title: opt.deathTitle,
+        body: opt.deathBody,
+        scienceTitle: opt.scienceTitle,
+        scienceBody: opt.scienceBody
+      }, { silFailureKey: opt.id, exactCp: cpId });
+    },
+
     async _runSilurianMilestoneR4() {
       const me = this.game.players[this.level.playerPid];
-      const pick = await this._showSilurianOptionModal(this.level.milestones.r4Choice);
-      if (pick === "teeth_spine") {
+      const cfg = this.level.milestones.r4Choice;
+      const pick = await this._showSilurianOptionModal(cfg);
+      const pickedOpt = cfg.options.find(o => o.id === pick || o.key === pick);
+      if (pickedOpt && pickedOpt.role === "egg") {
+        this._triggerSilurianEggDeath(pickedOpt, "sil_r4");
+        return false;
+      }
+      if (pick === "teeth_spine" || (pickedOpt && pickedOpt.id === "teeth_spine")) {
+        this.runState.silR4Pick = "teeth_spine";
         this.runState.silHasTeeth = true;
         this.runState.silHasSpine = true;
         me.traits.push(
-          { id: "teeth", name: "颌齿", desc: "长在嘴里的真正牙齿，咬穿硬壳猎物更轻松。" },
-          { id: "fin_spine", name: "粗大前鳍棘", desc: "胸鳍前缘的粗大硬刺，能辅助破甲，但会让身体变沉。" }
+          { id: "teeth", name: "颌齿", desc: "长在嘴里的真正牙齿，咬穿硬壳猎物更轻松（一代食草阻挡降至 25%）。" },
+          { id: "fin_spine", name: "粗大前鳍棘", desc: "胸鳍前缘的粗大硬刺，能辅助破甲，但前端负重较沉、仍保留早期体格压制。" }
         );
         this._addLog("🦷 演化获得【颌齿】与【粗大前鳍棘】！", "heal");
       } else {
+        this.runState.silR4Pick = "thick_armor";
         this.runState.silHasThickArmor = true;
         if (!this.runState.silFirstWrongCp) this.runState.silFirstWrongCp = "sil_r4";
         me.traits.push(
-          { id: "thick_armor", name: "骨甲再加固", desc: "把头和胸部的骨甲加厚，正面硬碰硬更有底气。" },
-          { id: "heavy_jaw_plate", name: "厚重颌板", desc: "加厚嘴边的硬骨板，正面顶撞对手更占优势。" }
+          { id: "thick_armor", name: "骨甲再加固", desc: "加厚头胸骨甲：取消早期体格压制与霸主震怒，种间竞争平局少损 0.5 血。" },
+          { id: "heavy_jaw_plate", name: "厚重颌板", desc: "加厚嘴缘硬骨板：种间竞争胜出额外令对手 -0.5 血，正面可强撬超级食草（-1.5 伤）。" }
         );
         this._addLog("🛡️ 演化获得【骨甲再加固】与【厚重颌板】！", "info");
       }
       this._pushState(false);
+      return true;
     },
 
     async _runSilurianMilestoneR7() {
       const me = this.game.players[this.level.playerPid];
-      const pick = await this._showSilurianOptionModal(this.level.milestones.r7Choice);
-      if (pick === "myelin_nostrils") {
+      const cfg = this.level.milestones.r7Choice;
+      const pick = await this._showSilurianOptionModal(cfg);
+      const pickedOpt = cfg.options.find(o => o.id === pick || o.key === pick);
+      if (pickedOpt && pickedOpt.role === "egg") {
+        this._triggerSilurianEggDeath(pickedOpt, "sil_r7");
+        return false;
+      }
+      if (pick === "myelin_nostrils" || (pickedOpt && pickedOpt.id === "myelin_nostrils")) {
+        this.runState.silR7Pick = "myelin_nostrils";
         this.runState.silHasMyelin = true;
         me.traits.push(
-          { id: "myelin", name: "髓鞘", desc: "包在神经外面的绝缘套，让信号传得飞快，反应速度大增。" },
-          { id: "nostrils", name: "成对鼻孔", desc: "左右一对鼻孔，像立体声一样帮你精准闻出猎物在哪边。" }
+          { id: "myelin", name: "髓鞘", desc: "包在神经外面的绝缘套，信号跳跃式飞速传导；高代谢维护令连续断粮时扣 1.5 血。" },
+          { id: "nostrils", name: "成对鼻孔", desc: "左右一对鼻孔，借助水流双侧浓度差实现精准立体嗅觉定位。" }
         );
         this._addLog("⚡ 演化获得【髓鞘】与【成对鼻孔】！", "heal");
       } else {
+        this.runState.silR7Pick = "electro_brain";
+        this.runState.silHasElectro = true;
         if (!this.runState.silFirstWrongCp) this.runState.silFirstWrongCp = "sil_r7";
         me.traits.push(
-          { id: "electro", name: "电感受器", desc: "嘴尖上的微弱电流探测器，能感知躲在泥沙里的猎物。" },
-          { id: "brain_lobe", name: "强化脑叶", desc: "更大的大脑中枢，处理环境信息更灵敏。" }
+          { id: "electro", name: "电感受器", desc: "探测猎物微弱电流，提升正面捕食命中率，正面击穿超级食草可造 -1.5 伤并回 +1 血。" },
+          { id: "brain_lobe", name: "强化脑叶", desc: "扩大的中枢脑叶，处理水下信号更稳健，无额外饥饿耗能，但爆发反应略慢。" }
         );
         this._addLog("⚡ 演化获得【电感受器】与【强化脑叶】！", "info");
       }
       this._pushState(false);
+      return true;
     },
 
     async _runSilurianMilestoneR10() {
@@ -1059,7 +1165,6 @@
       const selected = new Set();
 
       while (true) {
-        // 第一步：强制舍弃 2 项已有特征（支持从下一步退回重新修改）
         discardedIds = await new Promise(resolve => {
           const render = () => {
             this._showCinemaHtml(`
@@ -1105,7 +1210,6 @@
           render();
         });
 
-        // 第二步：终极三选一（支持点“← 返回重选舍弃”回到第一步）
         finalPick = await this._showSilurianOptionModal({
           kicker: cfg.kicker,
           title: "志留纪终极演化抉择（三选一）",
@@ -1116,9 +1220,16 @@
         if (finalPick !== "__BACK__") break;
       }
 
+      const pickedOpt = cfg.options.find(o => o.id === finalPick || o.key === finalPick);
+      if (pickedOpt && pickedOpt.role === "egg") {
+        this._triggerSilurianEggDeath(pickedOpt, "sil_r10");
+        return false;
+      }
+
       const droppedNames = me.traits.filter(t => discardedIds.includes(t.id)).map(t => t.name);
       me.traits = me.traits.filter(t => !discardedIds.includes(t.id));
-      this._addLog(`🧬 你主动舍弃了特征：${droppedNames.map(n => `${n}`).join("、")}`, "info");
+      this._addLog(`🧬 你主动舍弃了特征：${droppedNames.join("、")}`, "info");
+
       if (!Array.isArray(this.ledger.silurian_death_keys)) this.ledger.silurian_death_keys = [];
       const recordSilKey = (k) => {
         if (!this.ledger.silurian_death_keys.includes(k)) {
@@ -1126,18 +1237,25 @@
           saveLedger(this.ledger);
         }
       };
-      if (discardedIds.includes("primitive_jaw") || discardedIds.includes("teeth")) recordSilKey("discardedJaw");
-      if (discardedIds.includes("primitive_spine")) recordSilKey("discardedSpine");
-      if (discardedIds.includes("myelin") || discardedIds.includes("lateral_line")) recordSilKey("discardedMyelin");
+      const droppedJaw = discardedIds.includes("primitive_jaw") || discardedIds.includes("teeth");
+      const droppedSpine = discardedIds.includes("primitive_spine");
+      const droppedMyelin = discardedIds.includes("myelin") || discardedIds.includes("lateral_line");
+      if (droppedJaw) recordSilKey("discardedJaw");
+      if (droppedSpine) recordSilKey("discardedSpine");
+      if (droppedMyelin) recordSilKey("discardedMyelin");
       if (!me.traits.some(t => t.id === "bony_armor") && me.traits.some(t => t.id === "fin_spine")) recordSilKey("keptSpineFin");
       if (this.runState.silHasThickArmor) recordSilKey("wrongThickArmor");
 
       this.runState.silR10Done = true;
 
       const stillHasArmor = me.traits.some(t => ["bony_armor", "fin_spine", "thick_armor", "heavy_jaw_plate"].includes(t.id));
-      const keptCore = me.traits.some(t => t.id === "teeth") && me.traits.some(t => t.id === "myelin") && me.traits.some(t => t.id === "primitive_jaw");
+      const keptCore = me.traits.some(t => t.id === "teeth") && me.traits.some(t => t.id === "myelin") && me.traits.some(t => t.id === "primitive_jaw") && me.traits.some(t => t.id === "primitive_spine");
+      this.runState.silKeptArmorAfterR10 = stillHasArmor;
+      this.runState.silDiscardedCore = droppedJaw || droppedSpine || discardedIds.includes("myelin");
+      this.runState.silR10DiscardWrong = stillHasArmor || !keptCore;
 
-      if (finalPick === "fins_bladder_neck") {
+      if (finalPick === "fins_bladder_neck" || (pickedOpt && pickedOpt.id === "fins_bladder_neck")) {
+        this.runState.silR10Pick = "fins_bladder_neck";
         me.traits.push(
           { id: "paired_fins", name: "灵活偶鳍", desc: "像船桨一样灵活的胸鳍和腹鳍，急停、转向和冲刺都更顺手。" },
           { id: "swim_bladder", name: "鱼鳔", desc: "肚子里能充气放气的气囊，让你不费力就能安静悬浮在水中。" },
@@ -1160,23 +1278,14 @@
           this._pushState(false);
           await this._showNarrativeModal(this.level.copy.finalPhaseGoalModal);
         }
-      } else if (finalPick === "primitive_lung") {
-        me.traits.push(
-          { id: "primitive_lung", name: "原始肺", desc: "由前肠气囊特化而来的简易肺，可以浮出水面直接呼吸空气。" },
-          { id: "lobe_fin", name: "肌质肉鳍雏形", desc: "长满肌肉的粗壮鱼鳍，为以后撑起身体打基础。" },
-          { id: "choana", name: "内鼻孔雏形", desc: "把鼻孔和口腔打通的小通道，闭着嘴也能呼吸空气。" },
-          { id: "shoulder", name: "强化肩带", desc: "更结实的肩膀骨架，能帮前鳍分担更多重量。" }
-        );
-        if (!this.runState.silFirstWrongCp) this.runState.silFirstWrongCp = "sil_r10";
-        this.runState.silWrongBuildReason = "wrongLung";
-        this._pushState(false);
-        await this._showNarrativeModal(this.level.copy.finalPhaseGoalModal);
       } else {
+        this.runState.silR10Pick = "cartilage_body";
+        this.runState.silHasCartilage = true;
         me.traits.push(
-          { id: "cartilage", name: "全身软骨化", desc: "把沉重硬骨换成轻便有弹性的软骨，适合长时间高速游动。" },
-          { id: "tail_fin", name: "宽大尾鳍", desc: "大而有力的尾巴，游起来推力十足。" },
+          { id: "cartilage", name: "全身软骨化", desc: "把沉重硬骨换成轻便软骨，持续巡航令连续断粮时扣 1.5 血。" },
+          { id: "tail_fin", name: "宽大尾鳍", desc: "大而有力的尾巴，推力十足。" },
           { id: "placoid", name: "楯鳞", desc: "像细沙一样顺滑的小鳞片，减少游动时的水流阻力。" },
-          { id: "multi_teeth", name: "多排替换齿", desc: "像鲨鱼一样掉一颗长一颗的多排尖牙，永远锋利。" }
+          { id: "multi_teeth", name: "多排替换齿", desc: "多排尖牙：正面击穿超级食草造 -1.5 伤并回 +1 血，竞争胜出额外令对手 -0.5 血。" }
         );
         if (!this.runState.silFirstWrongCp) this.runState.silFirstWrongCp = "sil_r10";
         this.runState.silWrongBuildReason = "wrongCartilage";
@@ -1184,6 +1293,30 @@
         await this._showNarrativeModal(this.level.copy.finalPhaseGoalModal);
       }
       this._pushState(false);
+      return true;
+    },
+
+    _resolveSilurianMiracle() {
+      const miracles = this.level.miracles || [];
+      const byId = id => miracles.find(m => m.id === id) || miracles[0];
+      const rs = this.runState;
+      const wrongR4 = rs.silR4Pick !== "teeth_spine";
+      const wrongR7 = rs.silR7Pick !== "myelin_nostrils";
+      const wrongR10Pick = rs.silR10Pick !== "fins_bladder_neck";
+      const discardedCore = Boolean(rs.silDiscardedCore);
+      const keptArmorOnly = !wrongR4 && !discardedCore && Boolean(rs.silKeptArmorAfterR10);
+
+      const devCount = (wrongR4 ? 1 : 0) + (wrongR7 ? 1 : 0) + (wrongR10Pick ? 1 : 0) + (discardedCore ? 1 : 0) + (keptArmorOnly ? 1 : 0);
+      if (devCount >= 2 || discardedCore) {
+        return byId("miracle_paradoxosteus");
+      }
+      if (wrongR10Pick) {
+        return byId("miracle_chondrodromus");
+      }
+      if (wrongR7) {
+        return byId("miracle_electrostoma");
+      }
+      return byId("miracle_loricosteus");
     },
 
     _saveSilurianCheckpoint(id, roundNum, label) {
@@ -1197,26 +1330,20 @@
       };
     },
 
-    _getSilurianRetryButtonsHtml(failureKey = null) {
+    _getSilurianRetryButtonsHtml(failureKey = null, exactCp = null) {
       const cps = this.silurianCheckpoints || {};
       const curRound = this.game ? (this.game.roundNum || 1) : 1;
       const cpRoundMap = { sil_r4: 4, sil_r7: 7, sil_r10: 10 };
       const order = ["sil_r4", "sil_r7", "sil_r10"].filter(id => Boolean(cps[id]) && cpRoundMap[id] <= curRound);
       if (!order.length) return "";
 
-      // #6 & #7: 若为选择题/构型错误导致的失败，推荐最早做错的那一次选择；若为常规战斗/饥饿/超时出局，不标“推荐”，所有返回按钮一致
-      const isChoiceFail = ["wrongLung", "wrongCartilage", "wrongElectro", "keptArmor"].includes(failureKey);
       let recommended = null;
-      if (isChoiceFail) {
-        if (this.runState.silFirstWrongCp && order.includes(this.runState.silFirstWrongCp)) {
-          recommended = this.runState.silFirstWrongCp;
-        } else if (!this.runState.silHasTeeth && order.includes("sil_r4")) {
-          recommended = "sil_r4";
-        } else if (!this.runState.silHasMyelin && order.includes("sil_r7")) {
-          recommended = "sil_r7";
-        } else {
-          recommended = order[0];
-        }
+      if (exactCp && order.includes(exactCp)) {
+        // 即死彩蛋：只推荐返回触发彩蛋的那道题
+        recommended = exactCp;
+      } else if (this.runState.silFirstWrongCp && order.includes(this.runState.silFirstWrongCp)) {
+        // 其他失败：若存在非正史选错，唯一推荐最早选错的节点
+        recommended = this.runState.silFirstWrongCp;
       }
 
       const shortLabels = {
@@ -1248,21 +1375,20 @@
       this._addLog(`⏪ 已回溯至中盘检查点：${cp.label}，可重新规划演化路线！`, "round");
       this._pushState(true);
 
-      // 回溯到较早节点时，清除所有更靠后的检查点
       if (cpId === "sil_r4") {
         delete this.silurianCheckpoints.sil_r7;
         delete this.silurianCheckpoints.sil_r10;
-        await this._runSilurianMilestoneR4();
-        if (!this.active) return;
+        const ok = await this._runSilurianMilestoneR4();
+        if (!this.active || !ok) return;
         this._runSilurianRound(5);
       } else if (cpId === "sil_r7") {
         delete this.silurianCheckpoints.sil_r10;
-        await this._runSilurianMilestoneR7();
-        if (!this.active) return;
+        const ok = await this._runSilurianMilestoneR7();
+        if (!this.active || !ok) return;
         this._runSilurianRound(8);
       } else if (cpId === "sil_r10") {
-        await this._runSilurianMilestoneR10();
-        if (!this.active) return;
+        const ok = await this._runSilurianMilestoneR10();
+        if (!this.active || !ok) return;
         this._runSilurianRound(11);
       }
     },
@@ -1285,9 +1411,13 @@
         this._triggerSilurianFailure(this.runState.silWrongBuildReason || (this.runState.silBossEnraged ? "enragedBossDeath" : (me.roundsSinceFed >= 2 ? "starvation" : "freePlay")));
         return true;
       }
-      // 要求 20：必须淘汰全部食肉对手，且用潜行伏击击穿至少 2 种不同的最后登场的超级食草动物
+      // 胜利条件：淘汰全部食肉对手 + 击穿至少 2 种不同超级食草动物防线
       if (this.runState.silRivalExhausted && this.runState.silAmbushW2Species.size >= 2) {
-        this._triggerSilurianVictory();
+        if (this.runState.silAmbushUnlocked) {
+          this._triggerSilurianVictory();
+        } else {
+          this._triggerSilurianMiracleVictory();
+        }
         return true;
       }
       return false;
@@ -1312,14 +1442,28 @@
       }
       const base = reasons[recordKey];
       const reasonObj = { ...base };
-      if (!this.runState.silAmbushUnlocked) {
-        reasonObj.body = `${reasonObj.body}\n\n提示：你在本局中还没有解锁潜行伏击。`;
+      if (!this.runState.silAmbushUnlocked && this.runState.silR10Done) {
+        reasonObj.body = `${reasonObj.body}\n\n提示：你在本局中还没有解锁【潜行伏击】——虽然当前构型仍有机会搏出演化奇迹，但解锁潜行伏击才是通往正史主线与泥盆纪的最优解。`;
       }
       this._showFailureScreen(reasonObj, { silFailureKey: recordKey });
     },
 
+    _triggerSilurianMiracleVictory() {
+      const miracle = this._resolveSilurianMiracle();
+      this._addLog(`✨ 志留纪演化奇迹达成：诞生平行新物种「${miracle.speciesName}」！`, "heal");
+      this._pushState(false);
+      this._showMiracleVictoryScreen(miracle, {
+        chapterId: "silurian",
+        scene: "sil_paradise",
+        replayLabel: "重温志留纪（挑战正史）",
+        onReplay: () => this.startSilurian(false)
+      });
+    },
+
     async _triggerSilurianVictory() {
       this.ledger.silurian_cleared = true;
+      const ch = getChapterLedger(this.ledger, "silurian");
+      ch.cleared = true;
       global.Platform?.unlockAchievement?.("ACH_SILURIAN_CLEAR");
       for (const tr of ["teeth", "myelin", "paired_fins", "swim_bladder", "semicircular", "neck_joint"]) {
         if (!this.ledger.unlocked_traits.includes(tr)) {
@@ -1328,7 +1472,7 @@
       }
       saveLedger(this.ledger);
       this._refreshLobbyChapters();
-      this._addLog("🏆 志留纪乐园通关！你跑赢了红皇后，确立了早期硬骨鱼黄金蓝图！", "heal");
+      this._addLog("🏆 志留纪正史通关！你跑赢了红皇后，确立了早期硬骨鱼黄金蓝图，解锁泥盆纪！", "heal");
       this._pushState(false);
       safeSound("win");
 
@@ -1341,18 +1485,21 @@
             <h2 class="text-lg sm:text-xl font-bold text-[#fffbeb] font-serif-title mt-1">${escapeHtml(v.title)}</h2>
             <p class="mt-2 text-xs sm:text-sm text-[#e6f1ee] leading-relaxed">${escapeHtml(v.body)}</p>
             <p class="mt-2 text-xs sm:text-sm text-[#f7e7c4] leading-relaxed">${escapeHtml(v.upgradeNote)}</p>
-            <div class="mt-2.5 p-2.5 rounded-xl bg-emerald-950/50 border border-emerald-400/35">
-              <div class="text-xs font-bold text-emerald-300">🔬 ${escapeHtml(v.scienceTitle)}</div>
-              <p class="text-xs text-[#d6ebe2] mt-1 leading-relaxed">${escapeHtml(v.scienceBody)}</p>
-            </div>
+            ${buildScienceBoxHtml(v.scienceTitle, v.scienceBody, false)}
             <p class="mt-2.5 text-xs text-amber-200/90 leading-relaxed">${escapeHtml(v.epilogue)}</p>
           </div>
           <div class="sc-cinema-footer flex items-center justify-end gap-2 flex-wrap">
+            <button type="button" id="sc-sil-win-ledger" class="px-3.5 py-2 rounded-xl bg-amber-950/75 hover:bg-amber-900 text-amber-200 border border-amber-400/35 text-xs font-semibold transition">📜 查看演化日志</button>
             <button type="button" id="sc-sil-win-replay" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-100 text-xs font-semibold transition">重温志留纪乐园</button>
             <button type="button" id="sc-sil-win-exit" class="sc-lobby-btn-primary px-5 py-2 rounded-xl text-sm font-bold">保存特征并返回大厅</button>
           </div>
         </div>
       `);
+      document.getElementById("sc-sil-win-ledger").onclick = () => {
+        safeSound("click");
+        this.exit();
+        this.openLedger("silurian");
+      };
       document.getElementById("sc-sil-win-replay").onclick = () => {
         safeSound("click");
         this._hideCinema();
@@ -1363,7 +1510,6 @@
         this.exit();
       };
     },
-
 
     _hideTraitHoverTip() {
       const tip = document.getElementById("sc-trait-hover-tooltip");
@@ -1468,8 +1614,7 @@
           resolve();
         };
       });
-    },
-
+    }
   });
 
   Shared.registerChapter({
@@ -1489,7 +1634,7 @@
     initialGameConfig: {
       currentEraBuffs: [],
       currentEvent: "志留纪有颌类辐射",
-      currentEventDesc: "红皇后军备竞赛开启；生态位灭绝后会有更强新物种替补，K策略食肉每4回合繁殖一次"
+      currentEventDesc: "红皇后军备竞赛开启；生态位跌至危急线将被更强新物种替补，K策略食肉每4回合繁殖一次"
     },
     onBeginMatch: async (engine) => {
       engine._addLog("=== 志留纪乐园 4.36 亿年前 扬子古海 ===", "round");
@@ -1509,7 +1654,8 @@
     getGoalText: (engine) => {
       const kills = engine.runState.silAmbushW2Species ? engine.runState.silAmbushW2Species.size : 0;
       const rivalDone = engine.runState.silRivalExhausted ? "✓" : "未完成";
-      return `目标：淘汰食肉对手[${rivalDone}] + 潜行击穿超级食草[${kills}/2种]（R${engine.game.roundNum}/${engine.level.maxRounds}）`;
+      const breakLabel = engine.runState.silAmbushUnlocked ? "潜行击穿" : "击穿";
+      return `目标：淘汰食肉对手[${rivalDone}] + ${breakLabel}超级食草[${kills}/2种]（R${engine.game.roundNum}/${engine.level.maxRounds}）`;
     },
     getBarTraitState: (engine) => {
       const me = engine.game.players[engine.level.playerPid];
@@ -1524,16 +1670,17 @@
       };
     },
     onTraitClick: () => {
-      // 仅保留悬停/移动端轻触提示，不再弹出双页介绍窗
+      // 仅保留悬停/移动端轻触提示
     },
     getFailureView: (engine, reason, retryMode) => {
       const silFailureKey = (retryMode && typeof retryMode === "object" && retryMode.silFailureKey) ? retryMode.silFailureKey : null;
+      const exactCp = (retryMode && typeof retryMode === "object" && retryMode.exactCp) ? retryMode.exactCp : null;
       const customRetryHtml = (retryMode !== "reincarnation" && typeof engine._getSilurianRetryButtonsHtml === "function")
-        ? engine._getSilurianRetryButtonsHtml(silFailureKey)
+        ? engine._getSilurianRetryButtonsHtml(silFailureKey, exactCp)
         : "";
       return {
         scene: "sil_fossil",
-        logSummary: `📜 演化日志已记录：第 ${engine.ledger.silurian_attempts} 次志留纪试错${engine.ledger.silurian_reincarnation_deaths.length ? ` 已收录投胎错误选项 [${engine.ledger.silurian_reincarnation_deaths.join("/")}]` : ""}`,
+        logSummary: `📜 演化日志已记录：第 ${engine.ledger.silurian_attempts} 次志留纪试错`,
         restartLabel: retryMode === "reincarnation" ? "重新投胎" : "快速重开（跳过开场）",
         onRestart: retryMode === "reincarnation" ? () => engine._runSilurianReincarnation() : null,
         customRetryHtml,
@@ -1558,32 +1705,45 @@
     },
     start: (campaign, skipIntro = false) => campaign.startSilurian(skipIntro),
     readArchive: ledger => {
-      const allChoices = silurian.reincarnation.choices
-        .filter(choice => choice.outcome === "death")
-        .map(choice => ({
-          ...choice,
-          unlocked: ledger.silurian_reincarnation_deaths.includes(choice.key)
-        }));
+      const ch = getChapterLedger(ledger, "silurian");
+      const eggOpts = [
+        ...silurian.reincarnation.choices.filter(c => c.outcome === "death"),
+        ...silurian.milestones.r4Choice.options.filter(o => o.role === "egg"),
+        ...silurian.milestones.r7Choice.options.filter(o => o.role === "egg"),
+        ...silurian.milestones.r10DiscardAndChoose.options.filter(o => o.role === "egg")
+      ];
+      const allChoices = eggOpts.map(opt => ({
+        key: opt.key,
+        label: opt.label,
+        deathTitle: opt.deathTitle,
+        unlocked: (ch.choices || []).includes(opt.id)
+          || (opt.outcome === "death" && (ledger.silurian_reincarnation_deaths || []).includes(opt.key))
+          || (opt.id === "egg_lung" && (ledger.silurian_death_keys || []).includes("wrongLung"))
+      }));
       const collected = allChoices.filter(c => c.unlocked);
+      const miracles = (silurian.miracles || []).map(m => ({
+        ...m,
+        unlocked: (ch.miracles || []).includes(m.id)
+      }));
       return {
         attempts: ledger.silurian_attempts,
-        cleared: ledger.silurian_cleared,
+        cleared: Boolean(ledger.silurian_cleared),
         allChoices,
         collected,
         totalChoices: allChoices.length,
-        choiceTitle: "志留纪投胎 错误选项图鉴",
-        choiceCountLabel: "已解锁错误选项",
+        choiceTitle: "志留纪彩蛋死法图鉴",
+        choiceCountLabel: "已解锁彩蛋选项",
         notesTitle: "志留纪演化观察笔记",
         notes: [
           {
             title: "远视主义进化路线",
-            unlocked: (ledger.silurian_death_keys || []).includes("wrongLung"),
-            text: "提前几千万年点出【原始肺】占用鱼鳔位置，困死在志留纪水底。"
+            unlocked: (ledger.silurian_death_keys || []).includes("wrongLung") || (ch.choices || []).includes("egg_lung"),
+            text: "提前四千万年点出【原始肺】冲上荒芜的志留纪滩涂，晒成了第一批咸鱼干。"
           },
           {
             title: "高速巡航却难熬饥荒",
             unlocked: (ledger.silurian_death_keys || []).includes("wrongCartilage"),
-            text: "选择【全身软骨化】失去静水悬停，无法潜行伏击最终耗尽生机。"
+            text: "选择【全身软骨化】失去静水悬停，虽能正面撕咬却因持续耗能折戟于饥荒。"
           },
           {
             title: "脑子够用，就是手慢半拍",
@@ -1618,7 +1778,7 @@
           {
             title: "重甲坦克的黄昏",
             unlocked: (ledger.silurian_death_keys || []).includes("wrongThickArmor"),
-            text: "第 4 回合选择了【骨甲再加固】与【厚重颌板】，虽在正面推搡中底气十足，却因缺乏真正牙齿而难以高效破甲，最终像盾皮鱼一样被轻盈敏捷的有颌鱼甩在身后。"
+            text: "第 4 回合选择了【骨甲再加固】与【厚重颌板】，虽在正面推搡中底气十足，却因缺乏真正牙齿而在破壳效率上吃了亏。"
           },
           {
             title: "自废武功：扔掉吃饭家伙",
@@ -1641,7 +1801,8 @@
             text: "第 10 回合舍弃了骨甲却舍不得丢掉【粗大前鳍棘】，拖着沉重的前鳍棘根本无法在水中静默悬停，潜行伏击功亏一篑。"
           }
         ],
-        traitHint: "通关后收藏硬骨鱼核心蓝图（颌齿、髓鞘、灵活偶鳍、鱼鳔等）。",
+        miracles,
+        traitHint: "正史通关后收藏硬骨鱼核心蓝图（颌齿、髓鞘、灵活偶鳍、鱼鳔等）。",
         traits: ledger.silurian_cleared ? ["primitive_spine", "lateral_line", "primitive_jaw", "teeth", "myelin", "nostrils", "neck_joint", "paired_fins", "semicircular", "swim_bladder"] : []
       };
     }
