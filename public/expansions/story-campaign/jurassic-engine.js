@@ -1,7 +1,6 @@
 // ============================================================================
-// 《竞生岛》单机剧情扩展包 第八关（侏罗纪双分支共用引擎）
+// 《竞生岛》单机剧情扩展包 第八关（侏罗纪双分支共用引擎 · 2.1 演化博弈版）
 // 路径：public/expansions/story-campaign/jurassic-engine.js
-// 严格零侵入插件化：不修改 campaign-core.js / campaign-shared.js / main.js
 // ============================================================================
 
 (function (global) {
@@ -19,6 +18,8 @@
     AI_PARASITE_RESULT_MS,
     safeSound,
     buildSceneHtml,
+    buildScienceBoxHtml,
+    buildChoiceOptionHtml,
     getChapterLedger,
     saveLedger
   } = Shared;
@@ -61,7 +62,6 @@
     }
   }
 
-  // 侏罗纪全物种开场与新角色入场专属介绍特征（每物种各两项，仅作角色卡展示）
   const JUR_SPECIES_CALLOUT_TRAITS = {
     "侏罗纪吸虫": ["【口腹双吸盘】", "【多宿主复杂生活史】"],
     "永川龙": ["【颌部锯齿刀刃】", "【领地巡游步态】"],
@@ -74,11 +74,11 @@
     "苏铁": ["【羽状革质硬叶】", "【顶生大孢子叶球】"],
     "松柏": ["【针状抗蒸腾叶】", "【木质鳞片球果】"],
     "双脊龙": ["【双冠头嵴】", "【窄长抓握吻部】"],
-    "异特龙": ["【宽幅劈砍颅骨】", "【强壮三指猎爪】"],
+    "异特龙": ["【九米体型压制】", "【强壮三指猎爪】"],
     "腔骨龙": ["【中空含气骨骼】", "【原始丝状体羽】"],
     "赫氏近鸟龙": ["【黑白带状正羽】", "【轻巧四翼滑翔】"],
     "始祖鸟": ["【不对称飞羽】", "【弹性愈合叉骨】"],
-    "角鼻龙": ["【骨质刃状鼻角】", "【修长锯齿上颌齿】"],
+    "角鼻龙": ["【骨质刃状鼻角】", "【锯齿放血长刃齿】"],
     "弯龙": ["【弹性肌腱后肢】", "【集群警觉奔跑】"],
     "早期剑龙": ["【背部骨质剑板】", "【四枚尾部骨刺】"],
     "喙嘴龙": ["【加长第四指翼膜】", "【长尾菱形舵叶】"],
@@ -101,9 +101,6 @@
 
   const GameIds = global.GameIds;
   const isPlant = (p) => GameIds ? GameIds.isPlant(p) : (p && p.roleId === "plant");
-  const isHerbivore = (p) => GameIds ? GameIds.isHerbivore(p) : (p && p.roleId === "herbivore");
-  const isCarnivore = (p) => GameIds ? GameIds.isCarnivore(p) : (p && p.roleId === "carnivore");
-  const isParasite = (p) => GameIds ? GameIds.isParasite(p) : (p && p.roleId === "parasite");
 
   const CP_ORDER = ["choice1", "choice2", "choice3", "choice4"];
 
@@ -114,99 +111,68 @@
 
   const JUR_EGG_GUIDES = {
     jurassic_mammal: [
-      { title: "精装地下室喜提泳池", how: "第 1 次抉择选择【深层掘穴扩爪】并因地面积水或踩踏淘汰。" },
-      { title: "主动下锅给房客加餐", how: "第 1 次抉择选择【半水生蹼爪泳尾】潜入溪流后被水媒吸虫拖垮淘汰。" },
-      { title: "穿着防弹衣跑马拉松", how: "第 1 次抉择选择【角质硬甲重皮】后在林下踩踏与吸虫夹击中淘汰。" },
-      { title: "保安集体请了年假", how: "第 2 次抉择选择非【高效适应性免疫】的任意一项并在后续淘汰。" },
-      { title: "对着满桌硬菜下不去嘴", how: "第 3 次抉择选择非【磨楔齿】的任意一项并在干季/雨季交替中淘汰。" },
-      { title: "老家门锁忘了换", how: "第 4 次抉择选择非【早期胎盘与体内孕育】的任意一项并在后续淘汰。" },
-      { title: "走着走着天黑了", how: "未完成树冠上树前在地面迁徙或活动时触发永川龙/蜀龙踩踏致死。" },
-      { title: "移动无偿献血车", how: "未能及时迁徙或阻断寄生，被侏罗纪吸虫持续吸食至血量归零。" },
-      { title: "给九米房东上门催租", how: "主动多次挑衅地面大型肉食恐龙永川龙，遭其全力反击致死。" },
-      { title: "路边摊吃出了永久房客", how: "在湿热雨季贪吃携带囊蚴的侏罗纪古蝉，触发体内永久定居寄生致死。" },
-      { title: "差一口气就赢了，偏偏响铃了", how: "存活至第 26 回合结束，但仍未能令侏罗纪吸虫出局。" },
-      { title: "新手村都没走出去", how: "在早中侏罗世阶段未能稳住进食与血线底线即提前出局。" },
-      { title: "光顾着躲猫猫，忘了干饭", how: "连续 2 回合未成功进食，在回合末因高代谢饥饿扣血致死。" }
+      { title: "给八米巨兽当挂件", how: "第 1 次抉择选择彩蛋项【A. 抱紧永川龙脚趾蹭电梯】。" },
+      { title: "亲手把自己做成琥珀", how: "第 2 次抉择选择彩蛋项【C. 猛吞松脂给内脏刷漆】。" },
+      { title: "在霸主嘴边嘬冷饮", how: "第 3 次抉择选择彩蛋项【B. 无齿角质吸管嘴】。" },
+      { title: "请八米保安代孵蛋", how: "第 4 次抉择选择彩蛋项【A. 把卵藏进永川龙的午睡窝】。" },
+      { title: "给八米房东上门催租", how: "主动多次挑衅 1 号位永川龙，遭其震怒追咬致死。" },
+      { title: "走着走着天黑了", how: "第 1 次抉择前在林下受大型恐龙踩踏震荡致死。" },
+      { title: "路边摊吃出了永久房客", how: "在湿热雨季贪吃携带囊蚴的古蝉后，被体内吸虫持续吸食致死。" },
+      { title: "主动下锅给房客加餐", how: "第 1 次抉择选【B. 半水生蹼爪泳尾】后在溪流中被水媒吸虫拖垮致死。" },
+      { title: "保安集体请了年假", how: "第 2 次抉择选【A. 低温低耗休眠】后因免疫迟缓被吸虫吸干致死。" },
+      { title: "对着满桌硬菜下不去嘴", how: "第 3 次抉择选【A. 单一尖锐食虫齿】后在干季古蝉蛰伏期饿死。" },
+      { title: "老家门锁忘了换", how: "第 4 次抉择选【C. 厚草树洞守巢】后在终局被回潮复染的吸虫拖垮致死。" },
+      { title: "移动无偿献血车", how: "未能及时迁徙喘息或清虫，被侏罗纪吸虫持续吸食致死。" },
+      { title: "光顾着躲猫猫，忘了干饭", how: "连续断粮在回合末因高代谢饥饿扣血致死。" },
+      { title: "差一口气就赢了，偏偏响铃了", how: "存活至第 27 回合结束，但仍未能令侏罗纪吸虫出局。" }
     ],
     jurassic_dinosaur: [
-      { title: "明明考了98分，同桌考了100", how: "第 1 次抉择选 B 演进为角鼻龙并顺势打完中盘，在晚侏罗世与异特龙的重创竞争中力竭战死。" },
-      { title: "熬成了河谷钉子户，但地契归别人", how: "走角鼻龙路线硬撑至第 22 回合结束，仍未能将异特龙淘汰出河谷。" },
-      { title: "大老板还没来，先被保安劝退", how: "选入角鼻龙路线后，第 10 回合结束时自身血量低于 3.5 点，或 R5–R10 与双脊龙竞争不足 2 次。" },
-      { title: "给自己焊了一身防盗门", how: "第 1 次抉择选择【背侧密集骨板】，在中盘争夺中淘汰。" },
-      { title: "退潮了才发现没穿泳裤", how: "第 1 次抉择选择【深水桨尾转向】，在河谷水位下降后淘汰。" },
-      { title: "颜值拉满，战力为零", how: "赫氏近鸟龙第 2 次抉择选择【颈尾炫彩长鬃羽】并在后续淘汰。" },
-      { title: "爬树冠军，落地成盒", how: "赫氏近鸟龙第 2 次抉择选择【轻捷裸肢攀援】并在后续淘汰。" },
-      { title: "cosplay 豪猪失败", how: "赫氏近鸟龙第 2 次抉择选择【背尾硬化羽棘】并在后续淘汰。" },
-      { title: "风一吹就表演原地托马斯", how: "第 3 次抉择选择【宽幅对称羽衣】并在后续淘汰。" },
-      { title: "把自己挂成了树上风铃", how: "第 3 次抉择选择【弯钩倒挂伏击爪】并在后续淘汰。" },
-      { title: "起飞挺帅，就是忘了装方向盘", how: "第 3 次抉择选择【极简短尾减重】并在后续淘汰。" },
-      { title: "买了个漏气的充气滑翔伞", how: "始祖鸟第 4 次抉择选择【单指宽幅皮膜翼】并在空域争夺中淘汰。" },
-      { title: "铅球试图参加跳高比赛", how: "始祖鸟第 4 次抉择选择【强骨重翼俯冲】并在空域争夺中淘汰。" },
-      { title: "永远只在往下掉的电梯", how: "始祖鸟第 4 次抉择选择【高枝隐蔽滑降】并在空域争夺中淘汰。" },
-      { title: "核桃夹子追不上外卖小哥", how: "角鼻龙第 2 次抉择选择【短吻钝齿碎骨颌】并在中盘淘汰。" },
-      { title: "抄暴龙作业抄早了八千万年", how: "角鼻龙第 2 次抉择选择【极简双指前肢】并在中盘淘汰。" },
-      { title: "跑车非要改成压路机", how: "角鼻龙第 2 次抉择选择【低伏贴地步态】并在中盘淘汰。" },
-      { title: "自带移动桑拿房", how: "角鼻龙第 3 次抉择选择【重装背甲护躯】并在中后期淘汰。" },
-      { title: "转弯半径堪比集装箱货轮", how: "角鼻龙第 3 次抉择选择【刚性短尾突刺】并在中后期淘汰。" },
-      { title: "指望捡漏发家致富", how: "角鼻龙第 3 次抉择选择【纯食腐低耗转向】并在中后期淘汰。" },
-      { title: "主动搬去郊区喝西北风", how: "角鼻龙第 4 次抉择选择【河滩迂回游走】并在后期淘汰。" },
-      { title: "非要和带刺仙人掌碰一碰", how: "角鼻龙第 4 次抉择选择【破甲重颚强攻】并在后期淘汰。" },
-      { title: "试图靠省电模式熬死老板", how: "角鼻龙第 4 次抉择选择【节律低耗静候】并在后期淘汰。" },
-      { title: "羽量级选手硬闯重量级擂台", how: "走赫氏近鸟龙或始祖鸟正路时，在第 11 回合后主动向地面异特龙发起重创竞争并战死。" },
-      { title: "拿了飞行驾照，全程没敢上高速", how: "始祖鸟路线四轮全对并存活至第 22 回合结束，但未能将空域守门员喙嘴龙驱逐出局。" },
-      { title: "摸了一下不该摸的尾巴", how: "反复捕食高防早期剑龙，被其尾部四枚骨刺反伤带走。" },
-      { title: "还没进正片就领了盒饭", how: "前期在河谷起步阶段未能站稳脚跟即提前出局。" },
-      { title: "忙着仰望星空，忘了低头找饭", how: "连续 2 回合未成功进食，在回合末因饥饿扣血致死。" }
+      { title: "退潮了才发现没穿泳裤", how: "第 1 次抉择选择彩蛋项【B. 深水桨尾潜艇梦】。" },
+      { title: "cosplay 豪猪失败", how: "赫氏近鸟龙线第 2 次抉择选择彩蛋项【B. 背尾硬化羽棘】。" },
+      { title: "起飞挺帅，就是忘了装方向盘", how: "赫氏近鸟龙线第 3 次抉择选择彩蛋项【A. 极简短尾减重】。" },
+      { title: "铅球试图参加跳高比赛", how: "始祖鸟线第 4 次抉择选择彩蛋项【C. 灌铅重骨俯冲撞击】。" },
+      { title: "抄暴龙作业抄早了八千万年", how: "角鼻龙线第 2 次抉择选择彩蛋项【B. 极简双指前肢】。" },
+      { title: "非要和带刺仙人掌碰一碰", how: "角鼻龙线第 3 次抉择选择彩蛋项【A. 破甲重颚硬啃剑龙】。" },
+      { title: "明明考了98分，同桌考了100", how: "第 1 次抉择选【C. 强壮颌骨与体型增重】演进为角鼻龙，在晚侏罗世与异特龙的正面交锋中力竭战死。" },
+      { title: "熬成了河谷钉子户，但地契归别人", how: "角鼻龙路线硬撑至第 22 回合结束，但未能击倒异特龙。" },
+      { title: "自带移动桑拿房", how: "角鼻龙线第 2 次抉择选【A. 重装背甲护躯】后在中后期战败。" },
+      { title: "主动搬去郊区喝西北风", how: "角鼻龙线第 3 次抉择选【C. 边缘河滩迂回游走】后在后期消耗致死。" },
+      { title: "羽量级选手硬闯重量级擂台", how: "走轻量化鸟类路线时，在第 11 回合后主动向地面异特龙发起竞争并战死。" },
+      { title: "摸了一下不该摸的尾巴", how: "反复捕食 4 号早期剑龙，被其尾部四枚骨刺反伤带走。" },
+      { title: "折翼索伦霍芬上空", how: "与 5 号位喙嘴龙的林冠空域竞争中落败战死。" },
+      { title: "没来得及起飞的地面留级生", how: "未能演化不对称飞羽彻底离地，被地面异特龙扑击致死。" },
+      { title: "河谷中盘折戟", how: "早中侏罗世与 1 号位双脊龙的竞争摩擦中战死。" },
+      { title: "拿了飞行驾照，全程没敢上高速", how: "存活至第 22 回合结束，但未能将 5 号位喙嘴龙驱逐出局。" },
+      { title: "忙着仰望星空，忘了低头找饭", how: "连续 2 回合未成功进食，在回合末因饥饿扣血致死。" },
+      { title: "还没进正片就领了盒饭", how: "早中侏罗世起步阶段即提前出局。" }
     ]
   };
 
-  // 为每个新增侏罗纪进化特征配备专属 SVG 图标
   const JUR_TRAIT_ICONS = {
-    jur_m_q1_A: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M6 18c3-8 7-12 12-12s9 4 12 12z" fill="#57534e" stroke="#fde68a" stroke-width="1.2"/><path d="M12 18l3-5M18 18v-6M24 18l-3-5" stroke="#fef3c7" stroke-width="1.3" stroke-linecap="round"/></svg>`,
     jur_m_q1_B: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M4 15c5-2 9 2 14 0s9 2 14 0" fill="none" stroke="#7dd3fc" stroke-width="1.5" stroke-linecap="round"/><path d="M10 12c4-5 12-5 16 0z" fill="#0d9488" stroke="#99f6e4" stroke-width="1.1"/></svg>`,
     jur_m_q1_C: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M7 18c4-6 9-10 21-13" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round"/><path d="M14 13l5-1.5M17 10l5-1.5M11 16l5-1.5" stroke="#fde68a" stroke-width="1.3" stroke-linecap="round"/></svg>`,
-    jur_m_q1_D: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M18 3l11 4v5.5c0 4-5 6.5-11 8-6-1.5-11-4-11-8V7z" fill="#78716c" stroke="#fde68a" stroke-width="1.2"/><path d="M11 10h14M13 14h10" stroke="#fef3c7" stroke-width="1"/></svg>`,
     jur_m_q2_A: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M22 4a7 7 0 1 0 6 11 6 6 0 0 1-6-11z" fill="#7dd3fc" stroke="#e0f2fe" stroke-width="1.1"/></svg>`,
     jur_m_q2_B: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><circle cx="18" cy="11" r="7.5" fill="#065f46" stroke="#34d399" stroke-width="1.2"/><path d="M18 7v8M14 11h8" stroke="#fef3c7" stroke-width="1.8" stroke-linecap="round"/></svg>`,
-    jur_m_q2_C: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M7 8c6 4 16 4 22 0M7 14c6 4 16 4 22 0" fill="none" stroke="#fde68a" stroke-width="1.6" stroke-linecap="round"/><circle cx="13" cy="8" r="1.4" fill="#fca5a5"/><circle cx="23" cy="14" r="1.4" fill="#fca5a5"/></svg>`,
-    jur_m_q2_D: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M6 11h22" stroke="#fca5a5" stroke-width="2" stroke-linecap="round"/><path d="M23 6l6 5-6 5" fill="none" stroke="#fde68a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
     jur_m_q3_A: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M6 7h24" stroke="#fde68a" stroke-width="1.4"/><path d="M8 7l3 10 3-10M15 7l3 11 3-11M22 7l3 10 3-10" fill="#fef3c7" stroke="#b45309" stroke-width="1"/></svg>`,
-    jur_m_q3_B: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><rect x="7" y="7" width="22" height="8" rx="3" fill="#fef3c7" stroke="#78716c" stroke-width="1.2"/><path d="M13 7v8M18 7v8M23 7v8" stroke="#92400e" stroke-width="1.1"/></svg>`,
-    jur_m_q3_C: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M7 14l21-7-6 10z" fill="#d97706" stroke="#fde68a" stroke-width="1.2"/></svg>`,
-    jur_m_q3_D: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M6 8l4 8 4-7 4 7 4-8" fill="#fef3c7" stroke="#b45309" stroke-width="1.1"/><circle cx="27" cy="13" r="3.5" fill="#34d399" stroke="#a7f3d0" stroke-width="1.1"/></svg>`,
-    jur_m_q4_A: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><ellipse cx="12" cy="12" rx="4" ry="5.5" fill="#fef3c7" stroke="#b45309" stroke-width="1.1"/><ellipse cx="24" cy="12" rx="4" ry="5.5" fill="#fef3c7" stroke="#b45309" stroke-width="1.1"/></svg>`,
-    jur_m_q4_B: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M6 18c4-8 20-8 24 0z" fill="#78350f" stroke="#fde68a" stroke-width="1.2"/><path d="M18 6v5" stroke="#fca5a5" stroke-width="1.4" stroke-linecap="round"/></svg>`,
-    jur_m_q4_C: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M18 19s-9-5-9-11a4.5 4.5 0 0 1 9-2.2A4.5 4.5 0 0 1 27 8c0 6-9 11-9 11z" fill="#be123c" stroke="#fda4af" stroke-width="1.2"/><circle cx="18" cy="10.5" r="2.4" fill="#fef3c7"/></svg>`,
-    jur_m_q4_D: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><circle cx="18" cy="11" r="7.5" fill="#44403c" stroke="#fde68a" stroke-width="1.2"/><path d="M13 11h10M18 6v10" stroke="#fef3c7" stroke-width="1.2"/></svg>`,
+    jur_m_q3_C: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M6 8l4 8 4-7 4 7 4-8" fill="#fef3c7" stroke="#b45309" stroke-width="1.1"/><circle cx="27" cy="13" r="3.5" fill="#34d399" stroke="#a7f3d0" stroke-width="1.1"/></svg>`,
+    jur_m_q4_B: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M18 19s-9-5-9-11a4.5 4.5 0 0 1 9-2.2A4.5 4.5 0 0 1 27 8c0 6-9 11-9 11z" fill="#be123c" stroke="#fda4af" stroke-width="1.2"/><circle cx="18" cy="10.5" r="2.4" fill="#fef3c7"/></svg>`,
+    jur_m_q4_C: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><circle cx="18" cy="11" r="7.5" fill="#44403c" stroke="#fde68a" stroke-width="1.2"/><path d="M13 11h10M18 6v10" stroke="#fef3c7" stroke-width="1.2"/></svg>`,
     jur_d_q1_A: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><polygon points="18,3 28,7 28,15 18,19 8,15 8,7" fill="#78716c" stroke="#fde68a" stroke-width="1.2"/></svg>`,
-    jur_d_q1_B: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M6 14l6-8 8 4 9-5-3 12H6z" fill="#b45309" stroke="#fde68a" stroke-width="1.2"/><path d="M12 10l2.5 4M20 10l2.5 4" stroke="#fef3c7" stroke-width="1.3" stroke-linecap="round"/></svg>`,
-    jur_d_q1_C: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M27 3C16 4 9 10 7 19c9-2 17-7 20-16z" fill="#0d9488" stroke="#99f6e4" stroke-width="1.2"/><path d="M7 19L21 9" stroke="#fef3c7" stroke-width="1.3" stroke-linecap="round"/></svg>`,
-    jur_d_q1_D: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M5 11c7-5 15-5 22 0-7 5-15 5-22 0z" fill="#0284c7" stroke="#7dd3fc" stroke-width="1.2"/><path d="M27 11l5-4v8z" fill="#38bdf8"/></svg>`,
-    jur_d_q2_A: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M9 18c3-7 8-11 18-13M14 18c3-5 7-8 13-10" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-linecap="round"/><circle cx="24" cy="7" r="2" fill="#fda4af"/></svg>`,
-    jur_d_q2_B: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><circle cx="18" cy="11" r="5.5" fill="#78716c" stroke="#fde68a" stroke-width="1.2"/><path d="M18 2v4M18 16v4" stroke="#fef3c7" stroke-width="1.4"/></svg>`,
-    jur_d_q2_C: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M7 17l6-11 5 8 6-10 5 13z" fill="#57534e" stroke="#fde68a" stroke-width="1.2"/></svg>`,
-    jur_d_q2_D: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M5 13c7-8 19-8 26 0-7 4-19 4-26 0z" fill="#d97706" stroke="#fef3c7" stroke-width="1.2"/><path d="M9 15c6-3 12-3 18 0" fill="none" stroke="#fde68a" stroke-width="1.1"/></svg>`,
-    jur_d_q3_A: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M6 11h24" stroke="#fde68a" stroke-width="1.6"/><path d="M18 4v14" stroke="#7dd3fc" stroke-width="1.6"/></svg>`,
-    jur_d_q3_B: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M29 3C16 4 8 10 6 19c10-2 19-7 23-16z" fill="#b45309" stroke="#fde68a" stroke-width="1.2"/><path d="M12 16l12-8M9 12l7-1" stroke="#fef3c7" stroke-width="1.2" stroke-linecap="round"/></svg>`,
-    jur_d_q3_C: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M10 5c0 7 6 12 16 12M16 5c0 5 4 8 10 8" fill="none" stroke="#fde68a" stroke-width="1.6" stroke-linecap="round"/></svg>`,
-    jur_d_q3_D: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M6 16c9-6 15-6 24-9" fill="none" stroke="#ecd29a" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+    jur_d_q1_C: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M6 14l6-8 8 4 9-5-3 12H6z" fill="#b45309" stroke="#fde68a" stroke-width="1.2"/><path d="M12 10l2.5 4M20 10l2.5 4" stroke="#fef3c7" stroke-width="1.3" stroke-linecap="round"/></svg>`,
+    jur_d_q1_D: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M27 3C16 4 9 10 7 19c9-2 17-7 20-16z" fill="#0d9488" stroke="#99f6e4" stroke-width="1.2"/><path d="M7 19L21 9" stroke="#fef3c7" stroke-width="1.3" stroke-linecap="round"/></svg>`,
+    jur_c_razor_teeth: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M7 6l6 11 5-9 5 9 6-11z" fill="#fef3c7" stroke="#b45309" stroke-width="1.1"/></svg>`,
+    jur_d_q2_A: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><circle cx="18" cy="11" r="5.5" fill="#78716c" stroke="#fde68a" stroke-width="1.2"/><path d="M18 2v4M18 16v4" stroke="#fef3c7" stroke-width="1.4"/></svg>`,
+    jur_d_q2_C: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M5 13c7-8 19-8 26 0-7 4-19 4-26 0z" fill="#d97706" stroke="#fef3c7" stroke-width="1.2"/><path d="M9 15c6-3 12-3 18 0" fill="none" stroke="#fde68a" stroke-width="1.1"/></svg>`,
+    jur_d_q3_B: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M6 11h24" stroke="#fde68a" stroke-width="1.6"/><path d="M18 4v14" stroke="#7dd3fc" stroke-width="1.6"/></svg>`,
+    jur_d_q3_C: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M29 3C16 4 8 10 6 19c10-2 19-7 23-16z" fill="#b45309" stroke="#fde68a" stroke-width="1.2"/><path d="M12 16l12-8M9 12l7-1" stroke="#fef3c7" stroke-width="1.2" stroke-linecap="round"/></svg>`,
     jur_d_q4_A: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M5 15L18 4l13 11-13-3.5L5 15z" fill="#7c2d12" stroke="#fca5a5" stroke-width="1.2"/></svg>`,
-    jur_d_q4_B: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M18 4v14M11 12l7 6 7-6" fill="none" stroke="#7dd3fc" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-    jur_d_q4_C: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M4 13c5-6 9-6 14 0 5-6 9-6 14 0" fill="none" stroke="#fef3c7" stroke-width="2" stroke-linecap="round"/><path d="M9 17c5-2.5 13-2.5 18 0" fill="none" stroke="#34d399" stroke-width="1.4" stroke-linecap="round"/></svg>`,
-    jur_d_q4_D: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M8 17l10-11 10 11z" fill="#57534e" stroke="#fde68a" stroke-width="1.2"/></svg>`,
-    jur_c_q2_A: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><rect x="8" y="6" width="20" height="10" rx="2" fill="#78716c" stroke="#fde68a" stroke-width="1.2"/></svg>`,
-    jur_c_q2_B: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M7 6l6 11 5-9 5 9 6-11z" fill="#fef3c7" stroke="#b45309" stroke-width="1.1"/></svg>`,
-    jur_c_q2_C: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M13 18l4-13M23 18l-4-13" stroke="#fde68a" stroke-width="1.8" stroke-linecap="round"/></svg>`,
-    jur_c_q2_D: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M6 16h24l-5-6H11l-5 6z" fill="#44403c" stroke="#d6d3d1" stroke-width="1.2"/></svg>`,
-    jur_c_q3_A: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M18 3l11 4v5.5c0 4-5 6.5-11 8-6-1.5-11-4-11-8V7z" fill="#57534e" stroke="#fde68a" stroke-width="1.2"/></svg>`,
-    jur_c_q3_B: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M6 11h23M23 7l6 4-6 4" fill="none" stroke="#fde68a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-    jur_c_q3_C: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M18 3l5 7H13l5-7z" fill="#fde68a" stroke="#b45309" stroke-width="1.1"/><path d="M8 18l10-6 10 6" fill="none" stroke="#fca5a5" stroke-width="1.6" stroke-linecap="round"/></svg>`,
-    jur_c_q3_D: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><circle cx="18" cy="11" r="7" fill="#44403c" stroke="#d6d3d1" stroke-width="1.2"/><path d="M13 11h10" stroke="#fde68a" stroke-width="1.4"/></svg>`,
-    jur_c_q4_A: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M6 16c6-4 18-4 24 0" fill="none" stroke="#fca5a5" stroke-width="1.8" stroke-linecap="round"/></svg>`,
-    jur_c_q4_B: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M9 17l9-12 9 12M13 13h10" fill="none" stroke="#fde68a" stroke-width="1.7" stroke-linecap="round"/></svg>`,
-    jur_c_q4_C: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M6 11l6-6 6 4 6-4 6 6-12 8z" fill="#b45309" stroke="#fde68a" stroke-width="1.2"/></svg>`,
-    jur_c_q4_D: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><circle cx="18" cy="11" r="7" fill="#1e293b" stroke="#7dd3fc" stroke-width="1.2"/><path d="M18 7v4l4 2" stroke="#fde68a" stroke-width="1.5" stroke-linecap="round"/></svg>`
+    jur_d_q4_B: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M4 13c5-6 9-6 14 0 5-6 9-6 14 0" fill="none" stroke="#fef3c7" stroke-width="2" stroke-linecap="round"/><path d="M9 17c5-2.5 13-2.5 18 0" fill="none" stroke="#34d399" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+    jur_c_q2_A: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M18 3l11 4v5.5c0 4-5 6.5-11 8-6-1.5-11-4-11-8V7z" fill="#57534e" stroke="#fde68a" stroke-width="1.2"/></svg>`,
+    jur_c_q2_C: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M18 3l5 7H13l5-7z" fill="#fde68a" stroke="#b45309" stroke-width="1.1"/><path d="M8 18l10-6 10 6" fill="none" stroke="#fca5a5" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+    jur_c_q3_B: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M6 11l6-6 6 4 6-4 6 6-12 8z" fill="#b45309" stroke="#fde68a" stroke-width="1.2"/></svg>`,
+    jur_c_q3_C: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M6 16c6-4 18-4 24 0" fill="none" stroke="#fca5a5" stroke-width="1.8" stroke-linecap="round"/></svg>`
   };
+  JUR_TRAIT_ICONS["锯齿放血长刃齿"] = JUR_TRAIT_ICONS.jur_c_razor_teeth;
 
   [mamLevel, dinLevel].forEach(lvl => {
     Object.values(lvl.choices || {}).forEach(q => {
@@ -241,6 +207,10 @@
       else out[k] = v;
     }
     return out;
+  }
+
+  function rollD6() {
+    return 1 + Math.floor(Math.random() * 6);
   }
 
   function injectJurStyleOnce() {
@@ -305,6 +275,50 @@
   }
 
   // --------------------------------------------------------------------------
+  // 演化奇迹归类解析（6 种/关，覆盖全部非正史通关路径）
+  // --------------------------------------------------------------------------
+  function resolveJurMiracle(level, rs) {
+    const list = level.miracles || [];
+    const byId = (id) => list.find(m => m.id === id) || list[0] || null;
+    const jc = (rs && rs.jurChoices) || {};
+
+    if (level.id === "jurassic_mammal") {
+      const wrongKeys = [];
+      if (jc.q1 && jc.q1 !== "C") wrongKeys.push("q1");
+      if (jc.q2 && jc.q2 !== "B") wrongKeys.push("q2");
+      if (jc.q3 && jc.q3 !== "C") wrongKeys.push("q3");
+      if (jc.q4 && jc.q4 !== "B") wrongKeys.push("q4");
+      if (wrongKeys.length === 0) return null;
+      if (wrongKeys.length === 1) {
+        if (wrongKeys[0] === "q1") return byId("miracle_jm_otter");
+        if (wrongKeys[0] === "q2") return byId("miracle_jm_torpor");
+        if (wrongKeys[0] === "q3") return byId("miracle_jm_fang");
+        return byId("miracle_jm_nest");
+      }
+      if (wrongKeys.length === 2) return byId("miracle_jm_stream_hunter");
+      return byId("miracle_jm_chimera");
+    }
+
+    // 8b 恐龙线
+    if (rs.jurDinoPath === "ceratosaurus") {
+      return byId("miracle_din_cerato_king");
+    }
+    const wrongKeys = [];
+    if (jc.q1 && jc.q1 !== "D") wrongKeys.push("q1");
+    if (jc.q2 && jc.q2 !== "C") wrongKeys.push("q2");
+    if (jc.q3 && jc.q3 !== "C") wrongKeys.push("q3");
+    if (jc.q4 && jc.q4 !== "B") wrongKeys.push("q4");
+    if (wrongKeys.length === 0) return null;
+    if (wrongKeys.length === 1) {
+      if (wrongKeys[0] === "q1") return byId("miracle_din_armored_glider");
+      if (wrongKeys[0] === "q2") return byId("miracle_din_climber");
+      if (wrongKeys[0] === "q3") return byId("miracle_din_glider");
+      return byId("miracle_din_membrane");
+    }
+    return byId("miracle_din_chimera");
+  }
+
+  // --------------------------------------------------------------------------
   // 零侵入增强 1：大厅侏罗纪双分支并排展示 + 前置三叠纪通关解锁检查
   // --------------------------------------------------------------------------
   if (!StoryCampaign._jurLobbyPatched && typeof StoryCampaign._refreshLobbyChapters === "function") {
@@ -344,7 +358,7 @@
               <div class="sc-cinema-body">
                 <div class="text-[11px] tracking-[0.14em] text-amber-300">侏罗纪分支尚未解锁</div>
                 <h2 class="text-lg sm:text-xl text-[#fff5dd] font-serif-title mt-1">需先通关第七关三叠纪${escapeHtml(reqName)}</h2>
-                <p class="mt-2.5 text-xs sm:text-sm text-[#e6f0ed] leading-relaxed">完成第七关三叠纪${escapeHtml(reqName)}后，第八关侏罗纪对应支线将自动解锁。</p>
+                <p class="mt-2.5 text-xs sm:text-sm text-[#e6f0ed] leading-relaxed">完成第七关三叠纪${escapeHtml(reqName)}正史通关后，第八关侏罗纪对应支线将自动解锁。</p>
               </div>
               <div class="sc-cinema-footer flex items-center justify-end">
                 <button type="button" id="sc-jur-lock-ok" class="sc-lobby-btn-primary px-5 py-2 rounded-xl text-sm">知道了</button>
@@ -376,7 +390,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 零侵入增强 2：演化作弊手册追加侏罗纪双分支攻略（胜率以最新模拟为准）
+  // 零侵入增强 2：演化作弊手册追加侏罗纪双分支攻略（含正史与演化奇迹模拟数据）
   // --------------------------------------------------------------------------
   if (!StoryCampaign._jurCheatPatched && typeof StoryCampaign._getCheatGuideChapters === "function") {
     const origCheat = StoryCampaign._getCheatGuideChapters;
@@ -389,28 +403,30 @@
         {
           id: "jurassic_mammal",
           era: "侏罗纪 · 201–145 Ma",
-          title: "第八关：侏罗纪森林 · 哺乳线",
+          title: "第八关：侏罗纪林海 · 哺乳线",
           choices: [
-            { q: "第 1 次抉择（第 5 回合）· 生态位攀登", a: "正史选【C. 树栖抓握与平衡尾】。" },
-            { q: "第 2 次抉择（第 11 回合）· 抗寄生防线", a: "正史选【B. 高效适应性免疫】。" },
-            { q: "第 3 次抉择（第 15 回合）· 齿列与食性革新", a: "正史选【D. 磨楔齿】。" },
-            { q: "第 4 次抉择（第 19 回合）· 生殖方式跃迁", a: "正史选【C. 早期胎盘与体内孕育】。" }
+            { q: "第 1 次抉择（第 4 回合末）· 潮湿林下的空间突围", a: "正史选【C. 树栖抓握与平衡尾】（B 半水生可触发演化奇迹；A 为即死彩蛋）。" },
+            { q: "第 2 次抉择（第 9 回合末）· 体内防线的重塑", a: "正史选【B. 高效适应性免疫】（A 低温休眠可触发演化奇迹；C 为即死彩蛋）。" },
+            { q: "第 3 次抉择（第 12 回合末）· 颊齿与食谱的跨越", a: "正史选【C. 磨楔齿】（A 单一尖齿可触发演化奇迹；B 为即死彩蛋）。" },
+            { q: "第 4 次抉择（第 20 回合末）· 破巢而出的生殖跃迁", a: "正史选【B. 早期胎盘与体内孕育】（C 厚草树洞可触发演化奇迹；A 为即死彩蛋）。" }
           ],
-          strategy: "前期（R1–R4）：本关不提供自我清洁，稳步捕食古蝉 2 次（可借助潜行伏击稳健续航）并在第 5 回合末保持血量 ≥ 5 点，切忌招惹 1 号位永川龙；第 4 回合成为中间宿主后，仅在血线吃紧时谨慎迁徙以跳过下回合吸虫啃食。\n中期（R5–R14）：上树后迁徙可规避地面踩踏，在 R6–R11 于树冠层主动发动 2 次迁徙避虫；雨季古蝉带囊蚴、干季古蝉潜藏 3 回合，拿到【磨楔齿】后直接啃食 6 号银杏与 8 号松柏洁净球果，彻底不断粮且不染虫。\n后期（R15–R20）：狸尾兽退场并获得【早期胎盘与体内孕育】后，保持零寄生并只吃洁净球果，令 0 号位吸虫生活史断裂直至出局即可通关。",
-          simRate: "模拟引擎数据：正史路线（C树栖抓握 + B适应性免疫 + D磨楔齿 + C早期胎盘）配合树冠迁徙与洁净球果断链，胜率约 87%（不用羊膜卵约 62%）；任一抉择选错胜率均为 0%。"
+          strategy: "前期（R1–R4）：稳步捕食 5 号古蝉维持血线，切忌招惹 1 号永川龙；第 2 回合林下震荡、第 3 回合吸虫转换宿主后迎来第一次抉择。\n中期（R5–R19）：上树后善用迁徙避虫喘息，第 10–14 回合雨季古蝉带囊蚴、第 16–18 回合干季古蝉蛰伏；拿到【磨楔齿】后直接啃食 6 号银杏与 8 号松柏洁净球果不断粮也不染虫。\n后期（R20–R27）：狸尾兽退场并取得【早期胎盘】后，保持体内洁净并只吃洁净球果，令 0 号吸虫生活史断裂直至出局即可正史通关。",
+          simRate: "1,000 局模拟数据：正史路线（C树栖抓握 + B适应性免疫 + C磨楔齿 + B早期胎盘）胜率约 99.1%（不用羊膜卵约 99.0%）。",
+          miracleSimRate: "1,000 局模拟数据（6 种奇迹）：溪影水兽（单错Q1=B）约 35.8%；蛰寒小兽（单错Q2=A）约 27.0%；裂甲尖齿兽（单错Q3=A）约 26.5%；高巢卵兽（单错Q4=C）约 32.6%；潜溪奇齿兽（双错组合）约 31.9%–35.4%；逆林混元兽（三错及全错）约 16.9%–32.4%（均触发演化奇迹并收录日志，不解锁下一关）。"
         },
         {
           id: "jurassic_dinosaur",
           era: "侏罗纪 · 201–145 Ma",
-          title: "第八关：侏罗纪森林 · 恐龙线",
+          title: "第八关：侏罗纪河谷 · 恐龙线",
           choices: [
-            { q: "第 1 次抉择（第 4 回合末）· 演化路径分岔", a: "首局先选【B. 强壮颌骨与体型增重】体验角鼻龙线（R5–R10 保持 ≥ 3.5 血并与双脊龙竞争 ≥ 2 次，后续直面异特龙战败），即可永久解锁正史【C. 轻量化长前肢】并一键回溯开启始祖鸟路线。" },
-            { q: "第 2 次抉择（第 8 回合末）· 羽翼滑翔分化", a: "正史选【D. 片状正羽滑翔】。" },
-            { q: "第 3 次抉择（第 12 回合末）· 动力飞行跃迁", a: "正史选【B. 不对称飞羽与弹性叉骨】（演进为始祖鸟）。" },
-            { q: "第 4 次抉择（第 15 回合末）· 空域机动强化", a: "正史选【C. 林冠扑翼机动】。" }
+            { q: "第 1 次抉择（第 4 回合末）· 体型的十字路口（四选一）", a: "首周目选【C. 强壮颌骨与体型增重】体验角鼻龙线（直赠【锯齿放血长刃齿】），战败于异特龙或奇迹击败异特龙后永久解锁【D. 轻量化长前肢】开启始祖鸟正史（A 骨板可触发奇迹；B 为即死彩蛋）。" },
+            { q: "第 2 次抉择（第 8 回合末）· 羽片结构革新 / 角鼻龙冲刺升级", a: "始祖鸟正史选【C. 片状正羽滑翔】（A 裸肢攀援触发奇迹；B 为即死彩蛋）；角鼻龙线选【C. 鼻角威慑与爆发追击】（A 重甲护躯；B 彩蛋）。" },
+            { q: "第 3 次抉择（第 12/14 回合末）· 升力之门 / 角鼻龙血战", a: "始祖鸟正史选【C. 不对称飞羽与弹性叉骨】（B 对称羽衣触发奇迹；A 为即死彩蛋）；角鼻龙线 R14 选【B. 深裂颌肌与耐力冲撞】（C 河滩游走；A 彩蛋）。" },
+            { q: "第 4 次抉择（第 15 回合末）· 空域争霸", a: "始祖鸟正史选【B. 林冠扑翼机动】（A 单指皮膜翼触发奇迹；C 为即死彩蛋）。" }
           ],
-          strategy: "前期（R1–R4）：稳步捕食 3 号弯龙或 5 号中华侏罗兽（吸虫初始寄生中华侏罗兽），避开带四枚尾刺的 4 号早期剑龙。\n中期（R5–R15）：演化为赫氏近鸟龙与始祖鸟后，优先在 6 号松柏树冠捕虫稳血，避开地面双脊龙与第 11 回合降临的异特龙；终局抉择前 5 号位喙嘴龙自带羊膜卵与高频捕鱼续航，无需急于硬耗。\n后期（R16–R22）：取得【林冠扑翼机动】后空域竞争占优，连续主动与 5 号位喙嘴龙展开空域竞争，在 22 回合结束前将其压至 1.5 血以下驱逐即可通关（通常第 19 回合左右完成）。",
-          simRate: "模拟引擎数据（22 回合上限）：始祖鸟正史路线（C长前肢 + D片状正羽 + B不对称飞羽 + C扑翼机动）胜率约 99.7%（平均 19.0 回合通关，不用羊膜卵亦近 100%）；角鼻龙线 R10 阶段过关率 100%，终局面对异特龙胜率 0%；其余 20 个错选路线胜率均为 0%。"
+          strategy: "角鼻龙体验（首周目）：选 C 演进角鼻龙后直赠【锯齿放血长刃齿】，R5–R10 尽情猎杀弯龙并压制双脊龙；R11 异特龙携【九米体型压制】与【羊膜卵】入场后硬拼决战，大概率战败解锁始祖鸟线，若奇迹击倒异特龙则触发【霸谷巨角龙】奇迹并可直达始祖鸟线。\n始祖鸟正史：第 1 题选 D 后优先在 6 号松柏树冠捕虫稳血，避开 4 号剑龙与地面异特龙；R15 取得【林冠扑翼机动】后主动与 5 号喙嘴龙展开空域竞争，将其击退即可通关。",
+          simRate: "1,000 局模拟数据：始祖鸟正史路线（D长前肢 + C片状正羽 + C不对称飞羽 + B扑翼机动）胜率约 98.9%（不用羊膜卵约 97.7%）。",
+          miracleSimRate: "1,000 局模拟数据（6 种奇迹）：霸谷巨角龙（角鼻龙线奇迹击倒异特龙）约 16.9%（其余约 83.1% 败于异特龙并解锁始祖鸟线）；骨甲滑翔龙（单错Q1=A）约 31.3%；攀冠爪鸟（单错Q2=A）约 28.6%；宽翼滑降鸟（单错Q3=B）约 20.4%；奇翼膜龙（单错Q4=A）约 35.3%；逆风异羽龙（多错及全错）约 25.8%–48.2%（均触发演化奇迹并收录日志，不解锁下一关）。"
         }
       ];
     };
@@ -550,9 +566,8 @@
   }
 
   // --------------------------------------------------------------------------
-  // 核心辅助方法挂载到 StoryCampaign
+  // 核心辅助方法
   // --------------------------------------------------------------------------
-
   StoryCampaign._jurGetChapterId = function () {
     return (this.activeChapter && this.activeChapter.id) || this.chapterId || "jurassic_mammal";
   };
@@ -655,7 +670,7 @@
     if (level.id !== "jurassic_dinosaur") return false;
     const allo = this.game && this.game.players && this.game.players[1];
     const rs = this.runState;
-    if (!allo || !allo.alive || allo.species !== "异特龙" || rs.jurAlloEggUsed || allo.hp > 3.5) return false;
+    if (!allo || !allo.alive || allo.species !== "异特龙" || rs.jurAlloEggUsed || allo.hp > 2.5) return false;
     rs.jurAlloEggUsed = true;
     const healed = this._jurApplyHp(allo, 3);
     this._addLog(`🥚 异特龙在危急时刻孵化了【羊膜卵】，血量回复 +${fmtHp(healed)} 点至 ${fmtHp(allo.hp)} 点！`, "warn");
@@ -682,10 +697,10 @@
           <img class="sc-oil-fx-img sc-oil-fx-zoom-impact" src="${escapeHtml(artUrl || "")}" alt="${escapeHtml(title || "")}">
           <div class="sc-oil-fx-glint"></div>
           <div class="sc-oil-fx-vignette"></div>
-          <div class="sc-oil-fx-plaque">
+          <div class="sc-oil-fx-copy">
             <div class="sc-oil-fx-era">${escapeHtml(eraText || "")}</div>
             <div class="sc-oil-fx-title">${escapeHtml(title || "")}</div>
-            <div class="sc-oil-fx-sub">${escapeHtml(subtitle || "")}</div>
+            ${subtitle ? `<div class="sc-oil-fx-sub">${escapeHtml(subtitle)}</div>` : ""}
           </div>
         </div>
       `;
@@ -694,11 +709,8 @@
       const finish = () => {
         if (done) return;
         done = true;
-        wrap.classList.add("is-fading");
-        setTimeout(() => {
-          wrap.remove();
-          resolve();
-        }, 280);
+        wrap.classList.add("sc-oil-fx-fadeout");
+        setTimeout(() => { wrap.remove(); resolve(); }, 340);
       };
       wrap.onclick = finish;
       setTimeout(finish, durationMs);
@@ -707,34 +719,31 @@
 
   StoryCampaign._jurShowStoryModal = async function (ev) {
     if (!ev) return;
+    if (ev.preDelayMs && ev.preDelayMs > 0) {
+      await this._sleep(ev.preDelayMs);
+      if (!this.active) return;
+    }
     ensureJurBgm();
-    if (ev.preDelayMs) await this._sleep(ev.preDelayMs);
-    if (!this.active) return;
     return new Promise((resolve) => {
       this._ensureDomScaffold();
-      const sciHtml = ev.scienceBody ? `
-        <div class="mt-3 p-2.5 rounded-xl bg-emerald-950/50 border border-emerald-400/35">
-          <div class="text-xs text-emerald-300">🔬 ${escapeHtml(ev.scienceTitle || "古生物科普")}</div>
-          <p class="text-xs text-[#d6ebe2] mt-1 leading-relaxed whitespace-pre-line">${escapeHtml(ev.scienceBody)}</p>
-        </div>
-      ` : "";
+      const sciHtml = ev.scienceBody ? buildScienceBoxHtml(ev.scienceTitle || "古生物科普", ev.scienceBody, false) : "";
       this._showCinemaHtml(`
         <div class="sc-cinema-stage sc-tri-cinema-scroll">
-          ${buildSceneHtml(ev.scene || (this._jurGetChapterId() === "jurassic_mammal" ? "jur_forest" : "jur_valley"))}
+          ${buildSceneHtml(ev.scene || "jur_forest")}
           <div class="sc-cinema-body">
-            <div class="text-[11px] tracking-[0.14em] text-amber-300">${escapeHtml(ev.badge || "侏罗纪事件")}</div>
+            ${ev.badge ? `<div class="text-[11px] tracking-[0.14em] text-amber-300">${escapeHtml(ev.badge)}</div>` : ""}
             <h2 class="text-lg sm:text-xl text-[#fff5dd] font-serif-title mt-1">${escapeHtml(ev.title || "")}</h2>
-            <p class="mt-2.5 text-xs sm:text-sm text-[#e6f0ed] leading-relaxed">${escapeHtml(ev.body || "")}</p>
+            <p class="mt-2.5 text-xs sm:text-sm text-[#e6f0ed] leading-relaxed whitespace-pre-line">${escapeHtml(ev.body || "")}</p>
             ${sciHtml}
           </div>
           <div class="sc-cinema-footer flex items-center justify-end">
-            <button type="button" id="sc-jur-story-ok" class="sc-lobby-btn-primary px-5 py-2 rounded-xl text-sm">继续</button>
+            <button type="button" id="sc-jur-story-ok" class="sc-lobby-btn-primary px-5 py-2 rounded-xl text-sm">${escapeHtml(ev.btnText || "继续")}</button>
           </div>
         </div>
       `);
-      const ok = document.getElementById("sc-jur-story-ok");
-      if (ok) {
-        ok.onclick = () => {
+      const okBtn = document.getElementById("sc-jur-story-ok");
+      if (okBtn) {
+        okBtn.onclick = () => {
           safeSound("click");
           this._hideCinema();
           resolve();
@@ -745,14 +754,16 @@
     });
   };
 
-  StoryCampaign._jurRunChoice = function (level, qKey) {
-    const q = level.choices[qKey];
-    if (!q) return Promise.resolve(null);
+  // --------------------------------------------------------------------------
+  // 演化抉择弹窗（双栏金色样式 + 随机位置即死彩蛋 + 8b Q1 D 锁始祖鸟）
+  // --------------------------------------------------------------------------
+  StoryCampaign._jurRunChoice = async function (level, qKey) {
+    const q = level.choices && level.choices[qKey];
+    if (!q) return null;
     ensureJurBgm();
     const rs = this.runState;
     const isMam = level.id === "jurassic_mammal";
 
-    // 保存可返回精确抉择点的存档快照
     if (q.checkpointKey) {
       this.checkpoints[q.checkpointKey] = {
         label: q.checkpointLabel,
@@ -770,6 +781,21 @@
       const sceneKey = isMam ? "jur_forest" : "jur_valley";
       const chLedger = getChapterLedger(this.ledger, level.id);
       const birdUnlocked = Boolean(chLedger && (chLedger.birdBranchUnlocked || chLedger.cleared));
+
+      const optionsHtml = q.options.map(opt => {
+        const isLockedBird = (level.id === "jurassic_dinosaur" && qKey === "q1" && opt.key === "D" && !birdUnlocked);
+        if (isLockedBird) {
+          return `
+            <button type="button" disabled aria-disabled="true"
+              class="sc-milestone-option text-left opacity-55 cursor-not-allowed">
+              <div class="text-xs sm:text-sm text-slate-300 font-serif-title">${escapeHtml(opt.key)}. 🔒 尚未领悟的演化方向</div>
+              <div class="text-[11px] text-slate-400 mt-1">完成角鼻龙陆地试炼后解锁</div>
+            </button>
+          `;
+        }
+        return buildChoiceOptionHtml(opt, "data-jur-opt");
+      }).join("");
+
       this._showCinemaHtml(`
         <div class="sc-cinema-stage sc-tri-cinema-scroll">
           ${buildSceneHtml(sceneKey)}
@@ -778,25 +804,7 @@
             <h2 class="text-lg sm:text-xl text-[#fff5dd] font-serif-title mt-1">${escapeHtml(q.title)}</h2>
             <p class="mt-2 text-xs sm:text-sm text-[#e6f0ed] leading-relaxed">${escapeHtml(q.prompt)}</p>
             <div class="mt-3 grid grid-cols-1 gap-2">
-              ${q.options.map(opt => {
-                const isLockedBird = (level.id === "jurassic_dinosaur" && qKey === "q1" && opt.key === "C" && !birdUnlocked);
-                if (isLockedBird) {
-                  return `
-                    <button type="button" disabled aria-disabled="true"
-                      class="sc-milestone-option text-left opacity-55 cursor-not-allowed">
-                      <div class="text-xs sm:text-sm text-slate-300 font-serif-title">${escapeHtml(opt.key)}. 🔒 尚未领悟的演化方向</div>
-                    </button>
-                  `;
-                }
-                const highlightUnlocked = (level.id === "jurassic_dinosaur" && qKey === "q1" && opt.key === "C" && birdUnlocked);
-                return `
-                  <button type="button" data-jur-opt="${escapeHtml(opt.key)}"
-                    class="sc-milestone-option text-left ${highlightUnlocked ? "border-emerald-300/65 bg-emerald-950/45 hover:bg-emerald-900/50" : ""}">
-                    <div class="text-xs sm:text-sm ${highlightUnlocked ? "text-emerald-200" : "text-amber-200"} font-serif-title">${escapeHtml(opt.key)}. 【${escapeHtml(opt.name)}】${highlightUnlocked ? " · 新领悟" : ""}</div>
-                    <div class="text-xs text-[#dfe9e6] mt-1 leading-relaxed">${escapeHtml(opt.desc)}</div>
-                  </button>
-                `;
-              }).join("")}
+              ${optionsHtml}
             </div>
           </div>
         </div>
@@ -809,39 +817,59 @@
           if (!opt) return;
           safeSound("click");
 
+          this._jurRecordChoice(level, `${qKey}_${pickedKey}`);
+
+          // 即死彩蛋选项：当场淘汰并收录观察笔记，失败页只推荐返回当前彩蛋抉择点
+          if (opt.role === "egg") {
+            rs.jurEggCp = q.checkpointKey;
+            this._jurRecordNote(level, opt.noteId);
+            this._showFailureScreen(
+              {
+                noteId: opt.noteId,
+                kicker: `演化彩蛋 · ${q.era}`,
+                title: opt.deathTitle || opt.label,
+                body: opt.deathBody || "",
+                hint: "",
+                scienceTitle: opt.scienceTitle || "",
+                scienceBody: opt.scienceBody || ""
+              },
+              { jurEggCp: q.checkpointKey }
+            );
+            resolve(null);
+            return;
+          }
+
           rs.jurChoices[qKey] = pickedKey;
           rs.jurPickedTraits.push(opt.traitId);
-          this._jurRecordChoice(level, `${qKey}_${pickedKey}`);
 
           const me = this.game.players[level.playerPid];
           if (me) {
             if (!Array.isArray(me.traits)) me.traits = [];
-            if (!me.traits.some(t => (typeof t === "string" ? t === opt.name : (t && (t.id === opt.traitId || t.name === opt.name))))) me.traits.push({ id: opt.traitId, name: opt.name, desc: opt.desc });
-            // 记录首个偏离正路的检查点用于推荐重试（角鼻龙支线若在后续子题选偏，则推荐该错选的子题检查点）
+            if (!me.traits.some(t => (typeof t === "string" ? t === opt.name : (t && (t.id === opt.traitId || t.name === opt.name))))) {
+              me.traits.push({ id: opt.traitId, name: opt.name, desc: opt.desc });
+            }
             const isCerSub = (level.id === "jurassic_dinosaur" && qKey.startsWith("cer_"));
             if (isCerSub) {
               if (pickedKey !== q.correctKey) {
                 rs.jurCeratoSubWrong = true;
+                if (!rs.jurFirstWrongCp) {
+                  rs.jurFirstWrongCp = q.checkpointKey;
+                  rs.jurFirstWrongKey = qKey;
+                  rs.jurFirstWrongOpt = opt.traitId;
+                }
+              }
+            } else if (pickedKey !== q.correctKey && !(level.id === "jurassic_dinosaur" && qKey === "q1" && pickedKey === "C")) {
+              if (!rs.jurFirstWrongCp) {
                 rs.jurFirstWrongCp = q.checkpointKey;
                 rs.jurFirstWrongKey = qKey;
                 rs.jurFirstWrongOpt = opt.traitId;
               }
-            } else if (pickedKey !== q.correctKey && !(level.id === "jurassic_dinosaur" && qKey === "q1" && pickedKey === "B") && !rs.jurFirstWrongCp) {
-              rs.jurFirstWrongCp = q.checkpointKey;
-              rs.jurFirstWrongKey = qKey;
-              rs.jurFirstWrongOpt = opt.traitId;
             }
           }
 
-          // 形态演进与专属规则生效
           this._jurApplyChoiceOutcome(level, qKey, opt);
 
-          const sciHtml = opt.scienceBody ? `
-            <div class="mt-3 p-2.5 rounded-xl bg-emerald-950/50 border border-emerald-400/35">
-              <div class="text-xs text-emerald-300">🔬 ${escapeHtml(opt.scienceTitle || "古生物科普")}</div>
-              <p class="text-xs text-[#d6ebe2] mt-1 leading-relaxed whitespace-pre-line">${escapeHtml(opt.scienceBody)}</p>
-            </div>
-          ` : "";
+          const sciHtml = opt.scienceBody ? buildScienceBoxHtml(opt.scienceTitle || "古生物科普", opt.scienceBody, false) : "";
 
           this._showCinemaHtml(`
             <div class="sc-cinema-stage sc-tri-cinema-scroll">
@@ -849,7 +877,7 @@
               <div class="sc-cinema-body">
                 <div class="text-[11px] tracking-[0.14em] text-amber-300">演化特征 【${escapeHtml(opt.name)}】</div>
                 <h2 class="text-lg sm:text-xl text-[#fff5dd] font-serif-title mt-1">${escapeHtml(opt.resultTitle)}</h2>
-                <p class="mt-2.5 text-xs sm:text-sm text-[#e6f0ed] leading-relaxed">${escapeHtml(opt.resultBody)}</p>
+                <p class="mt-2.5 text-xs sm:text-sm text-[#e6f0ed] leading-relaxed whitespace-pre-line">${escapeHtml(opt.resultBody)}</p>
                 ${sciHtml}
               </div>
               <div class="sc-cinema-footer flex items-center justify-end">
@@ -879,104 +907,151 @@
     if (!me) return;
 
     if (level.id === "jurassic_mammal") {
-      if (qKey === "q1" && opt.key === "C") {
-        rs.jurCanopyUnlocked = true;
-        this._addLog("🌳 你演化出【树栖抓握与平衡尾】，迁徙转入树冠层，从此彻底免疫大型恐龙地面踩踏！", "good");
-      } else if (qKey === "q2" && opt.key === "B") {
-        rs.jurImmunityUpgraded = true;
-        rs.jurImmunityLearned = true;
-        this._addLog("🛡️ 你演化出【高效适应性免疫】，立即习得免疫抗性且每次被吸虫啃食的清除概率提升至 75%！", "good");
-      } else if (qKey === "q3" && opt.key === "D") {
-        rs.jurOmnivoreUnlocked = true;
-        this._addLog("🌿 你演化出【磨楔齿】，从此可直接啃食 6 号银杏与 8 号松柏的洁净球果种子，无惧干季潜藏与雨季囊蚴！", "good");
-      } else if (qKey === "q4" && opt.key === "C") {
-        rs.jurPlacentaUnlocked = true;
-        rs.jurEggUsed = true;
-        // 成为真正真兽类哺乳动物后，正式删除羊膜卵特征
-        me.traits = (me.traits || []).filter(t => (typeof t === "string" ? t !== "羊膜卵" : (t && t.id !== "amniotic_egg" && t.name !== "羊膜卵")));
-        this._addLog("✨ 你演化出【早期胎盘与体内孕育】并正式褪去【羊膜卵】特征，进入生活史决战期：保持零寄生即可令吸虫持续失血出局！", "good");
+      if (qKey === "q1") {
+        if (opt.key === "C") {
+          rs.jurCanopyUnlocked = true;
+          this._addLog("🌳 你演化出【树栖抓握与平衡尾】，迁徙沿树冠穿行，免疫地面踩踏并获得 2 回合避虫窗口！", "good");
+        } else if (opt.key === "B") {
+          rs.jurStreamUnlocked = true;
+          this._addLog("🌊 你演化出【半水生蹼爪泳尾】，解锁浅溪捕虫与水路迁徙，但淡水中尾蚴活跃度更高。", "info");
+        }
+      } else if (qKey === "q2") {
+        if (opt.key === "B") {
+          rs.jurImmunityUpgraded = true;
+          rs.jurImmunityLearned = true;
+          this._addLog("🛡️ 你演化出【高效适应性免疫】，立即习得免疫抗性且每次遭啃食清除吸虫概率提升至 75%！", "good");
+        } else if (opt.key === "A") {
+          rs.jurTorporUnlocked = true;
+          this._addLog("🌙 你演化出【低温低耗休眠】，耐饥放宽至 3 回合且繁殖回复 +2.5 血，但免疫清除节奏放缓。", "info");
+        }
+      } else if (qKey === "q3") {
+        if (opt.key === "C") {
+          rs.jurOmnivoreUnlocked = true;
+          this._addLog("🌿 你演化出【磨楔齿】，可直接啃食 6 号银杏与 8 号松柏洁净球果，远离干季断粮与雨季囊蚴！", "good");
+        } else if (opt.key === "A") {
+          rs.jurSharpInsectTeeth = true;
+          this._addLog("🦷 你演化出【单一尖锐食虫齿】，捕食古蝉 100% 命中且回复 +1.5 血，但咬不开球果。", "info");
+        }
+      } else if (qKey === "q4") {
+        if (opt.key === "B") {
+          rs.jurPlacentaUnlocked = true;
+          rs.jurEggUsed = true;
+          me.traits = (me.traits || []).filter(t => (typeof t === "string" ? t !== "羊膜卵" : (t && t.id !== "amniotic_egg" && t.name !== "羊膜卵")));
+          this._addLog("✨ 你演化出【早期胎盘与体内孕育】并褪去【羊膜卵】，保持无寄生即可令吸虫每回合断链流失 -2 血！", "good");
+        } else if (opt.key === "C") {
+          rs.jurNestUnlocked = true;
+          this._addLog("🪺 你演化出【厚草树洞守巢】，保留【羊膜卵】并缩短繁殖冷却，但吸虫断链节奏较慢且有复染风险。", "info");
+        }
       }
       return;
     }
 
     // 8b 恐龙线
     if (qKey === "q1") {
-      if (opt.key === "C") {
+      if (opt.key === "D") {
         rs.jurDinoPath = "bird";
         me.name = "赫氏近鸟龙";
         me.species = "赫氏近鸟龙";
         me.emoji = "🪶";
         me.talent = "中侏罗世四翼带羽小兽脚类：身轻臂长，退出河谷重装内卷，转向林缘与枝头敏捷捕食。";
-        this._addLog("🪶 你演进为【赫氏近鸟龙】，走上轻量化与羽翼突围之路！", "good");
-      } else if (opt.key === "B") {
+        this._addLog("🪶 你演进为【赫氏近鸟龙】，转向轻量化与树冠捕虫新赛道！", "good");
+      } else if (opt.key === "C") {
         rs.jurDinoPath = "ceratosaurus";
         me.name = "角鼻龙";
         me.species = "角鼻龙";
         me.emoji = "🦖";
-        me.talent = "晚侏罗世中大型陆地掠食者：厚重颅骨配锋利锯齿，陆地捕食与正面威慑极具锋芒。";
-        this._addLog("🦖 你演进为【角鼻龙】，在河谷陆地掠食者竞争中锋芒毕露！", "good");
-      } else {
-        rs.jurDinoPath = "other_wrong";
+        me.talent = "中晚侏罗世六米级陆地悍将：厚重颅骨配【锯齿放血长刃齿】，纵横河谷极具锋芒。";
+        if (!me.traits.some(t => t && (t.id === "jur_c_razor_teeth" || t.name === "锯齿放血长刃齿"))) {
+          me.traits.push({
+            id: "jur_c_razor_teeth",
+            name: "锯齿放血长刃齿",
+            desc: "修长锋利的上颌刃齿：捕食弯龙与小兽更稳且回复 +1.5 血，与双脊龙竞争时伤害 +0.5 且受伤 -0.5。"
+          });
+        }
+        this._addLog("🦖 你演进为【角鼻龙】并同步获得【锯齿放血长刃齿】，捕猎弯龙与压制双脊龙威力大增！", "good");
+      } else if (opt.key === "A") {
+        rs.jurDinoPath = "armored";
+        rs.jurOsteoderms = true;
+        this._addLog("🛡️ 你演化出【背侧密集骨板】，遭遇竞争与扑击时受伤减少 0.5 血，但自重增加略拖慢机动。", "info");
       }
-    } else if (qKey === "q2" && opt.key === "D") {
-      rs.jurGlideUnlocked = true;
-      this._addLog("🪶 【片状正羽滑翔】让你能在松柏枝头平稳滑翔，大幅避开地面大型掠食者施压！", "good");
-    } else if (qKey === "q3" && opt.key === "B") {
-      rs.jurAsymWingUnlocked = true;
-      me.name = "始祖鸟";
-      me.species = "始祖鸟";
-      me.emoji = "🦅";
-      me.talent = "晚侏罗世早期鸟类：身披不对称飞羽与弹性叉骨，已叩开天空生态位的大门。";
-      this._addLog("🦅 你正式演进为【始祖鸟】，掌握空气动力学升力与空中转向控制！", "good");
-    } else if (qKey === "q4" && opt.key === "C") {
-      rs.jurFlightCombatUnlocked = true;
-      this._addLog("🌤️ 【林冠扑翼机动】成型！免疫地面异特龙重创拉扯，与喙嘴龙空域竞争时骰点 +1！", "good");
-    } else if (qKey === "cer_q2" && opt.key === "B") {
-      rs.jurCeratoTier = 1;
-      this._addLog("🦷 【锯齿放血长刃齿】大幅增强陆地捕食与中盘竞争压制！", "good");
-    } else if (qKey === "cer_q3" && opt.key === "C") {
-      rs.jurCeratoTier = 2;
-      this._addLog("🦏 【鼻角威慑与爆发追击】让你成为中晚侏罗世河谷的强力主宰！", "good");
-    } else if (qKey === "cer_q4" && opt.key === "C") {
-      rs.jurCeratoTier = 3;
-      this._addLog("🔥 【深裂颌肌与耐力冲撞】已至极限，准备与异特龙死拼到底！", "good");
-    } else if (qKey === "cer_q2" || qKey === "cer_q3" || qKey === "cer_q4") {
-      rs.jurCeratoSubWrong = true;
+    } else if (qKey === "q2") {
+      if (opt.key === "C") {
+        rs.jurGlideUnlocked = true;
+        this._addLog("🪶 【片状正羽滑翔】成型，可在松柏枝头滑翔避开地面双脊龙压制！", "good");
+      } else if (opt.key === "A") {
+        rs.jurBareClimbUnlocked = true;
+        this._addLog("🧗 【轻捷裸肢攀援】成型，松柏树冠捕虫回复提升至 +1.5 血，但缺少四翼滑翔面。", "info");
+      }
+    } else if (qKey === "q3") {
+      if (opt.key === "C") {
+        rs.jurAsymWingUnlocked = true;
+        me.name = "始祖鸟";
+        me.species = "始祖鸟";
+        me.emoji = "🦅";
+        me.talent = "晚侏罗世早期鸟类：身披不对称飞羽与弹性叉骨，已叩开天空生态位的大门。";
+        this._addLog("🦅 你正式演进为【始祖鸟】，掌握气动升力与空中转向！", "good");
+      } else if (opt.key === "B") {
+        rs.jurSymWingUnlocked = true;
+        this._addLog("🪁 【宽幅对称羽衣】成型，繁殖冷却缩短至 2 回合，但空域急转抗扭偏弱。", "info");
+      }
+    } else if (qKey === "q4") {
+      if (opt.key === "B") {
+        rs.jurFlightCombatUnlocked = true;
+        this._addLog("🌤️ 【林冠扑翼机动】成型，与喙嘴龙空域竞争攻守占优，主动将其逐出长空吧！", "good");
+      } else if (opt.key === "A") {
+        rs.jurMembraneWingUnlocked = true;
+        this._addLog("🦇 【单指宽幅皮膜翼】成型，空域竞争胜出可造成 2 血重创，但平局与落败更易撕裂失血。", "info");
+      }
+    } else if (qKey === "cer_q2") {
+      if (opt.key === "C") {
+        rs.jurCeratoHorn = true;
+        this._addLog("🦏 【鼻角威慑与爆发追击】成型，竞争胜出额外 +0.5 血伤害且捕猎更稳！", "good");
+      } else if (opt.key === "A") {
+        rs.jurCeratoArmor = true;
+        this._addLog("🛡️ 【重装背甲护躯】成型，竞争受伤减少 0.5 血，但负重令捕猎回血略降。", "info");
+      }
+    } else if (qKey === "cer_q3") {
+      if (opt.key === "B") {
+        rs.jurCeratoJaw = true;
+        this._addLog("🔥 【深裂颌肌与耐力冲撞】成型，正面与异特龙交锋时额外 +0.5 血伤害！", "good");
+      } else if (opt.key === "C") {
+        rs.jurCeratoEdge = true;
+        this._addLog("🏞️ 【边缘河滩迂回游走】成型，异特龙主动发起冲突的频率降低，但边缘猎物稀疏。", "info");
+      }
     }
   };
 
   // --------------------------------------------------------------------------
-  // 判定本回合季节状态（8a 哺乳线）
+  // 判定本回合季节状态
   // --------------------------------------------------------------------------
   function syncJurSeasonState(engine, level) {
     const r = engine.game.roundNum;
     const rs = engine.runState;
     if (level.id === "jurassic_mammal") {
       const rainyRounds = [10, 11, 12, 13, 14, 21, 22, 25, 26];
-      const dryRounds = [16, 17, 18, 23, 24];
+      const dryRounds = [16, 17, 18];
       rs.jurCicadaInfected = rainyRounds.includes(r);
       rs.jurCicadaDormant = dryRounds.includes(r);
       if (rs.jurCicadaDormant) {
         engine.game.currentEvent = "干季蛰伏期";
-        engine.game.currentEventDesc = "古蝉潜藏地下不可捕食，须靠洁净树冠球果渡过";
+        engine.game.currentEventDesc = "古蝉潜藏地下不可捕食，须依靠替代食源或休整渡过";
         setJurBodyTone("sc-jur-body-dry");
       } else if (rs.jurCicadaInfected) {
         engine.game.currentEvent = "湿热雨季";
-        engine.game.currentEventDesc = "林间湿热多雨，水汽弥漫，觅食与栖息需格外留心";
+        engine.game.currentEventDesc = "林间湿热多雨，水汽弥漫，古蝉易携带吸虫囊蚴";
         setJurBodyTone("sc-jur-body-rain");
       } else {
-        engine.game.currentEvent = r >= 21 ? "生活史决战期" : "侏罗纪温带森林";
+        engine.game.currentEvent = r >= 21 ? "生活史决战期" : "侏罗纪温带林海";
         engine.game.currentEventDesc = level.goalShort;
         setJurBodyTone("sc-jur-body-forest");
       }
       return;
     }
-    // 8b 恐龙线
     if (r >= 11) {
-      engine.game.currentEvent = rs.jurDinoPath === "ceratosaurus" ? "异特龙重创血战" : "双霸主时代";
+      engine.game.currentEvent = rs.jurDinoPath === "ceratosaurus" ? "陆地王座之战" : "双霸主时代";
       engine.game.currentEventDesc = rs.jurDinoPath === "ceratosaurus"
-        ? "与异特龙竞争适用重创骰子（-1.5/-1.5 与 -1/-2）"
-        : "避开地面异特龙，升空驱逐 5 号位喙嘴龙";
+        ? "异特龙携【九米体型压制】入场，展开公平六面骰陆地对决"
+        : "避开地面异特龙，与 5 号位喙嘴龙争夺林冠空域";
       setJurBodyTone("sc-jur-body-apex");
     } else {
       engine.game.currentEvent = "侏罗纪河谷与林缘";
@@ -986,7 +1061,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 失败与胜利触发
+  // 失败、演化奇迹与正史胜利触发
   // --------------------------------------------------------------------------
   StoryCampaign._jurTriggerFailure = function (level, noteId, customRetry) {
     if (!this.active) return;
@@ -999,16 +1074,17 @@
     this._jurRecordNote(level, note.id);
     const rs = this.runState || {};
     let extraUnlockText = "";
-    const jcUnlock = rs.jurChoices || {};
-    const ceratoFirst3Right = (rs.jurDinoPath === "ceratosaurus" && jcUnlock.q1 === "B" && jcUnlock.cer_q2 === "B" && jcUnlock.cer_q3 === "C" && !rs.jurCeratoSubWrong);
-    if (level.id === "jurassic_dinosaur" && (note.id === "jd_cerato_runnerup" || note.id === "jd_cerato_margin" || ceratoFirst3Right)) {
+
+    // 角鼻龙线在 R11+ 遭遇异特龙后战败或超时（无论是否选错子题，只要亲历异特龙压制即可永久解锁 D 始祖鸟线！）
+    if (level.id === "jurassic_dinosaur" && rs.jurDinoPath === "ceratosaurus" && (this.game.roundNum >= 11 || note.id === "jd_cerato_runnerup" || note.id === "jd_cerato_margin")) {
       const ch = getChapterLedger(this.ledger, level.id);
       if (!ch.birdBranchUnlocked) {
         ch.birdBranchUnlocked = true;
         saveLedger(this.ledger);
-        extraUnlockText = "\n\n✨ 你已亲身领教晚侏罗世陆地赛道的极限内卷！第 1 次抉择全新选项【轻量化长前肢】现已永久解锁，点击下方「返回第 1 次抉择（推荐）」即可直接从第 5 回合开启天空之路。";
+        extraUnlockText = "\n\n✨ 你已亲身领教晚侏罗世陆地赛道的极限内卷！第 1 次抉择全新选项【D. 轻量化长前肢】现已永久解锁，返回第 1 次抉择即可直接开启始祖鸟天空之路。";
       }
     }
+
     this._showFailureScreen(
       {
         noteId: note.id,
@@ -1019,8 +1095,55 @@
         scienceTitle: note.scienceTitle || "",
         scienceBody: note.scienceBody || ""
       },
-      customRetry || { jurFirstWrongCp: rs.jurFirstWrongCp || null }
+      customRetry || { jurFirstWrongCp: rs.jurFirstWrongCp || null, jurEggCp: rs.jurEggCp || null }
     );
+  };
+
+  StoryCampaign._jurTriggerOutcome = async function (level) {
+    if (!this.active) return;
+    const rs = this.runState || {};
+    const miracle = resolveJurMiracle(level, rs);
+    if (miracle) {
+      await this._jurTriggerMiracle(level, miracle);
+      return;
+    }
+    await this._jurTriggerVictory(level);
+  };
+
+  StoryCampaign._jurTriggerMiracle = async function (level, miracle) {
+    if (!this.active) return;
+    const rs = this.runState || {};
+    const isCeratoKing = (level.id === "jurassic_dinosaur" && miracle.id === "miracle_din_cerato_king");
+    if (isCeratoKing) {
+      const ch = getChapterLedger(this.ledger, level.id);
+      if (!ch.birdBranchUnlocked) {
+        ch.birdBranchUnlocked = true;
+        saveLedger(this.ledger);
+      }
+    }
+    this._addLog(`✨ 触发侏罗纪演化奇迹：你以「${miracle.speciesName}」逆势通关！（不解锁下一关）`, "good");
+    this._pushState(false);
+    await this._sleep(480);
+    if (!this.active) return;
+
+    const opts = {
+      chapterId: level.id,
+      scene: level.id === "jurassic_mammal" ? "jur_canopy_dawn" : (isCeratoKing ? "jur_allosaurus" : "jur_first_flight"),
+      replayLabel: "重温本关（挑战正史）",
+      onReplay: () => this.startChapter(level.id, true)
+    };
+
+    if (isCeratoKing && this.checkpoints && this.checkpoints.choice1) {
+      opts.extraBtnLabel = "🦅 直达始祖鸟线（回到第 1 次抉择）";
+      opts.lockNote = "🔒 此胜利属于角鼻龙平行「演化奇迹」，已永久收录至演化日志，且第 1 次抉择【D. 轻量化长前肢】已解锁！点击下方绿色按钮即可直达始祖鸟线完成真正通关。";
+      opts.onExtraBtn = () => {
+        resumeJurCheckpoint(this, "choice1");
+      };
+    }
+
+    if (typeof this._showMiracleVictoryScreen === "function") {
+      this._showMiracleVictoryScreen(miracle, opts);
+    }
   };
 
   StoryCampaign._jurTriggerVictory = async function (level) {
@@ -1036,23 +1159,18 @@
     if (!this.active) return;
 
     this._ensureDomScaffold();
-    const sciHtml = v.scienceBody ? `
-      <div class="mt-3 p-2.5 rounded-xl bg-emerald-950/50 border border-emerald-400/35">
-        <div class="text-xs text-emerald-300">🔬 ${escapeHtml(v.scienceTitle || "古生物科普")}</div>
-        <p class="text-xs text-[#d6ebe2] mt-1 leading-relaxed whitespace-pre-line">${escapeHtml(v.scienceBody)}</p>
-      </div>
-    ` : "";
+    const sciHtml = v.scienceBody ? buildScienceBoxHtml(v.scienceTitle || "古生物科普", v.scienceBody, false) : "";
     this._showCinemaHtml(`
       <div class="sc-cinema-stage sc-tri-cinema-scroll">
         ${buildSceneHtml(v.scene)}
         <div class="sc-cinema-body">
           <div class="text-[11px] tracking-[0.14em] text-emerald-300">通关达成 · ${escapeHtml(v.era)}</div>
           <h2 class="text-xl sm:text-2xl text-[#fff5dd] font-serif-title mt-1">${escapeHtml(v.title)}</h2>
-          <p class="mt-2.5 text-xs sm:text-sm text-[#e6f0ed] leading-relaxed">${escapeHtml(v.body)}</p>
+          <p class="mt-2.5 text-xs sm:text-sm text-[#e6f0ed] leading-relaxed whitespace-pre-line">${escapeHtml(v.body)}</p>
           ${sciHtml}
         </div>
         <div class="sc-cinema-footer flex flex-wrap items-center justify-end gap-2">
-          <button type="button" id="sc-jur-win-ledger" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-amber-100 text-xs sm:text-sm transition">查看演化日志</button>
+          <button type="button" id="sc-jur-win-ledger" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-amber-100 text-xs sm:text-sm transition">📜 查看演化日志</button>
           <button type="button" id="sc-jur-win-lobby" class="sc-lobby-btn-primary px-5 py-2 rounded-xl text-sm">返回战役大厅</button>
         </div>
       </div>
@@ -1062,60 +1180,60 @@
     if (ledgerBtn) {
       ledgerBtn.onclick = () => {
         safeSound("click");
-        this._hideCinema();
-        if (typeof this.openLedger === "function") this.openLedger();
+        if (typeof this.exit === "function") this.exit();
+        if (typeof this.openLedger === "function") this.openLedger(level.id);
       };
     }
     if (lobbyBtn) {
       lobbyBtn.onclick = () => {
         safeSound("click");
-        this._hideCinema();
         if (typeof this.exit === "function") this.exit();
       };
     }
   };
 
   // --------------------------------------------------------------------------
-  // 判定玩家死亡对应哪个精确的演化日志 ID
+  // 细化死因判定（杜绝笼统兜底文案）
   // --------------------------------------------------------------------------
   StoryCampaign._jurResolveDeathNoteId = function (level, causeTag) {
     const rs = this.runState || {};
     if (level.id === "jurassic_mammal") {
       if (causeTag === "provoke") return "jm_provoke_dino";
-      if (rs.jurOralCystInfected && !rs.jurFirstWrongKey) return "jm_rainy_cicada_cyst";
       if (causeTag === "trample") return "jm_trampled";
+      if (causeTag === "timeout") return "jm_timeout";
       if (causeTag === "starve") {
-        if (rs.jurFirstWrongKey === "q3") return "jm_q3_wrong";
+        if (rs.jurSharpInsectTeeth && rs.jurCicadaDormant) return "jm_dry_starve";
         return "jm_starve";
       }
-      if (rs.jurFirstWrongOpt === "jur_m_q1_A") return "jm_q1_burrow";
-      if (rs.jurFirstWrongOpt === "jur_m_q1_B") return "jm_q1_water";
-      if (rs.jurFirstWrongOpt === "jur_m_q1_D") return "jm_q1_armor";
-      if (rs.jurFirstWrongKey === "q2") return "jm_q2_wrong";
-      if (rs.jurFirstWrongKey === "q3") return "jm_q3_wrong";
-      if (rs.jurFirstWrongKey === "q4") return "jm_q4_wrong";
-      if (causeTag === "parasite") return "jm_drained";
+      if (causeTag === "parasite") {
+        if (rs.jurOralCystInfected) return "jm_rainy_cicada_cyst";
+        if (rs.jurNestUnlocked && rs.jurNestRelapsed) return "jm_nest_relapse";
+        if (rs.jurStreamUnlocked) return "jm_stream_drained";
+        if (rs.jurTorporUnlocked) return "jm_torpor_drained";
+        return "jm_drained";
+      }
       return "jm_drained";
     }
 
-    // 8b 恐龙线：角鼻龙支线只要子题全对（!jurCeratoSubWrong），无论以何种方式战死/饿死，均统一判定为角鼻龙终局败北并仅返回第 1 题！
+    // 8b 恐龙线
+    if (causeTag === "stego") return "jd_stego_spike";
+    if (causeTag === "starve") return "jd_starve";
     if (rs.jurDinoPath === "ceratosaurus") {
-      if (rs.jurCeratoSubWrong && rs.jurFirstWrongOpt) {
-        return "jd_" + rs.jurFirstWrongOpt.replace("jur_c_", "cer_");
-      }
+      if (causeTag === "timeout") return "jd_cerato_margin";
+      if (rs.jurCeratoEdge) return "jd_cerato_edge_fall";
+      if (rs.jurCeratoArmor) return "jd_cerato_armor_fall";
       return "jd_cerato_runnerup";
     }
-    if (causeTag === "stego") return "jd_stego_spike";
-    if (causeTag === "allosaurus" && !rs.jurFirstWrongOpt) return "jd_feather_vs_allo";
-    if (rs.jurFirstWrongOpt && rs.jurFirstWrongOpt.startsWith("jur_d_")) {
-      return "jd_" + rs.jurFirstWrongOpt.replace("jur_d_", "");
-    }
-    if (causeTag === "starve") return "jd_starve";
+    if (causeTag === "feather_vs_allo") return "jd_feather_vs_allo";
+    if (causeTag === "ptero") return "jd_ptero_down";
+    if (causeTag === "allosaurus") return "jd_allo_crush";
+    if (causeTag === "rival") return "jd_dilo_clash";
+    if (causeTag === "timeout") return "jd_no_drive_ptero";
     return "jd_stage1_fail";
   };
 
   // --------------------------------------------------------------------------
-  // 完全体寄生虫（侏罗纪吸虫）行动逻辑
+  // 0 号位 侏罗纪吸虫行动逻辑（完全公平，无暗改必杀与锁血）
   // --------------------------------------------------------------------------
   StoryCampaign._jurRunParasiteTurn = async function (level) {
     const para = this.game.players[0];
@@ -1129,7 +1247,7 @@
 
     if (!Array.isArray(para.intermediateHostIds)) para.intermediateHostIds = [];
 
-    // 每 3 回合主动宿主转换（R4, R7, R10, R13, R16, R19, R22, R25）
+    // 周期宿主轮换（R3 首次切向永川龙并将玩家锁为中间宿主；之后每 3 回合轮换）
     if (r >= 3 && r % 3 === 0) {
       if (isMam) {
         const yong = this.game.players[1];
@@ -1137,29 +1255,38 @@
         if (r === 3) {
           para.finalHostId = 1;
           if (!para.intermediateHostIds.includes(2)) para.intermediateHostIds.push(2);
-          this._addLog("🪱 侏罗纪吸虫发动【宿主转换】，将 1 号位永川龙锁定为终宿主，你将沦为中间宿主！", "warn");
+          this._addLog("🪱 侏罗纪吸虫发动【宿主转换】，将 1 号位永川龙锁定为终宿主，你沦为中间宿主！", "warn");
           this._emitAction(0, 1, "parasite", "🪱", "终宿主转换", "attack");
         } else {
           if (yong && yong.alive) para.finalHostId = 1;
-          // 积极补充中间宿主（若玩家未处于迁徙免疫，且未上树或未升级断链，有概率重新锁定；狸尾兽在场时必被锁定）
           if (castor && castor.alive && !para.intermediateHostIds.includes(4)) {
             para.intermediateHostIds.push(4);
           }
           const playerImmune = (rs.jurMigrateImmuneRounds || 0) > 0;
-          const canRelockPlayer = me && me.alive && !playerImmune && !para.intermediateHostIds.includes(2) && (
-            !rs.jurCanopyUnlocked ||
-            rs.jurFirstWrongOpt === "jur_m_q1_B" ||
-            (r <= 11 && (rs.jurParasiteClears || 0) < 2) ||
-            (r >= 12 && r < 19 && Math.random() < 0.55) ||
-            (r >= 21 && !rs.jurPlacentaUnlocked)
-          );
-          if (canRelockPlayer) {
-            para.intermediateHostIds.push(2);
-            this._addLog("🪱 侏罗纪吸虫借森林湿气完成宿主轮换，再次将你锁定为中间宿主！", "warn");
+          if (me && me.alive && !playerImmune && !para.intermediateHostIds.includes(2)) {
+            const mamWrongs = (rs.jurStreamUnlocked ? 1 : 0) + (rs.jurTorporUnlocked ? 1 : 0) + (rs.jurNestUnlocked ? 1 : 0);
+            let relockProb = 0.35;
+            if (r >= 21) {
+              if (mamWrongs === 0) relockProb = rs.jurCicadaInfected ? 0.35 : 0;
+              else if (mamWrongs === 1) relockProb = rs.jurTorporUnlocked ? 0.54 : 0.62;
+              else relockProb = 0.50;
+            } else {
+              if (rs.jurStreamUnlocked) relockProb = 0.65;
+              else if (rs.jurTorporUnlocked) relockProb = 0.50;
+            }
+            if (Math.random() < relockProb) {
+              para.intermediateHostIds.push(2);
+              if (rs.jurNestUnlocked && r >= 21) rs.jurNestRelapsed = true;
+              this._addLog(
+                rs.jurStreamUnlocked
+                  ? "🌊 溪流中吸虫尾蚴密集，侏罗纪吸虫借水媒再次将你锁定为中间宿主！"
+                  : "🪱 侏罗纪吸虫借林间湿气完成宿主轮换，再次将你锁定为中间宿主！",
+                "warn"
+              );
+            }
           }
         }
       } else {
-        // 8b 恐龙线：吸虫控场——始终把 1 号位（双脊龙/异特龙）设为终宿主并保护，优先把 5 号位中华侏罗兽设为中间宿主（喙嘴龙入场或退场后改寄 3 号位弯龙）
         const apex = this.game.players[1];
         const juramaia = !rs.jurPteroActive ? this.game.players[5] : null;
         const campto = this.game.players[3];
@@ -1172,19 +1299,27 @@
         } else if (campto && campto.alive && !para.intermediateHostIds.includes(3)) {
           para.intermediateHostIds.push(3);
         }
-        this._addLog(`🪱 侏罗纪吸虫完成宿主轮换，稳固终宿主${apex ? apex.name : "大型掠食者"}，持续削弱中间宿主。`, "info");
+        this._addLog(`🪱 侏罗纪吸虫完成宿主轮换，稳固终宿主${apex ? apex.name : "大型掠食者"}。`, "info");
       }
       this._pushState(false);
       await this._sleep(AI_PARASITE_MS);
     }
 
-    // 8a 选错路线后，所处微生境/生理短板使吸虫尾蚴持续补充，吸虫始终牢牢附着
-    if (isMam && rs.jurFirstWrongKey && me && me.alive && !para.intermediateHostIds.includes(2)) {
-      para.intermediateHostIds.push(2);
-      if (rs.jurFirstWrongOpt === "jur_m_q1_B") {
-        this._addLog("🌊 林间水体中吸虫尾蚴密布，你再次经水媒沦为吸虫中间宿主！", "warn");
-      } else {
-        this._addLog("🪱 潮湿环境中的吸虫尾蚴顺着破绽卷土重来，再次将你锁定为中间宿主！", "warn");
+    // 8a 显性生态机制（统一上限，避免多错叠加锁死为 0%）：非轮换回合仅在终局或水体中按单次综合概率判定复染
+    if (isMam && me && me.alive && !para.intermediateHostIds.includes(2) && (rs.jurMigrateImmuneRounds || 0) <= 0 && r % 3 !== 0) {
+      const mamWrongs = (rs.jurStreamUnlocked ? 1 : 0) + (rs.jurTorporUnlocked ? 1 : 0) + (rs.jurNestUnlocked ? 1 : 0);
+      let extraProb = 0;
+      if (r >= 21 && mamWrongs > 0) extraProb = mamWrongs === 1 ? (rs.jurTorporUnlocked ? 0.40 : 0.46) : 0.34;
+      else if (rs.jurStreamUnlocked && r >= 5 && r < 21) extraProb = 0.25;
+      if (extraProb > 0 && Math.random() < extraProb) {
+        para.intermediateHostIds.push(2);
+        if (rs.jurNestUnlocked && r >= 21) rs.jurNestRelapsed = true;
+        this._addLog(
+          rs.jurStreamUnlocked
+            ? "🌊 浅溪水体中尾蚴活跃，你再次经水媒沾染了侏罗纪吸虫！"
+            : (rs.jurNestUnlocked ? "🪺 树洞厚草巢回潮，吸虫幼虫顺巢再次锁定了你！" : "🌙 低温休眠放缓了免疫巡检，残余吸虫幼虫趁隙再次锁定了你！"),
+          "warn"
+        );
       }
     }
 
@@ -1194,24 +1329,28 @@
       return t && t.alive;
     });
 
-    // 8a 终局阶段（R19+ 且获得【早期胎盘与体内孕育】且狸尾兽已退场）：若无中间宿主，生活史断裂！
+    // 8a 终局阶段（R21+ 且狸尾兽已退场）：若无中间宿主，生活史断裂！
     const castorAlive = isMam && this.game.players[4] && this.game.players[4].alive;
-    if (isMam && r >= 21 && rs.jurPlacentaUnlocked && !rs.jurFirstWrongKey && !castorAlive && para.intermediateHostIds.length === 0) {
-      this._jurApplyHp(para, -2);
-      this._addLog(`💥 失去全部中间宿主，侏罗纪吸虫【生活史断裂】，本回合流失 -2 血（剩余 ${fmtHp(para.hp)}）！`, "good");
-      this._emitAction(0, null, "starve", "💔", "生活史断裂-2", "damage");
+    if (isMam && r >= 21 && !castorAlive && para.intermediateHostIds.length === 0) {
+      const ruptureDmg = rs.jurPlacentaUnlocked ? 2 : 1.5;
+      this._jurApplyHp(para, -ruptureDmg);
+      this._addLog(
+        `💥 失去全部中间宿主，侏罗纪吸虫【生活史断裂】，本回合流失 -${fmtHp(ruptureDmg)} 血（剩余 ${fmtHp(para.hp)}）！`,
+        "good"
+      );
+      this._emitAction(0, null, "starve", "💔", `断链-${fmtHp(ruptureDmg)}`, "damage");
       this._pushState(false);
       await this._sleep(AI_PARASITE_MS);
       if (!para.alive) {
-        this._addLog("🌟 侏罗纪吸虫彻底耗尽血量退出森林，寄生链宣告瓦解！", "good");
+        this._addLog("🌟 侏罗纪吸虫彻底耗尽血量退出林海，寄生链宣告瓦解！", "good");
         this._pushState(true);
         await this._sleep(650);
-        await this._jurTriggerVictory(level);
+        await this._jurTriggerOutcome(level);
       }
       return;
     }
 
-    // 优先积极伤害中间宿主
+    // 优先啃食中间宿主
     const biteableInter = para.intermediateHostIds.filter(pid => {
       const t = this.game.players[pid];
       if (!t || !t.alive) return false;
@@ -1220,28 +1359,18 @@
     });
 
     if (biteableInter.length > 0) {
-      // 8a 优先咬玩家（作为核心挑战），8b 优先咬中华侏罗兽（喙嘴龙入场后才转咬弯龙）
       let targetPid = biteableInter[0];
       if (isMam && biteableInter.includes(2)) targetPid = 2;
       else if (!isMam) targetPid = (!rs.jurPteroActive && biteableInter.includes(5)) ? 5 : (biteableInter.includes(3) ? 3 : biteableInter[0]);
 
       const target = this.game.players[targetPid];
-      let dmg = 1;
-      if (isMam && targetPid === 2 && (rs.jurOralCystInfected || (rs.jurFirstWrongKey && r >= 5))) {
-        rs.jurWrongParaHits = (rs.jurWrongParaHits || 0) + 1;
-        const ladder = rs.jurOralCystInfected ? [1.5, 2, 3, 4.5] : [1, 1.5, 2, 3, 4.5];
-        dmg = ladder[Math.min(ladder.length - 1, rs.jurWrongParaHits - 1)];
-      }
-      const actualParaLoss = (!isMam && (targetPid === 3 || (targetPid === 5 && !rs.jurPteroActive))) ? Math.min(dmg, Math.max(0, target.hp - 1.5)) : dmg;
-      if (actualParaLoss > 0) this._jurApplyHp(target, -actualParaLoss);
+      // 显性机制：常规中间宿主啃食 -1 血；雨季经口吞下囊蚴后脏器寄生加重至 -1.5 血（被免疫清除即解除）
+      const dmg = (isMam && targetPid === 2 && rs.jurOralCystInfected) ? 1.5 : 1;
+      this._jurApplyHp(target, -dmg);
       this._jurApplyHp(para, 0.5);
       this._emitPredation(0, targetPid, `吸虫啃食-${fmtHp(dmg)}`, "attack");
-      const extraParaReason = (target.isSelf && dmg > 1)
-        ? (rs.jurOralCystInfected
-          ? "（因经口囊蚴在脏器大量定居，单次寄生消耗加剧）"
-          : "（因先前演化短板导致体内抵抗/营养失衡，寄生消耗持续加剧）")
-        : "";
-      this._addLog(`🪱 侏罗纪吸虫重点啃食中间宿主【${target.name}】（-${fmtHp(dmg)} 血）${extraParaReason}，自身恢复 +0.5 血。`, target.isSelf ? "bad" : "info");
+      const cystNote = (target.isSelf && rs.jurOralCystInfected) ? "（经口囊蚴定居使消耗加重）" : "";
+      this._addLog(`🪱 侏罗纪吸虫啃食中间宿主【${target.name}】（-${fmtHp(dmg)} 血）${cystNote}，自身恢复 +0.5 血。`, target.isSelf ? "bad" : "info");
       this._pushState(false);
       await this._sleep(AI_PARASITE_MS);
 
@@ -1254,26 +1383,18 @@
         await this._jurCheckAmnioticEgg(level);
         if (!this.active) return;
 
-        // 8a 错选后吸虫首次造成 1.5 点递增伤害时，弹出纯生物学解析弹窗
-        if (isMam && rs.jurFirstWrongOpt && dmg >= 1.5 && !rs.jurWrongExplainerShown && level.storyEvents && level.storyEvents.wrongExplainers && level.storyEvents.wrongExplainers[rs.jurFirstWrongOpt]) {
-          rs.jurWrongExplainerShown = true;
-          await this._sleep(480);
-          await this._jurShowStoryModal(level.storyEvents.wrongExplainers[rs.jurFirstWrongOpt]);
-          if (!this.active) return;
-        }
-
-        // 本体免疫抗性判定：累计受寄生伤害 >= 2 习得（50% 清除；Q2=B 提升至 75%；Q2 选错或 Q1=B 降为 0%）
+        // 本体免疫抗性判定：累计受寄生伤害 >= 2 习得（基础 50%；Q2=B 提升至 75%；Q2=A 低温休眠为 35%）
         if (rs.jurParasiteDmgTaken >= 2 && !rs.jurImmunityLearned) {
           rs.jurImmunityLearned = true;
-          this._addLog("🛡️ 累计承受吸虫伤害达到 2 点，你已习得本体【免疫抗性】（每次受啃食有 50% 概率清除体内吸虫）！", "good");
+          this._addLog("🛡️ 累计承受吸虫伤害达到 2 点，你习得了本体【免疫抗性】！", "good");
         }
         if (rs.jurImmunityLearned && target.alive) {
-          let clearProb = rs.jurImmunityUpgraded ? 0.75 : 0.5;
-          if (isMam && (rs.jurFirstWrongKey || rs.jurOralCystInfected)) clearProb = 0;
-          if (clearProb > 0 && Math.random() < clearProb) {
+          const clearProb = rs.jurImmunityUpgraded ? 0.75 : (rs.jurTorporUnlocked ? 0.38 : 0.50);
+          if (Math.random() < clearProb) {
             para.intermediateHostIds = para.intermediateHostIds.filter(id => id !== 2);
+            rs.jurOralCystInfected = false;
             rs.jurParasiteClears = (rs.jurParasiteClears || 0) + 1;
-            this._addLog(`✨ 【免疫抗性】生效！你成功将体内的侏罗纪吸虫彻底清除（累计化解 ${rs.jurParasiteClears} 次）！`, "good");
+            this._addLog(`✨ 【免疫抗性】生效！你成功将体内的侏罗纪吸虫清除出体外！`, "good");
             this._emitAction(2, 0, "defense", "🛡️", "免疫清除", "defend");
             this._pushState(false);
             await this._sleep(240);
@@ -1283,7 +1404,7 @@
       return;
     }
 
-    // 若无中间宿主可咬，则检查终宿主（积极保护终宿主：若终宿主血量 <= 2.5，宁可挨饿也不吸死终宿主）
+    // 若无中间宿主可咬，检查终宿主
     const defHost = this.game.players[para.finalHostId];
     if (defHost && defHost.alive && defHost.hp > 2.5) {
       if (defHost.isSelf && rs.jurMigrateSkipParasite) {
@@ -1293,14 +1414,14 @@
         this._jurApplyHp(defHost, -0.5);
         this._jurApplyHp(para, 0.5);
         this._emitPredation(0, defHost.pid, "吸虫轻咬-0.5", "attack");
-        this._addLog(`🪱 侏罗纪吸虫轻咬终宿主【${defHost.name}】（-0.5 血），刻意护住其血线。`, defHost.isSelf ? "warn" : "info");
+        this._addLog(`🪱 侏罗纪吸虫轻咬终宿主【${defHost.name}】（-0.5 血）。`, defHost.isSelf ? "warn" : "info");
         if (defHost.isSelf) {
           rs.jurParasiteDmgTaken = (rs.jurParasiteDmgTaken || 0) + 0.5;
         }
       }
     } else {
       this._jurApplyHp(para, -1);
-      this._addLog(`🪱 为保护低血量终宿主且无中间宿主可啃，侏罗纪吸虫饥饿自损 -1 血（剩余 ${fmtHp(para.hp)}）。`, "info");
+      this._addLog(`🪱 无合适宿主可啃，侏罗纪吸虫饥饿自损 -1 血（剩余 ${fmtHp(para.hp)}）。`, "info");
     }
     this._pushState(false);
     await this._sleep(AI_PARASITE_MS);
@@ -1318,13 +1439,13 @@
     const r = this.game.roundNum;
     const rs = this.runState;
 
-    // 8a 永川龙：平时专猎 3 号位蜀龙；若已被玩家激怒（挑衅 2 次），则每回合追咬玩家直至死亡！
+    // 8a 永川龙
     if (level.id === "jurassic_mammal") {
       if (rs.jurYongEnraged && me && me.alive) {
         this._jurApplyHp(me, -2);
         this._jurApplyHp(rival, 1);
         this._emitPredation(rival.pid, me.pid, "震怒追咬-2", "attack");
-        this._addLog("🦖 已被彻底激怒的永川龙无视其余猎物，张开巨口对你发动了不可防御的追咬（你 -2 血，永川龙 +1 血）！", "dmg");
+        this._addLog("🦖 被激怒的永川龙无视其余猎物，对你发动追咬（你 -2 血，永川龙 +1 血）！", "dmg");
         this._pushState(false);
         await this._sleep(AI_CARNIVORE_MS);
         if (!me.alive) {
@@ -1339,87 +1460,106 @@
         const roll = Math.random();
         if (roll < 0.30) {
           this._emitAction(shuno.pid, rival.pid, "defense", "shield", "防御成功", "defend");
-          this._addLog(`🦖 永川龙突袭 3 号位蜀龙，被蜀龙挥动尾锤成功挡下！`, "info");
+          this._addLog("🦖 永川龙突袭 3 号位蜀龙，被蜀龙挥动尾锤挡下。", "info");
         } else {
           const dmg = roll < 0.78 ? 1 : 2;
           this._jurApplyHp(shuno, -dmg);
           this._jurApplyHp(rival, 1);
           this._emitPredation(rival.pid, shuno.pid, `捕食-${dmg}`, "attack");
-          this._addLog(`🦖 永川龙捕食蜀龙成功（蜀龙 -${dmg}，永川龙 +1），完全未把树影中的小哺乳动物放在眼里。`, "info");
+          this._addLog(`🦖 永川龙捕食蜀龙成功（蜀龙 -${dmg}，永川龙 +1）。`, "info");
         }
       } else {
         this._jurApplyHp(rival, 0.5);
-        this._addLog("🦖 永川龙在林下巡游觅食，维持着森林顶级掠食者的威压。", "info");
       }
       this._pushState(false);
       await this._sleep(AI_CARNIVORE_MS);
 
-      // 第 2 回合林下巨兽追猎引发地面震荡（让玩家在 Q1 前亲身感受地面踩踏威胁）
+      // R2 林下震荡（前置威胁，在 Q1 之前）
       if (r === 2 && !rs.jurFirstTrampleDone && me && me.alive) {
         rs.jurFirstTrampleDone = true;
         triggerJurScreenShake();
         this._jurApplyHp(me, -0.5);
         this._emitAction(me.pid, me.pid, "damage", "warn", "林下震荡-0.5", "env");
-        this._addLog("💥 永川龙与蜀龙在林下奔袭掀起剧烈震荡与飞溅泥块，躲避不及的你受创 -0.5 血！", "dmg");
+        this._addLog("💥 永川龙与蜀龙在林下奔袭掀起剧烈震荡与飞溅泥块，你受创 -0.5 血！", "dmg");
         this._pushState(false);
-        await this._sleep(500);
-        if (me.alive && level.storyEvents && level.storyEvents.firstGroundTrample) {
+        await this._sleep(480);
+        if (!me.alive) {
+          this._jurTriggerFailure(level, "jm_trampled");
+          return;
+        }
+        if (level.storyEvents && level.storyEvents.firstGroundTrample) {
           await this._jurShowStoryModal({ ...level.storyEvents.firstGroundTrample, preDelayMs: 360 });
         }
       }
       return;
     }
 
-    // 8b 恐龙线：R1–R16 双脊龙，R17+ 异特龙
+    // 8b 恐龙线：R1–R10 双脊龙，R11+ 异特龙
     const isAllo = r >= 11;
     const campto = this.game.players[3];
     const stego = this.game.players[4];
 
-    // 场景 A：R11+ 异特龙面对【角鼻龙错路】——9 米顶级霸主量级压制（无锁血、骰点严格 ≤ 6，凭优势投骰、羊膜卵与高成功率捕食自然碾压）
+    // R3 双脊龙前置示威（让玩家在 Q1 前切身感受到河谷压力）
+    if (r === 3 && !rs.jurDiloPressureDone && me && me.alive) {
+      rs.jurDiloPressureDone = true;
+      this._jurApplyHp(me, -0.5);
+      this._emitPredation(rival.pid, me.pid, "领地示威-0.5", "attack");
+      this._addLog("🦖 双脊龙冲你发起领地示威擦伤 -0.5 血，河谷竞争骤然升温！", "warn");
+      this._pushState(false);
+      await this._sleep(460);
+      if (!me.alive) {
+        this._jurTriggerFailure(level, "jd_dilo_clash");
+        return;
+      }
+      if (level.storyEvents && level.storyEvents.diloPressureR3) {
+        await this._jurShowStoryModal({ ...level.storyEvents.diloPressureR3, preDelayMs: 320 });
+        if (!this.active) return;
+      }
+    }
+
+    // 场景 A：R11+ 异特龙面对【角鼻龙】——完全公平 1d6 + 显性【九米体型压制】(+0.5 冲撞伤害) + 羊膜卵
     if (isAllo && rs.jurDinoPath === "ceratosaurus") {
       await this._jurCheckAlloAmnioticEgg(level);
       if (!this.active) return;
-      // 若异特龙自身血量偏低（<= 4.5），优先捕食河谷植食恐龙回血休整，绝不盲目自损
-      const forceClash = rival.hp > 4.5 && (r >= 13 || (r >= 11 && (r % 2 === 0 || rival.hp >= 5)));
-      if (forceClash) {
-        if (!rs.jurAlloHeavyDiceModalShown && level.storyEvents && level.storyEvents.alloHeavyDiceNotice) {
-          rs.jurAlloHeavyDiceModalShown = true;
-          await this._jurShowStoryModal(level.storyEvents.alloHeavyDiceNotice);
-          if (!this.active) return;
-        }
-        if (r >= 16 && !rs.jurAlloSuppressModalShown && level.storyEvents && level.storyEvents.alloSuppressNotice) {
-          rs.jurAlloSuppressModalShown = true;
-          await this._jurShowStoryModal(level.storyEvents.alloSuppressNotice);
-          if (!this.active) return;
-        }
-        const myRoll = 1 + Math.floor(Math.random() * 6);
-        // 优势投骰：投掷两枚六面骰取较高值（严格在 1-6 之间，绝不大于 6）
-        const alloRoll = Math.max(1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6));
-        let myDmg = 1.5;
-        let alloDmg = 0.5;
-        let outcome = "平局重创";
+
+      const engageProb = rs.jurCeratoEdge ? 0.35 : 0.85;
+      if (rival.hp >= 3.5 && Math.random() < engageProb) {
+        const myRoll = rollD6();
+        const alloRoll = rollD6();
+        let myDmg = 1;
+        let alloDmg = 1;
+        let outcome = "平局";
         if (myRoll > alloRoll) {
-          myDmg = 1;
-          alloDmg = 1;
-          outcome = "角鼻龙险胜";
+          myDmg = 0.5;
+          alloDmg = 1.5;
+          outcome = "角鼻龙占优";
         } else if (myRoll < alloRoll) {
-          myDmg = 2;
+          myDmg = 1.5;
           alloDmg = 0.5;
-          outcome = "异特龙碾压";
+          outcome = "异特龙占优";
         }
-        // R16+ 旱季收紧：异特龙体型全面压制，确保角鼻龙在终局前力竭战死
-        if (r >= 16 && myDmg < 2) myDmg = 2;
-        if (r >= 18) myDmg = 2.5;
-        if (r >= 19) {
-          myDmg = 3;
-          rs.jurPendingRepro = false;
-        }
+        // 显性【九米体型压制】：异特龙对较小陆地食肉动物在平局与胜出时额外造成 +1 冲撞伤害（落败仍 +0.5）
+        myDmg += (myRoll <= alloRoll ? 1 : 0.5);
+        if (rs.jurCeratoArmor) myDmg = Math.max(0.5, myDmg - 0.5);
+        if (rs.jurCeratoJaw && myRoll > alloRoll) alloDmg += 0.5;
+
         this._jurApplyHp(me, -myDmg);
         this._jurApplyHp(rival, -alloDmg);
-        this._emitPredation(rival.pid, me.pid, `重创竞争-${fmtHp(myDmg)}`, "attack");
-        this._addLog(`⚔️ 异特龙向你发起巨兽重创竞争（你 ${myRoll} 点 vs 异特龙 ${alloRoll} 点，${outcome}）：你 -${fmtHp(myDmg)} 血，异特龙 -${fmtHp(alloDmg)} 血！`, "bad");
+        this._emitPredation(rival.pid, me.pid, `陆地竞争-${fmtHp(myDmg)}`, "attack");
+        this._addLog(
+          `⚔️ 异特龙向你发起领地竞争（你 ${myRoll} 点 vs 异特龙 ${alloRoll} 点，${outcome}，含九米体型压制）：你 -${fmtHp(myDmg)} 血，异特龙 -${fmtHp(alloDmg)} 血！`,
+          myRoll > alloRoll ? "info" : "bad"
+        );
         this._pushState(false);
         await this._sleep(AI_CARNIVORE_MS);
+
+        if (!rival.alive) {
+          this._addLog("🌟 不可思议！你以六米角鼻龙之躯正面击倒了九米霸主异特龙！", "good");
+          this._pushState(true);
+          await this._sleep(650);
+          await this._jurTriggerOutcome(level);
+          return;
+        }
         await this._jurCheckAlloAmnioticEgg(level);
         if (!this.active) return;
         if (!me.alive) {
@@ -1431,11 +1571,13 @@
       }
     }
 
-    // 场景 B：R17+ 异特龙面对【正路选错无法离地】的玩家（Q1 错项 / Q2 错项 / Q3 错项）
-    if (isAllo && rs.jurDinoPath !== "ceratosaurus" && !rs.jurAsymWingUnlocked) {
-      this._jurApplyHp(me, -2);
-      this._emitPredation(rival.pid, me.pid, "巨兽压制-2", "attack");
-      this._addLog("🦖 你未能飞离地面，遭异特龙迎面扑击重创 -2 血！", "bad");
+    // 场景 B：R11+ 异特龙面对未能彻底离地的非角鼻龙玩家（尚未获得【不对称飞羽】且未靠【宽幅对称羽衣】升空）
+    if (isAllo && rs.jurDinoPath !== "ceratosaurus" && !rs.jurAsymWingUnlocked && !rs.jurSymWingUnlocked && r >= 13 && Math.random() < 0.55) {
+      let dmg = 1.5;
+      if (rs.jurOsteoderms) dmg = Math.max(0.5, dmg - 0.5);
+      this._jurApplyHp(me, -dmg);
+      this._emitPredation(rival.pid, me.pid, `地面压制-${fmtHp(dmg)}`, "attack");
+      this._addLog(`🦖 你尚未彻底离地，遭地面异特龙袭扰 -${fmtHp(dmg)} 血！`, "bad");
       this._pushState(false);
       await this._sleep(AI_CARNIVORE_MS);
       if (!me.alive) {
@@ -1446,12 +1588,13 @@
       return;
     }
 
-    // 场景 C：常规捕食弯龙，或早中盘双脊龙偶尔压制地面错选玩家
-    if (!isAllo && (rs.jurDinoPath === "other_wrong" || rs.jurFirstWrongKey === "q2" || rs.jurCeratoSubWrong) && r >= 7 && Math.random() < 0.72) {
-      const dmg = 1.5;
+    // 场景 C：早中盘双脊龙偶尔向留在低处的玩家发起摩擦（无片状正羽滑翔时概率更高）
+    if (!isAllo && r >= 6 && rs.jurDinoPath !== "ceratosaurus" && !rs.jurGlideUnlocked && Math.random() < 0.35) {
+      let dmg = 1;
+      if (rs.jurOsteoderms) dmg = Math.max(0.5, dmg - 0.5);
       this._jurApplyHp(me, -dmg);
-      this._emitPredation(rival.pid, me.pid, `竞争压制-${fmtHp(dmg)}`, "attack");
-      this._addLog(`🦖 双脊龙趁你步伐滞重发动压制（-${fmtHp(dmg)} 血）！`, "bad");
+      this._emitPredation(rival.pid, me.pid, `林缘袭扰-${fmtHp(dmg)}`, "attack");
+      this._addLog(`🦖 双脊龙趁你尚未掌握林冠滑翔发起袭扰（-${fmtHp(dmg)} 血）！`, "warn");
       this._pushState(false);
       await this._sleep(AI_CARNIVORE_MS);
       if (!me.alive) {
@@ -1462,17 +1605,17 @@
       return;
     }
 
+    // 常规捕食弯龙 / 早期剑龙回血
     const prey = (campto && campto.alive) ? campto : (stego && stego.alive ? stego : null);
     if (prey) {
-      const blockProb = prey.pid === 4 ? (isAllo ? 0.25 : 0.55) : (isAllo ? 0.05 : 0.25);
+      const blockProb = prey.pid === 4 ? (isAllo ? 0.30 : 0.55) : (isAllo ? 0.15 : 0.25);
       if (Math.random() < blockProb) {
         this._emitAction(prey.pid, rival.pid, "defense", "shield", "防御成功", "defend");
         this._addLog(`🦖 ${rival.name}捕食${prey.name}被对方成功防住。`, "info");
       } else {
         const dmg = isAllo ? 1.5 : 1;
-        const healGain = isAllo ? 2 : 1;
-        const safeLoss = prey.pid === 3 ? Math.min(dmg, Math.max(0, prey.hp - 1.5)) : dmg;
-        if (safeLoss > 0) this._jurApplyHp(prey, -safeLoss);
+        const healGain = isAllo ? (rival.hp <= 3.5 ? 2 : 1.5) : 1;
+        this._jurApplyHp(prey, -dmg);
         this._jurApplyHp(rival, healGain);
         this._emitPredation(rival.pid, prey.pid, `捕食-${fmtHp(dmg)}`, "attack");
         this._addLog(`🦖 ${rival.name}捕食${prey.name}成功（-${fmtHp(dmg)}），自身恢复 +${fmtHp(healGain)} 血。`, "info");
@@ -1483,7 +1626,7 @@
   };
 
   // --------------------------------------------------------------------------
-  // 食草动物与植物（以及 8b 5 号位喙嘴龙）回合逻辑
+  // 食草动物与植物（及 8b 5 号位喙嘴龙）回合逻辑
   // --------------------------------------------------------------------------
   StoryCampaign._jurRunHerbivoresAndPlants = async function (level) {
     const r = this.game.roundNum;
@@ -1493,69 +1636,88 @@
 
     for (const pid of [3, 4, 5]) {
       const h = this.game.players[pid];
-      if (!h || !h.alive) continue;
+      if (!h) continue;
+      if (!h.alive) {
+        if (!isMam && pid === 3) {
+          h.alive = true;
+          h.exitLabel = null;
+          h.hp = 4.5;
+          this._addLog("🦕 新一群弯龙沿泛滥平原迁入河谷，补充了草食群落。", "info");
+        }
+        continue;
+      }
       this.game.activePid = pid;
 
-      // 8b 正路 R17+ 5 号位是空中守门员【喙嘴龙】！
+      // 8b R11+ 5 号位喙嘴龙
       if (!isMam && pid === 5 && rs.jurPteroActive) {
-        // 若玩家第 4 题选错，喙嘴龙将在空域中持续压制玩家至死
-        if (rs.jurFirstWrongKey === "q4" && r >= 16 && me && me.alive) {
-          this._jurApplyHp(me, -1.5);
-          this._emitPredation(5, me.pid, "空域俯冲-1.5", "attack");
-          this._addLog("🦅 喙嘴龙抓住你的飞行破绽发动空域压制（-1.5 血）！", "bad");
+        if (r === 11 && !rs.jurPteroPressureDone && me && me.alive) {
+          rs.jurPteroPressureDone = true;
+          this._jurApplyHp(me, -0.5);
+          this._emitPredation(5, me.pid, "空域俯冲-0.5", "attack");
+          this._addLog("🦅 喙嘴龙掠过松柏树梢俯冲示威，掀起的乱流擦伤你 -0.5 血！", "warn");
           this._pushState(false);
           await this._sleep(AI_HERBIVORE_MS);
           if (!me.alive) {
-            this._jurTriggerFailure(level, this._jurResolveDeathNoteId(level, "ptero"));
+            this._jurTriggerFailure(level, "jd_ptero_down");
+            return;
+          }
+          if (level.storyEvents && level.storyEvents.pteroPressureR11) {
+            await this._jurShowStoryModal({ ...level.storyEvents.pteroPressureR11, preDelayMs: 320 });
+            if (!this.active) return;
+          }
+          continue;
+        }
+
+        // 喙嘴龙自身续航与主动巡空施压（完全公平：无锁血）
+        if (r <= 15 && h.hp < 5.5) {
+          this._jurApplyHp(h, 1.5);
+          this._addLog("🦅 喙嘴龙掠过潟湖水面捕鱼，恢复 +1.5 血。", "info");
+        }
+        const airWrongCount = (rs.jurOsteoderms ? 1 : 0) + (rs.jurBareClimbUnlocked ? 1 : 0) + (rs.jurSymWingUnlocked ? 1 : 0) + (rs.jurMembraneWingUnlocked ? 1 : 0);
+        const pteroFishProb = airWrongCount === 0 ? 0.42 : (rs.jurMembraneWingUnlocked ? 0.58 : 0.62);
+        if (r > 15 && h.hp < 5 && Math.random() < pteroFishProb) {
+          this._jurApplyHp(h, 1);
+          this._addLog("🦅 喙嘴龙掠过潟湖水面捕鱼，恢复 +1 血。", "info");
+        }
+        const swoopProb = airWrongCount >= 2 ? 0.48 : (airWrongCount === 1 ? 0.45 : 0);
+        if (r >= 15 && me && me.alive && swoopProb > 0 && Math.random() < swoopProb) {
+          let dmg = rs.jurMembraneWingUnlocked ? 1.5 : 1;
+          if (rs.jurOsteoderms) dmg = Math.max(0.5, dmg - 0.5);
+          this._jurApplyHp(me, -dmg);
+          this._emitPredation(5, me.pid, `空域俯冲-${fmtHp(dmg)}`, "attack");
+          this._addLog(`🦅 喙嘴龙抓住你的飞行破绽发动俯冲压制（-${fmtHp(dmg)} 血）！`, "warn");
+          this._pushState(false);
+          await this._sleep(AI_HERBIVORE_MS);
+          if (!me.alive) {
+            this._jurTriggerFailure(level, "jd_ptero_down");
             return;
           }
           await this._jurCheckAmnioticEgg(level);
-        } else {
-          // 终局抉择前（尚未获得【林冠扑翼机动】），喙嘴龙稳居天空霸主，高频捕鱼回血且具备一次濒危羊膜卵/岩崖休整自救，确保其健康活到终局抉择
-          if (!rs.jurFlightCombatUnlocked) {
-            if (h.hp <= 2.5 && !rs.jurPteroEggUsed) {
-              rs.jurPteroEggUsed = true;
-              const healed = this._jurApplyHp(h, 3);
-              this._addLog(`🥚 喙嘴龙退回滨海岩崖发动【羊膜卵】储蓄生机并迅速休整，恢复 +${fmtHp(healed)} 血（当前 ${fmtHp(h.hp)} 血）！`, "info");
-            } else if (h.hp < 5.5) {
-              const gain = h.hp <= 3.5 ? 1.5 : 1;
-              this._jurApplyHp(h, gain);
-              this._addLog(`🦅 喙嘴龙掠过潟湖水面高效捕鱼，恢复 +${fmtHp(gain)} 血（当前 ${fmtHp(h.hp)} 血）。`, "info");
-            }
-          } else if (h.hp < 4.5 && Math.random() < 0.20) {
-            this._jurApplyHp(h, 0.5);
-            this._addLog("🦅 喙嘴龙掠过潟湖水面捕鱼，恢复 +0.5 血。", "info");
-          }
         }
         continue;
       }
 
-      // 8a 干季古蝉潜藏，跳过进食但自然保底不灭绝
+      // 8a 干季古蝉蛰伏
       if (isMam && pid === 5 && rs.jurCicadaDormant) {
         continue;
       }
 
-      // 8a 狸尾兽在 R14–R17 因吸虫与季节更替逐步虚弱，R18 剧情撤离
+      // 8a 狸尾兽在 R14–R19 因吸虫与气候起伏逐渐虚弱，R20 剧情撤离
       if (isMam && pid === 4 && r >= 14) {
-        this._jurApplyHp(h, -0.5);
-        if (h.hp <= 1.5) h.hp = 1.5; // 留到 R18 正式撤离剧情
+        if (h.hp > 1.5) this._jurApplyHp(h, -0.5);
         continue;
       }
 
-      // 常规食草动物啃食植物稳血（避免过早团灭导致食物链崩盘；8b 弯龙为集群食草恐龙，低血时集群补员）
+      // 常规食草动物啃食植物自然回血
       const plants = [6, 7, 8].map(id => this.game.players[id]).filter(p => p && p.alive && p.hp > 2);
       if (plants.length > 0 && h.hp < 5.5) {
         const pt = plants[Math.floor(Math.random() * plants.length)];
         this._jurApplyHp(pt, -0.5);
-        const gain = (!isMam && (pid === 3 || pid === 5)) ? (h.hp <= 2.5 ? 2 : 1.5) : 1;
+        const gain = (!isMam && pid === 3) ? (h.hp <= 3 ? 2 : 1.5) : (h.hp <= 2.5 ? 1.5 : 1);
         this._jurApplyHp(h, gain);
-      }
-      if (!isMam && pid === 3 && h.hp <= 1.5) {
-        this._jurApplyHp(h, 1.5);
       }
     }
 
-    // 植物光合作用回血
     for (const pid of [6, 7, 8]) {
       const pl = this.game.players[pid];
       if (pl && pl.alive) {
@@ -1567,7 +1729,7 @@
   };
 
   // --------------------------------------------------------------------------
-  // 玩家回合交互（严格对齐 campaign-core.js 的 _waitPrompt 协议、无自我清洁、伏击文案、迁徙踩踏）
+  // 玩家回合交互
   // --------------------------------------------------------------------------
   StoryCampaign._jurRunPlayerTurn = async function (level) {
     const me = this.game.players[level.playerPid];
@@ -1583,33 +1745,37 @@
 
     const para = this.game.players[0];
     const isParasitized = Boolean(para && para.alive && (para.finalHostId === 2 || (para.intermediateHostIds || []).includes(2)));
+    const reproCdBase = (isMam && rs.jurNestUnlocked) || (!isMam && rs.jurSymWingUnlocked) ? 2 : 3;
+    const reproHealAmt = (isMam && rs.jurTorporUnlocked) ? 2.5 : 2;
     const canRepro = (rs.jurReproCd || 0) <= 0;
     const canMigrate = (rs.jurMigrateCd || 0) <= 0 && (!isMam || Boolean(rs.jurChoices && rs.jurChoices.q1));
 
-    // 阶段 A：开局抉择（繁殖 / 迁徙 / 进入常规主动操作）
+    // 阶段 A：开局抉择（繁殖 / 迁徙 / 进入主动操作）
     if (canRepro || canMigrate) {
       const openingOpts = [];
       if (canRepro) {
         openingOpts.push({
           value: "reproduce",
-          label: "繁殖（下回合 +2 血）",
+          label: `繁殖（下回合 +${fmtHp(reproHealAmt)} 血）`,
           color: "emerald",
-          tip: "放弃本回合其余主动操作，下回合开始时回复 2 点血量（2 回合冷却）。"
+          tip: `放弃本回合其余主动操作，下回合开始时回复 ${fmtHp(reproHealAmt)} 点血量（${reproCdBase} 回合冷却）。`
         });
       }
       if (canMigrate) {
+        const immRounds = (isMam && rs.jurStreamUnlocked) ? 1 : 2;
+        const migHeal = (isMam && rs.jurStreamUnlocked) ? 1 : 1.5;
         openingOpts.push({
           value: "migrate",
-          label: `🏃 迁徙 (2回合防新寄生${isParasitized ? "+1.5血" : ""})`,
+          label: `🏃 迁徙 (${immRounds}回合防新寄生${isParasitized ? `+${fmtHp(migHeal)}血` : ""})`,
           color: "sky",
-          tip: "放弃本回合其余主动操作，未来 2 回合免受寄生虫新锁定；若已被寄生则下回合寄生虫无法捕食你并小幅恢复 1.5 点血量（3 回合冷却）。"
+          tip: `放弃本回合其余主动操作，未来 ${immRounds} 回合免受寄生虫新锁定；若已被寄生则下回合免啃食并恢复 ${fmtHp(migHeal)} 点血量（3 回合冷却）。`
         });
       }
       openingOpts.push({
         value: "skip",
         label: "进入本回合行动",
         color: "default",
-        tip: "不执行繁殖或迁徙，进入本回合 3 次主动操作。"
+        tip: "不执行繁殖或迁徙，进入本回合主动操作。"
       });
 
       this.game.phase = "player";
@@ -1626,91 +1792,41 @@
       const startPick = startRes && typeof startRes === "object" ? (startRes.value || startRes.type) : startRes;
       if (startPick === "reproduce" && canRepro) {
         rs.jurPendingRepro = true;
-        rs.jurReproCd = 3;
+        rs.jurPendingReproAmt = reproHealAmt;
+        rs.jurReproCd = reproCdBase;
         skipMainActions = true;
-        this._addLog("🌱 你选择休整繁殖，下回合开始时将恢复 +2 血量。", "heal");
-        this._emitAction(me.pid, me.pid, "heal", "cross", "繁殖 (下回合+2)", "reproduce");
+        this._addLog(`🌱 你选择休整繁殖，下回合开始时将恢复 +${fmtHp(reproHealAmt)} 血量。`, "heal");
+        this._emitAction(me.pid, me.pid, "heal", "cross", `繁殖 (+${fmtHp(reproHealAmt)})`, "reproduce");
         this._pushState(false);
         await this._sleep(350);
       } else if (startPick === "migrate" && canMigrate) {
         rs.jurMigrateCd = 3;
         skipMainActions = true;
-        if (isMam && rs.jurOralCystInfected) {
-          // 8a 经口吞下囊蚴定居脏器：即使已上树冠，换境也无法甩脱体内定居成虫
-          rs.jurMigrateImmuneRounds = 0;
-          rs.jurMigrateSkipParasite = false;
-          this._addLog("🧭 你纵身跃向高处树冠试图换境避虫，但随雨季古蝉吞下的囊蚴已在脏器深处定居，体内寄生照旧持续！", "warn");
-          this._emitAction(me.pid, me.pid, "damage", "warn", "体内定居", "env");
-          this._pushState(false);
-          await this._sleep(420);
-          if (!rs.jurWrongMigrateModalShown && level.storyEvents && level.storyEvents.oralCystMigrateFail) {
-            rs.jurWrongMigrateModalShown = true;
-            await this._jurShowStoryModal({ ...level.storyEvents.oralCystMigrateFail, preDelayMs: 260 });
-            if (!this.active) return { fedThisTurn };
-          }
-        } else if (isMam && rs.jurFirstWrongKey === "q1") {
-          // 8a Q1 错选：仍在潮湿地面/积水地穴/水体中，处处皆是吸虫尾蚴，迁徙无法避虫也无法回血
-          rs.jurMigrateImmuneRounds = 0;
-          rs.jurMigrateSkipParasite = false;
-          this._addLog("🧭 你试图迁徙换境，但四周潮湿环境里依然密布吸虫尾蚴，体内寄生照旧持续！", "warn");
-          this._emitAction(me.pid, me.pid, "damage", "warn", "尾蚴环伺", "env");
-          this._pushState(false);
-          await this._sleep(420);
-          if (!rs.jurWrongMigrateModalShown && level.storyEvents && level.storyEvents.wrongHabitatMigrate) {
-            rs.jurWrongMigrateModalShown = true;
-            await this._jurShowStoryModal({ ...level.storyEvents.wrongHabitatMigrate, preDelayMs: 260 });
+        const immRounds = (isMam && rs.jurStreamUnlocked) ? 1 : 2;
+        const migHeal = (isMam && rs.jurStreamUnlocked) ? 1 : 1.5;
+        rs.jurMigrateImmuneRounds = immRounds;
+        me.migrateImmuneUntilRound = r + immRounds;
+        if (isParasitized) {
+          rs.jurMigrateSkipParasite = true;
+          const healed = this._jurApplyHp(me, migHeal);
+          this._addLog(`🧭 你发动迁徙转移微生境，下回合吸虫无法啃食你并恢复 +${fmtHp(healed)} 血，未来 ${immRounds} 回合免受新锁定。`, "heal");
+          this._emitAction(me.pid, me.pid, "heal", "cross", `迁徙 +${fmtHp(healed)}`, "migrate");
+          if (isMam && !rs.jurFirstMigrateRespiteShown && level.storyEvents && level.storyEvents.firstMigrateRespite) {
+            rs.jurFirstMigrateRespiteShown = true;
+            this._pushState(false);
+            await this._jurShowStoryModal({ ...level.storyEvents.firstMigrateRespite, preDelayMs: 380 });
             if (!this.active) return { fedThisTurn };
           }
         } else {
-          rs.jurMigrateImmuneRounds = 2;
-          me.migrateImmuneUntilRound = r + 2;
-          if (isMam && r >= 6 && r <= 11 && rs.jurCanopyUnlocked) {
-            rs.jurStage2Migrates = (rs.jurStage2Migrates || 0) + 1;
-          }
-          if (isParasitized) {
-            rs.jurMigrateSkipParasite = true;
-            const healed = this._jurApplyHp(me, 1.5);
-            rs.jurParasiteClears = (rs.jurParasiteClears || 0) + 1;
-            this._addLog(`🧭 你发动迁徙转移微生境，下回合吸虫无法啃食你并小幅恢复 +${fmtHp(healed)} 血，未来 2 回合免受新锁定。`, "heal");
-            this._emitAction(me.pid, me.pid, "heal", "cross", `迁徙 +${fmtHp(healed)}`, "migrate");
-            if (isMam && !rs.jurFirstMigrateRespiteShown && level.storyEvents && level.storyEvents.firstMigrateRespite) {
-              rs.jurFirstMigrateRespiteShown = true;
-              this._pushState(false);
-              await this._jurShowStoryModal({ ...level.storyEvents.firstMigrateRespite, preDelayMs: 420 });
-              if (!this.active) return { fedThisTurn };
-            }
-          } else {
-            this._addLog("🧭 你发动迁徙转移微生境，未来 3 回合免受吸虫新锁定。", "info");
-            this._emitAction(me.pid, me.pid, "heal", "shield", "迁徙避虫", "migrate");
-          }
-          this._pushState(false);
-          await this._sleep(380);
+          this._addLog(`🧭 你发动迁徙转移微生境，未来 ${immRounds} 回合免受吸虫新锁定。`, "info");
+          this._emitAction(me.pid, me.pid, "heal", "shield", "迁徙避虫", "migrate");
         }
-
-        const isFirstGroundMigrate = isMam && !rs.jurCanopyUnlocked && !rs.jurFirstTrampleDone;
-        if (isMam && !rs.jurCanopyUnlocked && (isFirstGroundMigrate || Math.random() < 0.45)) {
-          rs.jurFirstTrampleDone = true;
-          const trampleDmg = rs.jurFirstWrongKey === "q1" ? 1.5 : 1;
-          this._jurApplyHp(me, -trampleDmg);
-          triggerJurScreenShake();
-          this._emitAction(me.pid, me.pid, "damage", "warn", `林下踩踏-${fmtHp(trampleDmg)}`, "env");
-          this._addLog(`💥 地面迁徙途中遭遇大型恐龙林下踩踏与扰动，扣血 -${fmtHp(trampleDmg)}！`, "dmg");
-          this._pushState(false);
-          await this._sleep(480);
-          if (!me.alive) {
-            this._jurTriggerFailure(level, this._jurResolveDeathNoteId(level, "trample"));
-            return { fedThisTurn };
-          }
-          await this._jurCheckAmnioticEgg(level);
-          if (isFirstGroundMigrate && me.alive && level.storyEvents && level.storyEvents.firstGroundTrample) {
-            await this._jurShowStoryModal({ ...level.storyEvents.firstGroundTrample, preDelayMs: 420 });
-            if (!this.active) return { fedThisTurn };
-          }
-        }
+        this._pushState(false);
+        await this._sleep(360);
       }
     }
 
-    // 阶段 B：常规主动操作循环（最多 3 次，8a 不提供自我清洁按钮）
+    // 阶段 B：常规主动操作循环
     if (!skipMainActions) {
       let actionsLeft = 3;
       let usedPred = false;
@@ -1735,7 +1851,7 @@
             if (id === 5 && rs.jurPteroActive) return;
             preyPids.push(id);
           });
-          if ((rs.jurDinoPath === "bird" || rs.jurAsymWingUnlocked) && this.game.players[6] && this.game.players[6].alive) {
+          if (rs.jurDinoPath !== "ceratosaurus" && (rs.jurDinoPath === "bird" || rs.jurGlideUnlocked || rs.jurBareClimbUnlocked || rs.jurAsymWingUnlocked) && this.game.players[6] && this.game.players[6].alive) {
             plantFeedPids.push(6);
           }
         }
@@ -1745,9 +1861,14 @@
         if (!isMam && rs.jurPteroActive && this.game.players[5] && this.game.players[5].alive) compPids.push(5);
 
         const ambTarget = rs.jurAmbushArmed ? this.game.players[rs.jurAmbushArmed] : null;
-        if (rs.jurAmbushArmed && (!ambTarget || !ambTarget.alive)) { rs.jurAmbushArmed = null; me.stealthAmbushTargetId = null; me.stealthAmbushRound = null; }
+        if (rs.jurAmbushArmed && (!ambTarget || !ambTarget.alive)) {
+          rs.jurAmbushArmed = null;
+          me.stealthAmbushTargetId = null;
+          me.stealthAmbushRound = null;
+        }
         const ambushReady = Boolean(rs.jurAmbushArmed && ambTarget && ambTarget.alive);
         const canAmbush = !usedPred && !ambushReady && preyPids.length > 0 && (r - (rs.jurLastAmbushRound || -9)) >= 2;
+        const canStreamForage = isMam && rs.jurStreamUnlocked && !usedPred;
 
         const options = [
           {
@@ -1755,7 +1876,7 @@
             label: ambushReady ? `捕食（${ambTarget.name}伏击准备就绪）` : "捕食",
             tip: isMam && rs.jurCicadaDormant
               ? "当前为干季，古蝉潜藏地下无法捕食。"
-              : "指定一名存活猎物进行标准捕食结算（成功回血 +1）。",
+              : "指定一名存活猎物进行捕食结算。",
             color: "emerald",
             needsTarget: true,
             validTargets: !usedPred ? preyPids : [],
@@ -1765,17 +1886,25 @@
             type: "plant_browse",
             label: isMam ? "啃食洁净球果（磨楔齿）" : "松柏树冠捕虫",
             tip: isMam
-              ? "凭借【磨楔齿】取食 6 号银杏或 8 号松柏的洁净球果，稳回 1 血且不染吸虫。"
-              : "凭借飞羽掠过 6 号松柏树冠捕食林间昆虫，稳回 1 血且远离地面巨兽。",
+              ? "凭借【磨楔齿】取食 6 号银杏或 8 号松柏洁净球果，稳回 1 血且不染吸虫。"
+              : `掠过 6 号松柏树冠捕食林间昆虫，稳回 ${rs.jurBareClimbUnlocked ? "1.5" : "1"} 血。`,
             color: "emerald",
             needsTarget: true,
             validTargets: !usedPred ? plantFeedPids : [],
             enabled: !usedPred
           }] : []),
+          ...(canStreamForage ? [{
+            type: "stream_forage",
+            label: "浅溪捕食水虫（蹼爪泳尾）",
+            tip: "潜入林间浅溪捕捞水生小虫，无视干季稳定回复 1 血。",
+            color: "sky",
+            needsTarget: false,
+            enabled: !usedPred
+          }] : []),
           {
             type: "stealth_ambush",
             label: "潜行伏击",
-            tip: "锁定一名动物猎物进入伏击状态，下次对其捕食大幅提升命中率。",
+            tip: "锁定一名动物猎物进入伏击状态，下次对其捕食无法防御并造成更高伤害。",
             color: "purple",
             needsTarget: true,
             validTargets: canAmbush ? preyPids : [],
@@ -1785,10 +1914,10 @@
             type: "compete",
             label: (!isMam && rs.jurPteroActive) ? "种间竞争 / 空域驱逐" : "种间竞争",
             tip: isMam
-              ? "向 1 号位永川龙发起种间竞争（体型悬殊，后果难料）。"
+              ? "向 1 号位永川龙发起种间竞争（体型悬殊）。"
               : (r >= 11
-                ? "与 1 号位异特龙竞争触发重创骰子（平局 -1.5/-1.5，胜 -1 / 负 -2）；鸟类请优先与 5 号位喙嘴龙空域竞争。"
-                : "向 1 号位肉食恐龙发起标准六面骰种间竞争。"),
+                ? "使用标准六面骰发起种间竞争；鸟类请优先与 5 号位喙嘴龙争夺空域。"
+                : "向 1 号位双脊龙发起标准六面骰种间竞争。"),
             color: "danger",
             needsTarget: true,
             validTargets: !usedComp ? compPids : [],
@@ -1822,6 +1951,20 @@
 
         if (act === "end_turn" || !act) break;
 
+        if (act === "stream_forage") {
+          if (!canStreamForage) continue;
+          actionsLeft -= 1;
+          usedPred = true;
+          fedThisTurn = true;
+          rs.jurTotalFeeds = (rs.jurTotalFeeds || 0) + 1;
+          this._jurApplyHp(me, 1);
+          this._emitAction(me.pid, me.pid, "heal", "cross", "浅溪捕虫+1", "heal");
+          this._addLog("🌊 你潜入林间浅溪捕捞水生小虫，稳稳恢复 +1 血。", "heal");
+          this._pushState(false);
+          await this._sleep(340);
+          continue;
+        }
+
         if (act === "stealth_ambush") {
           if (!canAmbush) continue;
           const t = this.game.players[targetId];
@@ -1847,15 +1990,15 @@
           usedPred = true;
           fedThisTurn = true;
           rs.jurTotalFeeds = (rs.jurTotalFeeds || 0) + 1;
-          const healAmt = (isMam && rs.jurFirstWrongKey === "q2") ? 0.5 : 1;
+          const healAmt = (!isMam && rs.jurBareClimbUnlocked) ? 1.5 : 1;
           this._jurApplyHp(target, -0.5);
           this._jurApplyHp(me, healAmt);
           if (isMam) {
             this._emitPredation(me.pid, target.pid, `取食球果+${fmtHp(healAmt)}`, "attack");
-            this._addLog(`🌰 你用【磨楔齿】啃食${target.name}洁净球果，恢复 +${fmtHp(healAmt)} 血，完全远离吸虫污染。`, "heal");
+            this._addLog(`🌰 你用【磨楔齿】啃食${target.name}洁净球果，恢复 +${fmtHp(healAmt)} 血，远离吸虫污染。`, "heal");
           } else {
             this._emitPredation(me.pid, target.pid, `树冠捕虫+${fmtHp(healAmt)}`, "attack");
-            this._addLog(`🪶 你掠过${target.name}高耸树冠捕食林间昆虫，恢复 +${fmtHp(healAmt)} 血。`, "heal");
+            this._addLog(`🪶 你掠过${target.name}树冠捕食林间昆虫，恢复 +${fmtHp(healAmt)} 血。`, "heal");
           }
           this._pushState(false);
           await this._sleep(360);
@@ -1872,10 +2015,9 @@
           me.stealthAmbushTargetId = null;
           me.stealthAmbushRound = null;
 
+          // 8b 早期剑龙尾刺反击
           if (!hadAmbush && !isMam && target.pid === 4) {
-            const firstStegoHit = !rs.jurStegoTried;
-            rs.jurStegoTried = true;
-            if (firstStegoHit || Math.random() < 0.55) {
+            if (Math.random() < 0.60) {
               this._emitAction(target.pid, me.pid, "defense", "shield", "尾刺反击-1.5", "defend");
               this._jurApplyHp(me, -1.5);
               this._addLog("🦕 早期剑龙猛甩尾端四枚尖刺，不仅化解捕食还反伤你 -1.5 血！", "dmg");
@@ -1896,54 +2038,61 @@
             }
           }
 
+          // 显性捕食命中率（无任何连败保底！）
           let blockProb = hadAmbush ? 0 : (isMam && target.pid === 5 ? 0.15 : 0.25);
-          if (!hadAmbush && !isMam && rs.jurDinoPath === "ceratosaurus" && target.pid === 3) blockProb = 0.12;
-          if ((rs.jurPredMissStreak || 0) >= 2) blockProb = 0;
+          if (!hadAmbush && isMam && rs.jurSharpInsectTeeth && target.pid === 5) blockProb = 0;
+          if (!hadAmbush && !isMam && rs.jurDinoPath === "ceratosaurus") {
+            blockProb = rs.jurCeratoHorn ? 0.05 : 0.10;
+            if (rs.jurCeratoArmor || rs.jurCeratoEdge) blockProb += 0.15;
+          }
+          if (!hadAmbush && !isMam && rs.jurOsteoderms) blockProb += 0.10;
+
           const roll = Math.random();
           if (roll < blockProb) {
-            rs.jurPredMissStreak = (rs.jurPredMissStreak || 0) + 1;
             this._emitAction(target.pid, me.pid, "defense", "shield", "防御成功", "defend");
             this._addLog(`🛡️ 你向【${target.name}】发动捕食，但被对方敏捷防御成功！`, "info");
           } else {
-            rs.jurPredMissStreak = 0;
-            const dmg = hadAmbush ? 3 : (roll < (blockProb + 0.50) ? 1 : 2);
-            const healAmt = hadAmbush ? 2 : ((isMam && rs.jurFirstWrongOpt === "jur_m_q2_D") ? 0.5 : 1);
+            let dmg = hadAmbush ? 3 : (roll < (blockProb + 0.50) ? 1 : 2);
+            let healAmt = hadAmbush ? 2 : 1;
+            if (!hadAmbush && isMam && rs.jurSharpInsectTeeth && target.pid === 5) {
+              healAmt = 1.5;
+            }
+            if (!hadAmbush && !isMam && rs.jurDinoPath === "ceratosaurus") {
+              dmg += 0.5;
+              if (!rs.jurCeratoArmor && !rs.jurCeratoEdge) healAmt = 1.5;
+            }
             this._jurApplyHp(target, -dmg);
             this._jurApplyHp(me, healAmt);
             fedThisTurn = true;
             rs.jurTotalFeeds = (rs.jurTotalFeeds || 0) + 1;
-            if (r <= 5) rs.jurStage1PreyDmg = (rs.jurStage1PreyDmg || 0) + dmg;
-            this._emitPredation(me.pid, target.pid, `捕食-${dmg}`, "attack");
-            const gutNote = (isMam && !hadAmbush && rs.jurFirstWrongOpt === "jur_m_q2_D") ? "（因短肠排空过快，营养吸收减半）" : "";
-            this._addLog(`🍖 你成功捕食【${target.name}】（猎物 -${dmg}，你 +${fmtHp(healAmt)} 血）${gutNote}。`, "heal");
-            if (isMam && !hadAmbush && rs.jurFirstWrongOpt === "jur_m_q2_D" && !rs.jurShortGutModalShown && level.storyEvents && level.storyEvents.shortGutHalfHeal) {
-              rs.jurShortGutModalShown = true;
-              this._pushState(false);
-              await this._jurShowStoryModal({ ...level.storyEvents.shortGutHalfHeal, preDelayMs: 420 });
-              if (!this.active) return { fedThisTurn };
-            }
+            this._emitPredation(me.pid, target.pid, `捕食-${fmtHp(dmg)}`, "attack");
+            this._addLog(`🍖 你成功捕食【${target.name}】（猎物 -${fmtHp(dmg)}，你 +${fmtHp(healAmt)} 血）。`, "heal");
 
+            // 8a 雨季吃古蝉感染囊蚴（【单一尖锐食虫齿】精细剔食有 25% 概率避开）
             if (isMam && target.pid === 5 && rs.jurCicadaInfected) {
-              rs.jurOralCystInfected = true;
-              if (para && para.alive) {
-                if (!Array.isArray(para.intermediateHostIds)) para.intermediateHostIds = [];
-                if (!para.intermediateHostIds.includes(2)) para.intermediateHostIds.push(2);
-                rs.jurMigrateImmuneRounds = 0;
-                rs.jurMigrateSkipParasite = false;
-                this._jurApplyHp(para, r >= 21 ? 2 : 1);
-                if (r >= 21 && para.hp < 6) para.hp = 6;
-                this._addLog("🪱 剧痛袭来！雨季古蝉体内潜伏的吸虫囊蚴在你消化道内脱囊并定居脏器，迁徙已无法甩脱体内成虫！", "dmg");
-              }
-              this._pushState(false);
-              if (!rs.jurOralCystModalShown && level.storyEvents && level.storyEvents.rainyCicadaCystReveal) {
-                rs.jurOralCystModalShown = true;
-                await this._jurShowStoryModal({ ...level.storyEvents.rainyCicadaCystReveal, preDelayMs: 420 });
-                if (!this.active) return { fedThisTurn };
+              const avoidedCyst = rs.jurSharpInsectTeeth && Math.random() < 0.15;
+              if (avoidedCyst) {
+                this._addLog("🦷 凭借【单一尖锐食虫齿】精细剔食，你避开了这只雨季古蝉体内的吸虫囊蚴。", "info");
+              } else {
+                rs.jurOralCystInfected = true;
+                if (para && para.alive) {
+                  if (!Array.isArray(para.intermediateHostIds)) para.intermediateHostIds = [];
+                  if (!para.intermediateHostIds.includes(2)) para.intermediateHostIds.push(2);
+                  rs.jurMigrateImmuneRounds = 0;
+                  this._jurApplyHp(para, 1.5);
+                  this._addLog("🪱 雨季古蝉体内潜伏的吸虫囊蚴在你消化道内脱囊，重新在体内扎根！", "dmg");
+                }
+                this._pushState(false);
+                if (!rs.jurOralCystModalShown && level.storyEvents && level.storyEvents.rainyCicadaCystReveal) {
+                  rs.jurOralCystModalShown = true;
+                  await this._jurShowStoryModal({ ...level.storyEvents.rainyCicadaCystReveal, preDelayMs: 380 });
+                  if (!this.active) return { fedThisTurn };
+                }
               }
             }
           }
           this._pushState(false);
-          await this._sleep(380);
+          await this._sleep(360);
           continue;
         }
 
@@ -1953,14 +2102,15 @@
           actionsLeft -= 1;
           usedComp = true;
 
+          // 8a 挑衅永川龙
           if (isMam && target.pid === 1) {
             rs.jurYongProvokeCount = (rs.jurYongProvokeCount || 0) + 1;
             this._jurApplyHp(me, -2);
             this._jurApplyHp(target, 1);
             this._emitPredation(1, me.pid, "不可防御捕食-2", "attack");
-            this._addLog("🦖 你贸然向体型悬殊的永川龙发起种间竞争，对方根本不屑角力，直接转为一次不可防御的捕食（你 -2 血，永川龙 +1 血）！", "dmg");
+            this._addLog("🦖 你贸然向体型悬殊的永川龙发起种间竞争，对方直接转为不可防御的捕食（你 -2 血，永川龙 +1 血）！", "dmg");
             this._pushState(false);
-            await this._sleep(480);
+            await this._sleep(460);
             if (!me.alive) {
               this._jurTriggerFailure(level, "jm_provoke_dino");
               return { fedThisTurn };
@@ -1980,14 +2130,16 @@
             continue;
           }
 
+          // 8b 轻量化鸟类主动挑衅异特龙
           if (!isMam && target.pid === 1 && r >= 11 && rs.jurDinoPath !== "ceratosaurus") {
-            this._jurApplyHp(me, -4);
-            this._emitPredation(1, me.pid, "重创压制-4", "attack");
-            this._addLog("🦖 你收起飞羽落地找九米长异特龙硬拼重创骰子，遭毁灭性重创 -4 血！", "dmg");
+            let dmg = rs.jurOsteoderms ? 2.5 : 4;
+            this._jurApplyHp(me, -dmg);
+            this._emitPredation(1, me.pid, `量级重创-${fmtHp(dmg)}`, "attack");
+            this._addLog(`🦖 你主动落地向九米长异特龙叫阵，遭悬殊体型重创 -${fmtHp(dmg)} 血！`, "dmg");
             this._pushState(false);
-            await this._sleep(480);
+            await this._sleep(460);
             if (!me.alive) {
-              this._jurTriggerFailure(level, "jd_feather_vs_allo");
+              this._jurTriggerFailure(level, this._jurResolveDeathNoteId(level, "feather_vs_allo"));
               return { fedThisTurn };
             }
             await this._jurCheckAmnioticEgg(level);
@@ -2000,30 +2152,30 @@
             continue;
           }
 
+          // 8b 角鼻龙主动与异特龙竞争（完全公平 1d6 + 显性九米体型压制）
           if (!isMam && target.pid === 1 && r >= 11 && rs.jurDinoPath === "ceratosaurus") {
-            if (!rs.jurAlloHeavyDiceModalShown && level.storyEvents && level.storyEvents.alloHeavyDiceNotice) {
-              rs.jurAlloHeavyDiceModalShown = true;
-              await this._jurShowStoryModal(level.storyEvents.alloHeavyDiceNotice);
-              if (!this.active) return { fedThisTurn };
-            }
-            if (r >= 16 && !rs.jurAlloSuppressModalShown && level.storyEvents && level.storyEvents.alloSuppressNotice) {
-              rs.jurAlloSuppressModalShown = true;
-              await this._jurShowStoryModal(level.storyEvents.alloSuppressNotice);
-              if (!this.active) return { fedThisTurn };
-            }
-            const myRoll = 1 + Math.floor(Math.random() * 6);
-            // 优势投骰：投掷两枚六面骰取较高值（严格在 1-6 之间，绝不大于 6）
-            const oppRoll = Math.max(1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6));
-            let myDmg = 1.5, oppDmg = 0.5;
-            if (myRoll > oppRoll) { myDmg = 1; oppDmg = 1; }
-            else if (myRoll < oppRoll) { myDmg = 2; oppDmg = 0.5; }
-            if (r >= 16 && myDmg < 2) myDmg = 2;
+            const myRoll = rollD6();
+            const oppRoll = rollD6();
+            let myDmg = 1, oppDmg = 1;
+            if (myRoll > oppRoll) { myDmg = 0.5; oppDmg = 1.5; }
+            else if (myRoll < oppRoll) { myDmg = 1.5; oppDmg = 0.5; }
+            myDmg += (myRoll <= oppRoll ? 1 : 0.5); // 异特龙显性【九米体型压制】
+            if (rs.jurCeratoArmor) myDmg = Math.max(0.5, myDmg - 0.5);
+            if (rs.jurCeratoJaw && myRoll > oppRoll) oppDmg += 0.5;
+
             this._jurApplyHp(me, -myDmg);
             this._jurApplyHp(target, -oppDmg);
-            this._emitPredation(me.pid, target.pid, `重创竞争-${fmtHp(oppDmg)}`, "attack");
-            this._addLog(`⚔️ 重创竞争骰子（你 ${myRoll} vs 异特龙优势骰 ${oppRoll}）：你 -${fmtHp(myDmg)} 血，异特龙 -${fmtHp(oppDmg)} 血！`, "dmg");
+            this._emitPredation(me.pid, target.pid, `陆地竞争-${fmtHp(oppDmg)}`, "attack");
+            this._addLog(`⚔️ 陆地霸主竞争（你 ${myRoll} vs 异特龙 ${oppRoll}）：你 -${fmtHp(myDmg)} 血，异特龙 -${fmtHp(oppDmg)} 血！`, myRoll > oppRoll ? "heal" : "dmg");
             this._pushState(false);
             await this._sleep(420);
+            if (!target.alive) {
+              this._addLog("🌟 不可思议！你以六米角鼻龙之躯正面击倒了九米霸主异特龙！", "good");
+              this._pushState(true);
+              await this._sleep(650);
+              await this._jurTriggerOutcome(level);
+              return { fedThisTurn };
+            }
             await this._jurCheckAlloAmnioticEgg(level);
             if (!this.active) return { fedThisTurn };
             if (!me.alive) {
@@ -2034,50 +2186,76 @@
             continue;
           }
 
+          // 8b 与 5 号位喙嘴龙空域竞争（完全公平 1d6，无骰点篡改、无锁血！）
           if (!isMam && target.pid === 5 && rs.jurPteroActive) {
-            const bonus = rs.jurFlightCombatUnlocked ? 1 : (rs.jurFirstWrongKey === "q4" ? -2 : 0);
-            const oppBonus = rs.jurFlightCombatUnlocked ? 0 : 1;
-            const myRoll = Math.max(1, Math.min(6, 1 + Math.floor(Math.random() * 6) + bonus));
-            const oppRoll = 1 + Math.floor(Math.random() * 6) + oppBonus;
+            const myRoll = rollD6();
+            const oppRoll = rollD6();
             let myDmg = 1, oppDmg = 1;
-            if (myRoll > oppRoll) { myDmg = 0.5; oppDmg = rs.jurFlightCombatUnlocked ? 1.5 : 1; }
+            if (myRoll > oppRoll) { myDmg = 0.5; oppDmg = 1.5; }
             else if (myRoll < oppRoll) { myDmg = 1.5; oppDmg = 0.5; }
+
+            // 显性飞行特征结算（完全公平 1d6，综合气动短板不无限叠加）
+            const preQ4Wrongs = (rs.jurOsteoderms ? 1 : 0) + (rs.jurBareClimbUnlocked ? 1 : 0) + (rs.jurSymWingUnlocked ? 1 : 0);
+            if (r <= 15 && !rs.jurFlightCombatUnlocked && !rs.jurMembraneWingUnlocked) {
+              if (myRoll > oppRoll) { myDmg = 1; oppDmg = 1; }
+              else if (myRoll === oppRoll) { myDmg = 1.5; oppDmg = 0.5; }
+              else { myDmg = 2; oppDmg = 0.5; }
+            } else if (rs.jurFlightCombatUnlocked) {
+              if (myRoll > oppRoll) { myDmg = 0.5; oppDmg = 2; }
+              else if (myRoll === oppRoll) { myDmg = 0.5; oppDmg = 1.5; }
+              else { myDmg = 1; oppDmg = 1; }
+            } else if (rs.jurMembraneWingUnlocked) {
+              if (myRoll > oppRoll) { myDmg = 0.5; oppDmg = 2; }
+              else if (myRoll === oppRoll) { myDmg = 1.5; oppDmg = 0.5; }
+              else { myDmg = 2; oppDmg = 0.5; }
+            }
+            if (r > 15 && preQ4Wrongs > 0) {
+              if (!rs.jurMembraneWingUnlocked) {
+                oppDmg = Math.max(0.5, oppDmg - 0.5);
+              }
+              if (!rs.jurOsteoderms && myRoll <= oppRoll && !rs.jurMembraneWingUnlocked) myDmg += 0.5;
+              if (rs.jurOsteoderms) { myDmg = Math.max(0.5, myDmg - 0.5); if (rs.jurMembraneWingUnlocked && myRoll > oppRoll) oppDmg = Math.max(1, oppDmg - 0.5); }
+            }
+
             this._jurApplyHp(me, -myDmg);
-            // 终局抉择前喙嘴龙凭制空权稳守底线（不至于在最终抉择前提前濒死）
-            const pteroLoss = rs.jurFlightCombatUnlocked ? oppDmg : Math.min(oppDmg, Math.max(0, target.hp - 2.5));
-            if (pteroLoss > 0) this._jurApplyHp(target, -pteroLoss);
-            rs.jurAirCompeteCount = (rs.jurAirCompeteCount || 0) + 1;
-            this._emitPredation(me.pid, target.pid, `空域竞争-${fmtHp(pteroLoss)}`, "attack");
-            this._addLog(`🌤️ 林冠空域竞争（你 ${myRoll} vs 喙嘴龙 ${oppRoll}）：你 -${fmtHp(myDmg)} 血，喙嘴龙 -${fmtHp(pteroLoss)} 血（剩余 ${fmtHp(target.hp)}）！`, myRoll >= oppRoll ? "heal" : "info");
+            this._jurApplyHp(target, -oppDmg);
+            this._emitPredation(me.pid, target.pid, `空域竞争-${fmtHp(oppDmg)}`, "attack");
+            this._addLog(`🌤️ 林冠空域竞争（你 ${myRoll} vs 喙嘴龙 ${oppRoll}）：你 -${fmtHp(myDmg)} 血，喙嘴龙 -${fmtHp(oppDmg)} 血（剩余 ${fmtHp(target.hp)}）！`, myRoll >= oppRoll ? "heal" : "info");
             this._pushState(false);
-            await this._sleep(450);
+            await this._sleep(440);
             if (!me.alive) {
               this._jurTriggerFailure(level, this._jurResolveDeathNoteId(level, "ptero"));
               return { fedThisTurn };
             }
             await this._jurCheckAmnioticEgg(level);
-            if (rs.jurFlightCombatUnlocked && (target.hp <= 1.5 || !target.alive)) {
+            if (!this.active) return { fedThisTurn };
+            if (target.hp <= 1 || !target.alive) {
               target.hp = 0;
               target.alive = false;
               target.exitLabel = "已驱逐";
-              this._addLog("🦅 喙嘴龙在林冠急转角逐中节节败退，彻底撤离这片空域！", "heal");
+              this._addLog("🦅 喙嘴龙在林冠角逐中节节败退，彻底撤离了这片空域！", "good");
               this._pushState(true);
               await this._sleep(650);
-              await this._jurTriggerVictory(level);
+              await this._jurTriggerOutcome(level);
               return { fedThisTurn };
             }
             continue;
           }
 
-          if (!isMam && target.pid === 1 && r >= 5 && r <= 10 && rs.jurDinoPath === "ceratosaurus") {
-            rs.jurDiloCompeteCount = (rs.jurDiloCompeteCount || 0) + 1;
-          }
-          const myBonus = (!isMam && rs.jurDinoPath === "ceratosaurus") ? 1 : 0;
-          const myRoll = Math.min(6, 1 + Math.floor(Math.random() * 6) + myBonus);
-          const oppRoll = 1 + Math.floor(Math.random() * 6);
+          // 8b 早中盘与双脊龙竞争（完全公平 1d6；角鼻龙凭【锯齿放血长刃齿】享受压制爽感！）
+          const myRoll = rollD6();
+          const oppRoll = rollD6();
           let myDmg = 1, oppDmg = 1;
           if (myRoll > oppRoll) { myDmg = 0.5; oppDmg = 1.5; }
           else if (myRoll < oppRoll) { myDmg = 1.5; oppDmg = 0.5; }
+          if (!isMam && rs.jurDinoPath === "ceratosaurus") {
+            oppDmg += 0.5;
+            myDmg = Math.max(0.5, myDmg - 0.5);
+            if (rs.jurCeratoHorn && myRoll > oppRoll) oppDmg += 0.5;
+          } else if (!isMam && rs.jurOsteoderms) {
+            myDmg = Math.max(0.5, myDmg - 0.5);
+          }
+
           this._jurApplyHp(me, -myDmg);
           this._jurApplyHp(target, -oppDmg);
           this._emitPredation(me.pid, target.pid, `竞争-${fmtHp(oppDmg)}`, "attack");
@@ -2112,7 +2290,6 @@
 
     syncJurSeasonState(this, level);
 
-    // 首次开局角色介绍卡片队列（带每位角色 2 项专属特制特征）
     if (!rs.jurIntroCalloutsDone && r === 1) {
       rs.jurIntroCalloutsDone = true;
       const items = this.game.players.map(p => buildJurCalloutItem(p));
@@ -2128,19 +2305,20 @@
     if (rs.jurMigrateImmuneRounds > 0) rs.jurMigrateImmuneRounds -= 1;
     if (rs.jurPendingRepro) {
       rs.jurPendingRepro = false;
-      const healed = this._jurApplyHp(me, 2);
+      const amt = rs.jurPendingReproAmt || 2;
+      const healed = this._jurApplyHp(me, amt);
       if (healed > 0) {
         this._addLog(`🌱 繁殖生效，你恢复了 +${fmtHp(healed)} 点血量。`, "good");
         this._emitAction(me.pid, null, "heal", "🌱", `繁殖+${fmtHp(healed)}`, "heal");
       }
     }
 
-    // 关键节点剧情与事件触发
+    // 关键节点预警与气候/霸主事件
     if (isMam) {
-      if (r === 5 && !rs.jurStage2ModalDone && !rs.jurFirstWrongKey && level.storyEvents.stage2GoalModal) {
-        rs.jurStage2ModalDone = true;
+      if (r === 9 && !rs.jurRainyForeshadowDone && level.storyEvents.rainyForeshadowR9) {
+        rs.jurRainyForeshadowDone = true;
         await this._sleep(450);
-        await this._jurShowStoryModal(level.storyEvents.stage2GoalModal);
+        await this._jurShowStoryModal(level.storyEvents.rainyForeshadowR9);
         if (!this.active) return;
       }
       if (r === 10 && !rs.jurRainyWarnDone) {
@@ -2149,11 +2327,11 @@
         await this._jurShowStoryModal(level.storyEvents.rainyCicadaWarning);
         if (!this.active) return;
       }
-      if (r === 15 && !rs.jurRainClearNoticeDone && level.storyEvents.rainClearCicadaSafe) {
+      if (r === 15 && !rs.jurRainClearNoticeDone && level.storyEvents.rainClearDryForeshadowR15) {
         rs.jurRainClearNoticeDone = true;
-        this._addLog("🌤️ 季风雨彻底消散，林间放晴，新一代洁净的古蝉重回枝头，现在可以放心捕食古蝉了。", "info");
+        this._addLog("🌤️ 季风雨停歇，林间古蝉重归洁净，但内陆干凉风正悄然逼近。", "info");
         await this._sleep(450);
-        await this._jurShowStoryModal(level.storyEvents.rainClearCicadaSafe);
+        await this._jurShowStoryModal(level.storyEvents.rainClearDryForeshadowR15);
         if (!this.active) return;
       }
       if (r === 16 && !rs.jurDryWarnDone) {
@@ -2162,10 +2340,10 @@
         await this._jurShowStoryModal(level.storyEvents.dryDormancyWarning);
         if (!this.active) return;
       }
-      if (r === 19 && !rs.jurCanopyDivDone && level.storyEvents.canopyDivergenceR17) {
+      if (r === 19 && !rs.jurCanopyDivDone && level.storyEvents.canopyDivergenceR19) {
         rs.jurCanopyDivDone = true;
         await this._sleep(450);
-        await this._jurShowStoryModal(level.storyEvents.canopyDivergenceR17);
+        await this._jurShowStoryModal(level.storyEvents.canopyDivergenceR19);
         if (!this.active) return;
       }
       if (r === 20 && !rs.jurCastorExitDone) {
@@ -2179,39 +2357,45 @@
         me.name = "中华侏罗兽";
         me.species = "中华侏罗兽";
         me.emoji = "🐿️";
-        me.talent = "晚侏罗世早期真兽类祖先：身怀树栖抓握前肢与磨楔齿，即将迎来彻底断链的终局决战。";
+        me.talent = "晚侏罗世早期真兽类代表：即将迎来切断吸虫生活史的终局博弈。";
         this._pushState(true);
-        await this._sleep(600);
+        await this._sleep(550);
         await this._jurShowStoryModal(level.storyEvents.castorExitAndMorph);
         if (!this.active) return;
       }
     } else {
-      if (r === 5 && !rs.jurStage2ModalDone && (rs.jurDinoPath === "bird" || rs.jurDinoPath === "ceratosaurus")) {
-        rs.jurStage2ModalDone = true;
-        const s2Ev = rs.jurDinoPath === "ceratosaurus" ? level.storyEvents.stage2CeratoGoal : level.storyEvents.stage2BirdGoal;
-        if (s2Ev) {
-          await this._sleep(450);
-          await this._jurShowStoryModal(s2Ev);
-          if (!this.active) return;
-        }
+      // 8b R10 前置预警（在 R11 异特龙与喙嘴龙登场前一回合给出明确环境预警！）
+      if (r === 10 && !rs.jurAlloForeshadowDone && level.storyEvents.alloForeshadowR10) {
+        rs.jurAlloForeshadowDone = true;
+        await this._sleep(450);
+        await this._jurShowStoryModal(level.storyEvents.alloForeshadowR10);
+        if (!this.active) return;
       }
-      // 8b R17 异特龙（+ 正路喙嘴龙）震撼入场！
+      // 8b R11 异特龙（+ 非角鼻龙线喙嘴龙）入场！严格遵守 maxHp = 6！
       if (r === 11 && !rs.jurAlloDebutDone) {
         rs.jurAlloDebutDone = true;
         const slot1 = this.game.players[1];
         slot1.name = "异特龙";
         slot1.species = "异特龙";
         slot1.emoji = "🦖";
-        slot1.hp = 8;
-        slot1.maxHp = 8;
+        slot1.hp = 6;
+        slot1.maxHp = 6;
         slot1.alive = true;
         slot1.exitLabel = null;
-        slot1.talent = "晚侏罗世顶级陆地霸主：9 米级体型压制，与异特龙竞争触发重创骰子。";
+        slot1.talent = "晚侏罗世九米级陆地霸主：【九米体型压制】（陆地竞争额外 +0.5 伤害）与 1 次【羊膜卵】补员。";
 
         const para = this.game.players[0];
         if (para && para.alive) para.finalHostId = 1;
 
-        if (rs.jurDinoPath === "bird") {
+        // 晚侏罗世泛滥平原新一批弯龙群迁入河谷，维持食物链完整
+        const campto = this.game.players[3];
+        if (campto && (!campto.alive || campto.hp < 4.5)) {
+          campto.alive = true;
+          campto.exitLabel = null;
+          campto.hp = 5.5;
+        }
+
+        if (rs.jurDinoPath !== "ceratosaurus") {
           rs.jurPteroActive = true;
           if (para && Array.isArray(para.intermediateHostIds)) {
             para.intermediateHostIds = para.intermediateHostIds.filter(id => id !== 5);
@@ -2226,18 +2410,17 @@
           slot5.maxHp = 6;
           slot5.alive = true;
           slot5.exitLabel = null;
-          slot5.talent = "晚侏罗世林冠空域守门员：长尾翼龙，在始祖鸟升空后成为你的终局空域竞争对手。";
+          slot5.talent = "晚侏罗世林冠空域守门员：长尾翼龙，占据松柏林冠上空的空中生态位。";
         }
 
         this._pushState(true);
         await this._sleep(500);
-        await this._jurPlayFx("sc-jur-oil-apex", level.art.allosaurus, "一亿五千万年前 晚侏罗世", "异特龙降临河谷", "重创竞争骰子（-1.5/-1.5 与 -1/-2）正式生效", 2300);
+        await this._jurPlayFx("sc-jur-oil-apex", level.art.allosaurus, "一亿五千万年前 晚侏罗世", "异特龙降临河谷", "九米级陆地霸主踏入莫里森泛滥平原", 2200);
         if (!this.active) return;
         const debutEv = rs.jurDinoPath === "ceratosaurus" ? level.storyEvents.allosaurusDebutCerato : level.storyEvents.allosaurusDebutMain;
         await this._jurShowStoryModal(debutEv);
         if (!this.active) return;
 
-        // 新角色入场介绍卡片
         if (typeof this._showCardCalloutQueue === "function") {
           const newCards = [buildJurCalloutItem(slot1, "新霸主入场")];
           if (rs.jurPteroActive) newCards.push(buildJurCalloutItem(this.game.players[5], "空域对手入场"));
@@ -2245,23 +2428,15 @@
           if (!this.active) return;
         }
       }
-
-      if (r === 15 && rs.jurDinoPath === "ceratosaurus" && !rs.jurDrySqueezeDone) {
-        rs.jurDrySqueezeDone = true;
-        await this._sleep(450);
-        await this._jurShowStoryModal(level.storyEvents.ceratoDrySqueeze);
-        if (!this.active) return;
-      }
     }
 
-    // 1. 0 号位完全体吸虫行动
+    // 1. 0 号位吸虫行动
     await this._jurRunParasiteTurn(level);
     if (!this.active || !me.alive) return;
 
-    // 8a R4 吸虫首次宿主转换剧情提示（在吸虫行动后停顿展示）
     if (isMam && r === 3 && !rs.jurHostSwitchWarnDone) {
       rs.jurHostSwitchWarnDone = true;
-      await this._sleep(550);
+      await this._sleep(520);
       await this._jurShowStoryModal(level.storyEvents.hostSwitchR4);
       if (!this.active) return;
     }
@@ -2278,15 +2453,16 @@
     await this._jurRunHerbivoresAndPlants(level);
     if (!this.active || !me.alive) return;
 
-    // 5. 回合末饥饿判定（本体规则：连续 2 回合不进食 -1 血）
+    // 5. 回合末饥饿判定（常规连续 2 回合不进食 -1 血；8a 低温休眠放宽至连续 3 回合）
+    const hungerLimit = (isMam && rs.jurTorporUnlocked) ? 3 : 2;
     if (turnRes && turnRes.fedThisTurn) {
       rs.jurConsecMiss = 0;
     } else {
       rs.jurConsecMiss = (rs.jurConsecMiss || 0) + 1;
-      if (rs.jurConsecMiss >= 2) {
+      if (rs.jurConsecMiss >= hungerLimit) {
         this._jurApplyHp(me, -1);
         this._emitAction(me.pid, null, "starve", "🍂", "饥饿-1", "damage");
-        this._addLog("🍂 连续 2 回合未能进食，你因高代谢饥饿扣血 -1！", "bad");
+        this._addLog(`🍂 连续 ${hungerLimit} 回合未能进食，你因饥饿扣血 -1！`, "bad");
         this._pushState(false);
         await this._sleep(420);
         if (!me.alive) {
@@ -2294,56 +2470,20 @@
           return;
         }
         await this._jurCheckAmnioticEgg(level);
+        if (!this.active) return;
       }
     }
 
-    // 6. 错选生态惩罚（非角鼻龙长线陷阱：确保选错后明确解释原因并在 3-5 回合内淘汰，不拖到终局）
-    if (!isMam && rs.jurFirstWrongOpt && !(rs.jurDinoPath === "ceratosaurus" && !rs.jurCeratoSubWrong)) {
-      const wrongRoundMap = isMam ? { q1: 6, q2: 11, q3: 15, q4: 20 } : { q1: 5, q2: 9, q3: 13, q4: 16, cer_q2: 9, cer_q3: 13, cer_q4: 16 };
-      const startR = wrongRoundMap[rs.jurFirstWrongKey] || 99;
-      if (r >= startR) {
-        if (!rs.jurWrongExplainerShown && level.storyEvents.wrongExplainers && level.storyEvents.wrongExplainers[rs.jurFirstWrongOpt]) {
-          rs.jurWrongExplainerShown = true;
-          await this._sleep(500);
-          await this._jurShowStoryModal(level.storyEvents.wrongExplainers[rs.jurFirstWrongOpt]);
-          if (!this.active) return;
-        }
-        const penDmg = (r - startR >= 2) ? 2 : 1.5;
-        this._jurApplyHp(me, -penDmg);
-        this._emitAction(me.pid, null, "damage", "⚠️", `演化受阻-${fmtHp(penDmg)}`, "damage");
-        const penTitle = (level.storyEvents.wrongExplainers && level.storyEvents.wrongExplainers[rs.jurFirstWrongOpt] && level.storyEvents.wrongExplainers[rs.jurFirstWrongOpt].title) || "生态适应受阻";
-        this._addLog(`⚠️ 【${penTitle}】持续拖累你的生存效率，本回合额外流失 -${fmtHp(penDmg)} 血！`, "bad");
-        this._pushState(false);
-        await this._sleep(420);
-        if (!me.alive) {
-          this._jurTriggerFailure(level, this._jurResolveDeathNoteId(level, "wrong_env"));
-          return;
-        }
-        await this._jurCheckAmnioticEgg(level);
-      }
-    }
-
-    // 7. 去掉凑数硬门槛，完全由自然生态压力（吸虫/季节/竞争/生活史断裂）决定胜负
-
-    // 7b. 8B 角鼻龙线第 10 回合末压制检验（自身 ≥ 3.5 血且 R5-R10 与双脊龙正面竞争 ≥ 2 次）
-    if (!isMam && r === 10 && rs.jurDinoPath === "ceratosaurus" && !rs.jurCeratoSubWrong) {
-      if (me.hp < 3.5 || (rs.jurDiloCompeteCount || 0) < 2) {
-        await this._sleep(450);
-        this._jurTriggerFailure(level, "jd_cerato_dilo_fail");
-        return;
-      }
-    }
-
-    // 8. 回合末演化抉择触发
+    // 6. 回合末演化抉择触发（全部题目均可触发，绝不因前题选错而跳过后续抉择）
     const runChoiceIfAt = async (roundTarget, qKey) => {
       if (r === roundTarget && !rs.jurChoices[qKey]) {
-        await this._sleep(500);
+        await this._sleep(480);
         await this._jurRunChoice(level, qKey);
         if (!this.active) return;
         if (!isMam && qKey === "q3" && rs.jurAsymWingUnlocked && !rs.jurArchFxShown) {
           rs.jurArchFxShown = true;
           const archArt = (global.JURASSIC_DINOSAUR_PORTRAITS && global.JURASSIC_DINOSAUR_PORTRAITS["始祖鸟"]) || level.art.firstFlight;
-          await this._jurPlayFx("sc-jur-oil-morph", archArt, "一亿五千万年前 晚侏罗世 · 新物种定型", "演进为：始祖鸟", "不对称飞羽与弹性叉骨已成，动力飞行新形态正式定型", 2200);
+          await this._jurPlayFx("sc-jur-oil-morph", archArt, "一亿五千万年前 晚侏罗世 · 新物种定型", "演进为：始祖鸟", "不对称飞羽与弹性叉骨已成，动力飞行新形态正式定型", 2100);
         }
       }
     };
@@ -2351,13 +2491,13 @@
     if (isMam) {
       await runChoiceIfAt(4, "q1");
       if (!this.active) return;
-      if (!rs.jurFirstWrongKey) await runChoiceIfAt(9, "q2");
+      await runChoiceIfAt(9, "q2");
       if (!this.active) return;
       await runChoiceIfAt(12, "q3");
       if (!this.active) return;
       await runChoiceIfAt(20, "q4");
       if (!this.active) return;
-      if (r === 20 && rs.jurPlacentaUnlocked && !rs.jurRuptureIntroDone) {
+      if (r === 20 && !rs.jurRuptureIntroDone) {
         rs.jurRuptureIntroDone = true;
         await this._sleep(450);
         await this._jurShowStoryModal(level.storyEvents.lifeCycleRuptureIntro);
@@ -2367,38 +2507,27 @@
       await runChoiceIfAt(4, "q1");
       if (!this.active) return;
       if (rs.jurDinoPath === "ceratosaurus") {
-        if (!rs.jurCeratoSubWrong) await runChoiceIfAt(8, "cer_q2");
+        await runChoiceIfAt(8, "cer_q2");
         if (!this.active) return;
-        if (!rs.jurCeratoSubWrong) await runChoiceIfAt(12, "cer_q3");
-        if (!this.active) return;
-        if (!rs.jurCeratoSubWrong) await runChoiceIfAt(15, "cer_q4");
+        await runChoiceIfAt(14, "cer_q3");
         if (!this.active) return;
       } else {
-        if (!rs.jurFirstWrongKey) await runChoiceIfAt(8, "q2");
+        await runChoiceIfAt(8, "q2");
         if (!this.active) return;
-        if (!rs.jurFirstWrongKey) await runChoiceIfAt(12, "q3");
+        await runChoiceIfAt(12, "q3");
         if (!this.active) return;
-        if (!rs.jurFirstWrongKey) await runChoiceIfAt(15, "q4");
+        await runChoiceIfAt(15, "q4");
         if (!this.active) return;
       }
     }
 
-    // 9. 终局超时判定（第 26 回合结束仍未达成胜利条件）
+    // 7. 终局超时判定
     if (r >= level.maxRounds) {
       await this._sleep(500);
-      if (isMam) {
-        this._jurTriggerFailure(level, rs.jurFirstWrongKey ? this._jurResolveDeathNoteId(level, "timeout") : "jm_timeout");
-      } else {
-        if (rs.jurDinoPath === "ceratosaurus") {
-          this._jurTriggerFailure(level, "jd_cerato_margin");
-        } else {
-          this._jurTriggerFailure(level, rs.jurFirstWrongKey ? this._jurResolveDeathNoteId(level, "timeout") : "jd_no_drive_ptero");
-        }
-      }
+      this._jurTriggerFailure(level, this._jurResolveDeathNoteId(level, "timeout"));
       return;
     }
 
-    // 进入下一回合
     this.game.activePid = null;
     this.game.roundNum += 1;
     this._pushState(false);
@@ -2406,7 +2535,7 @@
   };
 
   // --------------------------------------------------------------------------
-  // 检查点精准回溯（直接回到对应的选择题弹窗！）
+  // 检查点精准回溯
   // --------------------------------------------------------------------------
   async function resumeJurCheckpoint(engine, cpKey) {
     const cp = engine.checkpoints && engine.checkpoints[cpKey];
@@ -2418,10 +2547,10 @@
     engine.game.roundNum = cp.roundNum;
     engine.game.players = JSON.parse(JSON.stringify(cp.players));
     engine.runState = copyRunState(cp.runState);
+    engine.runState.jurEggCp = null;
     engine.game.currentEvent = cp.currentEvent;
     engine.game.currentEventDesc = cp.currentEventDesc;
 
-    // 清除当前及之后的抉择记录
     const idx = CP_ORDER.indexOf(cpKey);
     if (idx >= 0) {
       for (let i = idx; i < CP_ORDER.length; i++) {
@@ -2437,7 +2566,7 @@
     if (cp.choiceKey) {
       await engine._jurRunChoice(level, cp.choiceKey);
       if (!engine.active) return;
-      if (level.id === "jurassic_mammal" && cp.choiceKey === "q4" && engine.runState.jurPlacentaUnlocked && !engine.runState.jurRuptureIntroDone) {
+      if (level.id === "jurassic_mammal" && cp.choiceKey === "q4" && !engine.runState.jurRuptureIntroDone) {
         engine.runState.jurRuptureIntroDone = true;
         await engine._jurShowStoryModal(level.storyEvents.lifeCycleRuptureIntro);
         if (!engine.active) return;
@@ -2445,7 +2574,7 @@
       if (level.id === "jurassic_dinosaur" && cp.choiceKey === "q3" && engine.runState.jurAsymWingUnlocked && !engine.runState.jurArchFxShown) {
         engine.runState.jurArchFxShown = true;
         const archArt = (global.JURASSIC_DINOSAUR_PORTRAITS && global.JURASSIC_DINOSAUR_PORTRAITS["始祖鸟"]) || level.art.firstFlight;
-        await engine._jurPlayFx("sc-jur-oil-morph", archArt, "一亿五千万年前 晚侏罗世 · 新物种定型", "演进为：始祖鸟", "不对称飞羽与弹性叉骨已成，动力飞行新形态正式定型", 2200);
+        await engine._jurPlayFx("sc-jur-oil-morph", archArt, "一亿五千万年前 晚侏罗世 · 新物种定型", "演进为：始祖鸟", "不对称飞羽与弹性叉骨已成，动力飞行新形态正式定型", 2100);
         if (!engine.active) return;
       }
       engine.game.roundNum += 1;
@@ -2484,8 +2613,8 @@
       bodyClasses: [isMam ? "sc-campaign-jurassic-mammal" : "sc-campaign-jurassic-dinosaur"],
       transientBodyClasses: ["sc-jur-body-forest", "sc-jur-body-rain", "sc-jur-body-dry", "sc-jur-body-apex"],
       initialGameConfig: {
-        currentEraBuffs: [isMam ? "侏罗纪温带森林" : "侏罗纪河谷与林缘"],
-        currentEvent: isMam ? "侏罗纪温带森林" : "侏罗纪河谷与林缘",
+        currentEraBuffs: [isMam ? "侏罗纪温带林海" : "侏罗纪河谷与林缘"],
+        currentEvent: isMam ? "侏罗纪温带林海" : "侏罗纪河谷与林缘",
         currentEventDesc: level.goalShort,
         migrateHealAmt: 1.5,
         migrateTitle: isMam ? "迁徙状态 生态层转移" : "迁徙状态 栖息地转移"
@@ -2497,67 +2626,72 @@
         jurFirstWrongCp: null,
         jurFirstWrongKey: null,
         jurFirstWrongOpt: null,
-        jurWrongExplainerShown: false,
+        jurEggCp: null,
         jurTotalFeeds: 0,
-        jurStage1PreyDmg: 0,
         jurConsecMiss: 0,
-        jurPredMissStreak: 0,
         jurReproCd: 0,
         jurPendingRepro: false,
+        jurPendingReproAmt: 2,
         jurMigrateCd: 0,
         jurMigrateImmuneRounds: 0,
         jurMigrateSkipParasite: false,
         jurAmbushArmed: null,
+        jurLastAmbushRound: -9,
         jurEggUsed: false,
         // 8a 专属
         jurCanopyUnlocked: false,
+        jurStreamUnlocked: false,
         jurImmunityLearned: false,
         jurImmunityUpgraded: false,
+        jurTorporUnlocked: false,
         jurOmnivoreUnlocked: false,
+        jurSharpInsectTeeth: false,
         jurPlacentaUnlocked: false,
+        jurNestUnlocked: false,
+        jurNestRelapsed: false,
         jurParasiteDmgTaken: 0,
         jurParasiteClears: 0,
-        jurStage2Migrates: 0,
         jurCicadaInfected: false,
         jurCicadaDormant: false,
         jurHostSwitchWarnDone: false,
         jurFirstTrampleDone: false,
-        jurWrongParaHits: 0,
-        jurWrongMigrateModalShown: false,
         jurOralCystInfected: false,
         jurOralCystModalShown: false,
         jurFirstMigrateRespiteShown: false,
-        jurShortGutModalShown: false,
-        jurStegoSpikeModalShown: false,
-        jurFeatherVsAlloModalShown: false,
         jurYongProvokeCount: 0,
         jurYongEnraged: false,
-        jurStegoTried: false,
-        jurCanopyDivDone: false,
-        jurRainClearNoticeDone: false,
-        jurStage2ModalDone: false,
+        jurRainyForeshadowDone: false,
         jurRainyWarnDone: false,
+        jurRainClearNoticeDone: false,
         jurDryWarnDone: false,
+        jurCanopyDivDone: false,
         jurCastorExitDone: false,
         jurRuptureIntroDone: false,
         // 8b 专属
         jurDinoPath: null,
+        jurOsteoderms: false,
         jurGlideUnlocked: false,
+        jurBareClimbUnlocked: false,
         jurAsymWingUnlocked: false,
+        jurSymWingUnlocked: false,
         jurFlightCombatUnlocked: false,
-        jurCeratoTier: 0,
+        jurMembraneWingUnlocked: false,
+        jurCeratoHorn: false,
+        jurCeratoArmor: false,
+        jurCeratoJaw: false,
+        jurCeratoEdge: false,
         jurCeratoSubWrong: false,
-        jurDiloCompeteCount: 0,
+        jurDiloPressureDone: false,
+        jurAlloForeshadowDone: false,
         jurAlloDebutDone: false,
         jurAlloEggUsed: false,
-        jurAlloHeavyDiceModalShown: false,
-        jurAlloSuppressModalShown: false,
         jurAlloEggModalShown: false,
-        jurDrySqueezeDone: false,
         jurPteroActive: false,
+        jurPteroPressureDone: false,
         jurPteroEggUsed: false,
         jurArchFxShown: false,
-        jurAirCompeteCount: 0
+        jurStegoSpikeModalShown: false,
+        jurFeatherVsAlloModalShown: false
       }),
       start: (engine, opts = {}) => {
         injectJurStyleOnce();
@@ -2586,29 +2720,38 @@
         const rs = engine.runState || {};
         const tag = `（第 ${r}/${level.maxRounds} 回合）`;
         if (isMam) {
-          if (r <= 4) return `目标：在潮湿林下捕食古蝉稳住血线，抵御体内吸虫消耗${tag}`;
-          if (r <= 20) return `目标：善用迁徙与免疫防线周旋于吸虫与干湿季之间${tag}`;
+          if (r <= 4) return `目标：在潮湿林下稳步觅食并抵御吸虫消耗${tag}`;
+          if (r <= 20) return `目标：善用迁徙与体内防线应对季节波动与吸虫纠缠${tag}`;
           const para = engine.game?.players?.[0];
           const pHp = para && para.alive ? fmtHp(para.hp) : "0";
-          return `目标：保持体内洁净并取食树冠球果，切断 0 号位吸虫生活史（吸虫剩余 ${pHp} 血）${tag}`;
+          return `目标：保持体内洁净，令 0 号位吸虫因生活史断裂出局（剩余 ${pHp} 血）${tag}`;
         }
-        if (r <= 4) return `目标：在河谷捕食猎物积蓄体力${tag}`;
+        if (r <= 4) return `目标：在莫里森河谷捕食蓄力，留意双脊龙动向${tag}`;
         if (rs.jurDinoPath === "ceratosaurus") {
-          if (r < 11) {
-            return `目标：第 10 回合结束时自身血量 ≥ 3.5 点，且与双脊龙正面竞争 ≥ 2 次（${rs.jurDiloCompeteCount || 0}/2）${tag}`;
-          }
-          return `目标：与 1 号位异特龙展开正面对决，争夺陆地王座${tag}`;
+          if (r < 11) return `目标：凭角鼻龙之躯纵横河谷、稳住血线${tag}`;
+          const allo = engine.game?.players?.[1];
+          const aHp = allo && allo.alive ? fmtHp(allo.hp) : "0";
+          return `目标：与 1 号位异特龙正面角逐陆地王座（异特龙剩余 ${aHp} 血）${tag}`;
         }
-        if (r < 11) return `目标：借松柏树冠捕虫稳住血线，避开地面双脊龙争锋${tag}`;
+        if (r < 11) return `目标：在林缘与松柏树冠稳步觅食蓄力${tag}`;
         const ptero = engine.game?.players?.[5];
         const ptHp = ptero && ptero.alive ? fmtHp(ptero.hp) : "0";
-        return `目标：在空域竞争中将 5 号位喙嘴龙压制至 1.5 血以下并驱逐（喙嘴龙剩余 ${ptHp} 血）${tag}`;
+        return `目标：在空域竞争中压制并驱逐 5 号位喙嘴龙（剩余 ${ptHp} 血）${tag}`;
       },
       getBarTraitState: (engine) => {
         const me = engine.game.players[level.playerPid];
-        const count = (me?.traits || []).length;
         const rs = engine.runState || {};
         const iconHtml = isMam ? JUR_BAR_ICONS.forest : (rs.jurDinoPath === "ceratosaurus" ? JUR_BAR_ICONS.apex : JUR_BAR_ICONS.wing);
+        if (typeof engine._splitPlayerTraits === "function" && me) {
+          const split = engine._splitPlayerTraits(me);
+          return {
+            iconKey: isMam ? "jur_forest" : "jur_wing",
+            iconHtml,
+            text: `本关特征(${split.currentTraits.length}) · 已固化(${split.solidifiedTraits.length})`,
+            urgent: false
+          };
+        }
+        const count = (me?.traits || []).length;
         return {
           iconKey: isMam ? "jur_forest" : "jur_wing",
           iconHtml,
@@ -2638,31 +2781,24 @@
       getFailureView: (engine, reason, retryMode) => {
         const ch = getChapterLedger(engine.ledger, chapterId);
         const rs = engine.runState || {};
-        const jc = rs.jurChoices || {};
-        let eligible = CP_ORDER.filter(k => engine.checkpoints && engine.checkpoints[k]);
+        const eligible = CP_ORDER.filter(k => engine.checkpoints && engine.checkpoints[k]);
 
-        const ceratoFirst3Ok = (chapterId === "jurassic_dinosaur" && rs.jurDinoPath === "ceratosaurus" && jc.q1 === "B" && jc.cer_q2 === "B" && jc.cer_q3 === "C" && !rs.jurCeratoSubWrong);
-        let onlyCustomRetry = false;
         let recommended = null;
-
-        if (chapterId === "jurassic_dinosaur") {
-          if (ceratoFirst3Ok && eligible.includes("choice1")) {
-            // 角鼻龙线前三题全对后无论因何出局：仅显示返回第 1 题（解锁始祖鸟支线），不显示返回大厅或快速重开
-            eligible = ["choice1"];
-            recommended = "choice1";
-            onlyCustomRetry = true;
-          } else {
-            // 其余情况：推荐返回首次做错的题目，且至少为第 2 题（不推荐第 1 题）；若全部选对因其他原因出局则不推荐任何题目
-            const firstWrongCp = (retryMode && retryMode.jurFirstWrongCp) || rs.jurFirstWrongCp || null;
+        const eggCp = (retryMode && retryMode.jurEggCp) || rs.jurEggCp || null;
+        if (eggCp && eligible.includes(eggCp)) {
+          recommended = eggCp;
+        } else {
+          const firstWrongCp = (retryMode && retryMode.jurFirstWrongCp) || rs.jurFirstWrongCp || null;
+          if (chapterId === "jurassic_dinosaur" && rs.jurDinoPath === "ceratosaurus") {
+            // 角鼻龙中途死亡：绝不推荐第 1 题；若子题有错选则推荐除第 1 题外最早错选的那道题；若未错选则不推荐任何题
             if (firstWrongCp && firstWrongCp !== "choice1" && eligible.includes(firstWrongCp)) {
               recommended = firstWrongCp;
             } else {
               recommended = null;
             }
+          } else {
+            recommended = (firstWrongCp && eligible.includes(firstWrongCp)) ? firstWrongCp : null;
           }
-        } else {
-          const mamWrong = (retryMode && retryMode.jurFirstWrongCp) || rs.jurFirstWrongCp || null;
-          recommended = (mamWrong && eligible.includes(mamWrong)) ? mamWrong : null;
         }
 
         const customRetryHtml = eligible.map(key => {
@@ -2672,11 +2808,12 @@
           }
           return `<button type="button" data-jur-cp="${escapeHtml(key)}" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-100 text-xs transition">${escapeHtml(label)}</button>`;
         }).join("");
+
         return {
           scene: "jur_fossil",
           logSummary: `📜 演化日志已记录：第 ${ch.attempts} 次侏罗纪试错，已解锁记录 ${ch.notes.length} 项`,
           restartLabel: "快速重开（跳过开场）",
-          onlyCustomRetry,
+          onlyCustomRetry: false,
           customRetryHtml,
           bindCustomEvents: (eng) => {
             document.querySelectorAll("[data-jur-cp]").forEach(btn => {
@@ -2698,9 +2835,7 @@
         const ch = getChapterLedger(ledger, chapterId);
         const savedChoices = Array.isArray(ch.choices) ? ch.choices : [];
         const allChoices = [];
-        const noteById = {};
-        (level.archiveNotes || []).forEach(n => { if (n && n.id) noteById[n.id] = n; });
-        const qKeys = isMam ? ["q1", "q2", "q3", "q4"] : ["q1", "q2", "q3", "q4", "cer_q2", "cer_q3", "cer_q4"];
+        const qKeys = isMam ? ["q1", "q2", "q3", "q4"] : ["q1", "q2", "q3", "q4", "cer_q2", "cer_q3"];
         for (const qKey of qKeys) {
           const qSpec = level.choices[qKey];
           if (!qSpec) continue;
@@ -2709,45 +2844,39 @@
           for (const opt of qSpec.options) {
             if (opt.key === qSpec.correctKey) continue;
             const id = `${qKey}_${opt.key}`;
-            let dTitle = opt.resultTitle || opt.name;
-            if (isMam) {
-              const we = level.storyEvents && level.storyEvents.wrongExplainers && level.storyEvents.wrongExplainers[opt.traitId];
-              if (we && we.title) dTitle = we.title;
-            } else {
-              if (qKey === "q1" && opt.key === "B") {
-                dTitle = (noteById.jd_cerato_runnerup && noteById.jd_cerato_runnerup.title) || dTitle;
-              } else {
-                const nId = isCer ? ("jd_" + opt.traitId.replace("jur_c_", "cer_")) : ("jd_" + opt.traitId.replace("jur_d_", ""));
-                if (noteById[nId] && noteById[nId].title) dTitle = noteById[nId].title;
-              }
-            }
+            const dTitle = opt.role === "egg" ? (opt.deathTitle || opt.label) : (opt.resultTitle || opt.label);
             allChoices.push({
               id,
               key: `${keyPrefix}${opt.key}`,
-              label: opt.name,
+              label: opt.label || opt.name,
               deathTitle: dTitle,
               unlocked: savedChoices.includes(id)
             });
           }
         }
         const collected = allChoices.filter(c => c.unlocked);
+        const miracles = (level.miracles || []).map(m => ({
+          ...m,
+          unlocked: (ch.miracles || []).includes(m.id)
+        }));
         return {
           attempts: ch.attempts,
           cleared: ch.cleared,
           allChoices,
           collected,
           totalChoices: allChoices.length,
-          choiceTitle: `${level.chapterName} 错误选项图鉴`,
-          choiceCountLabel: "已解锁错误选项",
+          choiceTitle: `${level.chapterName} 非正史选项图鉴`,
+          choiceCountLabel: "已探索分支选项",
           notesTitle: isMam ? "侏罗纪哺乳线演化观察笔记" : "侏罗纪恐龙线演化观察笔记",
           notes: (level.archiveNotes || []).map(item => ({
             title: item.title,
             unlocked: (ch.notes || []).includes(item.id),
             text: item.text
           })),
+          miracles,
           traitHint: isMam
-            ? "完成侏罗纪哺乳线断链通关可永久记录早期真兽类奠基特征。"
-            : "完成侏罗纪恐龙线驱逐喙嘴龙通关可永久记录早期鸟类奠基特征。",
+            ? "完成侏罗纪哺乳线正史断链通关可永久记录早期真兽类奠基特征。"
+            : "完成侏罗纪恐龙线始祖鸟正史驱逐喙嘴龙通关可永久记录早期鸟类奠基特征。",
           traits: ch.cleared
             ? [
                 "脊椎", "次生颌", "颌齿", "髓鞘", "成对鼻孔", "颈关节雏形",
@@ -2755,7 +2884,7 @@
                 "唾液腺与肌肉舌", "角质鳞片", "双循环心脏", "羊膜卵",
                 isMam ? "单下颞颥孔" : "双颞颥孔",
                 ...(isMam
-                  ? ["分化齿列", "骨质次生腭", "触须与穴居", "致密毛发与内温恒温", "三听小骨中耳", "肌肉膈膜与直立轻躯", "泌乳育幼与亲代守巢", "树栖抓握与平衡尾", "高效适应性免疫", "磨楔齿", "早期胎盘与体内孕育"]
+                  ? ["分化齿列", "骨质次生腭", "触须与穴居", "致密毛发与内温", "三听小骨中耳", "肌肉膈膜与直立轻躯", "泌乳育幼与亲代守巢", "树栖抓握与平衡尾", "高效适应性免疫", "磨楔齿", "早期胎盘与体内孕育"]
                   : ["尿酸排泄", "轻颅直立步态", "单向气囊呼吸", "穿孔髋臼与双足直立", "杂食齿列与弹性食谱", "中空含气骨骼", "原始丝状羽与高速奔袭", "轻量化长前肢", "片状正羽滑翔", "不对称飞羽与弹性叉骨", "林冠扑翼机动"])
               ]
             : []

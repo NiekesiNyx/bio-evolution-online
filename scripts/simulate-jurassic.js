@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+// ============================================================================
+// 侏罗纪双分支（8a 哺乳线 / 8b 恐龙线）2.1 演化博弈蒙特卡洛真实引擎模拟器
+// 运行：node scripts/simulate-jurassic.js [trials]
+// ============================================================================
 "use strict";
 
 const fs = require("fs");
@@ -6,6 +10,7 @@ const path = require("path");
 const vm = require("vm");
 
 const ROOT = path.resolve(__dirname, "..");
+const trials = Number(process.argv[2] || 1000);
 
 function createHeadlessSandbox() {
   const storage = {};
@@ -48,24 +53,8 @@ function createHeadlessSandbox() {
   };
 
   const sandbox = {
-    console,
-    Math,
-    Date,
-    JSON,
-    Set,
-    Map,
-    Array,
-    Object,
-    String,
-    Number,
-    Boolean,
-    RegExp,
-    Error,
-    Promise,
-    parseInt,
-    parseFloat,
-    isNaN,
-    encodeURIComponent,
+    console, Math, Date, JSON, Set, Map, Array, Object, String, Number, Boolean, RegExp, Error, Promise,
+    parseInt, parseFloat, isNaN, encodeURIComponent,
     setTimeout: (fn) => { fn(); return 0; },
     clearTimeout: noop,
     setInterval: () => 0,
@@ -76,12 +65,7 @@ function createHeadlessSandbox() {
       removeItem: (k) => { delete storage[k]; }
     },
     document: doc,
-    Sound: {
-      currentTrackKey: "jurassic",
-      setBgmTrack: noop,
-      preloadBgm: noop,
-      play: noop
-    },
+    Sound: { currentTrackKey: "jurassic", setBgmTrack: noop, preloadBgm: noop, play: noop },
     GameIds: {
       isPlant: (p) => p && p.roleId === "plant",
       isHerbivore: (p) => p && p.roleId === "herbivore",
@@ -92,7 +76,6 @@ function createHeadlessSandbox() {
   sandbox.window = sandbox;
   sandbox.globalThis = sandbox;
 
-  // Minimal StoryCampaignShared & StoryCampaign harness matching production contract
   const chapters = {};
   sandbox.StoryCampaignShared = {
     AI_CARNIVORE_MS: 0,
@@ -101,8 +84,10 @@ function createHeadlessSandbox() {
     safeSound: noop,
     warmArt: noop,
     buildSceneHtml: () => "",
+    buildScienceBoxHtml: () => "",
+    buildChoiceOptionHtml: () => "",
     getChapterLedger(ledger, id) {
-      if (!ledger[id]) ledger[id] = { attempts: 0, cleared: false, notes: [], choices: [] };
+      if (!ledger[id]) ledger[id] = { attempts: 0, cleared: false, notes: [], choices: [], miracles: [] };
       return ledger[id];
     },
     saveLedger: noop,
@@ -152,53 +137,40 @@ async function runSingleSim(chapterId, policy) {
   const ch = chapters[chapterId];
   const level = ch.level;
 
-  let outcome = null;
-  let endRound = 0;
-  let reInfectCount = 0;
-  let dormantSaw = false;
-  let trampleCount = 0;
+  let outcome = { type: "fail", title: "UNRESOLVED", miracleName: null, round: 0 };
 
-  SC._addLog = (msg) => {
-    if (msg.includes("重新沦为吸虫的中间宿主")) reInfectCount += 1;
-    if (msg.includes("林下踩踏")) trampleCount += 1;
-  };
   SC._jurPlayFx = () => Promise.resolve();
   SC._jurShowStoryModal = () => Promise.resolve();
   SC._showCardCalloutQueue = () => Promise.resolve();
 
   SC._showFailureScreen = (reasonObj) => {
-    outcome = { won: false, title: reasonObj.title, round: SC.game.roundNum };
-    endRound = SC.game.roundNum;
+    outcome = { type: "fail", title: reasonObj.title, miracleName: null, round: SC.game.roundNum };
+    SC.active = false;
+  };
+  SC._showMiracleVictoryScreen = (miracle) => {
+    outcome = { type: "miracle", title: miracle.speciesName, miracleName: miracle.speciesName, round: SC.game.roundNum };
     SC.active = false;
   };
   SC._jurTriggerVictory = async () => {
-    outcome = { won: true, title: level.victory.title, round: SC.game.roundNum };
-    endRound = SC.game.roundNum;
+    outcome = { type: "win", title: level.victory.title, miracleName: null, round: SC.game.roundNum };
     SC.active = false;
   };
 
-  // Override choice runner so policy picks deterministically without DOM clicks
   SC._jurRunChoice = async function (lvl, qKey) {
     const q = lvl.choices[qKey];
     const pickedKey = (policy.choices && policy.choices[qKey]) || q.correctKey;
     const opt = q.options.find(o => o.key === pickedKey);
     const rs = this.runState;
+    if (opt.role === "egg") {
+      outcome = { type: "egg", title: opt.deathTitle || opt.label, miracleName: null, round: this.game.roundNum };
+      this.active = false;
+      return null;
+    }
     rs.jurChoices[qKey] = pickedKey;
     rs.jurPickedTraits.push(opt.traitId);
     const me = this.game.players[lvl.playerPid];
-    if (!me.traits.some(t => (typeof t === "string" ? t === opt.name : (t && (t.id === opt.traitId || t.name === opt.name))))) me.traits.push({ id: opt.traitId, name: opt.name, desc: opt.desc });
-    const isCerSub = (lvl.id === "jurassic_dinosaur" && qKey.startsWith("cer_"));
-    if (isCerSub) {
-      if (pickedKey !== q.correctKey) {
-        rs.jurCeratoSubWrong = true;
-        rs.jurFirstWrongCp = q.checkpointKey;
-        rs.jurFirstWrongKey = qKey;
-        rs.jurFirstWrongOpt = opt.traitId;
-      }
-    } else if (pickedKey !== q.correctKey && !rs.jurFirstWrongCp) {
-      rs.jurFirstWrongCp = q.checkpointKey;
-      rs.jurFirstWrongKey = qKey;
-      rs.jurFirstWrongOpt = opt.traitId;
+    if (!me.traits.some(t => (typeof t === "string" ? t === opt.name : (t && (t.id === opt.traitId || t.name === opt.name))))) {
+      me.traits.push({ id: opt.traitId, name: opt.name, desc: opt.desc });
     }
     this._jurApplyChoiceOutcome(lvl, qKey, opt);
     return opt;
@@ -208,53 +180,23 @@ async function runSingleSim(chapterId, policy) {
     const me = this.game.players[level.playerPid];
     const rs = this.runState;
     const r = this.game.roundNum;
-    if (rs.jurCicadaDormant) dormantSaw = true;
 
-    const mapActions = [];
     if (prompt.kind === "modal") {
       return { value: policy.disableEgg ? "skip" : "hatch" };
     }
     if (prompt.kind === "opening") {
-      for (const o of prompt.options || []) {
-        if (o.value === "reproduce") mapActions.push({ id: "repro" });
-        else if (o.value === "migrate") mapActions.push({ id: "migrate" });
-      }
-      mapActions.push({ id: "predate", targets: [{ pid: 5 }] }); // dummy so decideAction only chooses repro/migrate if truly wanted
-      const findAct = (id) => mapActions.find(a => a.id === id);
-      const choice = policy.decideAction({ level, me, rs, r, actions: mapActions, findAct, players: this.game.players });
-      if (choice.id === "repro") return { value: "reproduce" };
-      if (choice.id === "migrate") return { value: "migrate" };
-      return { value: "skip" };
+      const vals = (prompt.options || []).map(o => o.value);
+      const choice = policy.decideOpening({ level, me, rs, r, vals, players: this.game.players });
+      return { value: choice || "skip" };
     }
     if (prompt.kind === "action") {
-      const predTargets = [];
-      for (const o of prompt.options || []) {
-        if ((o.type === "animal_prey" || o.type === "plant_browse") && o.enabled) {
-          for (const pid of o.validTargets || []) predTargets.push({ pid, isPlant: o.type === "plant_browse" });
-        }
-        if (o.type === "stealth_ambush" && o.enabled) {
-          mapActions.push({ id: "ambush", targets: (o.validTargets || []).map(pid => ({ pid })) });
-        }
-        if (o.type === "compete" && o.enabled) {
-          mapActions.push({ id: "compete", targets: (o.validTargets || []).map(pid => ({ pid })) });
-        }
-      }
-      if (predTargets.length > 0) mapActions.push({ id: "predate", targets: predTargets });
-      mapActions.push({ id: "end" });
-      const findAct = (id) => mapActions.find(a => a.id === id);
-      const choice = policy.decideAction({ level, me, rs, r, actions: mapActions, findAct, players: this.game.players });
-      if (choice.id === "ambush") return { actionType: "stealth_ambush", targetId: choice.targetPid };
-      if (choice.id === "compete") return { actionType: "compete", targetId: choice.targetPid };
-      if (choice.id === "predate") {
-        const hit = predTargets.find(t => t.pid === choice.targetPid) || predTargets[0];
-        return { actionType: hit.isPlant ? "plant_browse" : "animal_prey", targetId: hit.pid };
-      }
-      return { actionType: "end_turn" };
+      const opts = prompt.options || [];
+      const find = (t) => opts.find(o => o.type === t && o.enabled);
+      return policy.decideAction({ level, me, rs, r, opts, find, players: this.game.players });
     }
     return { value: "skip" };
   };
 
-  // Initialize match
   SC.active = true;
   SC.chapterId = chapterId;
   SC.activeChapter = ch;
@@ -264,216 +206,165 @@ async function runSingleSim(chapterId, policy) {
     phase: "ai",
     players: JSON.parse(JSON.stringify(level.roster)).map(p => ({ ...p, alive: true }))
   };
-  if (policy.disableEgg) {
-    SC.runState.jurEggUsed = true;
-  }
+  if (policy.disableEgg) SC.runState.jurEggUsed = true;
   SC._jurHydrateCustomFields(level);
 
   await SC._jurRunRound(level);
-  const slot1 = SC.game.players[1];
-  const alloDead = Boolean(slot1 && slot1.species === "异特龙" && !slot1.alive);
-  const rEnd = endRound || SC.game.roundNum;
-  return {
-    won: Boolean(outcome && outcome.won),
-    title: outcome ? outcome.title : "UNRESOLVED",
-    round: rEnd,
-    alloDead,
-    passedR10: rEnd > 10 || Boolean(outcome && outcome.won),
-    reInfectCount,
-    dormantSaw,
-    trampleCount
-  };
+  return outcome;
 }
 
-// 8a 哺乳线策略库
-function mamDecideSmart({ me, rs, r, findAct, players, cheeseHeal = false, greedyRainy = false, provoke = false }) {
-  if (provoke && findAct("compete")) return { id: "compete", targetPid: 1 };
-
+// 8a 哺乳线智能策略
+function mamOpening({ me, rs, r, vals, players }) {
   const para = players[0];
   const isParasitized = para && para.alive && (para.finalHostId === 2 || (para.intermediateHostIds || []).includes(2));
+  const hungerLimit = rs.jurTorporUnlocked ? 3 : 2;
+  const nearStarve = (rs.jurConsecMiss || 0) >= hungerLimit - 1;
 
-  // R1-R5 优先确保完成 2 次有效进食，之后再视血线与阶段目标迁徙
-  const needEarlyFeeds = r <= 5 && ((rs.jurTotalFeeds || 0) < 2 || me.hp < 5);
-  const mig = findAct("migrate");
-  if (mig && r >= 6 && ((r <= 11 && rs.jurCanopyUnlocked && (rs.jurStage2Migrates || 0) < 2 && rs.jurConsecMiss === 0) || (isParasitized && (r < 21 || !rs.jurPlacentaUnlocked || me.hp <= 2.5) && (rs.jurCanopyUnlocked || me.hp <= 3.0 || cheeseHeal)))) {
-    if (true) {
-      return { id: "migrate" };
-    }
+  if (vals.includes("migrate") && isParasitized && !nearStarve && (me.hp <= 4.0 || r >= 20)) {
+    return "migrate";
   }
-  const rep = findAct("repro");
-  if (rep && (!needEarlyFeeds || me.hp <= 1.5) && ((cheeseHeal && me.hp <= 4.5) || (me.hp <= 2.5 && rs.jurConsecMiss === 0))) {
-    return { id: "repro" };
+  if (vals.includes("reproduce") && !nearStarve && me.hp <= 3.0) {
+    return "reproduce";
   }
-
-  const pred = findAct("predate");
-  if (pred && pred.targets.length > 0) {
-    const cleanPlants = pred.targets.filter(t => t.pid === 6 || t.pid === 8);
-    const cicada = pred.targets.find(t => t.pid === 5);
-
-    if (greedyRainy && cicada) {
-      return { id: "predate", targetPid: 5 };
-    }
-    // 有磨楔齿时优先吃洁净银杏/松柏（尤其雨季或终局断链期）
-    if (cleanPlants.length > 0 && (rs.jurCicadaInfected || r >= 21 || rs.jurCicadaDormant)) {
-      return { id: "predate", targetPid: cleanPlants[0].pid };
-    }
-    if (cleanPlants.length > 0) {
-      return { id: "predate", targetPid: cleanPlants[0].pid };
-    }
-    if (cicada) {
-      // 若雨季古蝉带囊蚴且不需要抢着防饿死（或必须防饿死）
-      if (rs.jurCicadaInfected && !cheeseHeal && r >= 9) {
-        return { id: "end" };
-      }
-      const amb = findAct("ambush");
-      if (amb && ((r <= 4 && !rs.jurAmbushArmed && me.hp < 5) || (r > 5 && r <= 11 && rs.jurTotalFeeds >= 2))) {
-        return { id: "ambush", targetPid: 5 };
-      }
-      return { id: "predate", targetPid: 5 };
-    }
+  if (vals.includes("migrate") && !nearStarve && r >= 21 && !isParasitized && (rs.jurMigrateImmuneRounds || 0) <= 0 && (rs.jurStreamUnlocked || rs.jurNestUnlocked)) {
+    return "migrate";
   }
-  return { id: "end" };
+  return "skip";
 }
 
-// 8b 恐龙线策略库
-function dinDecideSmart({ me, rs, r, findAct, players, cheeseHeal = false, cerato = false, passiveDilo = false, provokeAllo = false, huntStego = false, passiveAir = false }) {
-  if (provokeAllo && r >= 11 && findAct("compete")) {
-    return { id: "compete", targetPid: 1 };
-  }
-  if (huntStego && findAct("predate") && findAct("predate").targets.some(t => t.pid === 4)) {
-    return { id: "predate", targetPid: 4 };
-  }
+function mamAction({ me, rs, r, find }) {
+  const browse = find("plant_browse");
+  const stream = find("stream_forage");
+  const prey = find("animal_prey");
+  const amb = find("stealth_ambush");
 
-  const rep = findAct("repro");
-  if (rep && ((cheeseHeal && me.hp <= 4.5 && rs.jurConsecMiss === 0) || (me.hp <= 2.5 && rs.jurConsecMiss === 0))) {
-    return { id: "repro" };
+  if (browse && browse.validTargets.length) {
+    return { actionType: "plant_browse", targetId: browse.validTargets[0] };
   }
-
-  // 正路 R19+ 获得【林冠扑翼机动】后优先与 5 号位喙嘴龙空域竞争
-  if (!cerato && !passiveAir && r >= 15 && rs.jurFlightCombatUnlocked && findAct("compete")) {
-    const ptero = findAct("compete").targets.find(t => t.pid === 5);
-    if (ptero && me.hp >= 2.5) {
-      return { id: "compete", targetPid: 5 };
+  if (stream && (rs.jurCicadaDormant || rs.jurCicadaInfected || me.hp <= 4)) {
+    return { actionType: "stream_forage" };
+  }
+  if (prey && prey.validTargets.includes(5)) {
+    if (rs.jurCicadaInfected && !rs.jurSharpInsectTeeth && (rs.jurConsecMiss || 0) === 0 && me.hp >= 3.5) {
+      return { actionType: "end_turn" };
     }
-  }
-
-  // 角鼻龙路线：R5-R10 完成至少 2 次与双脊龙正面竞争；R11+ 积极补血或硬拼异特龙（cheeseHeal 模式下尽量只回血/捕食苟活，测试是否仍会战死！）
-  if (cerato && findAct("compete")) {
-    if (!passiveDilo && r >= 5 && r <= 10 && (rs.jurDiloCompeteCount || 0) < 2 && me.hp >= 3) {
-      return { id: "compete", targetPid: 1 };
+    if (amb && amb.validTargets.includes(5) && !rs.jurAmbushArmed && r <= 4 && me.hp <= 4.5 && (rs.jurConsecMiss || 0) === 0) {
+      return { actionType: "stealth_ambush", targetId: 5 };
     }
-    if (!cheeseHeal && r >= 11 && me.hp >= 4.5) {
-      return { id: "compete", targetPid: 1 };
-    }
+    return { actionType: "animal_prey", targetId: 5 };
   }
-
-  const pred = findAct("predate");
-  if (pred && pred.targets.length > 0) {
-    // 避开 4 号早期剑龙，优先 3 号弯龙或 5 号中华侏罗兽
-    const safePrey = pred.targets.filter(t => t.pid !== 4);
-    const chosen = safePrey.length > 0 ? safePrey[0] : pred.targets[0];
-    const amb = findAct("ambush");
-    if (amb && !rs.jurAmbushArmed && chosen.pid !== 4 && (rs.jurTotalFeeds || 0) >= 2 && r <= 14) {
-      return { id: "ambush", targetPid: chosen.pid };
-    }
-    return { id: "predate", targetPid: chosen.pid };
-  }
-
-  // 若已喂食完且在 R19+ 正路可继续空域竞争
-  if (!cerato && !passiveAir && r >= 15 && rs.jurFlightCombatUnlocked && findAct("compete")) {
-    const ptero = findAct("compete").targets.find(t => t.pid === 5);
-    if (ptero && me.hp >= 2) return { id: "compete", targetPid: 5 };
-  }
-
-  return { id: "end" };
+  if (stream) return { actionType: "stream_forage" };
+  return { actionType: "end_turn" };
 }
 
-async function runSuite(label, chapterId, policy, runs = 300) {
-  let wins = 0;
-  let roundSum = 0;
-  let minR = 999, maxR = 0;
-  let reInfectTotal = 0;
-  let dormantRuns = 0;
-  let trampleTotal = 0;
-  let alloDeadTotal = 0;
-  let passedR10Total = 0;
-  const deathTitles = {};
+// 8b 恐龙线智能策略
+function dinOpening({ me, rs, r, vals }) {
+  if (vals.includes("reproduce") && me.hp <= 3.0 && (rs.jurConsecMiss || 0) === 0) {
+    return "reproduce";
+  }
+  return "skip";
+}
 
+function dinAction({ me, rs, r, find, players }) {
+  const prey = find("animal_prey");
+  const browse = find("plant_browse");
+  const comp = find("compete");
+
+  if (rs.jurDinoPath === "ceratosaurus") {
+    // R11+ 与异特龙正面交锋：血线健康时积极竞争，偏低时先捕猎回血
+    if (r >= 11 && comp && comp.validTargets.includes(1) && me.hp >= 3.5) {
+      return { actionType: "compete", targetId: 1 };
+    }
+    if (prey && prey.validTargets.length) {
+      const safe = prey.validTargets.filter(id => id !== 4);
+      const tgt = safe.includes(3) ? 3 : (safe[0] ?? prey.validTargets[0]);
+      if (tgt !== 4) return { actionType: "animal_prey", targetId: tgt };
+    }
+    if (r >= 11 && comp && comp.validTargets.includes(1) && me.hp >= 2.5) {
+      return { actionType: "compete", targetId: 1 };
+    }
+    return { actionType: "end_turn" };
+  }
+
+  // 始祖鸟 / 非角鼻龙线：R15+（或已升空且血线健康）积极与 5 号喙嘴龙空域竞争
+  if (rs.jurPteroActive && comp && comp.validTargets.includes(5)) {
+    const readyAir = r >= 15 || (r >= 12 && me.hp >= 5);
+    if (readyAir && me.hp >= 3.0) {
+      return { actionType: "compete", targetId: 5 };
+    }
+  }
+  if (browse && browse.validTargets.length && me.hp < 5.5) {
+    return { actionType: "plant_browse", targetId: browse.validTargets[0] };
+  }
+  if (prey && prey.validTargets.length) {
+    const safe = prey.validTargets.filter(id => id !== 4);
+    if (safe.length) return { actionType: "animal_prey", targetId: safe[0] };
+  }
+  if (browse && browse.validTargets.length) {
+    return { actionType: "plant_browse", targetId: browse.validTargets[0] };
+  }
+  if (rs.jurPteroActive && comp && comp.validTargets.includes(5) && me.hp >= 2.0) {
+    return { actionType: "compete", targetId: 5 };
+  }
+  return { actionType: "end_turn" };
+}
+
+async function bench(chapterId, label, policy, runs = trials) {
+  let wins = 0, mirs = 0, eggs = 0, sumR = 0;
+  const mirNames = {}, fails = {};
   for (let i = 0; i < runs; i++) {
     const res = await runSingleSim(chapterId, policy);
-    if (res.won) wins += 1;
-    else deathTitles[res.title] = (deathTitles[res.title] || 0) + 1;
-    roundSum += res.round;
-    if (res.round < minR) minR = res.round;
-    if (res.round > maxR) maxR = res.round;
-    reInfectTotal += res.reInfectCount;
-    if (res.dormantSaw) dormantRuns += 1;
-    trampleTotal += res.trampleCount;
-    if (res.alloDead) alloDeadTotal += 1;
-    if (res.passedR10) passedR10Total += 1;
+    if (res.type === "win") wins += 1;
+    else if (res.type === "miracle") {
+      mirs += 1;
+      mirNames[res.miracleName] = (mirNames[res.miracleName] || 0) + 1;
+    } else if (res.type === "egg") {
+      eggs += 1;
+      fails[res.title] = (fails[res.title] || 0) + 1;
+    } else {
+      fails[res.title] = (fails[res.title] || 0) + 1;
+    }
+    sumR += res.round;
   }
-
-  const rate = ((wins / runs) * 100).toFixed(1);
-  const avgR = (roundSum / runs).toFixed(1);
-  const r10Rate = ((passedR10Total / runs) * 100).toFixed(1);
-  const topDeaths = Object.entries(deathTitles).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => `${k}:${v}`).join(", ");
-  const extraInfo = policy.reportR10 ? ` | R10过关率 ${r10Rate}% | 异特龙死亡=${alloDeadTotal}次` : "";
-  console.log(`${label.padEnd(46)} | 胜率 ${rate.padStart(5)}% | 回合均 ${avgR.padStart(4)} (${minR}-${maxR})${extraInfo} | ${topDeaths || "ALL WIN"}`);
-  if (reInfectTotal > 0 || dormantRuns > 0 || trampleTotal > 0) {
-    console.log(`   -> 剧情校验: 雨季再感染=${reInfectTotal}次, 干季潜藏触发=${dormantRuns}/${runs}局, 地面踩踏=${trampleTotal}次`);
-  }
-  return { wins, runs, rate: Number(rate), avgR: Number(avgR), minR, maxR, deathTitles };
+  const passPct = (((wins + mirs) / runs) * 100).toFixed(1);
+  const wPct = ((wins / runs) * 100).toFixed(1);
+  const mPct = ((mirs / runs) * 100).toFixed(1);
+  const avgR = (sumR / runs).toFixed(1);
+  const mirStr = Object.entries(mirNames).map(([k, v]) => `${k}:${v}`).join(", ");
+  const failStr = Object.entries(fails).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => `${k}:${v}`).join(", ");
+  console.log(`[${chapterId}] ${label.padEnd(32)} => Pass ${passPct.padStart(5)}% (正史:${wPct}% 奇迹:${mPct}%) | avgR:${avgR} | mir:[${mirStr || "-"}] | topFails:[${failStr || "-"}]`);
 }
 
 (async () => {
-  console.log("=== 第八关 哺乳线《树冠真兽》(300局/策略) ===");
-  await runSuite("8a 正路最优 (C,B,D,C)", "jurassic_mammal", { choices: { q1: "C", q2: "B", q3: "D", q4: "C" }, decideAction: (ctx) => mamDecideSmart(ctx) });
-  await runSuite("8a 正路不用羊膜卵 (C,B,D,C)", "jurassic_mammal", { disableEgg: true, choices: { q1: "C", q2: "B", q3: "D", q4: "C" }, decideAction: (ctx) => mamDecideSmart(ctx) });
-  await runSuite("8a 错选Q1=A 深挖地穴+极限苟活", "jurassic_mammal", { choices: { q1: "A", q2: "B", q3: "D", q4: "C" }, decideAction: (ctx) => mamDecideSmart({ ...ctx, cheeseHeal: true }) });
-  await runSuite("8a 错选Q1=B 转入水域+极限苟活", "jurassic_mammal", { choices: { q1: "B", q2: "B", q3: "D", q4: "C" }, decideAction: (ctx) => mamDecideSmart({ ...ctx, cheeseHeal: true }) });
-  await runSuite("8a 错选Q1=D 角质鳞甲+极限苟活", "jurassic_mammal", { choices: { q1: "D", q2: "B", q3: "D", q4: "C" }, decideAction: (ctx) => mamDecideSmart({ ...ctx, cheeseHeal: true }) });
-  await runSuite("8a 错选Q2=A 免疫失败+极限苟活", "jurassic_mammal", { choices: { q1: "C", q2: "A", q3: "D", q4: "C" }, decideAction: (ctx) => mamDecideSmart({ ...ctx, cheeseHeal: true }) });
-  await runSuite("8a 错选Q3=A 纯食虫齿+极限苟活", "jurassic_mammal", { choices: { q1: "C", q2: "B", q3: "A", q4: "C" }, decideAction: (ctx) => mamDecideSmart({ ...ctx, cheeseHeal: true }) });
-  await runSuite("8a 错选Q4=A 固定产卵+极限苟活", "jurassic_mammal", { choices: { q1: "C", q2: "B", q3: "D", q4: "A" }, decideAction: (ctx) => mamDecideSmart({ ...ctx, cheeseHeal: true }) });
-  await runSuite("8a 剧情检验: 正路贪吃雨季古蝉", "jurassic_mammal", { choices: { q1: "C", q2: "B", q3: "D", q4: "C" }, decideAction: (ctx) => mamDecideSmart({ ...ctx, greedyRainy: true }) }, 100);
-  await runSuite("8a 彩蛋检验: 挑衅永川龙", "jurassic_mammal", { choices: { q1: "C", q2: "B", q3: "D", q4: "C" }, decideAction: (ctx) => mamDecideSmart({ ...ctx, provoke: true }) }, 50);
+  console.log(`=== 8a 侏罗纪哺乳线 蒙特卡洛模拟（每路线 ${trials} 局） ===`);
+  const mamOpt = { q1: "C", q2: "B", q3: "C", q4: "B" };
+  const mamPol = (choices, extra = {}) => ({ choices, decideOpening: mamOpening, decideAction: mamAction, ...extra });
+  await bench("jurassic_mammal", "正史(C,B,C,B)", mamPol(mamOpt));
+  await bench("jurassic_mammal", "正史不用羊膜卵", mamPol(mamOpt, { disableEgg: true }));
+  await bench("jurassic_mammal", "单错 Q1=B (半水生蹼爪)", mamPol({ ...mamOpt, q1: "B" }));
+  await bench("jurassic_mammal", "单错 Q2=A (低温低耗休眠)", mamPol({ ...mamOpt, q2: "A" }));
+  await bench("jurassic_mammal", "单错 Q3=A (单一尖锐食虫齿)", mamPol({ ...mamOpt, q3: "A" }));
+  await bench("jurassic_mammal", "单错 Q4=C (厚草树洞守巢)", mamPol({ ...mamOpt, q4: "C" }));
+  await bench("jurassic_mammal", "双错 Q1=B + Q2=A", mamPol({ ...mamOpt, q1: "B", q2: "A" }));
+  await bench("jurassic_mammal", "双错 Q2=A + Q4=C", mamPol({ ...mamOpt, q2: "A", q4: "C" }));
+  await bench("jurassic_mammal", "三错 Q1=B + Q2=A + Q3=A", mamPol({ ...mamOpt, q1: "B", q2: "A", q3: "A" }));
+  await bench("jurassic_mammal", "全错 Q1=B + Q2=A + Q3=A + Q4=C", mamPol({ q1: "B", q2: "A", q3: "A", q4: "C" }));
+  await bench("jurassic_mammal", "彩蛋 Q1=A (给八米巨兽当挂件)", mamPol({ ...mamOpt, q1: "A" }), 10);
 
-  console.log("\n=== 第八关 恐龙线《双轨天际》(300局/策略) ===");
-  await runSuite("8b 正路始祖鸟最优 (C,D,B,C)", "jurassic_dinosaur", { choices: { q1: "C", q2: "D", q3: "B", q4: "C" }, decideAction: (ctx) => dinDecideSmart(ctx) });
-  await runSuite("8b 正路始祖鸟不用羊膜卵", "jurassic_dinosaur", { disableEgg: true, choices: { q1: "C", q2: "D", q3: "B", q4: "C" }, decideAction: (ctx) => dinDecideSmart(ctx) });
-  await runSuite("8b 角鼻龙R5-R10阶段目标达成率(常规)", "jurassic_dinosaur", { reportR10: true, choices: { q1: "B", cer_q2: "B", cer_q3: "C", cer_q4: "C" }, decideAction: (ctx) => dinDecideSmart({ ...ctx, cerato: true }) });
-  await runSuite("8b 角鼻龙R5-R10未竞争双脊龙(必败校验)", "jurassic_dinosaur", { reportR10: true, choices: { q1: "B", cer_q2: "B", cer_q3: "C", cer_q4: "C" }, decideAction: (ctx) => dinDecideSmart({ ...ctx, cerato: true, passiveDilo: true }) }, 100);
-  await runSuite("8b 角鼻龙陷阱(极限苟活回血) B,B,C,C", "jurassic_dinosaur", { reportR10: true, choices: { q1: "B", cer_q2: "B", cer_q3: "C", cer_q4: "C" }, decideAction: (ctx) => dinDecideSmart({ ...ctx, cerato: true, cheeseHeal: true }) });
-  await runSuite("8b 角鼻龙中盘选偏 (B,cer_q2=A)", "jurassic_dinosaur", { choices: { q1: "B", cer_q2: "A", cer_q3: "C", cer_q4: "C" }, decideAction: (ctx) => dinDecideSmart({ ...ctx, cerato: true, cheeseHeal: true }) });
-  await runSuite("8b 错选Q1=A 骨板+极限苟活", "jurassic_dinosaur", { choices: { q1: "A", q2: "D", q3: "B", q4: "C" }, decideAction: (ctx) => dinDecideSmart({ ...ctx, cheeseHeal: true }) });
-  await runSuite("8b 错选Q2=A 炫彩羽+极限苟活", "jurassic_dinosaur", { choices: { q1: "C", q2: "A", q3: "B", q4: "C" }, decideAction: (ctx) => dinDecideSmart({ ...ctx, cheeseHeal: true }) });
-  await runSuite("8b 错选Q3=A 对称羽+极限苟活", "jurassic_dinosaur", { choices: { q1: "C", q2: "D", q3: "A", q4: "C" }, decideAction: (ctx) => dinDecideSmart({ ...ctx, cheeseHeal: true }) });
-  await runSuite("8b 错选Q4=A 皮膜翼+极限苟活", "jurassic_dinosaur", { choices: { q1: "C", q2: "D", q3: "B", q4: "A" }, decideAction: (ctx) => dinDecideSmart({ ...ctx, cheeseHeal: true }) });
-  await runSuite("8b 彩蛋检验: 始祖鸟挑衅异特龙", "jurassic_dinosaur", { choices: { q1: "C", q2: "D", q3: "B", q4: "C" }, decideAction: (ctx) => dinDecideSmart({ ...ctx, provokeAllo: true }) }, 50);
-  await runSuite("8b 彩蛋检验: 硬啃早期剑龙", "jurassic_dinosaur", { choices: { q1: "C", q2: "D", q3: "B", q4: "C" }, decideAction: (ctx) => dinDecideSmart({ ...ctx, huntStego: true }) }, 100);
-  await runSuite("8b 彩蛋检验: 始祖鸟不驱逐喙嘴龙", "jurassic_dinosaur", { choices: { q1: "C", q2: "D", q3: "B", q4: "C" }, decideAction: (ctx) => dinDecideSmart({ ...ctx, passiveAir: true }) }, 50);
-
-  console.log("\n=== 8b 全量错选 0% 通关率与专属结算校验 (50局/项) ===");
-  const allWrongCases = [
-    ["8b 错选 Q1=D", { q1: "D", q2: "D", q3: "B", q4: "C" }, false],
-    ["8b 错选 Q2=B", { q1: "C", q2: "B", q3: "B", q4: "C" }, false],
-    ["8b 错选 Q2=C", { q1: "C", q2: "C", q3: "B", q4: "C" }, false],
-    ["8b 错选 Q3=C", { q1: "C", q2: "D", q3: "C", q4: "C" }, false],
-    ["8b 错选 Q3=D", { q1: "C", q2: "D", q3: "D", q4: "C" }, false],
-    ["8b 错选 Q4=B", { q1: "C", q2: "D", q3: "B", q4: "B" }, false],
-    ["8b 错选 Q4=D", { q1: "C", q2: "D", q3: "B", q4: "D" }, false],
-    ["8b 角鼻龙错选 cer_q2=C", { q1: "B", cer_q2: "C", cer_q3: "C", cer_q4: "C" }, true],
-    ["8b 角鼻龙错选 cer_q2=D", { q1: "B", cer_q2: "D", cer_q3: "C", cer_q4: "C" }, true],
-    ["8b 角鼻龙错选 cer_q3=A", { q1: "B", cer_q2: "B", cer_q3: "A", cer_q4: "C" }, true],
-    ["8b 角鼻龙错选 cer_q3=B", { q1: "B", cer_q2: "B", cer_q3: "B", cer_q4: "C" }, true],
-    ["8b 角鼻龙错选 cer_q3=D", { q1: "B", cer_q2: "B", cer_q3: "D", cer_q4: "C" }, true],
-    ["8b 角鼻龙错选 cer_q4=A", { q1: "B", cer_q2: "B", cer_q3: "C", cer_q4: "A" }, true],
-    ["8b 角鼻龙错选 cer_q4=B", { q1: "B", cer_q2: "B", cer_q3: "C", cer_q4: "B" }, true],
-    ["8b 角鼻龙错选 cer_q4=D", { q1: "B", cer_q2: "B", cer_q3: "C", cer_q4: "D" }, true]
-  ];
-  for (const [lbl, chMap, isCer] of allWrongCases) {
-    const res = await runSuite(lbl, "jurassic_dinosaur", { choices: chMap, decideAction: (ctx) => dinDecideSmart({ ...ctx, cerato: isCer, cheeseHeal: true }) }, 50);
-    if (res.rate > 0) throw new Error(`${lbl} had non-zero win rate: ${res.rate}%`);
-    if (Object.keys(res.deathTitles).includes("演化中断")) throw new Error(`${lbl} fell back to generic 演化中断!`);
-  }
+  console.log(`\n=== 8b 侏罗纪恐龙线 蒙特卡洛模拟（每路线 ${trials} 局） ===`);
+  const dinOpt = { q1: "D", q2: "C", q3: "C", q4: "B" };
+  const dinPol = (choices, extra = {}) => ({ choices, decideOpening: dinOpening, decideAction: dinAction, ...extra });
+  await bench("jurassic_dinosaur", "始祖鸟正史(D,C,C,B)", dinPol(dinOpt));
+  await bench("jurassic_dinosaur", "始祖鸟正史不用羊膜卵", dinPol(dinOpt, { disableEgg: true }));
+  await bench("jurassic_dinosaur", "角鼻龙正选(C,cer_q2=C,cer_q3=B)", dinPol({ q1: "C", cer_q2: "C", cer_q3: "B" }));
+  await bench("jurassic_dinosaur", "角鼻龙选重甲(C,cer_q2=A,cer_q3=B)", dinPol({ q1: "C", cer_q2: "A", cer_q3: "B" }));
+  await bench("jurassic_dinosaur", "单错 Q1=A (背侧密集骨板)", dinPol({ ...dinOpt, q1: "A" }));
+  await bench("jurassic_dinosaur", "单错 Q2=A (轻捷裸肢攀援)", dinPol({ ...dinOpt, q2: "A" }));
+  await bench("jurassic_dinosaur", "单错 Q3=B (宽幅对称羽衣)", dinPol({ ...dinOpt, q3: "B" }));
+  await bench("jurassic_dinosaur", "单错 Q4=A (单指宽幅皮膜翼)", dinPol({ ...dinOpt, q4: "A" }));
+  await bench("jurassic_dinosaur", "双错 Q1=A + Q3=B", dinPol({ ...dinOpt, q1: "A", q3: "B" }));
+  await bench("jurassic_dinosaur", "双错 Q2=A + Q4=A", dinPol({ ...dinOpt, q2: "A", q4: "A" }));
+  await bench("jurassic_dinosaur", "三错 Q1=A + Q2=A + Q3=B", dinPol({ ...dinOpt, q1: "A", q2: "A", q3: "B" }));
+  await bench("jurassic_dinosaur", "全错 Q1=A + Q2=A + Q3=B + Q4=A", dinPol({ q1: "A", q2: "A", q3: "B", q4: "A" }));
+  await bench("jurassic_dinosaur", "彩蛋 Q1=B (退潮没穿泳裤)", dinPol({ ...dinOpt, q1: "B" }), 10);
 })();

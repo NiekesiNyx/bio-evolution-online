@@ -1316,11 +1316,12 @@
             <p class="mt-2.5 text-xs sm:text-sm text-[#efe7f8] leading-relaxed whitespace-pre-line">${escapeHtml(miracle.body || "")}</p>
             ${scienceHtml}
             <div class="sc-miracle-lock-note mt-2.5">
-              🔒 此胜利属于平行「演化奇迹」，已永久收录至演化日志，但不会解锁下一纪元关卡。唯有在关键演化节点走通真实演化主线，方可解锁下一关。
+              ${escapeHtml(opts.lockNote || "🔒 此胜利属于平行「演化奇迹」，已永久收录至演化日志，但不会解锁下一纪元关卡。唯有在关键演化节点走通真实演化路线，方可解锁下一关。")}
             </div>
           </div>
           <div class="sc-cinema-footer flex items-center justify-end gap-2 flex-wrap">
             <button type="button" id="sc-miracle-ledger" class="px-3.5 py-2 rounded-xl bg-amber-950/75 hover:bg-amber-900 text-amber-200 border border-amber-400/35 text-xs font-semibold transition">📜 查看演化日志</button>
+            ${opts.extraBtnLabel ? `<button type="button" id="sc-miracle-extra" class="px-4 py-2 rounded-xl bg-emerald-700/85 hover:bg-emerald-600 text-emerald-50 border border-emerald-300/45 text-xs sm:text-sm font-bold transition">${escapeHtml(opts.extraBtnLabel)}</button>` : ""}
             <button type="button" id="sc-miracle-replay" class="px-3.5 py-2 rounded-xl bg-white/12 hover:bg-white/20 text-fuchsia-100 text-xs font-bold transition">${escapeHtml(opts.replayLabel || "重温本关（挑战正史）")}</button>
             <button type="button" id="sc-miracle-exit" class="sc-lobby-btn-primary px-5 py-2 rounded-xl text-xs sm:text-sm font-bold">返回大厅</button>
           </div>
@@ -1332,6 +1333,14 @@
         this.exit();
         this.openLedger(chapterId);
       };
+      const extraBtn = document.getElementById("sc-miracle-extra");
+      if (extraBtn && typeof opts.onExtraBtn === "function") {
+        extraBtn.onclick = () => {
+          safeSound("click");
+          this._hideCinema();
+          opts.onExtraBtn();
+        };
+      }
       document.getElementById("sc-miracle-replay").onclick = () => {
         safeSound("click");
         this._hideCinema();
