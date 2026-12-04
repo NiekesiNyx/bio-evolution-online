@@ -65,7 +65,7 @@ for (const file of [
 
 // Choice keys:
 // C1: A=grinding_teeth(wrong), B=soak_in_pond(egg), C=saliva_tongue(correct)
-// C2: A=mucus_coat(wrong), B=keratin_scales(correct), C=camel_water(egg)
+// C2: A=keratin_scales(correct), B=mucus_coat(wrong), C=camel_water(egg)
 // C3: A=pause_heart(egg), B=distributed_hearts(wrong), C=double_circulation(correct)
 // C4: A=burrow_eggs(wrong), B=premature_viviparity(egg), C=amniotic_egg(correct)
 
@@ -73,73 +73,73 @@ const strategies = [
   {
     name: "【正史路线A】兼性结盟鳞木 + 积极护林 + 伏击续航 + 主动竞争霸主 (C-B-C-C)",
     allyType: "facultative_symbiosis", allyPid: 6,
-    c1: "C", c2: "B", c3: "C", c4: "C",
+    c1: "C", c2: "A", c3: "C", c4: "C",
     protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
   },
   {
     name: "【正史路线B】兼性结盟芦木 + 稳健捕食护林 + 主动竞争霸主 (C-B-C-C)",
     allyType: "facultative_symbiosis", allyPid: 7,
-    c1: "C", c2: "B", c3: "C", c4: "C",
+    c1: "C", c2: "A", c3: "C", c4: "C",
     protectForest: true, useAmbush: false, competeBoss: true, useHatch: true, reproBeforeCrc: true
   },
   {
     name: "【单错1·磨颌石炭螈】C1选厚重碾碎齿板 (A-B-C-C)",
     allyType: "facultative_symbiosis", allyPid: 6,
-    c1: "A", c2: "B", c3: "C", c4: "C",
+    c1: "A", c2: "A", c3: "C", c4: "C",
     protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
   },
   {
-    name: "【单错2·润膜泥壳螈】C2选多糖锁水膜 (C-A-C-C)",
+    name: "【单错2·润膜泥壳螈】C2选多糖锁水膜 (C-B-C-C)",
     allyType: "facultative_symbiosis", allyPid: 6,
-    c1: "C", c2: "A", c3: "C", c4: "C",
+    c1: "C", c2: "B", c3: "C", c4: "C",
     protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
   },
   {
-    name: "【单错3·多泵疾行螈】C3选分布式辅助肌泵 (C-B-B-C)",
+    name: "【单错3·多泵疾行螈】C3选分布式辅助肌泵 (C-A-B-C)",
     allyType: "facultative_symbiosis", allyPid: 6,
-    c1: "C", c2: "B", c3: "B", c4: "C",
+    c1: "C", c2: "A", c3: "B", c4: "C",
     protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
   },
   {
     name: "【单错4·深穴育卵螈】C4选深穴潮泥产卵 (C-B-C-A)",
     allyType: "facultative_symbiosis", allyPid: 6,
-    c1: "C", c2: "B", c3: "C", c4: "A",
-    protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
-  },
-  {
-    name: "【双错·泥泽顽固螈】C1+C2双错 (A-A-C-C)",
-    allyType: "facultative_symbiosis", allyPid: 6,
-    c1: "A", c2: "A", c3: "C", c4: "C",
-    protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
-  },
-  {
-    name: "【双错·泥泽顽固螈】C2+C4双错 (C-A-C-A)",
-    allyType: "facultative_symbiosis", allyPid: 6,
     c1: "C", c2: "A", c3: "C", c4: "A",
     protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
   },
   {
-    name: "【双错·泥泽顽固螈】C3+C4双错 (C-B-B-A)",
+    name: "【双错·泥泽顽固螈】C1+C2双错 (A-B-C-C)",
     allyType: "facultative_symbiosis", allyPid: 6,
-    c1: "C", c2: "B", c3: "B", c4: "A",
+    c1: "A", c2: "B", c3: "C", c4: "C",
     protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
   },
   {
-    name: "【三错·石炭逆潮奇螈】C1+C2+C3三错 (A-A-B-C)",
+    name: "【双错·泥泽顽固螈】C2+C4双错 (C-B-C-A)",
     allyType: "facultative_symbiosis", allyPid: 6,
-    c1: "A", c2: "A", c3: "B", c4: "C",
+    c1: "C", c2: "B", c3: "C", c4: "A",
     protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
   },
   {
-    name: "【四错全错·石炭逆潮奇螈】A-A-B-A",
+    name: "【双错·泥泽顽固螈】C3+C4双错 (C-A-B-A)",
     allyType: "facultative_symbiosis", allyPid: 6,
-    c1: "A", c2: "A", c3: "B", c4: "A",
+    c1: "C", c2: "A", c3: "B", c4: "A",
+    protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
+  },
+  {
+    name: "【三错·石炭逆潮奇螈】C1+C2+C3三错 (A-B-B-C)",
+    allyType: "facultative_symbiosis", allyPid: 6,
+    c1: "A", c2: "B", c3: "B", c4: "C",
+    protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
+  },
+  {
+    name: "【四错全错·石炭逆潮奇螈】A-B-B-A",
+    allyType: "facultative_symbiosis", allyPid: 6,
+    c1: "A", c2: "B", c3: "B", c4: "A",
     protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
   },
   {
     name: "【彩蛋1B】石炭纪浣熊（即死）",
     allyType: "facultative_symbiosis", allyPid: 6,
-    c1: "B", c2: "B", c3: "C", c4: "C",
+    c1: "B", c2: "A", c3: "C", c4: "C",
     protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
   },
   {
@@ -151,37 +151,37 @@ const strategies = [
   {
     name: "【彩蛋3A】省电关机（即死）",
     allyType: "facultative_symbiosis", allyPid: 6,
-    c1: "C", c2: "B", c3: "A", c4: "C",
+    c1: "C", c2: "A", c3: "A", c4: "C",
     protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
   },
   {
     name: "【彩蛋4B】在肠子里孕育胎儿（即死）",
     allyType: "facultative_symbiosis", allyPid: 6,
-    c1: "C", c2: "B", c3: "C", c4: "B",
+    c1: "C", c2: "A", c3: "C", c4: "B",
     protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
   },
   {
     name: "【错误打法1】不与植物结盟",
     allyType: null, allyPid: null,
-    c1: "C", c2: "B", c3: "C", c4: "C",
+    c1: "C", c2: "A", c3: "C", c4: "C",
     protectForest: true, useAmbush: false, competeBoss: true, useHatch: true, reproBeforeCrc: true
   },
   {
     name: "【错误打法2】选择专性互利共生",
     allyType: "obligate_symbiosis", allyPid: 6,
-    c1: "C", c2: "B", c3: "C", c4: "C",
+    c1: "C", c2: "A", c3: "C", c4: "C",
     protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
   },
   {
     name: "【错误打法3】结盟后不护林",
     allyType: "facultative_symbiosis", allyPid: 6,
-    c1: "C", c2: "B", c3: "C", c4: "C",
+    c1: "C", c2: "A", c3: "C", c4: "C",
     protectForest: false, useAmbush: false, competeBoss: true, useHatch: true, reproBeforeCrc: false
   },
   {
     name: "【错误打法4】终局不与霸主种间竞争",
     allyType: "facultative_symbiosis", allyPid: 6,
-    c1: "C", c2: "B", c3: "C", c4: "C",
+    c1: "C", c2: "A", c3: "C", c4: "C",
     protectForest: true, useAmbush: true, competeBoss: false, useHatch: true, reproBeforeCrc: true
   }
 ];

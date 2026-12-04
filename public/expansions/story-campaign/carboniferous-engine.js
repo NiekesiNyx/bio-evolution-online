@@ -288,6 +288,16 @@
       .sc-carb-oil-branch .sc-oil-fx-glint {
         background: linear-gradient(120deg, transparent 20%, rgba(167, 243, 208, 0.3) 50%, transparent 80%);
       }
+      .sc-carb-dizzy-fx {
+        animation: scCarbDizzySway 1.05s ease-in-out;
+      }
+      @keyframes scCarbDizzySway {
+        0% { transform: translate(0, 0) rotate(0deg); filter: blur(0px); }
+        20% { transform: translate(-5px, 2px) rotate(-0.8deg); filter: blur(2px) saturate(0.75); }
+        45% { transform: translate(6px, -2px) rotate(0.9deg); filter: blur(2.6px) saturate(0.65); }
+        72% { transform: translate(-4px, 2px) rotate(-0.6deg); filter: blur(1.4px) saturate(0.8); }
+        100% { transform: translate(0, 0) rotate(0deg); filter: blur(0px); }
+      }
     `;
     document.head.appendChild(style);
   }
@@ -757,7 +767,7 @@
       await this._runCarboniferousRound(roundNum + 1, false);
     },
 
-    // 第 2 次选择题（R12 皮肤系统：A 多糖锁水膜[错] / B 角质鳞片[正] / C 体内囤水[彩蛋]）
+    // 第 2 次选择题（R12 皮肤系统：A 角质鳞片[正] / B 多糖锁水膜[错] / C 体内囤水[彩蛋]）
     async _carbRunChoice2(roundNum) {
       const rs = this.runState;
       const me = this.game.players[carb.playerPid];
@@ -883,7 +893,7 @@
         me.traits.push({
           id: "amniotic_egg",
           name: "羊膜卵",
-          desc: "自带液囊与透气保护壳的陆生蛋：属性转为喜干免疫干旱事件，解除繁殖锁定，濒死（≤ 2 血）可孵化 +3 血（全场一次）；代价：每次启动旱地繁殖先消耗 0.5 血（下回合 +2）。"
+          desc: "自带液囊与透气保护壳的陆生蛋：属性转为喜干免疫干旱事件，解除繁殖锁定，濒死（≤ 2 血）可孵化 +3 血（全场一次）；初期尚未完全适应产卵开销，每次启动旱地繁殖先消耗 0.5 血（下回合 +2）。"
         });
         setCarbBodyTone("sc-carb-amniote");
         await this._playCarbAmnioteFx();
@@ -1172,8 +1182,8 @@
           this.game.currentEventDesc = "大气含氧量 35%；无林冠遮蔽的两栖类每回合持续失水";
           if (roundNum === 9 && !rs.carbCrcWarned) {
             rs.carbCrcWarned = true;
-            this._emitBanner("warn", "气候异象预警", "干冷季风掠过煤林，树冠大片发黄", "请提前稳住血量，准备迎接剧变");
-            this._addLog("⚠️ 气候异象预警：干冷季风吹入煤林，鳞木与芦木树冠大片发黄，下一回合将迎来气候剧变！", "danger");
+            this._emitBanner("warn", "环境异象", "干冷季风掠过煤林，树冠大片发黄", "林间湿气骤降，隐隐透出异样气息");
+            this._addLog("⚠️ 环境异象：干冷季风吹入煤林，鳞木与芦木树冠大片发黄，林间湿气正在迅速散去。", "danger");
             this._pushState(false);
             await this._sleep(500);
             if (!this.active) return;
@@ -1257,14 +1267,8 @@
           cloneSpecIntoSlot(this.game.players[3], carb.stageRosters.aridHerbivore3);
           cloneSpecIntoSlot(this.game.players[5], carb.stageRosters.aridHerbivore5);
           this.game.carnivoreCollapseRound = null;
-          if (me.alive) {
-            if (me.hp > 1.5) applyHpDelta(me, -0.5);
-            rs.carbDizzyNoHuntRound = 15;
-            this._emitBanner("warn", "生理警报：供血吃紧", "长距离追猎后突然一阵眩晕（-0.5 血）", "下回合（第 15 回合）将因眩晕无法捕食");
-            this._addLog("💓 生理警报：在干旱荒原长距离追猎后，你突然一阵眩晕、四肢发软（-0.5 血），下一回合（第 15 回合）将无法执行捕食！", "danger");
-          }
           this._pushState(true);
-          await this._sleep(500);
+          await this._sleep(450);
           await this._showCardCalloutQueue([3, 5].map(pid => {
             const p = this.game.players[pid];
             return {
@@ -1273,6 +1277,21 @@
             };
           }));
           if (!this.active) return;
+          if (me.alive) {
+            if (me.hp > 1.5) applyHpDelta(me, -0.5);
+            rs.carbDizzyNoHuntRound = 15;
+            this._addLog("💓 长距离追猎后你突然一阵天旋地转、四肢发软（-0.5 血），第 15 回合将无法执行捕食。", "danger");
+            this._shakeBoard();
+            this._emitAction(me.pid, me.pid, "attack", "dmg", "眩晕 -0.5");
+            const shell = typeof document !== "undefined" ? (document.getElementById("landscape-shell") || document.body) : null;
+            if (shell && shell.classList) shell.classList.add("sc-carb-dizzy-fx");
+            this._pushState(false);
+            await this._sleep(1150);
+            if (shell && shell.classList) shell.classList.remove("sc-carb-dizzy-fx");
+            if (!this.active) return;
+            await this._showCarbScienceModal(carb.copy.dizzyEventModal);
+            if (!this.active) return;
+          }
         }
 
         // R15：科达树与早期针叶树替补入场
@@ -1299,8 +1318,8 @@
         // R19：最后泥塘干裂预警（提前 1 回合预警 R20 生殖抉择）
         if (roundNum === 19 && !rs.carbDryPondWarned) {
           rs.carbDryPondWarned = true;
-          this._emitBanner("warn", "环境警报", "最后泥塘裂开龟纹", "生殖枷锁已到临界点，下回合将迎来抉择");
-          this._addLog("⚠️ 环境警报：荒原上最后一洼泥塘开始干裂，若不改变生殖方式，种群将无声断代！", "danger");
+          this._emitBanner("warn", "环境警报", "最后泥塘裂开龟纹", "无壳胶质卵在干裂荒原上已无容身处");
+          this._addLog("⚠️ 环境警报：荒原上最后一洼泥塘开始干裂，无壳胶质卵已彻底失去栖身之所。", "danger");
           this._pushState(false);
           await this._sleep(450);
           if (!this.active) return;
@@ -1365,7 +1384,7 @@
 
         // 2) 【分布式辅助肌泵】节律紊乱内耗（R17 起每回合初有概率触发）
         if (me.alive && rs.carbCircChoice === "distributed_hearts" && roundNum >= 17) {
-          const desyncProb = wrongCount >= 3 ? 0.26 : (wrongCount === 2 ? 0.40 : 0.65);
+          const desyncProb = wrongCount >= 3 ? 0.26 : (wrongCount === 2 ? 0.38 : 0.56);
           if (Math.random() < desyncProb) {
             const desyncDmg = (wrongCount === 1) ? -1.0 : -0.5;
             rs.carbLastDamageCause = "distributed_desync";
@@ -1556,7 +1575,7 @@
               tip: rs.carbWaterBreedLocked
                 ? "水塘已干涸，无壳胶质卵无法在干旱陆地存活，当前无法繁殖。"
                 : (rs.carbHasAmniote
-                  ? "产出高营养羊膜卵先消耗 0.5 血，下回合开始时血量 +2 并推进旱地繁殖进度。"
+                  ? "初演羊膜卵尚不成熟，产出高营养带壳卵先消耗 0.5 血，下回合开始时血量 +2 并推进旱地繁殖进度。"
                   : "放弃本回合主动操作，下回合开始时尝试繁殖回复 +2 血（每 2 回合可执行一次）。")
             },
             {
@@ -1779,14 +1798,26 @@
             const isAmbushHit = Boolean(ambushReady && rs.carbAmbushArmed.targetId === target.pid);
             if (isAmbushHit) {
               rs.carbAmbushArmed = null;
-              const ambHeal = rs.carbCircChoice === "distributed_hearts" ? 2.5 : 2.0;
+              const forceAmbushDry = roundNum >= 4 && roundNum <= 6 && !rs.carbHasSaliva && !rs.carbDrySwallowSeen;
+              const ambHeal = forceAmbushDry ? 1.0 : (rs.carbCircChoice === "distributed_hearts" ? 2.5 : 2.0);
               applyHpDelta(target, -3);
               applyHpDelta(me, ambHeal);
               this._markFed(me);
               target.scaredRound = roundNum;
-              this._emitPredation(me.pid, target.pid, "潜行伏击 -3", "attack");
-              this._addLog(`🥷 潜行伏击命中 ${target.name}！造成 3 点伤害（→ ${fmtHp(target.hp)}），你回复 +${ambHeal} 血（→ ${fmtHp(me.hp)}）！`, "heal");
-              if (target.hp <= 0) this._carbRemoveTarget(target, "已淘汰");
+              this._emitPredation(me.pid, target.pid, forceAmbushDry ? "伏击命中，但咽喉卡壳" : "潜行伏击 -3", "attack");
+              if (forceAmbushDry) {
+                this._addLog(`🥷 潜行伏击重创 ${target.name}（-3 → ${fmtHp(target.hp)}），可干硬虫壳卡在咽喉，仅勉强咽下回血 +1（→ ${fmtHp(me.hp)}）！`, "warn");
+                if (target.hp <= 0) this._carbRemoveTarget(target, "已淘汰");
+                this._pushState(false);
+                await this._sleep(1000);
+                if (!this.active) return;
+                rs.carbDrySwallowSeen = true;
+                await this._showCarbScienceModal(carb.copy.firstDrySwallowModal);
+                if (!this.active) return;
+              } else {
+                this._addLog(`🥷 潜行伏击命中 ${target.name}！造成 3 点伤害（→ ${fmtHp(target.hp)}），你回复 +${ambHeal} 血（→ ${fmtHp(me.hp)}）！`, "heal");
+                if (target.hp <= 0) this._carbRemoveTarget(target, "已淘汰");
+              }
             } else if (rs.carbDigestChoice === "grinding_teeth") {
               // 【厚重碾碎齿板】：无视节胸蜈蚣防御，但吞咽干粉有概率呛咳扣血
               const chokeProb = wrongCountNow >= 3 ? 0.18 : (wrongCountNow === 2 ? 0.25 : 0.36);
@@ -1940,8 +1971,16 @@
         }
       }
 
-      // 6. 第 3 顺位：食草动物行动
+      // 6. 第 3 顺位：食草动物行动（积极护林时节肢动物不敢啃食盟友；单回合繁殖/伏击仅 1 只偷啃；连续 2 回合及以上不护林才群起围啃）
       const alliedPlant = rs.carbSymbiosisPartnerId != null ? this.game.players[rs.carbSymbiosisPartnerId] : null;
+      const playerProtectedThisRound = this.game.players.some(x => isHerbivore(x) && x.scaredRound === roundNum);
+      if (roundNum <= 9 && alliedPlant && alliedPlant.alive) {
+        if (playerProtectedThisRound) {
+          rs.carbUnprotectedStreak = 0;
+        } else {
+          rs.carbUnprotectedStreak = (rs.carbUnprotectedStreak || 0) + 1;
+        }
+      }
       let alliedGrazedThisRound = 0;
       for (const pid of [3, 4, 5]) {
         const h = this.game.players[pid];
@@ -1959,11 +1998,13 @@
         let plantTarget = alivePlants[roundNum % alivePlants.length];
         if (roundNum <= 9 && alliedPlant && alliedPlant.alive) {
           const others = alivePlants.filter(p => p.pid !== alliedPlant.pid);
-          if (h.scaredRound === roundNum) {
-            plantTarget = others.length ? others[roundNum % others.length] : alliedPlant;
+          if (playerProtectedThisRound) {
+            plantTarget = others.length ? others[(roundNum + pid) % others.length] : alliedPlant;
+          } else if ((rs.carbUnprotectedStreak || 0) >= 2) {
+            plantTarget = alliedPlant;
+            alliedGrazedThisRound += 1;
           } else {
-            const playerProtected = this.game.players.some(x => isHerbivore(x) && x.scaredRound === roundNum);
-            if (!playerProtected || alliedGrazedThisRound === 0) {
+            if (alliedGrazedThisRound === 0) {
               plantTarget = alliedPlant;
               alliedGrazedThisRound += 1;
             } else {
@@ -2076,10 +2117,17 @@
         return;
       }
 
-      // 第 6 回合结束后触发第 1 次抉择（消化系统改造）
+      // 第 6 回合结束后触发第 1 次抉择（若前 6 回合一直潜行/繁殖未遇卡喉，先保底触发一次摄食受挫体验）
       if (roundNum === 6 && !rs.carbChoice1Asked) {
         rs.carbChoice1Asked = true;
-        await this._sleep(500);
+        if (!rs.carbHasSaliva && !rs.carbDrySwallowSeen) {
+          rs.carbDrySwallowSeen = true;
+          await this._sleep(450);
+          if (!this.active) return;
+          await this._showCarbScienceModal(carb.copy.firstDrySwallowModal);
+          if (!this.active) return;
+        }
+        await this._sleep(450);
         if (!this.active) return;
         await this._carbRunChoice1(roundNum);
         return;
@@ -2088,8 +2136,8 @@
       // 第 12 回合结束后给出 R13 生态洗牌预警
       if (roundNum === 12 && !rs.carbAridShiftWarned) {
         rs.carbAridShiftWarned = true;
-        this._emitBanner("warn", "生态异变预警", "大气含氧量开始回落", "高氧巨虫正在撤离，泥塘深处传来新对手的动静");
-        this._addLog("⚠️ 生态异变预警：大气含氧量开始回落，高氧巨虫即将撤离，新的旱原对手正在逼近！", "warn");
+        this._emitBanner("warn", "环境异象", "空气中富氧气息渐散", "林间巨虫步伐迟缓，远处泥塘传来陌生水声");
+        this._addLog("⚠️ 环境异象：煤林倒伏后空气渐趋稀薄干热，巨型节肢动物脚步迟缓，荒原气氛悄然变化。", "warn");
         this._pushState(false);
         await this._sleep(450);
         if (!this.active) return;
@@ -2174,6 +2222,7 @@
       carbDrySwallowSeen: false,
       carbSymbiosisPartnerId: null,
       carbSymbiosisType: null,
+      carbUnprotectedStreak: 0,
       carbAmphibianTalentActive: false,
       carbDigestChoice: null,
       carbIntegChoice: null,
@@ -2279,14 +2328,14 @@
         return `最终目标：旱地繁殖[${rs.carbLandBreedCount || 0}/2] + 击败大型离片椎类[${bossDown}]（R${r}/${carb.maxRounds}）`;
       }
       if (rs.carbWaterBreedLocked) {
-        return `干旱求生：熬过繁殖锁死期并迎战大型离片椎类（R${r}/${carb.maxRounds}）`;
+        return `干旱求生：熬过干旱与繁殖受阻的困境（R${r}/${carb.maxRounds}）`;
       }
       if (rs.carbSymbiosisPartnerId != null) {
         const ally = engine.game.players[rs.carbSymbiosisPartnerId];
         const allyHp = ally && ally.alive ? fmtHp(ally.hp) : "0";
         return `煤林护林：保护盟友${ally ? ally.name : ""}(${allyHp}血)并稳步演化（R${r}/${carb.maxRounds}）`;
       }
-      return `紧急目标：寻找陆地植物盟友抵御干燥失水（R${r}/${carb.maxRounds}）`;
+      return `紧急目标：寻找陆地盟友抵御干燥失水（R${r}/${carb.maxRounds}）`;
     },
 
     getBarTraitState: (engine) => {
