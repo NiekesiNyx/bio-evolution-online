@@ -210,6 +210,9 @@ async function runSingleSim(chapterId, policy) {
   SC._jurHydrateCustomFields(level);
 
   await SC._jurRunRound(level);
+  if (chapterId === "jurassic_dinosaur" && (SC.runState.jurDinoPath === "ceratosaurus" || SC.runState.jurDinoPath === "terrestrial_armor") && SC.runState.jurPteroActive) {
+    throw new Error("BUG: jurPteroActive became true on terrestrial dinosaur track!");
+  }
   return outcome;
 }
 
@@ -270,7 +273,7 @@ function dinAction({ me, rs, r, find, players }) {
   const browse = find("plant_browse");
   const comp = find("compete");
 
-  if (rs.jurDinoPath === "ceratosaurus") {
+  if (rs.jurDinoPath === "ceratosaurus" || rs.jurDinoPath === "terrestrial_armor") {
     // R11+ 与异特龙正面交锋：血线健康时积极竞争，偏低时先捕猎回血
     if (r >= 11 && comp && comp.validTargets.includes(1) && me.hp >= 3.5) {
       return { actionType: "compete", targetId: 1 };
@@ -351,20 +354,23 @@ async function bench(chapterId, label, policy, runs = trials) {
   await bench("jurassic_mammal", "全错 Q1=B + Q2=A + Q3=A + Q4=C", mamPol({ q1: "B", q2: "A", q3: "A", q4: "C" }));
   await bench("jurassic_mammal", "彩蛋 Q1=A (给八米巨兽当挂件)", mamPol({ ...mamOpt, q1: "A" }), 10);
 
-  console.log(`\n=== 8b 侏罗纪恐龙线 蒙特卡洛模拟（每路线 ${trials} 局） ===`);
-  const dinOpt = { q1: "D", q2: "C", q3: "C", q4: "B" };
+  console.log(`\n=== 8b-1 侏罗纪前置陆地恐龙线（角鼻龙 / 骨甲龙 vs 异特龙，每路线 ${trials} 局） ===`);
   const dinPol = (choices, extra = {}) => ({ choices, decideOpening: dinOpening, decideAction: dinAction, ...extra });
+  await bench("jurassic_dinosaur", "陆地角鼻龙正选(C,cer_q2=C,cer_q3=B)", dinPol({ q1: "C", cer_q2: "C", cer_q3: "B" }));
+  await bench("jurassic_dinosaur", "陆地角鼻龙重甲(C,cer_q2=A,cer_q3=B)", dinPol({ q1: "C", cer_q2: "A", cer_q3: "B" }));
+  await bench("jurassic_dinosaur", "陆地角鼻龙河滩(C,cer_q2=C,cer_q3=C)", dinPol({ q1: "C", cer_q2: "C", cer_q3: "C" }));
+  await bench("jurassic_dinosaur", "陆地骨甲龙线(A,cer_q2=C,cer_q3=B)", dinPol({ q1: "A", cer_q2: "C", cer_q3: "B" }));
+  await bench("jurassic_dinosaur", "陆地彩蛋 Q1=B (退潮没穿泳裤)", dinPol({ q1: "B" }), 10);
+
+  console.log(`\n=== 8b-2 侏罗纪解锁后始祖鸟天空线（赫氏近鸟龙→始祖鸟 vs 喙嘴龙，每路线 ${trials} 局） ===`);
+  const dinOpt = { q1: "D", q2: "C", q3: "C", q4: "B" };
   await bench("jurassic_dinosaur", "始祖鸟正史(D,C,C,B)", dinPol(dinOpt));
   await bench("jurassic_dinosaur", "始祖鸟正史不用羊膜卵", dinPol(dinOpt, { disableEgg: true }));
-  await bench("jurassic_dinosaur", "角鼻龙正选(C,cer_q2=C,cer_q3=B)", dinPol({ q1: "C", cer_q2: "C", cer_q3: "B" }));
-  await bench("jurassic_dinosaur", "角鼻龙选重甲(C,cer_q2=A,cer_q3=B)", dinPol({ q1: "C", cer_q2: "A", cer_q3: "B" }));
-  await bench("jurassic_dinosaur", "单错 Q1=A (背侧密集骨板)", dinPol({ ...dinOpt, q1: "A" }));
-  await bench("jurassic_dinosaur", "单错 Q2=A (轻捷裸肢攀援)", dinPol({ ...dinOpt, q2: "A" }));
-  await bench("jurassic_dinosaur", "单错 Q3=B (宽幅对称羽衣)", dinPol({ ...dinOpt, q3: "B" }));
-  await bench("jurassic_dinosaur", "单错 Q4=A (单指宽幅皮膜翼)", dinPol({ ...dinOpt, q4: "A" }));
-  await bench("jurassic_dinosaur", "双错 Q1=A + Q3=B", dinPol({ ...dinOpt, q1: "A", q3: "B" }));
-  await bench("jurassic_dinosaur", "双错 Q2=A + Q4=A", dinPol({ ...dinOpt, q2: "A", q4: "A" }));
-  await bench("jurassic_dinosaur", "三错 Q1=A + Q2=A + Q3=B", dinPol({ ...dinOpt, q1: "A", q2: "A", q3: "B" }));
-  await bench("jurassic_dinosaur", "全错 Q1=A + Q2=A + Q3=B + Q4=A", dinPol({ q1: "A", q2: "A", q3: "B", q4: "A" }));
-  await bench("jurassic_dinosaur", "彩蛋 Q1=B (退潮没穿泳裤)", dinPol({ ...dinOpt, q1: "B" }), 10);
+  await bench("jurassic_dinosaur", "鸟线单错 Q2=A (轻捷裸肢攀援)", dinPol({ ...dinOpt, q2: "A" }));
+  await bench("jurassic_dinosaur", "鸟线单错 Q3=B (宽幅对称羽衣)", dinPol({ ...dinOpt, q3: "B" }));
+  await bench("jurassic_dinosaur", "鸟线单错 Q4=A (单指宽幅皮膜翼)", dinPol({ ...dinOpt, q4: "A" }));
+  await bench("jurassic_dinosaur", "鸟线双错 Q2=A + Q3=B", dinPol({ ...dinOpt, q2: "A", q3: "B" }));
+  await bench("jurassic_dinosaur", "鸟线双错 Q2=A + Q4=A", dinPol({ ...dinOpt, q2: "A", q4: "A" }));
+  await bench("jurassic_dinosaur", "鸟线双错 Q3=B + Q4=A", dinPol({ ...dinOpt, q3: "B", q4: "A" }));
+  await bench("jurassic_dinosaur", "鸟线全错 Q2=A + Q3=B + Q4=A", dinPol({ q1: "D", q2: "A", q3: "B", q4: "A" }));
 })();
