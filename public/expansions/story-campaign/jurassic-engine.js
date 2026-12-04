@@ -1605,21 +1605,29 @@
       return;
     }
 
-    // 场景 C：早中盘双脊龙偶尔向留在低处的玩家发起摩擦（无片状正羽滑翔时概率更高）
-    if (!isAllo && r >= 6 && isJurBirdPath(rs) && !rs.jurGlideUnlocked && Math.random() < 0.35) {
-      let dmg = 1;
-      if (rs.jurOsteoderms) dmg = Math.max(0.5, dmg - 0.5);
-      this._jurApplyHp(me, -dmg);
-      this._emitPredation(rival.pid, me.pid, `林缘袭扰-${fmtHp(dmg)}`, "attack");
-      this._addLog(`🦖 双脊龙趁你尚未掌握林冠滑翔发起袭扰（-${fmtHp(dmg)} 血）！`, "warn");
-      this._pushState(false);
-      await this._sleep(AI_CARNIVORE_MS);
-      if (!me.alive) {
-        this._jurTriggerFailure(level, this._jurResolveDeathNoteId(level, "rival"));
+    // 场景 C：早中盘（R5–R10）双脊龙向轻骨树栖小恐龙持续施压（未掌握片状正羽滑翔前高压扑击，掌握滑翔后大幅避开）
+    if (!isAllo && r >= 5 && isJurBirdPath(rs)) {
+      const hasGlide = Boolean(rs.jurGlideUnlocked);
+      const harassProb = hasGlide ? 0.15 : 0.65;
+      if (Math.random() < harassProb) {
+        const dmg = hasGlide ? 1 : 1.5;
+        this._jurApplyHp(me, -dmg);
+        this._emitPredation(rival.pid, me.pid, `林缘扑击-${fmtHp(dmg)}`, "attack");
+        this._addLog(
+          hasGlide
+            ? `🦖 双脊龙跃起截击，幸好你凭【片状正羽滑翔】卸去大半力道（仅 -${fmtHp(dmg)} 血）。`
+            : `🦖 双脊龙趁你尚未掌握林冠滑翔，顺着低枝猛扑过来（-${fmtHp(dmg)} 血）！`,
+          hasGlide ? "warn" : "bad"
+        );
+        this._pushState(false);
+        await this._sleep(AI_CARNIVORE_MS);
+        if (!me.alive) {
+          this._jurTriggerFailure(level, this._jurResolveDeathNoteId(level, "rival"));
+          return;
+        }
+        await this._jurCheckAmnioticEgg(level);
         return;
       }
-      await this._jurCheckAmnioticEgg(level);
-      return;
     }
 
     // 常规捕食弯龙 / 早期剑龙回血
