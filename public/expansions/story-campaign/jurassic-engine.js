@@ -118,15 +118,16 @@
       { title: "在霸主嘴边嘬冷饮", how: "第 3 次抉择选择彩蛋项【B. 无齿角质吸管嘴】。" },
       { title: "请八米保安代孵蛋", how: "第 4 次抉择选择彩蛋项【A. 把卵藏进永川龙的午睡窝】。" },
       { title: "给八米房东上门催租", how: "主动多次挑衅 1 号位永川龙，遭其震怒追咬致死。" },
-      { title: "走着走着天黑了", how: "第 1 次抉择前在林下受大型恐龙踩踏震荡致死。" },
+      { title: "走着走着天黑了", how: "在林下受永川龙与蜀龙奔袭踩踏震荡致死。" },
+      { title: "暮色枝头的空中外卖", how: "第 6 回合起在树冠层遭巡空喙嘴龙暮色俯冲致死。" },
+      { title: "树洞暖窝遭了贼", how: "第 4 次抉择选【C. 厚草树洞守巢】后在终局遭喙嘴龙突袭掏窝致死。" },
       { title: "路边摊吃出了永久房客", how: "在湿热雨季贪吃携带囊蚴的古蝉后，被体内吸虫持续吸食致死。" },
       { title: "主动下锅给房客加餐", how: "第 1 次抉择选【B. 半水生蹼爪泳尾】后在溪流中被水媒吸虫拖垮致死。" },
       { title: "保安集体请了年假", how: "第 2 次抉择选【A. 低温低耗休眠】后因免疫迟缓被吸虫吸干致死。" },
       { title: "对着满桌硬菜下不去嘴", how: "第 3 次抉择选【A. 单一尖锐食虫齿】后在干季古蝉蛰伏期饿死。" },
-      { title: "老家门锁忘了换", how: "第 4 次抉择选【C. 厚草树洞守巢】后在终局被回潮复染的吸虫拖垮致死。" },
       { title: "移动无偿献血车", how: "未能及时迁徙喘息或清虫，被侏罗纪吸虫持续吸食致死。" },
       { title: "光顾着躲猫猫，忘了干饭", how: "连续断粮在回合末因高代谢饥饿扣血致死。" },
-      { title: "差一口气就赢了，偏偏响铃了", how: "存活至第 27 回合结束，但仍未能令侏罗纪吸虫出局。" }
+      { title: "独行至林海晨光", how: "存活至第 24 回合结束，但未能成功育成 2 代新生幼体。" }
     ],
     jurassic_dinosaur: [
       { title: "退潮了才发现没穿泳裤", how: "第 1 次抉择选择彩蛋项【B. 深水桨尾潜艇梦】。" },
@@ -409,13 +410,13 @@
           title: "第八关：侏罗纪林海 · 哺乳线",
           choices: [
             { q: "第 1 次抉择（第 4 回合末）· 潮湿林下的空间突围", a: "正史选【C. 树栖抓握与平衡尾】（B 半水生可触发演化奇迹；A 为即死彩蛋）。" },
-            { q: "第 2 次抉择（第 9 回合末）· 体内防线的重塑", a: "正史选【B. 高效适应性免疫】（A 低温休眠可触发演化奇迹；C 为即死彩蛋）。" },
+            { q: "第 2 次抉择（第 9 回合末）· 高体温警备与体内防线", a: "正史选【B. 高效适应性免疫】（A 低温休眠可触发演化奇迹；C 为即死彩蛋）。" },
             { q: "第 3 次抉择（第 13 回合末）· 颊齿与食谱的跨越", a: "正史选【C. 磨楔齿】（A 单一尖齿可触发演化奇迹；B 为即死彩蛋）。" },
-            { q: "第 4 次抉择（第 20 回合末）· 破巢而出的生殖跃迁", a: "正史选【B. 早期胎盘与体内孕育】（C 厚草树洞可触发演化奇迹；A 为即死彩蛋）。" }
+            { q: "第 4 次抉择（第 19 回合末）· 随行摇篮与固定树巢", a: "正史选【B. 早期胎盘与体内孕育】（C 厚草树洞可触发演化奇迹；A 为即死彩蛋）。" }
           ],
-          strategy: "前期（R1–R4）：稳步捕食 5 号古蝉维持血线，切忌招惹 1 号永川龙；第 2 回合林下震荡、第 3 回合吸虫转换宿主后迎来第一次抉择。\n中期（R5–R19）：上树后善用迁徙避虫喘息，第 10–14 回合雨季古蝉带囊蚴、第 16–18 回合干季古蝉蛰伏；拿到【磨楔齿】后直接啃食 6 号银杏与 8 号松柏洁净球果不断粮也不染虫。\n后期（R20–R27）：狸尾兽退场并取得【早期胎盘】后，保持体内洁净并只吃洁净球果，令 0 号吸虫生活史断裂直至出局即可正史通关。",
-          simRate: "1,000 局模拟数据：正史路线（C树栖抓握 + B适应性免疫 + C磨楔齿 + B早期胎盘）胜率约 94.1%（不用羊膜卵约 66.0%）。",
-          miracleSimRate: "1,000 局模拟数据（6 种奇迹）：溪影水兽（单错Q1=B）约 28.1%；蛰寒小兽（单错Q2=A）约 22.9%；裂甲尖齿兽（单错Q3=A）约 35.3%；高巢卵兽（单错Q4=C）约 34.7%；潜溪奇齿兽（双错组合）约 47.1%–49.7%；逆林混元兽（三错及全错）约 18.1%–26.9%（均触发演化奇迹并收录日志，不解锁下一关）。"
+          strategy: "前期（R1–R4）：稳步捕食 5 号古蝉维持血线，切忌招惹 1 号永川龙；R2 地面震荡、R3 吸虫转换宿主后迎来第一次抉择。\n中期（R5–R19）：R6 起暮色喙嘴龙巡空树冠，形成“地面恐龙+空中翼龙+体内吸虫”三明治夹击；R9 取得【高效适应性免疫】可同时提升清虫与夜间闪避翼龙俯冲；R10–R13 雨季古蝉带囊蚴、R15–R17 干季古蝉蛰伏，R13 取得【磨楔齿】后可直接啃食 6 号银杏与 8 号松柏洁净球果。\n终局（R20–R24）：R18 狸尾兽退场、R19 演进为中华侏罗兽并取得【早期胎盘与体内孕育】，在最后五回合内发动 2 次【体内孕育】育成 2 代幼体并存活至第 24 回合黎明即可通关。",
+          simRate: "1,000 局模拟数据：正史路线（C树栖抓握 + B适应性免疫 + C磨楔齿 + B早期胎盘）胜率约 81.0%（不用羊膜卵约 40.8%）。",
+          miracleSimRate: "1,000 局模拟数据（6 种奇迹）：溪影水兽（单错Q1=B）约 37.1%；蛰寒小兽（单错Q2=A）约 32.2%；裂甲尖齿兽（单错Q3=A）约 37.3%；高巢卵兽（单错Q4=C）约 37.0%；潜溪奇齿兽（双错组合）约 15.9%–45.8%；逆林混元兽（三错及全错）约 16.3%–48.2%（均触发演化奇迹并收录日志，不解锁下一关）。"
         },
         {
           id: "jurassic_dinosaur",
@@ -947,10 +948,10 @@
           rs.jurPlacentaUnlocked = true;
           rs.jurEggUsed = true;
           me.traits = (me.traits || []).filter(t => (typeof t === "string" ? t !== "羊膜卵" : (t && t.id !== "amniotic_egg" && t.name !== "羊膜卵")));
-          this._addLog("✨ 你演化出【早期胎盘与体内孕育】并褪去【羊膜卵】，保持无寄生即可令吸虫每回合断链流失 -2 血！", "good");
+          this._addLog("✨ 你演化出【早期胎盘与体内孕育】并褪去【羊膜卵】，解锁【体内孕育】随行护幼，彻底告别固定树巢隐患！", "good");
         } else if (opt.key === "C") {
           rs.jurNestUnlocked = true;
-          this._addLog("🪺 你演化出【厚草树洞守巢】，保留【羊膜卵】并缩短繁殖冷却，但吸虫断链节奏较慢且有复染风险。", "info");
+          this._addLog("🪺 你演化出【厚草树洞守巢】，保留【羊膜卵】并缩短繁殖冷却，但固守树洞育幼存在遭翼龙掏窝与吸虫回潮风险。", "info");
         }
       }
       return;
@@ -1038,20 +1039,24 @@
     const r = engine.game.roundNum;
     const rs = engine.runState;
     if (level.id === "jurassic_mammal") {
-      const rainyRounds = [10, 11, 12, 13, 14, 21, 22, 25, 26];
-      const dryRounds = [16, 17, 18];
+      const rainyRounds = [10, 11, 12, 13, 21, 22];
+      const dryRounds = [15, 16, 17];
       rs.jurCicadaInfected = rainyRounds.includes(r);
       rs.jurCicadaDormant = dryRounds.includes(r);
       if (rs.jurCicadaDormant) {
-        engine.game.currentEvent = "干季蛰伏期";
-        engine.game.currentEventDesc = "古蝉潜藏地下不可捕食，须依靠替代食源或休整渡过";
+        engine.game.currentEvent = "干季虫荒";
+        engine.game.currentEventDesc = "古蝉潜藏地下不可捕食，须靠球果、浅溪或休整渡过";
         setJurBodyTone("sc-jur-body-dry");
       } else if (rs.jurCicadaInfected) {
-        engine.game.currentEvent = "湿热雨季";
-        engine.game.currentEventDesc = "林间湿热多雨，水汽弥漫，古蝉易携带吸虫囊蚴";
+        engine.game.currentEvent = r >= 20 ? "终局雨夜夹击" : "湿热季风雨";
+        engine.game.currentEventDesc = "林间湿热多雨，古蝉易带囊蚴，暮色喙嘴龙仍在树冠巡航";
         setJurBodyTone("sc-jur-body-rain");
+      } else if (r >= 20) {
+        engine.game.currentEvent = "随行摇篮终局";
+        engine.game.currentEventDesc = "在永川龙、喙嘴龙与吸虫夹击下育成 2 代幼体并活至第 24 回合";
+        setJurBodyTone("sc-jur-body-apex");
       } else {
-        engine.game.currentEvent = r >= 21 ? "生活史决战期" : "侏罗纪温带林海";
+        engine.game.currentEvent = r >= 6 ? "暮色立体林海" : "侏罗纪温带林海";
         engine.game.currentEventDesc = level.goalShort;
         setJurBodyTone("sc-jur-body-forest");
       }
@@ -1220,14 +1225,15 @@
     if (level.id === "jurassic_mammal") {
       if (causeTag === "provoke") return "jm_provoke_dino";
       if (causeTag === "trample") return "jm_trampled";
-      if (causeTag === "timeout") return "jm_timeout";
+      if (causeTag === "nest_raid") return "jm_nest_raided";
+      if (causeTag === "ptero_snatch") return "jm_ptero_snatch";
+      if (causeTag === "missed_brood") return "jm_missed_brood";
       if (causeTag === "starve") {
         if (rs.jurSharpInsectTeeth && rs.jurCicadaDormant) return "jm_dry_starve";
         return "jm_starve";
       }
       if (causeTag === "parasite") {
         if (rs.jurOralCystInfected) return "jm_rainy_cicada_cyst";
-        if (rs.jurNestUnlocked && rs.jurNestRelapsed) return "jm_nest_relapse";
         if (rs.jurStreamUnlocked) return "jm_stream_drained";
         if (rs.jurTorporUnlocked) return "jm_torpor_drained";
         return "jm_drained";
@@ -1291,14 +1297,13 @@
           if (r <= 9) {
             // 早中盘（Q2 前）：高频施压，让玩家切身感受迁徙喘息结束后的反复纠缠
             relockProb = rs.jurStreamUnlocked ? 0.92 : 0.80;
-          } else if (r <= 20) {
-            // 中盘（R10–R20）：狸尾兽尚在维系吸虫种群，树冠可降低暴露但仍会反复试探
-            relockProb = (rs.jurStreamUnlocked || rs.jurTorporUnlocked) ? 0.80 : 0.55;
+          } else if (r <= 19) {
+            // 中盘（R10–R19）：吸虫作为持续支线压力反复试探
+            relockProb = (rs.jurStreamUnlocked || rs.jurTorporUnlocked) ? 0.82 : 0.52;
           } else {
-            // 终局断链期（R21+，狸尾兽已撤离）：正史（树冠+免疫+胎盘）基本断绝外源复染；选错支系仍有显性复染漏洞
-            if (mamWrongs === 0) relockProb = rs.jurCicadaInfected ? 0.12 : 0;
-            else if (mamWrongs === 1) relockProb = rs.jurTorporUnlocked ? 0.44 : (rs.jurNestUnlocked ? 0.78 : 0.72);
-            else relockProb = 0.36;
+            // 终局夹击期（R20–R24）：树冠胎生大幅压低复染，半水生/休眠/固定草巢更易复染
+            if (mamWrongs === 0) relockProb = rs.jurCicadaInfected ? 0.30 : 0.18;
+            else relockProb = 0.68;
           }
           if (relockProb > 0 && Math.random() < relockProb) {
             para.intermediateHostIds.push(2);
@@ -1340,27 +1345,6 @@
       return t && t.alive;
     });
 
-    // 8a 终局阶段（R21+ 且狸尾兽已退场）：若无中间宿主，生活史彻底断裂！
-    const castorAlive = isMam && this.game.players[4] && this.game.players[4].alive;
-    if (isMam && r >= 21 && !castorAlive && para.intermediateHostIds.length === 0) {
-      const ruptureDmg = rs.jurPlacentaUnlocked ? 2 : 1.5;
-      this._jurApplyHp(para, -ruptureDmg);
-      this._addLog(
-        `💥 永川龙仅作终宿主产卵，林海已无可供幼虫发育的中间宿主，侏罗纪吸虫【生活史彻底断裂】，成虫衰老流失 -${fmtHp(ruptureDmg)} 血（剩余 ${fmtHp(para.hp)}）！`,
-        "good"
-      );
-      this._emitAction(0, null, "starve", "💔", `断链-${fmtHp(ruptureDmg)}`, "damage");
-      this._pushState(false);
-      await this._sleep(AI_PARASITE_MS);
-      if (!para.alive) {
-        this._addLog("🌟 侏罗纪吸虫彻底耗尽血量退出林海，寄生链宣告瓦解！", "good");
-        this._pushState(true);
-        await this._sleep(650);
-        await this._jurTriggerOutcome(level);
-      }
-      return;
-    }
-
     // 优先啃食中间宿主
     const biteableInter = para.intermediateHostIds.filter(pid => {
       const t = this.game.players[pid];
@@ -1376,7 +1360,7 @@
 
       const target = this.game.players[targetPid];
       // 显性机制：常规中间宿主啃食 -1 血；雨季经口吞下囊蚴后脏器寄生加重至 -1.5 血（被免疫清除即解除）
-      const dmg = (isMam && targetPid === 2 && rs.jurOralCystInfected) ? 1.5 : 1;
+      const dmg = (isMam && targetPid === 2 && (rs.jurOralCystInfected || rs.jurStreamUnlocked)) ? 1.5 : 1;
       this._jurApplyHp(target, -dmg);
       this._jurApplyHp(para, 0.5);
       this._emitPredation(0, targetPid, `吸虫啃食-${fmtHp(dmg)}`, "attack");
@@ -1651,6 +1635,79 @@
   };
 
   // --------------------------------------------------------------------------
+  // 8a 顶层夹击：树冠上空暮色喙嘴龙巡航（R6 起激活，形成地面恐龙+空中翼龙+体内吸虫三明治压力）
+  // --------------------------------------------------------------------------
+  StoryCampaign._jurRunCanopyPteroThreat = async function (level) {
+    if (level.id !== "jurassic_mammal") return;
+    const r = this.game.roundNum;
+    const rs = this.runState;
+    const me = this.game.players[level.playerPid];
+    if (r < 6 || !me || !me.alive) return;
+
+    // R6 首次暮色俯冲登场（让玩家切身感受“上树也有天敌”）
+    if (r === 6 && !rs.jurMamPteroDebutDone) {
+      rs.jurMamPteroDebutDone = true;
+      this._jurApplyHp(me, -0.5);
+      this._emitAction(me.pid, me.pid, "damage", "warn", "喙嘴龙掠袭-0.5", "attack");
+      this._addLog("🦅 暮色中喙嘴龙展开宽阔翼膜低空掠过松柏树梢，尖喙擦伤你 -0.5 血！", "warn");
+      this._pushState(false);
+      await this._sleep(460);
+      if (!me.alive) {
+        this._jurTriggerFailure(level, "jm_ptero_snatch");
+        return;
+      }
+      if (level.storyEvents && level.storyEvents.pteroCanopyDebut) {
+        await this._jurShowStoryModal({ ...level.storyEvents.pteroCanopyDebut, preDelayMs: 320 });
+      }
+      return;
+    }
+
+    // R7–R24 喙嘴龙常规暮色巡空判定（显性生理权衡）
+    let swoopProb = 0.28;
+    let dmg = 1;
+    if (r >= 10) {
+      if (rs.jurImmunityUpgraded) {
+        // 高体温灵敏听觉反射：可凭三听小骨提前闪避大部分俯冲
+        swoopProb = 0.10;
+      } else if (rs.jurTorporUnlocked) {
+        // 低温休眠反应慢半拍：更容易被暮色喙嘴龙抓住破绽（若潜伏溪影则略减轻直击伤）
+        swoopProb = rs.jurStreamUnlocked ? 0.34 : 0.44;
+        dmg = rs.jurStreamUnlocked ? 1 : 1.5;
+      } else {
+        swoopProb = 0.28;
+      }
+      if (rs.jurStreamUnlocked && rs.jurCicadaDormant) {
+        // 干季浅溪水位骤降，缺乏树冠遮蔽的裸露溪滩极易遭喙嘴龙俯冲
+        swoopProb = Math.max(swoopProb, 0.55);
+        dmg = 1.5;
+      }
+      if (r >= 20 && rs.jurNestUnlocked) {
+        // 固定树洞草巢气味外泄，终局吸引高频掏窝俯冲
+        swoopProb = Math.max(swoopProb, 0.50);
+        dmg = 1.5;
+      }
+    }
+
+    if (Math.random() < swoopProb) {
+      this._jurApplyHp(me, -dmg);
+      this._emitAction(me.pid, me.pid, "damage", "warn", `喙嘴龙俯冲-${fmtHp(dmg)}`, "attack");
+      this._addLog(
+        (r >= 20 && rs.jurNestUnlocked)
+          ? `🦅 暮色喙嘴龙循着树洞草巢气味突袭俯冲，造成 -${fmtHp(dmg)} 血创伤！`
+          : `🦅 喙嘴龙掠过松柏林冠发动暮色俯冲，你闪避不及受创 -${fmtHp(dmg)} 血！`,
+        "bad"
+      );
+      this._pushState(false);
+      await this._sleep(420);
+      if (!me.alive) {
+        this._jurTriggerFailure(level, this._jurResolveDeathNoteId(level, (r >= 20 && rs.jurNestUnlocked) ? "nest_raid" : "ptero_snatch"));
+        return;
+      }
+      await this._jurCheckAmnioticEgg(level);
+    }
+  };
+
+  // --------------------------------------------------------------------------
   // 食草动物与植物（及 8b 5 号位喙嘴龙）回合逻辑
   // --------------------------------------------------------------------------
   StoryCampaign._jurRunHerbivoresAndPlants = async function (level) {
@@ -1774,17 +1831,29 @@
     const reproCdBase = (isMam && rs.jurNestUnlocked) || (!isMam && rs.jurSymWingUnlocked) ? 2 : 3;
     const reproHealAmt = (isMam && rs.jurTorporUnlocked) ? 2.5 : 2;
     const canRepro = (rs.jurReproCd || 0) <= 0;
+    const canNurture = isMam && r >= 20 && rs.jurPlacentaUnlocked && (rs.jurBroodCount || 0) < 2 && (rs.jurNurtureCd || 0) <= 0;
     const canMigrate = (rs.jurMigrateCd || 0) <= 0 && (!isMam || Boolean(rs.jurChoices && rs.jurChoices.q1));
 
-    // 阶段 A：开局抉择（繁殖 / 迁徙 / 进入主动操作）
-    if (canRepro || canMigrate) {
+    // 阶段 A：开局抉择（体内孕育 / 繁殖 / 迁徙 / 进入主动操作）
+    if (canNurture || canRepro || canMigrate) {
       const openingOpts = [];
+      if (canNurture) {
+        openingOpts.push({
+          value: "nurture",
+          label: `🤱 体内孕育（随行护幼 +1 血，进度 ${rs.jurBroodCount || 0}/2）`,
+          color: "emerald",
+          tip: "借助【早期胎盘与体内孕育】在移动中安全育成 1 代新生幼体并回复 +1 血（1 回合冷却，免疫翼龙掏窝）。"
+        });
+      }
       if (canRepro) {
+        const nestBroodHint = (isMam && r >= 20 && rs.jurNestUnlocked && (rs.jurBroodCount || 0) < 2) ? ` · 树洞育幼(${rs.jurBroodCount || 0}/2)` : "";
         openingOpts.push({
           value: "reproduce",
-          label: `繁殖（下回合 +${fmtHp(reproHealAmt)} 血）`,
+          label: `繁殖（下回合 +${fmtHp(reproHealAmt)} 血${nestBroodHint}）`,
           color: "emerald",
-          tip: `放弃本回合其余主动操作，下回合开始时回复 ${fmtHp(reproHealAmt)} 点血量（${reproCdBase} 回合冷却）。`
+          tip: nestBroodHint
+            ? `放弃本回合主动操作，下回合回复 ${fmtHp(reproHealAmt)} 血并在树洞尝试育成 1 代幼体（存在遭喙嘴龙掏窝风险，${reproCdBase} 回合冷却）。`
+            : `放弃本回合其余主动操作，下回合开始时回复 ${fmtHp(reproHealAmt)} 点血量（${reproCdBase} 回合冷却）。`
         });
       }
       if (canMigrate) {
@@ -1817,10 +1886,22 @@
       if (!this.active || !me.alive) return { fedThisTurn };
 
       const startPick = startRes && typeof startRes === "object" ? (startRes.value || startRes.type) : startRes;
-      if (startPick === "reproduce" && canRepro) {
+      if (startPick === "nurture" && canNurture) {
+        rs.jurNurtureCd = 2;
+        rs.jurBroodCount = (rs.jurBroodCount || 0) + 1;
+        skipMainActions = true;
+        const healed = this._jurApplyHp(me, 1);
+        this._addLog(`🤱 你借【早期胎盘与体内孕育】在树冠间安全育成第 ${rs.jurBroodCount}/2 代新生真兽（恢复 +${fmtHp(healed)} 血）！`, "good");
+        this._emitAction(me.pid, me.pid, "heal", "cross", `育幼 ${rs.jurBroodCount}/2`, "reproduce");
+        this._pushState(false);
+        await this._sleep(380);
+      } else if (startPick === "reproduce" && canRepro) {
         rs.jurPendingRepro = true;
         rs.jurPendingReproAmt = reproHealAmt;
         rs.jurReproCd = reproCdBase;
+        if (isMam && r >= 20 && rs.jurNestUnlocked && (rs.jurBroodCount || 0) < 2) {
+          rs.jurPendingNestBrood = true;
+        }
         skipMainActions = true;
         this._addLog(`🌱 你选择休整繁殖，下回合开始时将恢复 +${fmtHp(reproHealAmt)} 血量。`, "heal");
         this._emitAction(me.pid, me.pid, "heal", "cross", `繁殖 (+${fmtHp(reproHealAmt)})`, "reproduce");
@@ -2348,6 +2429,7 @@
 
     // 冷却与持续状态结算
     if (rs.jurReproCd > 0) rs.jurReproCd -= 1;
+    if (rs.jurNurtureCd > 0) rs.jurNurtureCd -= 1;
     if (rs.jurMigrateCd > 0) rs.jurMigrateCd -= 1;
     rs.jurMigrateImmuneRounds = Math.max(0, (me.migrateImmuneUntilRound || 0) - r);
     if (rs.jurPendingRepro) {
@@ -2358,42 +2440,58 @@
         this._addLog(`🌱 繁殖生效，你恢复了 +${fmtHp(healed)} 点血量。`, "good");
         this._emitAction(me.pid, null, "heal", "🌱", `繁殖+${fmtHp(healed)}`, "heal");
       }
+      if (isMam && rs.jurPendingNestBrood) {
+        rs.jurPendingNestBrood = false;
+        if (Math.random() < 0.68) {
+          rs.jurBroodCount = (rs.jurBroodCount || 0) + 1;
+          this._addLog(`🪺 你在厚草树洞中顶住风波，成功护下第 ${rs.jurBroodCount}/2 代幼体！`, "good");
+        } else {
+          this._jurApplyHp(me, -1);
+          this._addLog("🦅 树洞草巢气味引来喙嘴龙突袭掏窝，本轮育幼功亏一篑且受创 -1 血！", "bad");
+          if (!me.alive) {
+            this._jurTriggerFailure(level, "jm_nest_raided");
+            return;
+          }
+          await this._jurCheckAmnioticEgg(level);
+          if (isStale()) return;
+        }
+      }
     }
 
-    // 关键节点预警与气候/霸主事件
+    // 关键节点预警与气候/天敌/同门事件
     if (isMam) {
+      if (r === 5 && !rs.jurMamPteroForeDone && level.storyEvents.pteroForeshadowR5) {
+        rs.jurMamPteroForeDone = true;
+        await this._sleep(420);
+        await this._jurShowStoryModal(level.storyEvents.pteroForeshadowR5);
+        if (isStale()) return;
+      }
       if (r === 9 && !rs.jurRainyForeshadowDone && level.storyEvents.rainyForeshadowR9) {
         rs.jurRainyForeshadowDone = true;
-        await this._sleep(450);
+        await this._sleep(420);
         await this._jurShowStoryModal(level.storyEvents.rainyForeshadowR9);
-        if (!this.active) return;
+        if (isStale()) return;
       }
       if (r === 10 && !rs.jurRainyWarnDone) {
         rs.jurRainyWarnDone = true;
-        await this._sleep(450);
+        await this._sleep(420);
         await this._jurShowStoryModal(level.storyEvents.rainyCicadaWarning);
-        if (!this.active) return;
+        if (isStale()) return;
       }
-      if (r === 15 && !rs.jurRainClearNoticeDone && level.storyEvents.rainClearDryForeshadowR15) {
+      if (r === 14 && !rs.jurRainClearNoticeDone && level.storyEvents.rainClearDryForeshadowR14) {
         rs.jurRainClearNoticeDone = true;
         this._addLog("🌤️ 季风雨停歇，林间古蝉重归洁净，但内陆干凉风正悄然逼近。", "info");
-        await this._sleep(450);
-        await this._jurShowStoryModal(level.storyEvents.rainClearDryForeshadowR15);
-        if (!this.active) return;
+        await this._sleep(420);
+        await this._jurShowStoryModal(level.storyEvents.rainClearDryForeshadowR14);
+        if (isStale()) return;
       }
-      if (r === 16 && !rs.jurDryWarnDone) {
+      if (r === 15 && !rs.jurDryWarnDone) {
         rs.jurDryWarnDone = true;
-        await this._sleep(450);
+        await this._sleep(420);
         await this._jurShowStoryModal(level.storyEvents.dryDormancyWarning);
-        if (!this.active) return;
+        if (isStale()) return;
       }
-      if (r === 19 && !rs.jurCanopyDivDone && level.storyEvents.canopyDivergenceR19) {
-        rs.jurCanopyDivDone = true;
-        await this._sleep(450);
-        await this._jurShowStoryModal(level.storyEvents.canopyDivergenceR19);
-        if (!this.active) return;
-      }
-      if (r === 20 && !rs.jurCastorExitDone) {
+      if (r === 18 && !rs.jurCastorExitDone) {
         rs.jurCastorExitDone = true;
         const castor = this.game.players[4];
         if (castor && castor.alive) {
@@ -2401,14 +2499,21 @@
           castor.alive = false;
           castor.exitLabel = "已撤离";
         }
+        this._pushState(true);
+        await this._sleep(500);
+        await this._jurShowStoryModal(level.storyEvents.castorExitR18);
+        if (isStale()) return;
+      }
+      if (r === 19 && !rs.jurMorphDone) {
+        rs.jurMorphDone = true;
         me.name = "中华侏罗兽";
         me.species = "中华侏罗兽";
         me.emoji = "🐿️";
-        me.talent = "晚侏罗世早期真兽类代表：即将迎来切断吸虫生活史的终局博弈。";
+        me.talent = "晚侏罗世早期真兽类代表：在地面恐龙、高空翼龙与体内吸虫夹缝中延续血脉。";
         this._pushState(true);
-        await this._sleep(550);
-        await this._jurShowStoryModal(level.storyEvents.castorExitAndMorph);
-        if (!this.active) return;
+        await this._sleep(500);
+        await this._jurShowStoryModal(level.storyEvents.morphJuramaiaR19);
+        if (isStale()) return;
       }
     } else {
       // 8b R10 前置预警（严格按当前局路线：陆地恐龙线只预警异特龙，始祖鸟线预警异特龙与喙嘴龙）
@@ -2495,6 +2600,12 @@
     await this._jurRunRivalCarnivoreTurn(level);
     if (isStale() || !me.alive) return;
 
+    // 2b. 8a 顶层夹击：树冠上空暮色喙嘴龙巡航
+    if (isMam) {
+      await this._jurRunCanopyPteroThreat(level);
+      if (isStale() || !me.alive) return;
+    }
+
     // 3. 2 号位玩家回合
     const turnRes = await this._jurRunPlayerTurn(level);
     if (isStale() || !me.alive) return;
@@ -2547,13 +2658,13 @@
       if (!this.active) return;
       await runChoiceIfAt(13, "q3");
       if (!this.active) return;
-      await runChoiceIfAt(20, "q4");
-      if (!this.active) return;
-      if (r === 20 && !rs.jurRuptureIntroDone) {
-        rs.jurRuptureIntroDone = true;
-        await this._sleep(450);
-        await this._jurShowStoryModal(level.storyEvents.lifeCycleRuptureIntro);
-        if (!this.active) return;
+      await runChoiceIfAt(19, "q4");
+      if (isStale()) return;
+      if (r === 19 && !rs.jurFinaleIntroDone) {
+        rs.jurFinaleIntroDone = true;
+        await this._sleep(420);
+        await this._jurShowStoryModal(level.storyEvents.finaleIntro);
+        if (isStale()) return;
       }
     } else {
       await runChoiceIfAt(4, "q1");
@@ -2573,10 +2684,18 @@
       }
     }
 
-    // 7. 终局超时判定
+    // 7. 终局判定（8a 存活至第 24 回合并育成 >= 2 代即通关/奇迹；8b 仍为超时失败）
     if (r >= level.maxRounds) {
       await this._sleep(500);
-      this._jurTriggerFailure(level, this._jurResolveDeathNoteId(level, "timeout"));
+      if (isMam) {
+        if ((rs.jurBroodCount || 0) >= 2) {
+          await this._jurTriggerOutcome(level);
+        } else {
+          this._jurTriggerFailure(level, this._jurResolveDeathNoteId(level, "missed_brood"));
+        }
+      } else {
+        this._jurTriggerFailure(level, this._jurResolveDeathNoteId(level, "timeout"));
+      }
       return;
     }
 
@@ -2625,9 +2744,9 @@
     if (cp.choiceKey) {
       await engine._jurRunChoice(level, cp.choiceKey);
       if (!engine.active) return;
-      if (level.id === "jurassic_mammal" && cp.choiceKey === "q4" && !engine.runState.jurRuptureIntroDone) {
-        engine.runState.jurRuptureIntroDone = true;
-        await engine._jurShowStoryModal(level.storyEvents.lifeCycleRuptureIntro);
+      if (level.id === "jurassic_mammal" && cp.choiceKey === "q4" && !engine.runState.jurFinaleIntroDone) {
+        engine.runState.jurFinaleIntroDone = true;
+        await engine._jurShowStoryModal(level.storyEvents.finaleIntro);
         if (!engine.active) return;
       }
       if (level.id === "jurassic_dinosaur" && cp.choiceKey === "q3" && engine.runState.jurAsymWingUnlocked && !engine.runState.jurArchFxShown) {
@@ -2710,7 +2829,9 @@
         jurSharpInsectTeeth: false,
         jurPlacentaUnlocked: false,
         jurNestUnlocked: false,
-        jurNestRelapsed: false,
+        jurBroodCount: 0,
+        jurNurtureCd: 0,
+        jurPendingNestBrood: false,
         jurParasiteDmgTaken: 0,
         jurParasiteClears: 0,
         jurCicadaInfected: false,
@@ -2723,13 +2844,15 @@
         jurFirstMigrateRespiteShown: false,
         jurYongProvokeCount: 0,
         jurYongEnraged: false,
+        jurMamPteroForeDone: false,
+        jurMamPteroDebutDone: false,
         jurRainyForeshadowDone: false,
         jurRainyWarnDone: false,
         jurRainClearNoticeDone: false,
         jurDryWarnDone: false,
-        jurCanopyDivDone: false,
         jurCastorExitDone: false,
-        jurRuptureIntroDone: false,
+        jurMorphDone: false,
+        jurFinaleIntroDone: false,
         // 8b 专属
         jurDinoPath: null,
         jurOsteoderms: false,
@@ -2786,11 +2909,9 @@
         const rs = engine.runState || {};
         const tag = `（第 ${r}/${level.maxRounds} 回合）`;
         if (isMam) {
-          if (r <= 4) return `目标：在潮湿林下稳步觅食并抵御吸虫消耗${tag}`;
-          if (r <= 20) return `目标：善用迁徙与体内防线应对季节波动与吸虫纠缠${tag}`;
-          const para = engine.game?.players?.[0];
-          const pHp = para && para.alive ? fmtHp(para.hp) : "0";
-          return `目标：保持体内洁净，令 0 号位吸虫因生活史断裂出局（剩余 ${pHp} 血）${tag}`;
+          if (r <= 4) return `目标：在潮湿林下稳步觅食，留意巨兽震荡与吸虫暗流${tag}`;
+          if (r <= 19) return `目标：在地面永川龙、树冠喙嘴龙与吸虫夹击下稳住血线${tag}`;
+          return `目标：在三明治立体夹击中育成 2 代幼体并存活至黎明（已育成 ${rs.jurBroodCount || 0}/2）${tag}`;
         }
         if (r <= 4) return `目标：在莫里森河谷捕食蓄力，留意双脊龙动向${tag}`;
         if (isJurBirdPath(rs)) {
@@ -2943,7 +3064,7 @@
           })),
           miracles,
           traitHint: isMam
-            ? "完成侏罗纪哺乳线正史断链通关可永久记录早期真兽类奠基特征。"
+            ? "完成侏罗纪哺乳线正史黎明通关可永久记录早期真兽类奠基特征。"
             : "完成侏罗纪恐龙线始祖鸟正史驱逐喙嘴龙通关可永久记录早期鸟类奠基特征。",
           traits: ch.cleared
             ? [

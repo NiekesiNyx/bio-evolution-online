@@ -223,14 +223,17 @@ function mamOpening({ me, rs, r, vals, players }) {
   const hungerLimit = rs.jurTorporUnlocked ? 3 : 2;
   const nearStarve = (rs.jurConsecMiss || 0) >= hungerLimit - 1;
 
-  if (vals.includes("migrate") && isParasitized && !nearStarve && (me.hp <= 4.0 || r >= 20)) {
+  if (vals.includes("nurture") && !nearStarve && (rs.jurBroodCount || 0) < 2 && me.hp >= 2.5) {
+    return "nurture";
+  }
+  if (vals.includes("reproduce") && !nearStarve && r >= 20 && rs.jurNestUnlocked && (rs.jurBroodCount || 0) < 2 && me.hp >= 2.5) {
+    return "reproduce";
+  }
+  if (vals.includes("migrate") && isParasitized && !nearStarve && me.hp <= 4.0) {
     return "migrate";
   }
   if (vals.includes("reproduce") && !nearStarve && me.hp <= 3.0) {
     return "reproduce";
-  }
-  if (vals.includes("migrate") && !nearStarve && r >= 21 && !isParasitized && (rs.jurMigrateImmuneRounds || 0) <= 0 && (rs.jurStreamUnlocked || rs.jurNestUnlocked)) {
-    return "migrate";
   }
   return "skip";
 }
