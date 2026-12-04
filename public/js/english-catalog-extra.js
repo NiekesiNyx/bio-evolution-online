@@ -3,13 +3,6792 @@
   "use strict";
   const ep = window.EnglishPresentation;
   if (!ep) return;
-  const EXTRA = {"words": {"三叠纪": "Triassic", "侏罗纪": "Jurassic", "三尖叉齿兽": "Thrinaxodon", "犬颌兽": "Cynognathus", "水龙兽": "Lystrosaurus", "摩尔根兽": "Morganucodon", "波斯特鳄": "Postosuchus", "派克鳄": "Euparkeria", "始盗龙": "Eoraptor", "腔骨龙": "Coelophysis", "板龙": "Plateosaurus", "喙头龙": "Hyperodapedon", "三叠纪蟋蟀": "Triassic Cricket", "原直翅目蟋蟀": "Triassic Cricket", "叉叶": "Dicroidium", "本内苏铁": "Bennettitales", "苏铁": "Cycad", "三叠纪真蕨": "Triassic Fern", "真蕨": "True Fern", "松柏": "Conifer", "侏罗纪吸虫": "Jurassic Fluke", "永川龙": "Yangchuanosaurus", "蜀龙": "Shunosaurus", "狸尾兽": "Castorocauda", "中华侏罗兽": "Juramaia", "侏罗纪古蝉": "Jurassic Cicada", "古蝉": "Jurassic Cicada", "银杏": "Ginkgo", "双脊龙": "Dilophosaurus", "异特龙": "Allosaurus", "角鼻龙": "Ceratosaurus", "赫氏近鸟龙": "Anchiornis", "始祖鸟": "Archaeopteryx", "弯龙": "Camptosaurus", "早期剑龙": "Early Stegosaurus", "剑龙": "Stegosaurus", "喙嘴龙": "Rhamphorhynchus", "合弓纲": "Synapsida", "蜥形纲": "Sauropsida", "哺乳形类": "Mammaliaformes", "真兽类": "Eutheria", "伪鳄类": "Pseudosuchia", "兽脚类": "Theropoda", "手盗龙类": "Maniraptora", "扁形动物": "Flatworm", "蕨类植物": "Fern", "裸子植物": "Gymnosperm", "退场": "Exited", "已退场": "Exited", "已撤离": "Retreated", "已驱逐": "Driven Off", "已淘汰": "Eliminated", "已崩溃": "Collapsed", "崩溃": "Collapsed", "角质鳞片": "Keratinous Scales", "角质啃咬喙": "Keratinous Beak", "终宿主": "Definitive Host", "中间宿主": "Intermediate Host", "演化作弊": "Evo Cheats", "演化作弊手册": "Evo Cheat Guide", "错误选项图鉴": "Wrong-Choice Compendium", "已解锁错误选项": "Unlocked Wrong Choices", "隐藏彩蛋": "Hidden Endings"}, "compact": {"Yangchuanosaurus": "Yangchuanosaurus", "Rhamphorhynchus": "Rhamphorhynchus", "Early Stegosaurus": "Early Stegosaurus", "Jurassic Fluke": "Jurassic Fluke", "Jurassic Cicada": "Jurassic Cicada", "Triassic Cricket": "Triassic Cricket"}, "exact": [["退场", "Exited"], ["三叠纪剧情战役", "Triassic Story Campaign"], ["侏罗纪剧情战役", "Jurassic Story Campaign"], ["关闭演化作弊手册", "Close Evolution Cheat Guide"], ["按地质年代排列的作弊章节目录", "Cheat Guide Chapters by Geological Period"], ["生理学科普 早二叠世盘龙类的温控探索", "Physiology: Early Permian Pelycosaur Thermoregulation"], ["解剖与演化科普 次生腭与咀嚼呼吸同步", "Anatomy & Evolution: The Secondary Palate"], ["生殖生物学科普 生存武装与生殖投入的生活史权衡", "Reproductive Biology: Survival Armor vs. Reproductive Investment"], ["解剖与演化科普 恐头兽类的厚颅特征", "Anatomy & Evolution: Dinocephalian Pachyostosis"], ["生态学科普 小人国效应与犬齿兽幸存", "Ecology: The Lilliput Effect & Cynodont Survival"], ["地质与气候科普 西伯利亚暗色岩的直接破坏", "Geology & Climate: Siberian Traps Devastation"], ["生态学科普 盛世特化者的灭绝陷阱", "Ecology: The Specialist's Extinction Trap"], ["生理学科普 尿酸排泄为何极度节水？", "Physiology: Why Uric Acid Conserves Water"], ["生物力学科普 地球最早的脊椎动物滑翔者", "Biomechanics: Earth's Earliest Gliding Vertebrates"], ["解剖与演化科普 盾甲龙的皮内骨甲", "Anatomy & Evolution: Pareiasaur Dermal Armor"], ["地质与气候科普 见证大陆漂移的中龙", "Geology & Climate: Mesosaurus & Continental Drift"], ["生物力学科普 依赖林冠的滑翔生态", "Biomechanics: Canopy-Dependent Gliding"], ["地质与气候科普 西伯利亚暗色岩与森林空白期", "Geology & Climate: The Siberian Traps & Coal Gap"], ["生态学科普 为什么泛化者能跨过灭绝门槛？", "Ecology: Why Generalists Survive Mass Extinctions"], ["需对方同意：每回合双方各+0.5血；一方死亡另一方-2血；互攻即立刻破裂。植物共生期间回合末触发【光合产物分流】（光合+1后分流-1）并暂停寄生特化，解除后恢复。", "Requires consent: both gain +0.5 HP/round; if one dies, the other loses 2 HP; mutual attack breaks it immediately. While partnered, plants trigger Photosynthate Sharing (+1 photosynthesis, -1 shared) and pause parasite specialization until the bond ends."], ["需对方同意：每回合双方各+0.5血；不可互攻；同生共死；一方获胜或仅剩双方时共赢（≥2对同时达标须待仅剩唯一一对时结算）。植物共生期间回合末触发【光合产物分流】（光合+1后分流-1）并暂停寄生特化，解除后恢复。", "Requires consent: both gain +0.5 HP/round; cannot attack each other; share life and death; co-win if either wins or only the pair remains (if 2+ pairs qualify, wait until one pair remains). While partnered, plants trigger Photosynthate Sharing (+1 photosynthesis, -1 shared) and pause parasite specialization until the bond ends."], ["结束当前玩家回合；植物若本回合未发动食肉者捕食将自动光合作用+1血（处于互利共生时随后触发【光合产物分流】-1血）。", "End your turn; plants that did not use carnivorous predation automatically photosynthesize +1 HP (followed by -1 HP Photosynthate Sharing if in mutualism)."], ["专性互利共生：每回合各+0.5血，不可互攻，同生共死，一方获胜另一方连带获胜（≥2对同时达标须待仅剩唯一一对时结算）。植物共生期间回合末触发【光合产物分流】（光合+1后分流-1）并暂停寄生特化，解除后恢复。", "Obligate Mutualism: +0.5 HP each/round, no mutual attacks, shared life and death, co-victory (if 2+ pairs qualify, wait until one pair remains). Plants trigger Photosynthate Sharing (+1 photosynthesis, -1 shared) and pause parasite specialization while partnered."], ["兼性互利共生：每回合各+0.5血，一方死亡另一方-2血，互攻即破裂。植物共生期间回合末触发【光合产物分流】（光合+1后分流-1）并暂停寄生特化，解除后恢复。", "Facultative Mutualism: +0.5 HP each/round; if one dies, the other loses 2 HP; mutual attack breaks the bond. Plants trigger Photosynthate Sharing (+1 photosynthesis, -1 shared) and pause parasite specialization while partnered."], ["三叠纪硬蜱", "Triassic Hard Tick"], ["犬颌兽", "Cynognathus"], ["波斯特鳄", "Postosuchus"], ["腔骨龙", "Coelophysis"], ["三尖叉齿兽", "Thrinaxodon"], ["摩尔根兽", "Morganucodon"], ["水龙兽", "Lystrosaurus"], ["早期板龙", "Early Plateosaurus"], ["喙头龙", "Hyperodapedon"], ["三叠纪古蟋蟀", "Triassic Cricket"], ["叉叶", "Dicroidium"], ["三叠纪苏铁", "Triassic Cycad"], ["第七关 三叠纪合弓纲线：暗夜薪火", "Stage 7 · Triassic Synapsida Line: Ember in the Dark"], ["三叠纪河谷 · 合弓纲线", "Triassic River Valley · Synapsida Line"], ["暗夜薪火", "Ember in the Dark"], ["在早三叠世累计捕食 3 次，站稳脚跟", "Complete 3 hunts during the Early Triassic to establish a foothold"], ["三叠纪陆生体表寄生节肢动物，长期锁定同一终宿主吸取血液", "A terrestrial ectoparasitic arthropod of the Triassic that locks onto a single definitive host long-term to feed on blood"], ["早中三叠世体格强健的肉食犬齿兽，领地意识强烈，血量充裕时会主动发起种间竞争", "A powerfully built carnivorous cynodont of the Early–Middle Triassic; fiercely territorial and will initiate interspecific competition when at high HP"], ["熬过二叠纪劫难的小型犬齿兽，完整继承原犬鳄龙的全部演化特征", "A small cynodont that survived the Permian catastrophe, fully inheriting all evolved traits of Procynosuchus"], ["血量降至 2 点及以下时可发动 1 次孵化回复 3 点血量。", "When HP drops to 2 or below, can trigger Incubation once to restore 3 HP."], ["前后牙齿分工明确，便于处理与吞咽小型猎物。", "Differentiated front and back teeth make it easier to process and swallow small prey."], ["分隔口鼻通道，进食与呼吸得以同时进行。", "Separates the oral and nasal passages, allowing feeding and breathing at the same time."], ["吻部生有感知触须并保留挖掘地穴的习性。", "Sensory whiskers line the snout, while retaining the habit of digging burrows."], ["早三叠世灾后迅速铺满大陆的二齿兽类，每 2 回合繁殖 1 次，在湿热暴雨期难以适应", "A dicynodont that rapidly blanketed the continents after the Early Triassic catastrophe; reproduces every 2 turns, but struggles to adapt during hot, wet monsoon deluges"], ["以坚硬角质喙啃食低矮蕨类与苏铁的三叠纪植食爬行动物", "A Triassic herbivorous reptile that crops low-growing ferns and cycads with its tough horny beak"], ["在夜幕与岩石缝隙间活跃的古老直翅目昆虫，繁殖迅速，耐受气候震荡", "An ancient orthopteran insect active under cover of night and among rock crevices; breeds rapidly and tolerates climate swings"], ["种子蕨", "Seed Fern"], ["三叠纪冈瓦纳大陆标志性的分叉叶种子蕨，耐受干热河谷", "An iconic fork-leaved seed fern of Triassic Gondwana, well adapted to hot, arid river valleys"], ["扎根三叠纪内陆的高大松柏类裸子植物", "A tall conifer gymnosperm rooted across the Triassic interior"], ["树干粗壮、羽叶坚韧的古老苏铁类植物", "An ancient cycad with a stout trunk and tough, pinnate fronds"], ["伪鳄类", "Pseudosuchia"], ["中晚三叠世陆地顶级伪鳄类掠食者，白昼不仅会向你发起种间竞争，更可能直接将体形娇小的你视作猎物发动捕食；入夜后则陷入低温迟滞", "An apex terrestrial pseudosuchian predator of the Middle–Late Triassic; by day it not only initiates interspecific competition against you, but may also treat your small frame as prey and hunt you directly; at night it falls into cold-induced sluggishness"], ["早期恐龙", "Early Dinosaur"], ["晚三叠世轻盈矫健的双足恐龙，白昼可能对你发动捕食或种间竞争，黑夜则保持静息不主动夜袭", "A nimble, agile bipedal dinosaur of the Late Triassic; by day it may hunt you or initiate interspecific competition, while at night it remains resting and does not launch nocturnal raids"], ["晚三叠世新兴的植食蜥脚形类恐龙，能够采食高大松柏树冠", "An emerging herbivorous sauropodomorph dinosaur of the Late Triassic capable of browsing tall conifer canopies"], ["承接二叠纪终章 约两亿五千万年前", "Following the Permian Finale · ~250 Million Years Ago"], ["走出灰烬的合弓纲火种", "The Synapsid Spark Emerging from the Ashes"], ["你亲手褪去了昔日称霸二叠纪的背帆、长犬齿与厚重骨盾，以不起眼的原犬鳄龙之躯熬过了西伯利亚火山与全球低氧的漫长黑夜，在焦土上为合弓纲留住了两代火种。\n\n数百万年光阴流转，蔽日烟尘终于散开。你的后代沿着干涸复涌的河道走出地下深穴，以三尖叉齿兽之姿踏入了苏醒中的早三叠世河谷。", "You shed the dorsal sail, long sabers, and heavy bone armor that once ruled the Permian, enduring the Siberian Traps and the long low-oxygen night in the unassuming form of Procynosuchus, keeping two generations of the Synapsida flame alive upon the scorched earth.\n\nMillions of years have passed, and the sun-blotting ash has finally cleared. Following riverbeds surging back to life, your descendants emerge from deep underground burrows and step into the awakening Early Triassic valley as Thrinaxodon."], ["早三叠世河谷 旧脉余晖与新锐暗涌", "Early Triassic Valley · Fading Old Guard, Rising Contenders"], ["空悬王座下的河谷初醒", "An Awakening Valley Beneath an Empty Throne"], ["劫后余生的河谷寂静而空旷，水龙兽成群沿着泥滩繁衍生息，体格强健的犬颌兽正试图为合弓纲重夺陆地权柄；而在红岩河岸的另一侧，来自蜥形纲的主龙血脉也在悄然蛰伏。\n\n先在这片新生的河谷里稳稳立足吧——在风向彻底改变之前，累计成功捕食 3 次，守住你来之不易的生机。", "The post-catastrophe valley is quiet and vast. Herds of Lystrosaurus thrive along the mudflats, while robust Cynognathus try to reclaim terrestrial dominance for Synapsida; yet across the red-rock riverbank, the archosaur lineage of Sauropsida is quietly biding its time.\n\nFirst, secure your foothold in this newborn valley—before the winds shift for good, complete 3 successful hunts to safeguard your hard-won spark of life."], ["踏入三叠纪河谷", "Step into the Triassic Valley"], ["回到第一次演化抉择（第 5 回合）", "Return to Evolution Choice 1 (Turn 5)"], ["第一次演化抉择 第 5 回合", "Evolution Choice 1 · Turn 5"], ["寒风骤起：体表与体温策略", "Biting Winds Rise: Integument & Thermoregulation Strategy"], ["盘古大陆幅员辽阔，河谷深处远离海洋调节，午后红岩滚烫，入夜后寒风骤起，地表温度在短时间内大幅滑落。面对如此剧烈的冷暖起伏，你决定如何调整体表与体温策略？", "Pangaea stretches across an immense expanse, its deep river valleys far from the moderating ocean. By afternoon the red rock bakes, yet after nightfall biting winds sweep in and surface temperatures plummet within hours. Facing such extreme swings between heat and cold, how will you reshape your integument and thermoregulation?"], ["大型惯性恒温", "Large Inertial Homeothermy"], ["增大躯体与肌肉体积，降低体表面积与体积的比值，借由庞大质量的热惯性减缓体温升降速度。", "Enlarge body and muscle mass to lower the surface-area-to-volume ratio, using the thermal inertia of sheer bulk to slow temperature swings."], ["体格倍增，以庞然之躯抗衡温差", "Bulk Doubled: Meeting Temperature Swings with Sheer Mass"], ["你的体格显著增大，在正面角力中更有底气——日间遭遇或发起种间竞争打平时，你的扣血会减少 0.5 点。只是庞大的身躯再也钻不进狭小的岩缝，你也随之失去了【触须与穴居】，白昼将无法再通过地穴蛰伏避开强敌。", "Your frame grows markedly larger, giving you greater heft in head-on clashes—whenever you draw in daytime interspecific competition (whether defending or initiating), you lose 0.5 less HP. Yet your bulky body can no longer squeeze into narrow rock crevices, costing you [Whiskers & Burrowing]; you can no longer shelter underground by day to evade stronger foes."], ["生理学科普 惯性恒温", "Physiology Note: Inertial Homeothermy"], ["三叠纪早中期的犬颌兽与许多大型爬行动物依靠庞大的体格减缓散热速度，这种仅靠体型维持体温相对稳定的策略被称为惯性恒温，在气候剧烈波动时容易受制于高食物需求。", "Early-to-Middle Triassic Cynognathus and many large reptiles relied on sheer body mass to slow heat loss. This strategy of stabilizing body temperature solely through size—known as inertial homeothermy—leaves animals vulnerable to high food demands during severe climate fluctuations."], ["节律性低温蛰伏", "Rhythmic Torpor"], ["每当外界气温滑落时，主动调低心率与呼吸频率，令全身代谢进入低能耗的静止休眠状态，待温度回升后再恢复活动。", "Whenever ambient temperatures drop, actively lower heart and breathing rates to enter a low-energy dormant state, resuming activity only once warmth returns."], ["心率缓降，随寒夜沉入静谧休眠", "Slowing Pulse: Sinking into Quiet Dormancy with the Cold Night"], ["你的身体学会了在寒风骤起时放缓心跳与呼吸，借由低能耗休眠平安度过冰冷的夜晚，免受黑夜低温损耗；作为代价，黑夜里的你处于沉睡迟滞状态，无法主动外出捕食。", "Your body learns to slow its heartbeat and breathing when cold winds rise, riding out freezing nights in low-energy dormancy and avoiding nocturnal cold damage. The price: at night you remain locked in sluggish torpor and cannot venture out to hunt."], ["生理学科普 低温蛰伏", "Physiology Note: Cold Torpor"], ["许多早期四足动物与现代两栖爬行类在面对低温时会进入代谢抑制状态以节约能量，但这也意味着它们完全放弃了黑夜与寒冷季节的活动窗口。", "Many early tetrapods and modern amphibians and reptiles suppress metabolism in the cold to conserve energy, but doing so completely forfeits the nighttime and cold-season activity window."], ["致密毛发与内温恒温", "Dense Fur & Endothermy"], ["原有角质鳞片逐步转化为覆满体表的细密毛发，同时提高基础代谢率，依靠体内氧化产热自主维持稳定体温。", "Gradually transform existing keratinous scales into fine, dense body hair while raising basal metabolic rate, generating internal metabolic heat to maintain a steady body temperature independently."], ["绒毛初生，体内恒温炉火点燃", "First Fur Sprouts: The Internal Furnace Ignites"], ["你褪去了旧日的【角质鳞片】，披上柔软保温的细密绒毛，体内的恒温炉火就此点燃。从此黑夜的寒风再也伤不到你，你得以在万籁俱寂的夜色中自如捕食与行动。", "You shed your old [Keratinous Scales] and put on a soft, insulating coat of fine fur as an internal endothermic furnace ignites within. From now on, biting night winds can no longer harm you, leaving you free to hunt and move effortlessly through the quiet dark."], ["生理学科普 毛发与内温恒温", "Physiology Note: Fur & Endothermy"], ["晚三叠世的犬齿兽与早期哺乳形类逐步演化出覆体毛发与内温代谢，使它们能够脱离阳光束缚，在夜间低温环境中保持敏捷行动。", "Late Triassic cynodonts and early Mammaliaformes gradually evolved insulating body hair and endothermic metabolism, freeing them from dependence on sunlight and keeping them agile in cold nocturnal environments."], ["皮下血管热交换网", "Subcutaneous Vascular Heat Exchange"], ["在背部与体侧皮肤下扩展致密毛细血管网，清晨迎向阳光迅速吸收热量，正午则舒张皮下血管将多余热量散发至空气中。", "Expand a dense capillary network beneath the skin of the back and flanks, absorbing morning sunlight rapidly to warm up and dilating at midday to shed excess heat into the air."], ["血管织网，借晨光唤醒沉睡血脉", "Vascular Web: Awakening Sluggish Blood with Morning Light"], ["你的皮下毛细血管化作高效的日光调温网，每个白昼回合开始时，你有 50% 的概率借晨光升温回复 0.5 点血量；只是当太阳落山、失去日照后，黑夜的寒意仍会侵蚀你的体力。", "Your subcutaneous capillaries form an efficient solar heat-regulation network. At the start of each daytime turn, you have a 50% chance to warm up in the morning sun and restore 0.5 HP—yet once the sun sets and light fades, the chill of night still saps your strength."], ["生理学科普 日光热调节", "Physiology Note: Solar Thermoregulation"], ["依托阳光与皮下血管扩张进行体温调节是许多外温动物的高效节能方案，但一旦遭遇漫长黑夜或遮天蔽日的火山灰云，该策略便会迅速失效。", "Using sunlight and subcutaneous vasodilation to regulate body temperature is an energy-efficient strategy for many ectotherms, but it fails rapidly during prolonged darkness or beneath sun-blotting volcanic ash clouds."], ["回到第二次演化抉择（第 11 回合）", "Return to Evolution Choice 2 (Turn 11)"], ["第二次演化抉择 第 11 回合", "Evolution Choice 2 · Turn 11"], ["暗处觅食与预警：感官与颌骨改造", "Foraging & Warning in the Dark: Sensory & Jaw Remodeling"], ["波斯特鳄主导了白昼河谷，你越来越多地在幽暗林下与夜幕中活动。视线受限的环境里，你决定如何改造感官与摄食构造？", "Postosuchus now dominates the sunlit valley, pushing you more and more into dim undergrowth and nightfall. In a world of limited visibility, how will you remodel your senses and feeding apparatus?"], ["颊齿宽面研磨", "Broad Grinding Cheek Teeth"], ["将后部颊齿特化为带有复杂齿脊的宽大研磨面，消化道相应加长，以便直接咀嚼并消化就近可见的种子蕨与苏铁嫩枝。", "Specialize the posterior cheek teeth into broad grinding surfaces with intricate ridges and lengthen the digestive tract to chew and digest nearby seed-fern and cycad shoots directly."], ["颊齿成磨，转向河谷嫩枝与块茎", "Cheek Teeth Turned Millstones: Shifting to Valley Shoots & Tubers"], ["你的后排牙齿化作精细的植物磨盘，不再只依赖追逐活动猎物。此后在行动时，你也可以直接啃食河谷中存活的植物，每次为自己回复 0.5 点血量并缓解饥饿，同时令目标植物减少 0.5 点血量。", "Your rear teeth transform into precision plant millstones, freeing you from relying solely on chasing live prey. During your action, you may now browse directly on living valley plants, restoring 0.5 HP and easing hunger while dealing 0.5 HP damage to the target plant."], ["古生物科普 横齿兽类", "Paleontology Note: Traversodontids"], ["中晚三叠世曾兴盛过一支植食性犬齿兽，即横齿兽类。它们拥有宽阔的研磨颊齿，但庞大而偏重的体型使其在晚三叠世生态剧变中未能延续至侏罗纪。", "During the Middle–Late Triassic, a lineage of herbivorous cynodonts called traversodontids flourished. Equipped with broad grinding cheek teeth, their bulky, heavy build nonetheless prevented them from surviving the Late Triassic ecological upheaval into the Jurassic."], ["三听小骨中耳", "Three-Ossicle Middle Ear"], ["下颌后部原本承担关节支撑的多余骨骼逐步退化并向后移入中耳，与镫骨共同组成精密的听骨链，同时强化鼻腔嗅觉黏膜。", "Allow the surplus jaw-joint bones at the rear of the lower jaw to shrink and migrate back into the middle ear, joining the stapes to form a precision ossicular chain while enhancing nasal olfactory mucosa."], ["下颌轻巧，三听小骨唤醒暗夜听觉", "Lighter Jaw, Three Ossicles: Awakening Nocturnal Hearing"], ["你的下颌变得轻巧单一，中耳却化作捕捉微弱震动的精密仪器。在黑夜里追踪三叠纪古蟋蟀等小型猎物时，即便失手 1 次，下 1 次也必能精准锁定；而且无论白昼遭遇捕食还是种间竞争，提前响起的听觉警报都能帮你减少 0.5 点伤害。", "Your lower jaw becomes light and streamlined, while your middle ear turns into a precision instrument for faint vibrations. When hunting small prey such as Triassic Crickets at night, even if you miss once, your next strike is guaranteed to lock on; moreover, whether facing daytime predation or interspecific competition, early auditory warning reduces incoming damage by 0.5 HP."], ["解剖与演化科普 下颌骨化耳", "Anatomy & Evolution Note: From Jaw Bones to Ear Ossicles"], ["爬行类下颌后方的关节骨与方骨在哺乳动物祖先体内逐渐脱离咀嚼功能，迁入中耳演化为锤骨与砧骨，与镫骨构成三听小骨，赋予了哺乳动物远超爬行类的高频听觉。", "In mammalian ancestors, the articular and quadrate bones at the back of the reptilian jaw gradually detached from chewing and migrated into the middle ear to become the malleus and incus—joining the stapes to form three ear ossicles that gave mammals high-frequency hearing far surpassing reptiles."], ["顶眼感光与热感颊窝", "Parietal Eye & Heat-Sensing Pits"], ["保留并强化颅顶中央的松果体光感器官，同时在吻部两侧演化出对微弱红外辐射敏感的颊窝，在弱光中直接锁定猎物散发的余温。", "Retain and sharpen the light-sensing pineal organ atop the skull while evolving infrared-sensitive pits along both sides of the snout to lock onto the residual body heat of prey in dim light."], ["颊窝生辉，在微光中捕捉猎物余温", "Glowing Pits: Tracking Residual Warmth in Dim Light"], ["你在幽暗林下拥有了捕捉猎物余温的能力，夜间的扑击愈发凌厉——凡在黑夜回合主动捕食命中目标，都会额外令猎物多损失 0.5 点血量。", "You gain the ability to detect lingering warmth in the shadowed undergrowth, making your nocturnal pounces far deadlier—every successful active hunt during a night turn deals an extra 0.5 HP damage to your prey."], ["生理学科普 顶眼与热感器官", "Physiology Note: Parietal Eye & Thermal Organs"], ["早期四足动物与部分蜥蜴保留了感受明暗节律的颅顶眼，部分蛇类则演化出热感颊窝，但在夜间低温环境中面对冷血昆虫与伏击掠食者时，红外探测的覆盖面远不如全向听觉。", "Early tetrapods and some lizards retained a parietal eye to sense light-dark cycles, while certain snakes evolved heat-sensing pits; yet against cold-blooded insects and ambush predators on chilly nights, infrared detection offers far less coverage than omnidirectional hearing."], ["粗壮裂齿与强力咬合", "Heavy Carnassials & Crushing Bite"], ["进一步加粗下颌骨支与上颌犬齿，扩大颞肌附着面积以提升单次咬合剪切力，力求在短促接触内迅速制服猎物。", "Thicken the mandibular ramus and upper canines while expanding temporal muscle attachment to boost single-bite shearing force, aiming to subdue prey in a brief clash."], ["裂齿加粗，以凌厉咬合制衡强敌", "Thicker Carnassials: Checking Rivals with a Fierce Bite"], ["你的颌骨与裂齿愈发强健，哪怕食草动物在正面扑击中成功防御，你依然能撕开一道 0.5 点血量的伤口，并免去本次空手而归带来的饥饿计数。", "Your jaws and shearing teeth grow ever stronger: even when a herbivore successfully defends against your frontal pounce, you still tear a 0.5 HP wound and avoid adding to your hunger counter from coming up empty-handed."], ["古生物科普 肉食犬齿兽的极限", "Paleontology Note: The Limits of Carnivorous Cynodonts"], ["强化下颌关节的粗壮骨骼虽然提升了咬合力，却阻碍了听小骨向中耳的迁移，也让这类犬齿兽难以突破白昼主龙类的正面压制。", "Reinforcing the jaw joint with heavy bone boosted bite force, but blocked the migration of ear ossicles into the middle ear—and still could not break the daytime dominance of archosaurs."], ["回到第三次演化抉择（第 16 回合）", "Return to Evolution Choice 3 (Turn 16)"], ["第三次演化抉择 第 16 回合", "Evolution Choice 3 · Turn 16"], ["雨后重塑：运动与呼吸效率升级", "Reshaped After the Rains: Locomotion & Respiration Upgrade"], ["持续暴雨过后，河谷植被重塑，猎物分布愈发零散。面对高能耗的搜寻与随时出现的掠食者，你决定如何升级运动与呼吸系统？", "After relentless deluges, the valley's flora has been remade and prey is scattered ever more thinly. Facing high-energy searches and ever-present predators, how will you upgrade your locomotion and respiratory system?"], ["厚实骨壁与致密皮甲", "Thick Bone Walls & Dermal Armor"], ["增加四肢长骨骨壁厚度并在真皮层沉积致密纤维结缔组织，以厚实躯干抵御外界物理冲击。", "Thicken the walls of your limb bones and deposit dense fibrous connective tissue in the dermis, building a sturdy torso to absorb physical blows."], ["骨壁增厚，筑起致密躯干护盾", "Thickened Bone Walls: Raising a Dense Torso Shield"], ["厚实的骨壁与致密真皮为你筑起一道护盾，今后遭遇其他动物主动发起的种间竞争时，你承受的伤害会减少 0.5 点。", "Thick bone walls and tough dermis form a protective shield around you. Whenever another animal initiates interspecific competition against you, incoming damage is reduced by 0.5 HP."], ["古生物科普 装甲化的代价", "Paleontology Note: The Cost of Armor"], ["增加骨骼与真皮厚度确实能提升抗击打能力，但在高代谢需求的小型陆生动物身上，沉重骨架会大幅推高运动能耗。", "Thickening bone and dermis does improve impact resistance, but for a small terrestrial animal with high metabolic demands, a heavy skeleton sharply inflates the energy cost of movement."], ["扁尾蹼足与水陆两栖", "Flat Tail, Webbed Feet & Amphibious Life"], ["四肢趾间生出柔软皮蹼，尾部向两侧压扁呈桨状，借助浅溪与沼泽的浮力游动并搜寻水生无脊椎动物。", "Grow supple webbing between your toes and flatten your tail laterally into a paddle, using the buoyancy of shallow streams and marshes to swim and forage for aquatic invertebrates."], ["蹼足扁尾，重返河谷浅溪寻觅生机", "Webbed Feet & Paddle Tail: Seeking Refuge in Valley Streams"], ["你拓展了浅水溪流的觅食边界，不再局限于干燥河谷。每回合行动时，你都可以潜入浅水觅食 1 次，为自己稳定回复 0.5 点血量并缓解饥饿。", "You expand your foraging range into shallow streams rather than staying confined to the dry valley. On every action turn, you may dive into shallow water to forage once, reliably restoring 0.5 HP and easing hunger."], ["古生物科普 半水栖尝试", "Paleontology Note: Semiaquatic Experiments"], ["合弓纲历史上曾多次尝试重返淡水，但在三叠纪末水体剧烈酸化与结冰的冲击下，依赖浅水栖息地的支系往往首当其冲。", "Synapsida experimented with returning to freshwater more than once, yet when end-Triassic waters acidified and froze violently, lineages tied to shallow aquatic habitats bore the brunt of the collapse."], ["肌肉膈膜与直立轻躯", "Muscular Diaphragm & Agile Upright Frame"], ["胸腔与腹腔之间演化出强韧的肌肉质横膈膜，腰椎转变为上下方向灵活屈伸，同时维持轻巧灵便的小型躯体，使奔跑与深呼吸可以同步进行。", "Evolve a tough muscular diaphragm between the thoracic and abdominal cavities and shift lumbar flexion to a vertical plane while keeping a light, nimble body, allowing running and deep breathing to happen simultaneously."], ["横膈膜成型，奔跑与深呼吸终得解耦", "Diaphragm Formed: Decoupling Running from Breathing"], ["横膈膜的收缩让你的呼吸彻底摆脱了四肢摆动的掣肘。每当你在白昼执行地穴蛰伏充分休整后，紧接着的黑夜首次成功捕食时，充沛的耐力会让你额外多回复 0.5 点血量。", "The contraction of your diaphragm frees your breathing from the sway of your strides. Whenever you rest thoroughly through daytime burrow shelter, your first successful hunt on the very next night restores an extra 0.5 HP thanks to your abundant stamina."], ["解剖与演化科普 肌肉膈膜与卡氏约束", "Anatomy & Evolution Note: The Muscular Diaphragm & Carrier's Constraint"], ["传统爬行动物奔跑时躯干左右扭动会轮流挤压肺部，难以边跑边深呼吸。哺乳动物祖先演化出肌肉质横膈膜与上下屈伸的腰椎，彻底打破了这一限制。", "When traditional reptiles run, lateral twisting of the trunk compresses one lung after the other, making it hard to run and breathe deeply at once. Mammalian ancestors evolved a muscular diaphragm and vertical spinal flexion, breaking this constraint completely."], ["季风迁徙与耐力步态", "Monsoon Migration & Endurance Gait"], ["强化肩带与骨盆韧带耐力，形成追随季节性降雨带进行长距离跋涉的迁徙习性，主动远离食物匮乏的区域。", "Strengthen shoulder and pelvic ligaments for endurance, adopting long-distance migration that tracks seasonal rain belts to leave barren regions behind."], ["追风逐雨，踏上跨越河谷的季风长途", "Chasing Wind & Rain: Trekking Across Monsoon Valleys"], ["你的支系学会了追随季风长途转移，开局抉择栏重新解锁了迁徙动作。发动迁徙需要 2 回合缓冲，但能为你回复 2 点血量，并在下 1 回合甩开寄生虫的吸取。", "Your lineage learns to migrate long distances with the monsoon, re-unlocking the Migrate action in your turn menu. Migration carries a 2-turn cooldown, but restores 2 HP and shakes off parasite feeding on the following turn."], ["生态学科普 跨陆迁徙", "Ecology Note: Transcontinental Migration"], ["盘古超大陆连成一片使早三叠世动物得以长途扩散，但在全球性的火山寒潮面前，单纯靠地理迁移已无处可躲。", "The unbroken expanse of supercontinent Pangaea allowed Early Triassic animals to disperse across vast distances, yet in the face of a global volcanic cold snap, geographic migration alone leaves nowhere to hide."], ["回到第四次演化抉择（第 20 回合）", "Return to Evolution Choice 4 (Turn 20)"], ["第四次演化抉择 第 20 回合", "Evolution Choice 4 · Turn 20"], ["寒夜降临：繁衍与幼体存续革新", "Cold Nights Descend: Reproduction & Offspring Survival Overhaul"], ["晚三叠世的夜晚越来越漫长清冷，孤零零产在巢穴中的羊膜卵频频在寒潮中停止发育。为了保住下一代，你决定如何革新繁衍方式？", "Late Triassic nights grow ever longer and colder, and solitary Amniotic Eggs laid in nests repeatedly arrest development during cold snaps. To save the next generation, how will you transform your reproductive strategy?"], ["高产集群硬壳卵", "High-Yield Hard-Shelled Clutches"], ["将更多营养集中于单次产下更大数量的钙质硬壳卵，以庞大的幼体基数对冲自然环境的随机损耗。", "Channel more nutrients into laying larger clutches of calcified hard-shelled eggs at once, offsetting random environmental losses through sheer numbers of hatchlings."], ["产卵成群，以繁盛基数对冲风霜", "Abundant Clutches: Hedging Against Frost with Sheer Numbers"], ["高产硬壳卵加快了你的繁衍节拍，常规繁殖所需的缓冲冷却时间从此缩短为 1 回合。", "High-yield hard-shelled eggs quicken your reproductive tempo, shortening the cooldown of standard reproduction to 1 turn."], ["生态学科普 多产策略的边界", "Ecology Note: The Bounds of High Fecundity"], ["依靠大量产卵对冲风险在温暖稳定时期十分有效，但缺乏亲代体温与营养庇护的脆嫩幼体，极难在连续寒潮中独立觅食成活。", "Laying huge numbers of eggs to hedge against risk works well in warm, stable eras, but fragile hatchlings without parental warmth or nourishment rarely survive successive cold snaps on their own."], ["腐殖土堆温暖巢", "Humus Mound Incubator Nest"], ["收集湿润落叶与腐殖土筑成厚实巢堆，借助微生物分解产生的发酵热量维持卵内温度，亲代无需整日伏巢看守。", "Gather damp fallen leaves and humus into a thick nest mound, harnessing microbial fermentation heat to keep the eggs warm so parents need not brood all day."], ["腐叶筑巢，借发酵余温守护卵壳", "Leaf-Litter Mound: Guarding Eggs with Fermentation Warmth"], ["腐殖土发酵产生的暖意替你分担了孵卵重负，今后每次发动常规繁殖时，当回合便能立刻额外回复 0.5 点血量。", "The gentle warmth of fermenting humus eases your brooding burden; from now on, whenever you perform standard reproduction, you immediately restore an extra 0.5 HP on that turn."], ["生殖生物学科普 堆温孵卵", "Reproductive Biology Note: Mound Incubation"], ["鳄类与部分古鸟类采用腐殖土发酵孵卵，但这种策略高度依赖稳定的湿热环境，一旦遭遇严寒霜冻或酸雨浸泡，发酵产热便会中断。", "Crocodilians and some ancient birds use fermenting humus to incubate eggs, but this strategy depends heavily on steady warmth and humidity; once hard frost or acid rain strikes, microbial heating shuts down."], ["深穴胚胎滞育", "Deep-Burrow Embryonic Diapause"], ["在母体产卵前后根据外界气候信号令胚胎暂停发育，待温暖湿润的季节重新降临后再恢复孵化进程。", "Pause embryonic development around laying in response to external climate cues, resuming incubation only when warm, humid seasons return."], ["深穴滞育，令新生命静候暖春归来", "Deep-Burrow Diapause: Holding New Life for Spring's Return"], ["胚胎滞育为你的血脉留出了一丝喘息余地——发动常规繁殖后的下 1 回合，若遭遇气候环境扣血，你承受的伤害将减免 0.5 点。", "Embryonic diapause buys your bloodline a sliver of breathing room—on the turn after standard reproduction, any climate or environmental HP loss you suffer is reduced by 0.5 HP."], ["生殖生物学科普 胚胎滞育", "Reproductive Biology Note: Embryonic Diapause"], ["胚胎滞育能帮助物种熬过短暂的季节性干旱，但面对跨越漫长岁月的晚三叠世火山寒潮与气候动荡，无限期的停滞反而会耗尽卵黄储备。", "Embryonic diapause helps species weather brief seasonal droughts, yet against the protracted volcanic chills and climate turmoil of the Late Triassic, indefinite delay only exhausts yolk reserves."], ["泌乳育幼与亲代守巢", "Lactation & Parental Nest Guarding"], ["腹部皮肤腺体特化为分泌富含水分与养分乳汁的乳腺，破壳而出的幼体留在温暖洞穴中由母体贴身保温并持续哺育。", "Specialize abdominal skin glands into mammary glands secreting water- and nutrient-rich milk, keeping newly hatched young inside a warm burrow to be warmed and nursed continuously by their mother."], ["母乳温巢，开启哺乳形类的亲代守望", "Warm Nest & Mother's Milk: The Dawn of Mammaliaform Care"], ["你获得了夜间育幼的天性，这能显著提高你的生殖力。若你在进行夜间育幼后的白昼回合内没有受到其他动物伤害，则可成功育成 1 代幼体并自身回复 1 点血量；当然，由于食物与营养的限制，你需要 1 昼夜的缓冲时间才能再次进行夜间育幼。\n\n在白昼被庞大主龙统治的三叠纪河谷，幼崽能否平安熬过白天本就几分看天意——这也是早期哺乳类祖先真实的生存处境。你唯一能做的，便是在天亮时尽量退入地穴蛰伏、屏息守巢，祈愿强敌的脚步从洞口擦肩而过。", "You gain the instinct of nocturnal nursing, dramatically boosting your reproductive success. If you take no damage from other animals during the daytime turn immediately following nocturnal nursing, you successfully raise 1 generation of offspring and restore 1 HP yourself; naturally, food and nutrient limits require a 1-day-and-night cooldown before you can nurse again.\n\nIn a Triassic valley ruled by giant archosaurs by day, whether a litter survives the daylight is always partly up to fate—the real plight of early mammalian ancestors. All you can do is retreat into your burrow at dawn, hold your breath over the nest, and pray the footsteps of stronger foes pass by your entrance."], ["生殖生物学科普 生殖力", "Reproductive Biology Note: Reproductive Success"], ["在演化生物学中，生殖力不仅取决于产下多少枚卵，更取决于有多少后代能顺利活到成年。晚三叠世的摩尔根兽虽然仍保留产卵习性，但演化出了由皮肤腺体特化而来的乳腺，通过夜间哺乳与亲代守巢，将脆弱幼崽的成活率推上了全新台阶。", "In evolutionary biology, reproductive success depends not merely on how many eggs are laid, but on how many offspring survive to adulthood. Although Late Triassic Morganucodon still laid eggs, it evolved mammary glands from specialized skin glands—raising fragile hatchling survival to an unprecedented level through nocturnal nursing and parental nest guarding."], ["气候节律开启 第 6 回合", "Climate Rhythm Begins · Turn 6"], ["太阳落下之后，河谷换了另一副面孔", "Once the Sun Sets, the Valley Wears Another Face"], ["从第 7 回合起，河谷将按单数回合白昼、双数回合黑夜交替运转。\n\n白昼时，1 号位的大型掠食者全盛活跃，不仅可能向你发起种间竞争，更可能直接把体形娇小的你当成猎物发动捕食。若你保留着【触须与穴居】，白昼可以缩入地下洞穴蛰伏，避开白昼的直接捕食与竞争。\n\n黑夜降临后，大型变温对手会在低温中陷入迟滞，不再主动出击；但缺乏低温适应的躯体会在黑夜结束时承受 1 点寒损。", "Starting on Turn 7, the valley alternates between Day on odd turns and Night on even turns.\n\nBy day, the large predator in Slot 1 is at peak activity—not only may it initiate interspecific competition against you, it may also treat your small body as prey and hunt you directly. If you still have [Whiskers & Burrowing], you can retreat into an underground burrow by day to avoid direct daytime predation and competition.\n\nOnce night falls, large ectothermic rivals grow sluggish in the cold and stop attacking actively; however, bodies lacking cold adaptations suffer 1 cold damage at the end of each night."], ["地质与气候科普 三叠纪盘古内陆气候", "Geology & Climate Note: Inland Climate of Triassic Pangaea"], ["三叠纪全球陆地拼接为庞大的盘古超大陆，广阔内陆远离海洋调节，形成了极为悬殊的昼夜与季节温差，也由此塑造了截然不同的白昼与黑夜生态位。", "During the Triassic, Earth's landmasses fused into the vast supercontinent Pangaea. Its deep interior lay far from oceanic moderation, producing extreme day-night and seasonal temperature swings that carved out starkly different daytime and nighttime niches."], ["步入昼夜交替", "Enter the Day-Night Cycle"], ["寒夜休眠：趁白昼蓄满生机", "Cold-Night Dormancy: Store Up Vitality by Day"], ["从第 7 回合起，河谷将按单数回合白昼、双数回合黑夜交替运转。\n\n由于你演化出了【节律性低温蛰伏】，每逢黑夜降临，你的心率与代谢便会自动停摆进入深度休眠，无法执行任何主动操作。为了在一次次漫长寒夜中不致耗尽元气，你必须趁白昼积极储备体能——请在第 19 回合结束前，在白昼回合结束时累计 4 次将血量维持在 4 点及以上。", "Starting on Turn 7, the valley alternates between Day on odd turns and Night on even turns.\n\nBecause you evolved [Rhythmic Torpor], every nightfall automatically shuts down your heart rate and metabolism into deep dormancy, preventing any active actions. To avoid draining your reserves over endless cold nights, you must build up energy by day—end daytime turns at 4 HP or higher a total of 4 times before Turn 19 ends."], ["生理学科普 低温休眠的能量门槛", "Physiology Note: The Energy Threshold of Torpor"], ["依赖低温蛰伏熬过寒夜的动物必须在温暖时段提前蓄积充足能量，否则反复停摆的代谢周期会迅速拖垮体况。", "Animals that rely on cold torpor to survive freezing nights must store ample energy during warm periods; otherwise, repeated metabolic shutdowns rapidly erode body condition."], ["育幼受挫 残酷的生存现实", "Brooding Setback · Harsh Reality of Survival"], ["洞口惊扰，这一胎未能平安熬过白昼", "Disturbance at the Burrow: This Litter Did Not Survive the Day"], ["昨夜你在洞穴深处悉心哺育了新生幼体，却在紧接着的白昼遭到了强敌的惊扰与伤害。脆弱的幼崽终究没能熬过这轮白昼。\n\n这正是三叠纪哺乳动物祖先最真实的处境：在主龙类统御白昼的阴影下，育幼成败本就几分看天意。若想大幅提高下一胎的存活机会，记得在发动夜间育幼前的那个白昼先执行地穴蛰伏、提前加固洞口，护住白昼平安。", "Last night you lovingly nursed your newborn young deep in the burrow, only to be disturbed and injured by a formidable foe the very next day. The fragile litter did not make it through daylight.\n\nThis was the stark reality for Triassic mammalian ancestors: beneath the daytime shadow of archosaurs, rearing young was always partly a gamble with fate. To greatly improve the next litter's odds, remember to take burrow shelter on the daytime turn before nocturnal nursing to reinforce the entrance and keep the daylight safe."], ["生殖生物学科普 早期哺乳类的育幼风险", "Reproductive Biology Note: Brooding Risks in Early Mammals"], ["晚三叠世的小型哺乳形类体型微弱，幼体极度依赖母体体温与安全巢穴；亲代在育幼期一旦遭遇捕食者惊扰或受伤，整窝幼体往往随之夭折。", "Small Late Triassic Mammaliaformes were tiny and vulnerable, their young utterly dependent on maternal warmth and a secure nest; if a parent was disturbed or wounded by a predator while brooding, the entire litter was often lost."], ["继续坚守", "Keep Holding On"], ["生态位更替 第 10 回合", "Niche Turnover · Turn 10"], ["犬颌兽退场，伪鳄霸主波斯特鳄降临", "Cynognathus Departs, Pseudosuchian Overlord Postosuchus Arrives"], ["随着中三叠世河谷日趋干热，同属合弓纲的犬颌兽逐渐退出了这片领地。取而代之的是来自蜥形纲的顶级掠食者——身披双排背甲、四肢直立的波斯特鳄。\n\n体形悬殊之下，它在白昼不仅会用种间竞争压迫你，还可能直接对你发动捕食；唯有等到夜色降临，它才会在寒风中陷入迟滞。在昼夜交替的新节奏下，请在黑夜中累计捕食 3 次，适应黑夜生存节奏。", "As the Middle Triassic valley grows drier and hotter, your fellow synapsid Cynognathus gradually withdraws from this territory. Taking its place is an apex predator from Sauropsida—the twin-armored, upright-striding Postosuchus.\n\nDwarfing you in size, it will not only pressure you with interspecific competition by day, but may also hunt you outright; only when night falls does the chill slow it down. Under this new day-night rhythm, complete 3 nocturnal hunts to master life in the dark."], ["古生物科普 伪鳄类的黄金时代", "Paleontology Note: The Golden Age of Pseudosuchia"], ["在中晚三叠世，陆地生态系统的真正主宰并非恐龙，而是现代鳄鱼的远古近亲伪鳄类。波斯特鳄体长可达四至五米，凭借直立步态与厚重骨甲统治了白昼河谷。", "In the Middle and Late Triassic, the true rulers of terrestrial ecosystems were not dinosaurs, but Pseudosuchia—ancient relatives of modern crocodiles. Reaching four to five meters in length, Postosuchus ruled the sunlit valleys with its upright gait and heavy bony armor."], ["迎战新格局", "Face the New Order"], ["两亿三千四百万年前 重大地质事件", "234 Million Years Ago · Major Geological Event"], ["卡尼期洪积事件：持续百万年的暴雨", "Carnian Pluvial Episode: A Million-Year Deluge"], ["剧烈的火山活动向大气释放了大量温室气体，原本干涸的盘古内陆被连绵不断的季风特大暴雨彻底浇透。红土河谷化作泥泞沼泽，喜干的早三叠世先锋水龙兽难以适应，悄然退出了河谷。\n\n紧随暴雨之后，身材渐长的新兴植食恐龙早期板龙踏入了这片湿润的新林地。", "Intense volcanism poured vast greenhouse gases into the atmosphere, drenching the once-parched interior of Pangaea in relentless monsoon megastorms. Red-earth valleys turned into sodden marshes; the drought-loving Early Triassic pioneer Lystrosaurus could not adapt and quietly vanished from the valley.\n\nClose on the heels of the rains, an emerging herbivorous dinosaur—growing ever taller—steps into these lush new woodlands: Early Plateosaurus."], ["地质与气候科普 卡尼期洪积事件", "Geology & Climate Note: Carnian Pluvial Episode"], ["约两亿三千四百万年前，地球经历了持续约一至两百万年的全球特大降雨期，古地质学称之为卡尼期洪积事件。这场暴雨冲垮了旧的干热生态系统，催生了松柏等裸子植物繁盛，也改写了陆地脊椎动物的演化格局。", "About 234 million years ago, Earth experienced a global megamonsoon lasting roughly one to two million years, known to geologists as the Carnian Pluvial Episode. These deluges swept away old arid ecosystems, spurred the rise of conifers and other gymnosperms, and rewrote the evolutionary trajectory of land vertebrates."], ["穿过雨幕", "Press Through the Rain"], ["形态定型 第 22 回合", "Form Crystallized · Turn 22"], ["暗夜里的第一缕哺乳薪火：摩尔根兽", "First Mammalian Ember in the Dark: Morganucodon"], ["经过四轮严酷的演化抉择，你褪去了白昼巨兽的野望，化身为身披细密绒毛、听觉敏锐、能以乳汁抚育幼体的早期哺乳形类摩尔根兽。\n\n白昼你在温暖地穴中静静守候，黑夜你凭借【致密毛发与内温恒温】、【三听小骨中耳】与【肌肉膈膜与直立轻躯】在月光下从容猎食古蟋蟀，并借【泌乳育幼与亲代守巢】稳步养育下一代。", "Through four unforgiving evolutionary choices, you have let go of daytime giant ambitions and emerged as Morganucodon—an early mammaliaform clad in fine fur, blessed with keen hearing, and able to nourish young with milk.\n\nBy day you wait quietly inside your warm burrow; by night you rely on [Dense Fur & Endothermy], [Three-Ossicle Middle Ear], and [Muscular Diaphragm & Agile Upright Frame] to hunt ancient crickets effortlessly under moonlight, steadily raising the next generation through [Lactation & Parental Nest Guarding]."], ["生态学科普 夜行瓶颈", "Ecology Note: The Nocturnal Bottleneck"], ["古生物学将哺乳动物祖先在三叠纪被迫退入黑夜的演化历程称为夜行瓶颈。正是长达上亿年的夜间生活，雕琢出了哺乳动物的恒温代谢、体毛、精密中耳与发达嗅觉。", "Paleontologists call the evolutionary phase in which mammalian ancestors were forced into the night during the Triassic the Nocturnal Bottleneck. It was over a hundred million years of nocturnal life that sculpted mammalian endothermy, fur, precision middle ears, and acute smell."], ["直面晚三叠世寒潮", "Confront the Late Triassic Cold Snap"], ["约两亿零一百万年前 重大地质事件", "~201 Million Years Ago · Major Geological Event"], ["中大西洋岩浆省喷发与晚三叠世寒潮", "CAMP (Central Atlantic Magmatic Province) Eruption & Late Triassic Freeze"], ["盘古大陆深处裂开绵延数千公里的岩浆裂谷，中大西洋岩浆省剧烈喷发。巨量含硫气溶胶瞬间冲上平流层遮蔽阳光，先降下刺骨的火山寒潮与霜冻，紧接着又引发剧烈的冷热震荡。\n\n失去保温结构的波斯特鳄在严寒中步履维艰，最终退出了河谷。而在清晨的薄雾里，一道轻盈的双足身影接管了白昼王座——来自蜥形纲的早期恐龙腔骨龙登场了。", "Deep within Pangaea, magmatic rifts split open for thousands of kilometers as CAMP (Central Atlantic Magmatic Province) erupts violently. Vast plumes of sulfur-rich aerosols surge into the stratosphere to block the sun, unleashing biting volcanic cold snaps and frost followed by violent hot-cold swings.\n\nLacking insulation, Postosuchus falters in the bitter cold and finally exits the valley. Yet through the morning mist, a nimble bipedal silhouette claims the sunlit throne—Coelophysis, an early dinosaur of Sauropsida, has arrived."], ["古生物科普 三叠纪末大灭绝", "Paleontology Note: End-Triassic Mass Extinction"], ["约两亿零一百万年前，盘古大陆分裂前夕爆发了中大西洋岩浆省大规模火山喷发，引发火山冬天严寒与后续极端温室效应的交替冲击，陆地大型伪鳄类与多数犬齿兽在此次劫难中退场。", "Roughly 201 million years ago, on the eve of Pangaea's breakup, massive eruptions of CAMP (Central Atlantic Magmatic Province) triggered alternating shocks of volcanic winter and extreme greenhouse warming, sweeping away large terrestrial Pseudosuchia and most cynodonts."], ["进入终局共存阶段", "Enter the Endgame Coexistence"], ["白昼新王登场 第 22 回合", "A New Daytime Sovereign Arrives · Turn 22"], ["双足身影接管阳光：腔骨龙", "A Bipedal Silhouette Claims the Sun: Coelophysis"], ["披着细密丝状原始羽毛的腔骨龙熬过了严寒，接管了白昼的盘古大陆。它与你并非死敌——白昼属于敏捷的恐龙，而黑夜属于恒温的摩尔根兽。\n\n终局目标：在严寒与新王巡猎并存的晚三叠世坚持至第 30 回合，并护住 3 代幼体顺利成长，在白昼归龙、黑夜归兽的格局中留住血脉火种。", "Clad in fine filamentous protofeathers, Coelophysis has weathered the freeze to claim sunlit Pangaea. It is not your mortal enemy—the day belongs to agile dinosaurs, while the night belongs to warm-blooded Morganucodon.\n\nFinal Objective: Survive until Turn 30 amid bitter cold and the new sovereign's patrols, and raise 3 generations of young to keep your bloodline's ember alive in a world divided between dinosaurs by day and mammals by night."], ["开启暗夜薪火终局", "Begin the Ember in the Dark Finale"], ["三叠纪通关 合弓纲暗夜薪火", "Triassic Cleared · Synapsida: Ember in the Dark"], ["白昼归龙，黑夜归兽", "Day to the Dinosaurs, Night to the Mammals"], ["三叠纪通关 1 / 3", "Triassic Cleared · 1 / 3"], ["你没有在正午的河谷上与主龙霸主争抢王座，而是主动退入清冷而寂静的黑夜。凭借【致密毛发与内温恒温】、【三听小骨中耳】、【肌肉膈膜与直立轻躯】与【泌乳育幼与亲代守巢】，你在中大西洋岩浆省引发的寒潮中稳稳护住了三代幼体。\n\n清晨，腔骨龙在阳光下巡猎河谷；日落后，摩尔根兽从地穴探出触须。两支古老的羊膜动物血脉，在时间维度上达成了跨越亿年的错峰共存。", "You did not fight archosaur overlords for the noon-lit throne; instead, you stepped willingly into the cool, quiet dark. Armed with [Dense Fur & Endothermy], [Three-Ossicle Middle Ear], [Muscular Diaphragm & Agile Upright Frame], and [Lactation & Parental Nest Guarding], you safely raised three generations through the cold snaps unleashed by CAMP (Central Atlantic Magmatic Province).\n\nAt dawn, Coelophysis patrols the sunlit valley; after sunset, Morganucodon pokes its whiskers from its burrow. Two ancient amniote lineages have struck a time-sharing coexistence spanning a hundred million years."], ["复盘三叠纪风云", "Review the Triassic Upheaval"], ["三叠纪通关 2 / 3", "Triassic Cleared · 2 / 3"], ["昔日白昼霸主为何悄然谢幕", "Why Yesterday's Daytime Rulers Quietly Exited the Stage"], ["早中三叠世盛极一时的犬颌兽与横齿兽类，为何没能跨过两亿年前的门槛？那些追求庞大体格、厚重骨颌或单纯依靠阳光升温的支系，既在白昼竞争中不敌气囊高效的伪鳄与早期恐龙，又在晚三叠世反复无常的火山寒潮中因能耗过高或失温而崩塌。\n\n真正走通未来的，反而是身材不足一掌长、懂得在黑夜中点燃体温并守护幼崽的微小生命。", "Why did Cynognathus and the traversodontids—so mighty in the Early and Middle Triassic—fail to cross the 200-million-year threshold? Lineages that chased huge bulk, heavy bony jaws, or simple solar basking were outcompeted by day by air-sac-equipped Pseudosuchia and early dinosaurs, then collapsed under high energy costs or hypothermia during the erratic volcanic freezes of the Late Triassic.\n\nThose who truly reached the future were tiny creatures shorter than a human palm—creatures that learned to kindle warmth in the dark and guard their young."], ["展望侏罗纪", "Look Ahead to the Jurassic"], ["三叠纪通关 3 / 3", "Triassic Cleared · 3 / 3"], ["迈向侏罗纪的漫长蛰伏", "The Long Vigil Toward the Jurassic"], ["三叠纪的寒雾终于散去，盘古大陆正在缓慢撕裂，恐龙的黄金时代即将席卷整个地球。在接下来长达一亿多年的中生代里，你的后代将在巨龙的阴影与月光之下，继续打磨更精密的大脑、更灵敏的感官与更完善的胎生繁衍。\n\n下一站，侏罗纪——真正的哺乳动物时代，已在暗夜中埋下伏笔。", "The Triassic frost finally lifts, Pangaea slowly tears apart, and the golden age of dinosaurs is about to sweep the globe. Across the more than one hundred million years of the Mesozoic ahead, your descendants will continue refining sharper brains, keener senses, and fuller live-bearing reproduction beneath the shadow of giants and the light of the moon.\n\nNext stop: the Jurassic—the true age of mammals has already been foreshadowed in the dark."], ["古生物科普 摩尔根兽与哺乳动物黎明", "Paleontology Note: Morganucodon & the Dawn of Mammals"], ["生活于晚三叠世至早侏罗世的摩尔根兽体长仅约十厘米，已经具备上下颌精准咬合的臼齿、中耳听小骨雏形、体毛与泌乳行为，是古生物学公认的最早哺乳形类代表之一。", "Living from the Late Triassic to Early Jurassic, Morganucodon measured only about ten centimeters long yet already possessed precisely occluding molars, nascent middle-ear ossicles, fur, and lactation—making it one of the earliest universally recognized representatives of Mammaliaformes."], ["生理短板显现 严寒加剧", "Physiological Flaw Exposed · The Freeze Intensifies"], ["庞大的身躯正在加速失温与耗竭", "Your Massive Frame Accelerates Heat Loss & Exhaustion"], ["你当年选择了【大型惯性恒温】，依靠增加体格减缓热量散失。在温和的早中三叠世，这副身板确实帮你扛住了普通温差；但如今中大西洋岩浆省的火山灰遮蔽阳光，严寒持续数月不散，缺乏自主产热与保温绒毛的大型躯体一旦彻底凉透，便再也无法靠日照回暖，反而因为巨大的基础能耗与无法钻入地穴，每一回合承受的寒冷损耗都会愈演愈烈。", "Back then, you chose [Large Inertial Homeothermy], counting on sheer bulk to slow heat loss. In the milder Early and Middle Triassic, that build saw you through ordinary temperature swings; but now volcanic ash from CAMP (Central Atlantic Magmatic Province) blocks the sun and bitter cold lingers for months. Once a massive body without internal heat production or insulating fur chills to the core, sunlight can no longer rewarm it—instead, huge baseline energy needs and an inability to fit into burrows make cold damage escalate turn after turn."], ["生理学科普 惯性恒温的崩溃阈值", "Physiology Note: The Collapse Threshold of Inertial Homeothermy"], ["大型变温或惯性恒温动物在长期缺乏日照的火山冬天中，体温一旦跌破活跃阈值便难以自行恢复，庞大的体重反而成为致命的能量负担。", "In a prolonged sun-starved volcanic winter, once a large ectotherm or inertial homeotherm drops below its active thermal threshold, it can no longer recover on its own—and sheer weight turns into a fatal energy burden."], ["漫长严寒锁死了蛰伏的苏醒窗口", "Endless Freeze Locks Shut the Waking Window"], ["你当年选择了【节律性低温蛰伏】，每逢降温便调低心率陷入休眠。这一招在短暂的常规寒夜里确实省电，但面对晚三叠世连绵不绝的火山寒潮，外界气温迟迟无法回暖，被迫反复停摆的躯体既凑不够维持生机的热量，也无法在有限的觅食窗口里填补代谢缺口，寒潮带来的消耗正在逐回合加深。", "Back then, you chose [Rhythmic Torpor], slowing your heartbeat into dormancy whenever temperatures fell. That trick saved energy on brief, ordinary cold nights, yet against the unrelenting Late Triassic volcanic freezes, outside warmth refuses to return. Forced into repeated shutdowns, your body can neither muster the heat to stay alive nor refill its metabolic deficit in brief foraging windows, deepening cold attrition with every turn."], ["生理学科普 低温休眠的极限", "Physiology Note: The Limits of Cold Torpor"], ["依赖外界回暖才能苏醒的节律性蛰伏，在跨越季节的极端寒潮中往往会导致动物耗尽体内储备而无法再度醒来。", "Rhythmic torpor depends on external warming to wake; during extreme multi-season cold snaps, animals often exhaust their internal reserves and never wake again."], ["遮天灰云切断了皮下血管的热源", "Sun-Blotting Ash Cuts Off Your Vascular Heat Source"], ["你当年选择了【皮下血管热交换网】，借由晨光迅速升温。可如今平流层厚重的火山气溶胶挡住了大部分阳光，没有充足日照的血管网非但无法吸热，密集的表层血管反而让体内残存的微薄热量更快散失进冷空气中，寒冷造成的损伤正一回合重过一回合。", "Back then, you chose [Subcutaneous Vascular Heat Exchange] to warm up swiftly in morning light. Now, thick stratospheric volcanic aerosols block most sunlight; without ample sun, your dense surface capillaries not only fail to absorb heat, they bleed your remaining warmth even faster into the frigid air, making cold damage heavier each turn."], ["生理学科普 火山灰与日光调温失效", "Physiology Note: Volcanic Ash & Solar Regulation Failure"], ["中大西洋岩浆省喷发释放的硫酸盐气溶胶显著削弱了地表太阳辐射，高度依赖阳光升温的外温策略在寒潮中迅速瓦解。", "Sulfate aerosols released by CAMP (Central Atlantic Magmatic Province) eruptions sharply dimmed surface sunlight, swiftly dismantling ectothermic strategies that depended heavily on solar warming."], ["严寒枯萎了低矮嫩枝，研磨齿列难以为继", "Frost Withers Low Shoots, Leaving Grinding Teeth Stranded"], ["你当年选择了【颊齿宽面研磨】，转向啃食低矮种子蕨与苏铁嫩枝，并随之拉长了消化道。可晚三叠世的火山寒潮与酸雨令低矮嫩枝大幅枯萎，你沉重的植食躯体既抢不过高大的早期板龙，又失去了在黑夜里敏锐捕虫的听觉预警，能量赤字正在逐回合扩大。", "Back then, you chose [Broad Grinding Cheek Teeth], shifting to low seed-fern and cycad shoots with a lengthened gut. Yet Late Triassic volcanic chills and acid rain have withered low foliage; your heavy herbivorous body can neither outreach tall Early Plateosaurus nor rely on keen auditory warning to hunt insects by night, widening your energy deficit every turn."], ["古生物科普 横齿兽类的谢幕", "Paleontology Note: The Exit of the Traversodontids"], ["中晚三叠世兴盛的植食横齿兽类因高度依赖低矮植被与较大体型，在三叠纪末生态洗牌中彻底退出了历史舞台。", "Heavily reliant on low-growing vegetation and larger body sizes, the herbivorous traversodontids of the Middle–Late Triassic vanished completely in the end-Triassic ecological shakeup."], ["寒夜里冷血猎物悄然隐形", "Cold-Blooded Prey Vanishes in the Freezing Night"], ["你当年选择了【顶眼感光与热感颊窝】，借微弱热辐射锁定猎物。然而火山灰雾笼罩下的严寒长夜里，古蟋蟀等冷血昆虫几乎与冰冷岩壁同温，红外热感彻底失效；缺少全向听觉预警的你在暗处屡屡扑空并遭遇惊扰，体力消耗正愈演愈烈。", "Back then, you chose [Parietal Eye & Heat-Sensing Pits] to lock onto faint thermal signatures. Yet on freezing nights shrouded in volcanic haze, cold-blooded insects like ancient crickets match the frigid rock in temperature, rendering infrared sensing blind; without omnidirectional hearing to warn you, you miss strike after strike and suffer ambushes in the dark as exhaustion mounts."], ["生理学科普 热感器官的低温盲区", "Physiology Note: The Cold Blind Spot of Thermal Organs"], ["红外热感依赖猎物与环境的显著温差，面对低温环境下的无脊椎动物与寒雾遮挡，其效能远不如由听小骨构成的高频听觉。", "Infrared heat sensing relies on a clear temperature contrast between prey and surroundings; against cold invertebrates and freezing mist, it falls far short of high-frequency hearing powered by ear ossicles."], ["粗重颌骨锁死了暗夜听觉的演化通道", "Heavy Jaws Seal Off the Path to Nocturnal Hearing"], ["你当年选择了【粗壮裂齿与强力咬合】，保留了沉重的下颌关节。强壮的咬合力在白昼确实威风，却彻底阻断了下颌后部骨骼向中耳迁移的可能；在灰暗严寒的晚三叠世，你既打不过体型更大的主龙霸主，又在黑夜里听不清细微动静，损耗正逐回合加重。", "Back then, you chose [Heavy Carnassials & Crushing Bite], keeping a massive jaw joint. A crushing bite was formidable by day, yet it completely blocked the rear jaw bones from migrating into the middle ear; in the dim, frigid Late Triassic, you can neither overpower larger archosaur overlords nor hear subtle movements in the dark, causing losses to mount each turn."], ["生理学科普 咬合与听觉的演化权衡", "Physiology Note: The Bite-vs.-Hearing Evolutionary Trade-off"], ["哺乳动物祖先正是牺牲了一部分极端咬合力、令下颌轻量化，才换来了三听小骨中耳这一立足黑夜的核心感官。", "Mammalian ancestors had to sacrifice part of their extreme bite force and lighten the lower jaw to win the three-ossicle middle ear—the core sense for thriving in the dark."], ["厚重骨壁在寒潮中拖垮了恒温能耗", "Heavy Bone Walls Sink Your Endothermic Energy Budget"], ["你当年选择了【厚实骨壁与致密皮甲】，用沉重的骨架换取抗撞击能力。但恒温动物本就耗氧惊人，背负厚重骨甲在严寒河谷里奔波觅食让你的呼吸与能量收支彻底失衡，每一回合的寒冷损耗正不断加剧。", "Back then, you chose [Thick Bone Walls & Dermal Armor], trading lightness for impact resistance. Yet endotherms already burn oxygen at a staggering rate; hauling heavy bone armor across freezing valleys to forage shatters your respiratory and energy balance, intensifying cold losses every turn."], ["生理学科普 轻量化与高代谢", "Physiology Note: Lightness & High Metabolism"], ["小型恒温哺乳形类必须将骨重压缩至极限，才能在有限的食物供给下维持整夜的高体温与敏捷机动。", "Small endothermic Mammaliaformes had to pare skeletal weight to the minimum to sustain high body temperatures and nimble mobility all night on limited food."], ["结冰酸化的浅溪断绝了水栖退路", "Frozen, Acidified Streams Cut Off Your Aquatic Retreat"], ["你当年选择了【扁尾蹼足与水陆两栖】，将觅食重心移向了河谷浅溪。然而中大西洋岩浆省喷发带来的酸雨与骤冷最先冲击的便是浅水溪流，水体结冰、水生无脊椎动物骤减，失去水域依托的你在冰冷陆地上步履维艰。", "Back then, you chose [Flat Tail, Webbed Feet & Amphibious Life], shifting your foraging to shallow valley streams. Yet the acid rain and sudden freezes unleashed by CAMP (Central Atlantic Magmatic Province) struck shallow waterways first—waters froze over, aquatic invertebrates plummeted, and stranded on frigid land without your aquatic refuge, every step grows harder."], ["地质与气候科普 三叠纪末水体酸化", "Geology & Climate Note: End-Triassic Water Acidification"], ["三叠纪末大规模火山释放的二氧化硫与二氧化碳导致淡水与浅海剧烈酸化，依赖浅水栖息地的半水栖四足动物遭受重创。", "Massive sulfur dioxide and carbon dioxide emissions at the end of the Triassic severely acidified freshwaters and shallow seas, devastating semiaquatic tetrapods dependent on shallow habitats."], ["全球寒潮之下，迁徙已无暖土可寻", "Under a Global Freeze, Migration Finds No Warm Ground"], ["你当年选择了【季风迁徙与耐力步态】，希望靠长途跋涉避开贫瘠河谷。可这一次降临的不是局部旱季，而是席卷整片盘古超大陆的火山冬天——无论跋涉多远，前方依然是霜雪与灰霾，长途迁徙反而加速耗尽了你的体力。", "Back then, you chose [Monsoon Migration & Endurance Gait], hoping long treks would carry you past barren valleys. Yet what has arrived is no local dry season, but a volcanic winter blanketing all of supercontinent Pangaea—no matter how far you march, frost and ash haze lie ahead, draining your stamina all the faster."], ["古生物科普 全球性灾变与地理避难失效", "Paleontology Note: Global Catastrophe & the Failure of Geographic Refuge"], ["当气候灾变覆盖整个超大陆尺度时，单纯依靠水平迁徙难以找到避风港，唯有借助地下洞穴微环境与高效呼吸代谢方能熬过寒冬。", "When a climate catastrophe spans an entire supercontinent, horizontal migration alone cannot find sanctuary; only underground burrow microclimates and efficient respiratory metabolism can see a lineage through winter."], ["再多的硬壳卵也抵不住连绵霜冻", "No Number of Hard-Shelled Eggs Can Outlast Endless Frost"], ["你当年选择了【高产集群硬壳卵】，试图以庞大的产卵数量对冲自然损耗。可在晚三叠世零下的寒夜里，缺乏母体贴身保温与乳汁供能的蛋壳接连冻裂，单靠数量堆砌的繁衍方式在严寒中彻底失灵，亲代也在徒劳消耗中迅速衰竭。", "Back then, you chose [High-Yield Hard-Shelled Clutches], trying to offset natural losses with sheer egg counts. Yet on subzero Late Triassic nights, eggs left without maternal warmth and milk freeze and crack one after another; reproduction by numbers alone breaks down in the freeze, while parents waste away in futile effort."], ["生殖生物学科普 严寒中的生殖力瓶颈", "Reproductive Biology Note: The Fertility Bottleneck in Extreme Cold"], ["极端低温下，孤立的羊膜卵胚胎极易停止发育；提高单胎投入与亲代保温哺育，比盲目增加产卵量更能守住血脉。", "In extreme cold, unattended Amniotic Egg embryos readily arrest development; investing more in each litter through parental warmth and nursing safeguards a bloodline far better than blindly laying more eggs."], ["霜雪与酸雨浇灭了腐殖土的发酵余温", "Frost & Acid Rain Quench the Humus Mound's Warmth"], ["你当年选择了【腐殖土堆温暖巢】，依靠微生物发酵为巢卵供热。但持续的酸雨浸透与火山寒潮迅速冻透了表层腐殖土，微生物活性归零，整窝巢卵在冰冷泥土中停止发育，族群陷入断代危机。", "Back then, you chose [Humus Mound Incubator Nest], relying on microbial fermentation to warm your eggs. Yet relentless acid rain and volcanic cold snaps quickly freeze the surface humus solid, dropping microbial activity to zero; entire clutches stall in icy mud, plunging your lineage into a generational crisis."], ["生殖生物学科普 堆温孵卵的气候脆弱性", "Reproductive Biology Note: Climate Fragility of Mound Incubation"], ["依靠腐殖土发酵产热高度依赖稳定的温暖湿润气候，一旦遭遇长期霜冻或强酸降雨便会彻底中断。", "Relying on fermenting humus for heat demands a steady warm, humid climate; once prolonged frost or strong acid rain arrives, incubation fails outright."], ["无尽寒冬耗干了滞育胚胎的最后储备", "Endless Winter Drains the Last Reserves of Diapausing Embryos"], ["你当年选择了【深穴胚胎滞育】，试图令胚胎暂停发育以熬过恶劣季节。然而中大西洋岩浆省引发的寒潮绵延不绝，久等不来暖春的滞育胚胎最终耗尽了卵黄储备，你的血脉在漫长等待中悄然枯竭。", "Back then, you chose [Deep-Burrow Embryonic Diapause], trying to pause embryonic growth through harsh seasons. Yet the cold snaps triggered by CAMP (Central Atlantic Magmatic Province) drag on without end; waiting in vain for a warm spring, the paused embryos exhaust their yolk reserves, and your bloodline quietly dries up."], ["生殖生物学科普 胚胎滞育的时限", "Reproductive Biology Note: The Time Limit of Embryonic Diapause"], ["胚胎滞育适合应对短暂的季节性干旱，却难以跨越持续数年的火山冬天；主动恒温孵育与哺乳才是破局之道。", "Embryonic diapause suits brief seasonal droughts, but cannot span a multi-year volcanic winter; active endothermic brooding and lactation are the only way through."], ["庞大的背影", "A Towering Silhouette"], ["块头确实够大，走在正午河谷上气场十足，可惜洞口太小钻不进去，成了大家最容易认出的大号邻居。", "Big enough to turn heads strolling through the noon valley—shame the burrow entrance was too small to squeeze into, making you everyone's easiest giant neighbor to spot."], ["面对白昼强势的主龙类与剧烈昼夜温差，或许不必执着于在体型和日光下与对手正面硬拼。", "Against dominant daytime archosaurs and extreme temperature swings, trying to go toe-to-toe in size and sunlight may not be the answer."], ["生态学科普 体型与生态位挤压", "Ecology Note: Body Size & Niche Compression"], ["中晚三叠世大型肉食犬齿兽的衰落与主龙类的崛起高度同步，体型过大不仅消耗更多食物，也失去了躲入地下微环境的避难能力。", "The decline of large carnivorous cynodonts in the Middle–Late Triassic closely tracked the rise of archosaurs; excessive size not only demanded more food, but forfeited access to underground microhabitats."], ["错过闹钟的人", "Missed the Alarm"], ["一到天黑就准时拉闸关机，确实省电又环保，就是醒来时发现夜宵全跑光了，肚子比闹钟响得还早。", "Shutting down right at sundown is certainly energy-saving and eco-friendly—until you wake up to find every midnight snack has run off and your stomach rings louder than the alarm."], ["若想在白昼强敌环伺的河谷里找到突破口，或许需要设法在降温时段依然保持行动能力。", "To find an opening in a valley crowded with daytime rivals, you may need a way to stay active even when temperatures drop."], ["生理学科普 变温蛰伏的局限", "Physiology Note: The Limits of Ectothermic Torpor"], ["外温动物在低温时被迫停摆，使它们在白昼被顶级掠食者压制时无法有效利用黑夜生态位。", "Forced shutdowns in cold weather prevent ectotherms from exploiting nocturnal niches when suppressed by apex predators by day."], ["追光者的黄昏", "Twilight of the Sun-Chaser"], ["太阳照着的时候生龙活虎，可一旦火山灰把天空遮严实，满身精致的散热升温管线瞬间成了摆设。", "Lively as ever while the sun shone—until volcanic ash drew the curtains across the sky and turned all that fancy solar plumbing into pure decoration."], ["依赖外部日照调节体温在风平浪静时很省力，却难以应对漫长寒夜与遮天蔽日的气候变局。", "Relying on outside sunlight to warm up is effortless in calm times, yet falters before long cold nights and sky-darkening climate shocks."], ["生理学科普 火山冬天与外温失温", "Physiology Note: Volcanic Winter & Ectothermic Hypothermia"], ["中大西洋岩浆省喷发产生的硫酸盐气溶胶曾显著削弱地表日照，高度依赖阳光升温的陆生动物因此遭受重创。", "Sulfate aerosols from CAMP (Central Atlantic Magmatic Province) eruptions sharply reduced surface sunlight, dealing a heavy blow to land animals reliant on solar warming."], ["失灵的雷达", "Broken Radar"], ["明明给感官和牙齿换了新装备，可真到了伸手不见五指的寒夜里，还是没能听见背后悄悄靠近的脚步声。", "You upgraded your senses and teeth, yet when pitch-black freezing night fell, you still never heard the footsteps creeping up from behind."], ["在光线微弱、伏击频发的环境里，能全向捕捉微弱声响与震动的感官革新往往比单纯强化咬合或换食谱更关键。", "In dim, ambush-ridden habitats, a sensory breakthrough that captures faint sounds and vibrations from every direction often matters more than raw bite force or a diet switch."], ["生理学科普 夜间听觉演化", "Physiology Note: Evolution of Nocturnal Hearing"], ["声音在黑暗与复杂地形中不受遮挡与温度影响，下颌骨骼演化为中耳听小骨是早期哺乳形类立足暗夜的核心突破。", "Sound travels unhindered by darkness, cover, or temperature; turning jaw bones into middle-ear ossicles was the key breakthrough that anchored early Mammaliaformes in the night."], ["慢了一拍", "Half a Beat Too Slow"], ["换了身看似稳妥的行头，结果气候一变节奏全乱，每次刚喘匀气，下一波寒风就已经拍在脸上了。", "You geared up for what looked like a safe plan, only for the climate to flip the tempo—every time you caught your breath, the next cold blast hit you square in the face."], ["高代谢的夜间生存既需要轻巧灵活的身躯，也需要让奔跑与深呼吸不再互相掣肘的生理构造。", "High-metabolism nocturnal survival demands both a light, agile frame and anatomy that lets running and deep breathing work together without getting in each other's way."], ["生物力学科普 奔跑与呼吸解耦", "Biomechanics Note: Decoupling Running & Breathing"], ["肌肉质横膈膜让哺乳动物祖先在高速奔跑与挖掘时仍能持续高效换气，这是其维持高代谢率的重要保障。", "The muscular diaphragm allowed mammalian ancestors to keep ventilating efficiently during high-speed runs and digging, underpinning their high metabolic rate."], ["冷风里的摇篮", "Cradle in the Cold Wind"], ["想尽办法把蛋藏稳、堆暖、攒多，却架不住三叠纪末连绵不绝的冷雨寒霜，新生命终究没能熬过黎明。", "You tried hiding the eggs, warming the mound, and laying them by the dozen—yet against the endless sleet and frost of the end-Triassic, new life still never made it to dawn."], ["当外界气候反复无常、孤卵难以自保时，由亲代贴身供温并持续供给养分才是破局之道。", "When outside weather turns erratic and lone eggs cannot fend for themselves, body-to-body parental warmth and steady nourishment are the way through."], ["生殖生物学科普 亲代抚育与存活率", "Reproductive Biology Note: Parental Care & Survival Rate"], ["在极端波动的三叠纪末环境中，通过母体恒温守巢与分泌乳汁哺育幼崽，远比单纯增加产卵量更能稳住血脉。", "In the wildly swinging end-Triassic environment, maternal endothermic nest guarding and nursing with milk preserved a bloodline far better than simply laying more eggs."], ["不合时宜的切磋", "An Ill-Timed Spar"], ["手里明明攥着错峰出行的好牌，偏要在太阳最毒的钟点凑上去摇骰子，勇气满分，就是血条不太答应。", "Holding a winning hand for off-peak hours, you still marched out under the fiercest noon sun to roll the dice—full marks for courage, though your HP bar strongly disagreed."], ["独行至黎明", "Solo to Dawn"], ["凭着一身本领稳稳熬过了漫长黑夜，抬头迎见侏罗纪晨光时才猛然想起，自己居然一路单身到了结局。", "Your skills carried you steadily through the long dark night—only as you looked up into the Jurassic sunrise did you realize you had stayed single all the way to the finale."], ["空转的引擎", "Idling Engine"], ["高代谢恒温躯体跑起来确实带风，唯一的硬伤是太费油，连着两回合没吃上饭，自己先把血条烧穿了。", "A high-metabolism endothermic body runs like the wind—its only catch is guzzling fuel. Two turns without a meal, and you burned right through your own HP bar."], ["静悄悄的河谷", "A Quiet Valley"], ["勤勤恳恳把河谷上最后一只会动的小猎物也清理干净，世界终于彻底安静了，安静得连晚饭都没了着落。", "You diligently cleared out the very last moving snack in the valley—now the world is completely peaceful, so peaceful that dinner has vanished along with it."], ["河谷过客", "Passing Visitor"], ["早三叠世河谷里明明遍地都是机会，你却直到第 6 回合落幕也没凑齐 3 顿饱饭，终究没能在这片新生河谷站稳脚跟。", "The Early Triassic valley brimmed with opportunities, yet by the close of Turn 6 you still hadn't scraped together 3 square meals, never quite securing your foothold in this newborn valley."], ["节奏失衡", "Out of Rhythm"], ["昼夜轮转了十余个回合，你既没摸清河谷的新节拍，也没能攒够足够的捕食积累，在风雨欲来的晚三叠世前悄然掉队。", "Day and night turned for over a dozen rounds, yet you neither caught the valley's new beat nor built up enough hunts, quietly falling behind before the storms of the Late Triassic."], ["三叠纪古螨", "Triassic Paleomite"], ["派克鳄", "Euparkeria"], ["始盗龙", "Eoraptor"], ["板龙", "Plateosaurus"], ["本内苏铁", "Bennettitales"], ["三叠纪真蕨", "Triassic True Fern"], ["第七关 三叠纪蜥形纲线：双足黎明", "Stage 7: Triassic Sauropsida Line — Dawn of the Bipeds"], ["三叠纪河谷 · 蜥形纲线", "Triassic Valley · Sauropsida Line"], ["双足黎明", "Dawn of the Bipeds"], ["累计捕食 4 次或击败犬颌兽，在早三叠世站稳脚跟", "Hunt successfully 4 times in total or defeat Cynognathus to establish a foothold in the Early Triassic"], ["三叠纪陆生寄生螨类，长期锁定同一终宿主吸取体液", "A terrestrial Triassic parasitic mite that latches onto a single host long-term to siphon bodily fluids"], ["早三叠世残存的大型肉食合弓纲，正试图夺回盘古大陆的主导权", "A large carnivorous synapsid surviving into the Early Triassic, attempting to reclaim dominance over Pangaea"], ["主龙形类", "Archosauriformes"], ["由古鳄演化而来的敏捷主龙形类，完整继承二叠纪留存的全部特征", "An agile archosauriform evolved from Proterosuchus, inheriting all surviving traits from the Permian"], ["以半固态尿酸排出含氮废物，显著节约体内水分。", "Excretes nitrogenous waste as semi-solid uric acid, dramatically conserving body water."], ["优化后肢踝关节受力角度，提升奔跑与转向效率。", "Optimizes the load-bearing angle of the hindlimb ankle joint, improving running speed and turning agility."], ["肺部末端分化出辅助气囊，实现单向高效换气。", "Differentiates auxiliary air sacs at the ends of the lungs for highly efficient unidirectional airflow."], ["早三叠世繁盛的灾后二齿兽类，每 2 回合可繁殖 1 次", "A post-extinction dicynodont thriving in the Early Triassic; can reproduce once every 2 turns"], ["拥有弯钩状角质喙的三叠纪植食爬行动物", "A Triassic herbivorous reptile armed with a hooked keratinous beak"], ["警觉的穴居小型犬齿兽，遭遇捕食时有额外 25% 概率迅速钻穴避伤", "An alert, burrowing small cynodont with an extra 25% chance to dart into a burrow and evade damage when hunted"], ["三叠纪内陆高大繁盛的松柏类裸子植物", "A tall, flourishing conifer gymnosperm of the Triassic interior"], ["枝叶丰茂的古老苏铁类裸子植物", "An ancient cycad gymnosperm with lush, spreading fronds"], ["沿河谷湿润岩缝生长的三叠纪真蕨植物", "A Triassic True Fern growing along damp, rocky crevices in the valley"], ["中晚三叠世陆地霸主，身披骨甲且纯肉食压迫力强盛；晚三叠世寒流下回血受限但仍盘踞内陆", "Apex land predator of the Mid-to-Late Triassic, clad in osteoderms with overwhelming carnivorous pressure; its healing is hampered during the Late Triassic cold snap, yet it still dominates the interior"], ["晚三叠世兴起的植食蜥脚形类恐龙，代表你的支系向高大植食生态位辐射", "A herbivorous sauropodomorph dinosaur emerging in the Late Triassic, marking your lineage's radiation into tall-browsing herbivore niches"], ["哺乳形类", "Mammaliaformes"], ["演化出绒毛与穴居习性的夜间小兽，极度警觉且能稳健熬过暴雨与寒潮", "A nocturnal little beast with fine fur and burrowing habits—hyper-alert and able to weather torrential rains and cold snaps steadily"], ["焦土余烬后的主龙黎明", "Archosaur Dawn After the Scorched Embers"], ["在二叠纪末的烈焰与毒海中，你主动卸下了皮甲、桨肢与林冠翼膜，以轻盈克制的早期主龙形类古鳄之躯挺过劫难，并在焦土上顺利繁衍出新的火种。\n\n烟尘散去，松柏与真蕨重新沿着河岸铺开。凭借【尿酸排泄】、【轻颅直立步态】与【单向气囊呼吸】，你的后代演化为更加矫健的派克鳄，踏入了生机重燃的早三叠世河谷。", "Amid the firestorms and toxic seas of the end-Permian, you willingly shed dermal armor, paddles, and gliding membranes, surviving the cataclysm in the lean, restrained form of the early archosauriform Proterosuchus and kindling a new spark on the scorched earth.\n\nAs the ash clears, Conifers and True Ferns spread back along the riverbanks. Armed with [Uric Acid Excretion], [Light Skull & Upright Gait], and [Unidirectional Air-Sac Breathing], your descendants have evolved into the swifter Euparkeria, stepping into a revitalized Early Triassic valley."], ["早三叠世河谷 群雄并起", "Early Triassic Valley: Contenders Rise"], ["同宗分流与石缝微影", "Diverging Kin and Shadows in the Cracks"], ["残存的合弓纲犬颌兽正试图夺回昔日王座，岩缝洞口间还藏着警觉灵敏的小型犬齿兽三尖叉齿兽；而在你同属主龙的亲族之中，一支身披重甲的庞大力量也在河谷远端悄然蓄势。\n\n请先在早三叠世河谷站稳脚跟——累计成功捕食 4 次，或击败早期对手犬颌兽，为你的支系争得一席之地。", "The holdout synapsid Cynognathus is trying to reclaim its former throne, while the alert, nimble little cynodont Thrinaxodon lurks in rocky burrows; meanwhile, among your fellow archosaurs, a heavily armored titan is quietly gathering strength at the far end of the valley.\n\nFirst, establish a foothold in the Early Triassic valley—hunt successfully 4 times in total, or defeat your early rival Cynognathus to carve out a place for your lineage."], ["回到第一次演化抉择（第 6 回合）", "Return to Evolutionary Choice 1 (Turn 6)"], ["第一次演化抉择 第 6 回合", "Evolutionary Choice 1 · Turn 6"], ["强敌压境：步态与骨盆重塑", "A Formidable Foe Arrives: Reshaping Gait and Pelvis"], ["体格强壮的波斯特鳄接管了这片河谷，传统贴地爬行的步态让你在抢食与周旋中捉襟见肘。你决定如何改造四肢与骨盆构型？", "The powerfully built Postosuchus has taken over the valley, and a traditional sprawling gait leaves you struggling in chases and territorial skirmishes. How will you reshape your limbs and pelvic architecture?"], ["柱状直立四足", "Pillar-Erect Quadruped"], ["髋臼向下偏转覆盖股骨头，将四肢垂直收拢至躯干下方并加粗腿骨，形成稳固厚重的四足支撑架。", "Angle the acetabulum downward over the femoral head, tucking all four limbs vertically beneath the torso with thickened leg bones for a rock-solid quadrupedal frame."], ["柱状四足落地，下盘稳固如磐石", "Pillar-Erect Stance Locked In—Solid as Bedrock"], ["厚重的柱状四足为你带来了稳固的下盘，今后遭遇其他食肉动物主动发起的种间竞争时，你承受的伤害会减少 0.5 点。", "Your heavy pillar-erect limbs give you a rock-solid stance. From now on, whenever another carnivore initiates Interspecific Competition against you, you take 0.5 less damage."], ["生物力学科普 柱状直立步态", "Biomechanics Note · Pillar-Erect Gait"], ["以波斯特鳄为代表的劳氏鳄类演化出了独特的柱状直立四足步态，在中晚三叠世占据绝对优势，但与波斯特鳄路线完全重叠的支系在晚三叠世面临同一套淘汰压力。", "Rauisuchians like Postosuchus evolved a distinctive pillar-erect quadrupedal gait that gave them absolute dominance in the Mid-to-Late Triassic—but lineages overlapping completely with Postosuchus's path faced the exact same extinction pressures in the Late Triassic."], ["侧扁桨尾与长吻", "Laterally Flattened Paddle Tail & Elongated Snout"], ["拉长吻部并布满锥形尖齿，同时将尾椎改造为侧扁桨状，转向河湖浅滩以高速游动与水岸突袭为主。", "Lengthen the snout with rows of conical teeth and reshape the tail vertebrae into a flattened paddle, shifting to river shallows for high-speed swimming and waterside ambushes."], ["长吻桨尾成型，潜伏浅滩伺机而动", "Long Snout & Paddle Tail Formed—Lurking in the Shallows"], ["长吻与桨尾让你成为河岸浅滩的伏击好手——即便食草动物成功防御了你的扑击，你仍能擦伤对方 0.5 点血量，并免去本次空手带来的饥饿计数。", "Your elongated snout and paddle tail make you a master of waterside ambushes. Even when a herbivore successfully defends against your lunge, you still graze it for 0.5 HP and avoid gaining a hunger stack from coming up empty."], ["古生物科普 植龙类", "Paleontology Note · Phytosaurs"], ["晚三叠世的植龙类虽然长相酷似现代鳄鱼，却是独立演化出水栖习性的主龙支系，在三叠纪末的水体剧变中未能延续至侏罗纪。", "Although Late Triassic phytosaurs looked remarkably like modern crocodiles, they were an independent archosaur lineage that evolved aquatic habits—and failed to survive the aquatic upheavals at the end of the Triassic into the Jurassic."], ["穿孔髋臼与双足直立", "Perforate Acetabulum & Upright Bipedalism"], ["骨盆髋臼演化为贯通的孔洞，股骨头向内折曲并垂直嵌入其中，彻底解放前肢并转为以长尾平衡的双足奔跑姿态。", "Open the hip socket into a through-going perforation, turning the femoral head inward to lock vertically inside it—completely freeing the forelimbs and shifting to a tail-balanced bipedal running posture."], ["穿孔髋臼贯通，双足奔袭就此启程", "Perforate Acetabulum Unlocked—The Bipedal Sprint Begins"], ["贯通开放的穿孔髋臼彻底改变了你的奔跑方式。面对波斯特鳄的压迫性竞争时，你能借灵活步伐减少 0.5 点伤害；在河谷追猎时，即便连续 2 次失手，第 3 次也必能稳稳命中。", "An open, perforate hip socket transforms the way you run. Against Postosuchus's oppressive competition, agile footwork reduces incoming damage by 0.5; and when hunting in the valley, even if you miss twice in a row, your third strike is guaranteed to land."], ["解剖与演化科普 恐龙的解剖学钥匙", "Anatomy & Evolution Note · The Anatomical Key to Dinosaurs"], ["贯通开放的穿孔髋臼是恐龙区别于其他主龙类的核心解剖特征，赋予了早期恐龙敏捷的双足奔跑能力与前肢抓握空间。", "An open Perforate Acetabulum is the defining anatomical trait that separates dinosaurs from other archosaurs, granting early dinosaurs agile bipedal locomotion and forelimbs free for grasping."], ["肋骨延展滑翔膜", "Rib-Supported Gliding Membrane"], ["躯干两侧肋骨向外延展撑起轻薄皮膜，借助岩壁与高大松柏树干进行短距离滑翔以避开地面追逐。", "Extend the lateral ribs outward to stretch a thin skin membrane, gliding short distances from cliffs and tall Conifer trunks to escape ground pursuits."], ["肋骨张膜，借高地林冠腾空滑翔", "Rib Membranes Unfurled—Gliding Across the Canopy"], ["体侧撑起的皮膜为你打开了林间滑翔的脱身通道，遭遇其他食肉动物主动追击或种间竞争时，你有 25% 的概率直接腾空脱离、毫发无伤。", "Skin membranes stretched along your flanks open an aerial escape route through the trees. Whenever another carnivore actively hunts or challenges you in Interspecific Competition, you have a 25% chance to take flight and escape completely unscathed."], ["生物力学科普 三叠纪滑翔爬虫", "Biomechanics Note · Triassic Gliding Reptiles"], ["三叠纪曾出现过孔耐蜥与长鳞龙等滑翔爬行动物，但在林冠与气候剧烈震荡的晚三叠世，这类特化构型难以撑起陆地生态位扩张。", "Gliding reptiles such as Kuehneosaurus and Longisquama did appear in the Triassic, yet during the severe canopy and climate upheavals of the Late Triassic, such specialized builds could not support a major terrestrial radiation."], ["回到第二次演化抉择（第 10 回合）", "Return to Evolutionary Choice 2 (Turn 10)"], ["第二次演化抉择 第 10 回合", "Evolutionary Choice 2 · Turn 10"], ["暴雨洗牌：齿列与摄食策略", "Deluge Reshuffle: Dentition and Feeding Strategy"], ["持续暴雨彻底改变了河谷地貌，原先熟悉的猎物分布与植被群落都在急剧洗牌。面对动荡的食物网，你决定如何调整自己的齿列与摄食方式？", "Relentless rains have completely reshaped the valley, scrambling familiar prey distributions and plant communities alike. Facing an unstable food web, how will you adapt your teeth and feeding strategy?"], ["宽扁角质喙与植食磨面", "Broad Keratinous Beak & Herbivorous Grinding Plates"], ["吻部前段演化出坚硬弯曲的角质喙，后排牙齿排列成密集研磨板，专门剪断并咀嚼蕨类与低矮苏铁。", "Evolve a tough, hooked keratinous beak at the front of the snout and dense grinding tooth plates behind it, built to shear and crush ferns and low Cycads."], ["角质喙初成，以丰茂蕨叶为稳固食源", "Keratinous Beak Formed—Thriving on Lush Ferns"], ["坚硬的角质喙让你转向以丰茂植物为稳定食源——行动时可直接啃食存活植物，每次回复 1 点血量并缓解饥饿（目标植物减少 1 点血量）；只是沉钝的吻部与体态让你不再擅长发动潜行伏击。", "A sturdy keratinous beak shifts you onto an abundant plant diet: on your turn, you can directly browse surviving plants to restore 1 HP and relieve hunger (dealing 1 HP to the target plant), though your blunt snout and heavier build mean you can no longer perform Stealth Ambushes."], ["古生物科普 喙头龙的兴衰", "Paleontology Note · Rise and Fall of Hyperodapedon"], ["喙头龙类曾凭借坚硬的角质喙在中晚三叠世繁盛一时，但单一的植物食谱与缺乏竞争威慑力的体型使其在晚三叠世末期迅速退场。", "Rhynchosaurs like Hyperodapedon flourished briefly in the Mid-to-Late Triassic thanks to their tough beaks, but a narrow plant diet and lack of competitive deterrence led to their rapid exit at the end of the Late Triassic."], ["细密锯齿裂肉齿", "Finely Serrated Blade-Like Teeth"], ["将全口牙齿打磨为向后弯曲的扁平锯齿刃，强化单次撕咬切割肌肉的效率，专注于猎杀活动脊椎动物。", "Hone your entire dentition into recurved, flattened serrated blades, maximizing flesh-shearing efficiency on every bite to specialize in hunting active vertebrates."], ["锯齿刃寒光闪动，专注猎杀脊椎猎物", "Serrated Blades Gleam—Focused on Vertebrate Prey"], ["满口向后弯曲的锯齿刃让你的撕咬愈发致命，今后每次捕食食草动物命中时，都会额外令猎物多损失 0.5 点血量。", "A mouthful of recurved serrated blades makes every bite deadlier. From now on, every successful hunt against a herbivore inflicts an extra 0.5 HP of damage."], ["生态学科普 纯肉食特化的风险", "Ecology Note · Risks of Strict Carnivory"], ["完全依赖肉食的掠食者在猎物充沛时效率出众，但在卡尼期暴雨等生态动荡期，猎物一旦断档便会立刻陷入与顶级霸主正面抢食的困境。", "Strict carnivores excel when prey is abundant, but during ecological upheavals like the Carnian deluge, any dip in prey forces them straight into head-on food competition with the apex predator."], ["低耗静候与长周期耐饥", "Low-Metabolism Ambush & Extended Fasting"], ["大幅压低日常基础代谢率与心率，在灌丛间长时间静止埋伏，将单次进食后的能量维持周期明显拉长。", "Sharply lower your resting metabolic rate and heart rate to lie motionless in the brush for long stretches, greatly extending how long a single meal sustains you."], ["代谢沉潜，在漫长静候中以逸待劳", "Metabolism Dialed Down—Waiting Out the Valley"], ["压低基础代谢让你变得格外耐饿，只有连续 3 回合未能进食才会触发饥饿扣血，使你能从容等待难得的伏击窗口。", "A suppressed resting metabolism makes you extraordinarily resistant to starvation: hunger damage only triggers after 3 consecutive turns without eating, letting you patiently wait for prime ambush windows."], ["生态学科普 伏击耐饥策略", "Ecology Note · Sit-and-Wait Fasting Strategy"], ["低代谢耐饥是现代鳄鱼延续至今的法宝，但它决定了动物只能守在有限的水岸伏击位，难以在陆地高能耗竞争中压倒对手。", "Low-metabolism fasting is the secret behind modern crocodiles' longevity, but it confines an animal to limited waterside ambush spots rather than outcompeting rivals in high-energy terrestrial contests."], ["杂食齿列与弹性食谱", "Omnivorous Dentition & Flexible Diet"], ["口腔前部保留锋利弯曲的撕肉锯齿，后部则长出边缘带齿的叶状颊齿，使同一张嘴既能猎食小动物，又能采食嫩枝与种子。", "Retain sharp, recurved serrated teeth at the front of the jaw while growing leaf-shaped, serrated cheek teeth in the back—letting one mouth hunt small animals and crop tender shoots and seeds alike."], ["始盗龙降世，荤素兼收的弹性食谱", "Eoraptor Emerges—A Flexible Omnivorous Diet"], ["你跨出了早期恐龙辐射的关键一步，以始盗龙之姿在暴雨后的林地间游刃有余。除了照常捕食食草动物外，当猎物稀缺时，你也可以主动啃食河谷中存活的植物，每次为自己回复 0.5 点血量并缓解饥饿（目标植物减少 0.5 点血量）。", "You have taken a pivotal step in early dinosaur radiation, navigating the post-deluge woodlands as Eoraptor. Beyond hunting herbivores as usual, whenever prey grows scarce you can browse surviving plants in the valley, restoring 0.5 HP and relieving hunger (dealing 0.5 HP to the target plant)."], ["解剖与演化科普 始盗龙的异型齿", "Anatomy & Evolution Note · Eoraptor's Heterodonty"], ["生活于约两亿三千万年前的始盗龙是已知最早的恐龙之一。它口中同时拥有肉食锯齿与植食叶状齿，这种弹性杂食能力为早期恐龙熬过生态动荡提供了关键缓冲。", "Living roughly 230 million years ago, Eoraptor is one of the earliest known dinosaurs. Its jaws held both carnivorous serrated teeth and herbivorous leaf-shaped teeth—a flexible omnivory that gave early dinosaurs a vital buffer through ecological turmoil."], ["回到第三次演化抉择（第 15 回合）", "Return to Evolutionary Choice 3 (Turn 15)"], ["第三次演化抉择 第 15 回合", "Evolutionary Choice 3 · Turn 15"], ["季风重返：骨骼与耐力进阶", "Monsoons Return: Skeletal and Stamina Upgrades"], ["卡尼期暴雨退去，干凉季风重回大陆，体格渐大的板龙成为河谷新客。为了在接下来的长期角逐中蓄积优势，你决定如何进一步改造骨骼与体能？", "The Carnian rains recede and cool, dry monsoons sweep back across Pangaea as the growing Plateosaurus enters the valley. To build an edge for the long contest ahead, how will you further upgrade your skeleton and stamina?"], ["厚重皮内骨甲", "Heavy Dermal Osteoderms"], ["真皮层沿背部与颈侧骨化出连片坚硬鳞甲，为躯干和要害部位提供厚实的物理护盾。", "Ossify interlocking rows of tough bony scutes within the dermis along your back and neck, forming thick physical armor over your torso and vitals."], ["皮内骨甲连片，为躯干披上硬壳护盾", "Dermal Osteoderms Interlocked—Clad in Bony Plate"], ["真皮层骨化出的连片硬甲护住了躯干要害，今后每当受到其他动物的捕食或种间竞争伤害时，你有 50% 的概率减轻 0.5 点战损。", "Interlocking bony scutes shield your torso and vitals. From now on, whenever you take damage from another animal's hunt or Interspecific Competition, you have a 50% chance to reduce the damage by 0.5."], ["古生物科普 坚蜥类与重甲化", "Paleontology Note · Aetosaurs and Heavy Armor"], ["三叠纪的坚蜥类与部分伪鳄类通过全身骨甲强化防御，但沉重的装甲拖慢了长距离奔袭速度，也增加了骨骼维护能耗。", "Triassic aetosaurs and several pseudosuchians reinforced their defense with full-body osteoderms, but heavy plating slowed long-distance sprints and increased the metabolic cost of maintaining the skeleton."], ["修长颈椎与高位采食", "Elongated Cervical Vertebrae & High Browsing"], ["颈部椎骨逐节拉长并搭配轻盈小头，便于轻松够及高大松柏树冠嫩叶并扩大四周警戒视野。", "Lengthen the neck vertebrae segment by segment beneath a light, compact skull, letting you reach tender Conifer crowns with ease and scan wider horizons for danger."], ["颈椎逐节拉长，探向高处松柏树冠", "Neck Stretches Skyward—Reaching the Conifer Canopy"], ["修长的颈椎让你轻松够及高处的松柏树冠，今后啃食高大裸子植物沃尔茨杉时，单次回复量将提升至 1 点血量。", "Your elongated neck easily reaches high Conifer crowns. From now on, browsing the tall gymnosperm Voltzia restores a full 1 HP per action."], ["古生物科普 蜥脚形类分流", "Paleontology Note · The Sauropodomorph Divergence"], ["早期恐龙在晚三叠世迅速分化出长颈植食的蜥脚形类与轻捷捕猎的兽脚类；专注高位采食虽能稳健发育，却缺少正面击退顶级掠食者的攻击构造。", "In the Late Triassic, early dinosaurs rapidly split into long-necked herbivorous sauropodomorphs and light, agile theropod hunters; specializing in high browsing ensured steady growth, yet lacked the offensive weaponry to drive off an apex predator head-on."], ["中空含气骨骼", "Pneumatic Hollow Bones"], ["四肢长骨与脊椎内部演化出蜂窝状中空气腔，直接与肺部气囊系统相连，在减轻骨架重量的同时大幅提升氧气输送与长途耐力。", "Develop honeycomb-like air cavities inside the long limb bones and vertebrae, linking directly to the lung air-sac system to slash skeletal weight while boosting oxygen delivery and long-distance endurance."], ["骨骼中空含气，轻盈躯体迎来耐力跃升", "Bones Hollowed and Pneumatic—A Leap in Stamina"], ["连通气囊的中空骨骼让你的身躯既轻巧又充满耐力。每次成功捕食食草动物或啃食植物后，若你当前血量不超过 4 点，有 50% 的概率借高效代谢额外多回复 0.5 点血量。", "Air-filled hollow bones connected to your air sacs leave you both featherlight and tireless. After every successful hunt or plant browse, if your current HP is 4 or lower, you have a 50% chance to heal an extra 0.5 HP through high-efficiency metabolism."], ["解剖与演化科普 骨骼气腔化", "Anatomy & Evolution Note · Skeletal Pneumaticity"], ["中空含气骨骼是兽脚类恐龙与现代鸟类一脉相承的标志性结构，它不仅减轻体重，还把呼吸气囊延伸进骨骼深处，支撑起持久的高代谢耐力。", "Pneumatic Hollow Bones are a hallmark shared by theropod dinosaurs and modern birds—not only lightening the skeleton, but extending respiratory air sacs deep into the bone to power sustained, high-metabolism endurance."], ["皮下储能脂肪层", "Subcutaneous Fat Reserves"], ["加快躯体增重并在皮下与尾根囤积厚实脂肪层，以充沛的能量储备平稳度过季节性食物波动。", "Accelerate weight gain and store thick layers of fat beneath the skin and at the base of the tail, buffering seasonal food swings with ample energy reserves."], ["尾根囤脂蓄能，厚实储备应对季风轮转", "Tail-Base Fat Stored—Cushioned Against Shifting Monsoons"], ["皮下囤积的厚实脂肪成了你的能量缓冲池，今后每次发动繁殖，下 1 回合开始时的血量回复都会额外增加 0.5 点。", "Thick subcutaneous fat becomes your energy buffer. From now on, whenever you Reproduce, the HP restored at the start of the next turn increases by an extra 0.5."], ["生理学科普 脂肪储能的权衡", "Physiology Note · The Trade-Off of Fat Storage"], ["单纯依赖脂肪囤积虽能缓冲短暂饥荒，却会增加陆地追逐负担，在面对高频对抗时难以兼顾灵活机动。", "Relying purely on fat reserves can cushion brief famines, but added bulk hampers terrestrial pursuits and sacrifices agility in frequent confrontations."], ["回到第四次演化抉择（血线反超节点）", "Return to Evolutionary Choice 4 (HP Lead Milestone)"], ["第四次演化抉择 血线反超解锁", "Evolutionary Choice 4 · Unlocked by HP Lead"], ["天平倾斜：定型你的晚三叠世支系", "Tipping the Scales: Defining Your Late Triassic Lineage"], ["你的血量终于压过了不可一世的波斯特鳄，族群的繁盛已令盘古内陆的天平开始倾斜。面对即将到来的正面领地角逐与未知的晚三叠世风云，你决定以哪项最终演化定型你的支系？", "Your HP has finally surpassed the mighty Postosuchus, and your thriving lineage is tipping the balance of the Pangaean interior. Facing imminent territorial showdowns and the gathering storms of the Late Triassic, which final adaptation will define your clade?"], ["致密颅骨与强力颌肌", "Dense Skull & Powerful Jaw Musculature"], ["加厚颅顶骨壁与下颌骨密度，强化正面撕咬与领地冲撞时的瞬间爆发力。", "Thicken the skull roof and mandible density to amplify raw bite force and burst power in head-on territorial clashes."], ["颅骨致密如铁，正面冲撞爆发力倍增", "Iron-Dense Skull—Explosive Force in Head-On Clashes"], ["增厚的颅骨与颌肌增强了正面冲撞的爆发力，今后主动发起种间竞争只要掷出 5 或 6 点，就会额外令对手多损失 0.5 点血量。", "A thickened skull and jaw muscles supercharge your head-on strikes. Whenever you initiate Interspecific Competition and roll a 5 or 6, your rival loses an extra 0.5 HP."], ["古生物科普 寒潮中的无羽困境", "Paleontology Note · The Unfeathered Plight in a Cold Snap"], ["缺乏体表隔热层的陆生掠食者在火山寒潮中会持续流失体温，单纯强化颅骨爆发力难以支撑连续多回合的严寒拉锯战。", "Terrestrial predators without body insulation bleed heat continuously during volcanic cold snaps—raw skull power alone cannot sustain a multi-turn war of attrition in freezing weather."], ["原始丝状羽与高速奔袭", "Proto-feathers & High-Speed Pursuit"], ["体表角质鳞片分化出细密蓬松的原始丝状羽毛，在体表锁住温暖空气层，使你在严寒中依然维持轻盈双足的高速奔袭与充沛体温。", "Differentiate dermal keratin scales into dense, downy Proto-feathers that trap a warm layer of air against the skin, preserving light-footed bipedal speed and core warmth even in bitter cold."], ["腔骨龙披羽，双足直面盘古霜雪", "Coelophysis Feathered—Facing Pangaea's Frost on Two Legs"], ["你褪去了旧日的【角质鳞片】，披上抵御霜雪的细密丝状羽，攻守之势就此逆转。凛冽寒潮再也无法冻伤你；而且在充沛体温与高代谢支撑下，每次成功捕食或啃食植物后，若当前血量不超过 4.5 点，你都会稳定额外回复 0.5 点血量，为你与波斯特鳄的正面六面骰角逐提供持久续航。", "You shed your old [Keratinous Scales] for insulating Proto-feathers, turning the tide of battle. Biting cold snaps can no longer frostbite you; backed by warm core temperatures and a high metabolism, every successful hunt or plant browse while at 4.5 HP or below reliably restores an extra 0.5 HP—fueling your head-on d6 showdown against Postosuchus."], ["生物力学科普 羽毛先于飞行与火山冬天", "Biomechanics Note · Feathers Before Flight & Volcanic Winter"], ["近年古生物学研究指出，原始丝状羽毛早在三叠纪恐龙祖先体内便已出现，最初功能并非飞行而是保温。正是这层隔热羽衣，帮助早期恐龙扛过了三叠纪末的火山冬天并接管地球。", "Recent paleontological research indicates that Proto-feathers emerged in Triassic dinosaur ancestors first for insulation, not flight. That warm downy coat helped early dinosaurs endure the end-Triassic volcanic winter and inherit the Earth."], ["背风岩穴集群冬眠", "Leeward Rock-Cavern Communal Hibernation"], ["每逢强寒流降临便退往背风岩穴紧靠取暖并进入深度休眠，最大限度压低能耗保存族群元气。", "Retreat into sheltered leeward rock caverns whenever harsh cold strikes, huddling together for warmth in deep torpor to minimize energy loss and preserve the pack."], ["背风岩穴紧偎，在寒流中静卧保元", "Huddled in Sheltered Caverns—Conserving Strength Through the Frost"], ["你在背风岩穴中学会了集群冬眠避寒——寒潮期间若直接结束回合不发动主动攻击，便能免受当回合寒潮扣血并回复 0.5 点血量。", "You have learned to wait out cold snaps by huddling in sheltered rock caverns. During a cold snap, ending your turn without taking an offensive action prevents cold damage that turn and restores 0.5 HP."], ["生态学科普 避寒与领地让渡", "Ecology Note · Sheltering vs. Ceding Territory"], ["面对严寒选择蛰伏休眠虽然能保住部分个体，却意味着在关键的生态位争夺期主动退出舞台。", "Hunkering down in torpor through bitter cold may save a few individuals, yet it means voluntarily stepping off the stage during a decisive battle for ecological dominance."], ["大眼眶晨昏微光视觉", "Large Orbits & Crepuscular Low-Light Vision"], ["扩大眼眶与视网膜感光细胞密度，将活动高峰调整至光线微弱的清晨与黄昏，以错开正午与大型对手的正面摩擦。", "Enlarge the eye sockets and pack the retina with light-sensitive cells, shifting peak activity to dim dawn and dusk to avoid midday friction with larger rivals."], ["大眼眶迎微光，于晨昏缝隙灵巧周旋", "Wide Eyes in Twilight—Weaving Through Dawn and Dusk"], ["扩大的眼眶让你在晨昏微光中格外警觉，遭遇其他食肉动物主动发起的种间竞争时，你有 50% 的概率提前察觉并直接避开，毫发无伤。", "Enlarged orbits keep you razor-sharp in twilight. Whenever another carnivore initiates Interspecific Competition against you, you have a 50% chance to spot it early and slip away completely unharmed."], ["生态学科普 晨昏避战策略", "Ecology Note · Crepuscular Avoidance"], ["错开活动时段可以减少被压制的风险，但无法将盘踞内陆的伪鳄霸主赶出领地，也难以开启恐龙对白昼陆地的全面接管。", "Shifting activity hours reduces the risk of suppression, yet it cannot drive the pseudosuchian overlord out of the interior—nor launch dinosaurs' full takeover of the sunlit land."], ["强敌降临 第 6 回合", "Formidable Foe Arrives · Turn 6"], ["犬颌兽退场，伪鳄霸主波斯特鳄登场", "Cynognathus Exits—Pseudosuchian Overlord Postosuchus Enters"], ["早三叠世的犬颌兽已退出河谷，你同属主龙的庞大远亲波斯特鳄迈着稳健的直立四足踏入领地。它身披厚重骨甲，在早中三叠世拥有极强的正面竞争压迫力。\n\n请先稳健发育、审慎选择演化方向，切莫在时机未到前盲目硬拼。", "Early Triassic Cynognathus has withdrawn from the valley, and your massive archosaur cousin Postosuchus strides into the territory on pillar-erect limbs. Clad in heavy osteoderms, it wields crushing head-on competitive pressure through the Early and Middle Triassic.\n\nDevelop steadily and choose your evolutionary path wisely—do not force a head-on brawl before your time has come."], ["古生物科普 主龙类的双雄分流", "Paleontology Note · The Twin Archosaur Lineages"], ["进入三叠纪后，主龙类分化为两大支系：一支是伪鳄类，衍生出波斯特鳄与现代鳄鱼；另一支则是鸟颈类主龙，孕育出翼龙、恐龙与现代鸟类。", "Entering the Triassic, archosaurs split into two great branches: Pseudosuchia, giving rise to Postosuchus and modern crocodilians; and Avemetatarsalia, which bore pterosaurs, dinosaurs, and modern birds."], ["迎接第一次抉择", "Face Choice 1"], ["卡尼期洪积事件：河谷化作雨林泥泽", "Carnian Pluvial Episode: The Valley Turns to Mire"], ["天幕低垂，倾盆暴雨连绵不绝。干热河谷被迅速淹没，依赖干旱河谷的水龙兽与喙头龙状态急转直下，猎物愈发稀缺；唯有沃尔茨杉、本内苏铁与真蕨在雨幕中拔节疯长。\n\n雨季阶段目标：在猎物骤减的特大暴雨中稳住生机，于第 13 回合暴雨退去时保持自身血量不低于 4 点。", "Heavy clouds press low as torrential rains pour without end. The arid valley floods rapidly; drought-adapted Lystrosaurus and Hyperodapedon decline sharply, leaving prey scarce, while Voltzia, Bennettitales, and True Ferns surge in the downpour.\n\nDeluge Objective: Hold onto life amid the sudden prey crash and keep your HP at 4 or higher when the rains clear on Turn 13."], ["地质与气候科普 卡尼期暴雨与恐龙崛起", "Geology & Climate Note · The Carnian Deluge and Dinosaur Rise"], ["卡尼期洪积事件是一次全球性的湿润气候剧变。化石记录显示，正是在这场持续百万年的暴雨之后，早期恐龙的多样性与种群数量迎来了第一次爆发式跃升。", "The Carnian Pluvial Episode was a global humid climatic upheaval. The fossil record shows that immediately after this million-year deluge, early dinosaurs experienced their first explosive burst in diversity and abundance."], ["直面雨季洗牌", "Brave the Deluge Reshuffle"], ["第三阶段目标 第 14 回合", "Phase 3 Objective · Turn 14"], ["雨歇风凉，蓄势反超波斯特鳄", "Rains Clear, Cool Winds Blow—Prepare to Surpass Postosuchus"], ["连绵暴雨终于退去，高大的植食恐龙板龙步入河谷，石缝间的三尖叉齿兽也悄然演化为更加警觉的摩尔根兽。干凉季风之下，纯肉食的波斯特鳄状态开始起伏，不再像早中三叠世那样不可撼动。\n\n若你能证明你的族群比波斯特鳄更繁荣，河谷的掌控权便会易手。请在第 21 回合结束前，达成连续 3 回合结束时自身血量严格高于波斯特鳄。", "At last the endless rains subside. The tall herbivorous dinosaur Plateosaurus strides into the valley, while Thrinaxodon in the rocky crevices quietly evolves into the even warier Morganucodon. Under cool, dry monsoons, strictly carnivorous Postosuchus begins to falter, no longer as untouchable as it once was.\n\nProve your lineage is thriving more robustly than Postosuchus, and control of the valley will change hands. Before the end of Turn 21, finish 3 consecutive turns with your HP strictly higher than Postosuchus's."], ["开始血线反超", "Begin the HP Push"], ["约两亿零一百万年前 终局决战", "~201 Million Years Ago · Final Showdown"], ["中大西洋岩浆省寒潮降临，主动逼退波斯特鳄", "CAMP Cold Snap Strikes—Drive Postosuchus Back"], ["盘古大陆深处的火山裂谷剧烈喷发，遮天蔽日的气溶胶带来凛冽寒潮。刺骨寒风席卷红砂岩山脊，缺乏保温层的波斯特鳄动作明显迟滞，却仍死守盘古内陆不肯退让。\n\n最终胜利条件：主动向波斯特鳄发起种间竞争，逼迫其孵化羊膜卵求生，并将其血量压至 3 点及以下，将其彻底逼退至水岸湿地！", "Volcanic rifts deep within Pangaea erupt violently, blanketing the sky in aerosols and unleashing a bitter cold snap. Freezing winds rake the red-sandstone ridges; lacking insulation, Postosuchus grows visibly sluggish yet clings stubbornly to the Pangaean interior.\n\nFinal Victory Condition: Actively challenge Postosuchus in Interspecific Competition, force it to hatch its Amniotic Egg to survive, and drive its HP down to 3 or below to push it back to the waterside wetlands!"], ["生态学科普 生态替代与伪鳄退守", "Ecology Note · Ecological Replacement & Pseudosuchian Retreat"], ["三叠纪末的火山冬天重创了陆生大型伪鳄类，但它们并未彻底灭绝——部分小型水栖鳄形类退守河湖湿地存活了下来，最终演化为今天的鳄鱼；而广袤陆地从此由恐龙全面接管。", "The end-Triassic volcanic winter devastated large terrestrial pseudosuchians, yet they did not vanish entirely—smaller aquatic crocodylomorphs retreated to rivers and wetlands and evolved into modern crocodilians, while dinosaurs claimed the vast landmasses."], ["吹响反攻号角", "Sound the Counterattack"], ["三叠纪通关 蜥形纲双足黎明", "Triassic Cleared · Sauropsida: Dawn of the Bipeds"], ["伪鳄退水岸，恐龙启新元", "Pseudosuchians Retreat to the Waterside—Dinosaurs Begin a New Era"], ["寒风卷过红砂岩山脊，你主动发起的连番种间竞争终于彻底瓦解了波斯特鳄对盘古内陆的统治。负伤的伪鳄霸主不再恋战，缓缓退下山坡、撤向远方雾气弥漫的河岸湿地。\n\n凭借【穿孔髋臼与双足直立】、【杂食齿列与弹性食谱】、【中空含气骨骼】与【原始丝状羽与高速奔袭】，你以腔骨龙之姿站上了三叠纪末的巅峰。", "Freezing gales sweep across the red-sandstone ridges as your relentless Interspecific Competition finally shatters Postosuchus's grip on the Pangaean interior. Wounded and spent, the pseudosuchian overlord abandons the fight, retreating down the slopes toward the mist-shrouded river wetlands.\n\nWith [Perforate Acetabulum & Upright Bipedalism], [Omnivorous Dentition & Flexible Diet], [Pneumatic Hollow Bones], and [Proto-feathers & High-Speed Pursuit], you stand atop the end-Triassic world as Coelophysis."], ["复盘主龙争霸", "Review the Archosaur Rivalry"], ["一场没有彻底灭绝的王座更替", "A Changing of the Guard Without Total Extinction"], ["你并没有把伪鳄类赶尽杀绝——退守河湖湿地的远亲将凭借低耗伏击习性在水中绵延两亿年，成为现代鳄鱼的祖先。而在干燥广阔的陆地舞台上，依靠弹性杂食熬过暴雨、依靠中空骨骼赢得耐力、依靠原始羽毛扛过火山冬天的早期恐龙，赢得了无可争议的统治权。", "You did not wipe out Pseudosuchia—retreating to river wetlands, your distant cousins will endure for 200 million years through low-energy ambushes as the ancestors of modern crocodilians. Meanwhile, across the vast dry lands, early dinosaurs—buffered through the deluge by omnivory, powered by hollow bones, and warmed through volcanic winter by proto-feathers—have won undisputed dominion."], ["推开侏罗纪的壮阔大门", "Open the Grand Gates of the Jurassic"], ["冰冷的火山灰渐渐散去，松柏与苏铁森林重新铺满大地。板龙等植食亲族正在向更庞大的身躯迈进，而石缝暗影里，那只小小的摩尔根兽也悄悄活到了新的纪元。\n\n下一站，侏罗纪——属于恐龙与飞鸟祖先的传奇时代，正式拉开帷幕。", "Frigid volcanic ash slowly settles as Conifer and Cycad forests blanket the land anew. Herbivorous kin like Plateosaurus are already growing toward colossal proportions, while in the shadows of the rocks, tiny Morganucodon slips quietly into the new epoch.\n\nNext stop: the Jurassic—the legendary age of dinosaurs and the ancestors of birds has officially begun."], ["古生物科普 腔骨龙与恐龙时代揭幕", "Paleontology Note · Coelophysis and the Dawn of the Dinosaur Age"], ["腔骨龙是晚三叠世最具代表性的早期兽脚类恐龙之一，体长约三米却仅重约二十公斤，凭借极轻的中空骨骼与敏捷双足在三叠纪末生态洗牌后迅速辐射全球。", "Coelophysis was one of the most iconic early theropods of the Late Triassic—roughly three meters long yet weighing only about twenty kilograms, using featherlight pneumatic bones and swift bipedal strides to radiate worldwide after the end-Triassic shake-up."], ["同源重甲步态在严寒中陷入同样困境", "A Mirrored Heavy-Armored Gait Hits the Same Cold Wall"], ["你当年选择了【柱状直立四足】，与波斯特鳄走上了几乎相同的重装路线。在温暖干热的早中三叠世，这副构型确实稳重有力；可如今火山寒潮席卷河谷，沉重的四足步态不仅能耗高昂，更让你失去了鸟颈类双足轻盈加速的演化根基，在严寒与消耗战中每一回合的衰退都在加剧。", "You chose [Pillar-Erect Quadruped], walking the same heavy-built road as Postosuchus. That frame felt steady in the warm Early-to-Middle Triassic, yet now that volcanic frost sweeps the valley, a heavy quadrupedal gait burns excessive energy and costs you the light bipedal acceleration of avemetatarsalians—your decline worsens with every freezing turn."], ["生态学科普 竞争排斥与同步衰退", "Ecology Note · Competitive Exclusion & Synchronized Decline"], ["生态位与生理结构高度趋同的支系，往往在面对同一场气候灾变时承受完全相同的淘汰压力。", "Lineages with heavily overlapping niches and physiology tend to suffer the exact same extinction pressures when climate disaster strikes."], ["浅滩水体在寒潮与酸化中率先崩盘", "Shallow Waters Collapse First Under Cold and Acidification"], ["你当年选择了【侧扁桨尾与长吻】，将生存重心转向了河湖浅滩。然而中大西洋岩浆省喷发不仅带来霜冻，更引发剧烈酸雨与浅水生态恶化，高度依赖水域伏击的躯体在冰冷酸化的河道中迅速失温衰竭，每回合的损耗正愈演愈烈。", "You chose [Laterally Flattened Paddle Tail & Elongated Snout], staking your survival on river shallows. Yet the CAMP eruptions brought not just frost, but intense acid rain and collapsing shallow-water ecosystems. Bound to aquatic ambushes, your body loses heat and strength rapidly in the frigid, acidified channels, with losses deepening every turn."], ["古生物科普 植龙类的终结", "Paleontology Note · The End of Phytosaurs"], ["晚三叠世繁盛一时的水栖植龙类在三叠纪末大灭绝中全线退场，未能跨越两亿年前的地质界线。", "Once abundant across Late Triassic waterways, aquatic phytosaurs vanished completely in the end-Triassic extinction, failing to cross the 200-million-year boundary."], ["凛冽寒风撕碎了林冠滑翔的依托", "Biting Gales Tear Away the Canopy's Support"], ["你当年选择了【肋骨延展滑翔膜】，借林冠高地灵巧脱身。但在晚三叠世剧烈的火山寒潮与狂风霜雪下，延展的皮膜极大增加了体表散热面积，林冠也随之凋零，寒冷造成的失温损耗正一回合重过一回合。", "You chose [Rib-Supported Gliding Membrane], escaping nimbly from high canopies. Yet under the Late Triassic's volcanic cold snap, fierce winds, and frost, stretched skin membranes dramatically accelerate body heat loss while the canopy itself withers—hypothermic drain grows heavier turn after turn."], ["生物力学科普 滑翔皮膜的散热代价", "Biomechanics Note · The Thermal Cost of Gliding Membranes"], ["大面积的体侧皮膜在严寒环境中会显著加速热量散失，使小型滑翔爬行动物难以扛过长期低温。", "Broad lateral skin membranes rapidly radiate body heat in freezing conditions, leaving small gliding reptiles unable to endure prolonged cold."], ["纯植食喙嘴让你失去了正面夺权的锋芒", "A Strictly Herbivorous Beak Blunts Your Competitive Edge"], ["你当年选择了【宽扁角质喙与植食磨面】，在暴雨期靠啃食蕨类安稳度日。可当晚三叠世寒潮冻枯低矮蕨类、与波斯特鳄争夺内陆主导权时，失去肉食锋芒与爆发力的纯植食躯体既无法稳住高能量供给，也无力在正面角逐中压倒顶级掠食者。", "You chose [Broad Keratinous Beak & Herbivorous Grinding Plates], coasting through the deluge on lush ferns. Yet when Late Triassic frost withers low ferns and the battle for the interior begins, a purely herbivorous frame stripped of carnivorous bite and burst power can neither sustain high-energy intake nor overpower an apex predator head-on."], ["古生物科普 喙头龙的局限", "Paleontology Note · The Limits of Hyperodapedon"], ["专一啃食低矮蕨类的喙头龙在晚三叠世植被演替与寒潮冲击中迅速衰退，未能延续至侏罗纪。", "Specialized in cropping low ferns, Hyperodapedon declined swiftly amid Late Triassic flora turnover and cooling, never reaching the Jurassic."], ["纯肉食特化让你陷入与波斯特鳄相同的断粮危机", "Strict Carnivory Traps You in Postosuchus's Own Famine"], ["你当年选择了【细密锯齿裂肉齿】，将全部赌注押在猎杀脊椎动物上。可经历暴雨与火山寒潮接连冲击后，河谷猎物反复缩水，缺乏植物补给缓冲的纯肉食躯体与波斯特鳄一样陷入能量断档，损耗正逐回合加重。", "You chose [Finely Serrated Blade-Like Teeth], betting everything on hunting vertebrates. Yet battered by back-to-back deluge and volcanic cold snaps, valley prey dwindles repeatedly—without plant food as a fallback, your strictly carnivorous body suffers the same energy crunch as Postosuchus, losing ground every turn."], ["古生物科普 杂食弹性与大灭绝幸存", "Paleontology Note · Omnivorous Buffering & Mass-Extinction Survival"], ["化石研究表明，最早期的恐龙如始盗龙具备杂食齿列，这种在猎物短缺时改食植物的弹性是它们挺过生态洗牌的关键缓冲。", "Fossil evidence shows that the earliest dinosaurs like Eoraptor possessed omnivorous teeth; that flexibility to shift onto plants during prey shortages was a crucial buffer through ecological turmoil."], ["低耗静候让你在寒潮拉锯中彻底失速", "Low-Metabolism Waiting Stalls Out in the Cold-Snap Attrition"], ["你当年选择了【低耗静候与长周期耐饥】，靠压低代谢静等猎物。这种策略在温暖水岸或许能苟全一时，但在严寒与领地争夺交织的晚三叠世，过低的基础代谢让你在霜冻中迅速僵直，无力维持争夺内陆王座所需的高强度对抗。", "You chose [Low-Metabolism Ambush & Extended Fasting], dialing down your metabolism to wait out prey. That tactic might scrape by along warm riverbanks, but in the freezing, fiercely contested Late Triassic, a sluggish baseline metabolism leaves you stiff in the frost—unable to sustain the high-intensity clash needed for the interior throne."], ["生理学科普 低代谢策略的生态位天花板", "Physiology Note · The Niche Ceiling of Low Metabolism"], ["压低代谢虽能耐饿，却决定了动物无法支撑持久的高能耗奔袭与陆地正面竞争。", "Suppressing metabolism stretches fasting tolerance, yet prevents an animal from sustaining high-energy pursuits and head-on terrestrial competition."], ["厚重骨甲拖垮了双足奔袭的敏捷根基", "Heavy Osteoderms Drag Down Your Bipedal Agility"], ["你当年选择了【厚重皮内骨甲】，在体表堆砌出连片硬甲。沉重的骨板虽能挡下几下刮擦，却让本该轻盈的双足恐龙背上了沉重枷锁，在低氧严寒的长途对抗中耗氧剧增，体能正逐回合枯竭。", "You chose [Heavy Dermal Osteoderms], layering solid bony scutes across your back. While thick plating deflects an occasional blow, it shackles a frame meant for light bipedal speed—oxygen demand spikes in hypoxic, freezing endurance battles, draining your stamina turn after turn."], ["古生物科普 坚蜥类的退场", "Paleontology Note · Exit of the Aetosaurs"], ["晚三叠世身披重甲的坚蜥类在三叠纪末大灭绝中全线消失，反而是轻骨敏捷的早期恐龙笑到了最后。", "Heavily armored aetosaurs vanished entirely in the end-Triassic extinction, while light-boned, agile early dinosaurs had the last laugh."], ["高位采食的长颈难当正面领地角逐的重任", "A High-Browsing Long Neck Cannot Shoulder a Territorial Duel"], ["你当年选择了【修长颈椎与高位采食】，走上了专注采食松柏树冠的支线。这套构型适合和平时期的树冠觅食，却在晚三叠世火山寒潮与正面领地冲突中缺乏足够的速度与爆发力，严寒损耗正不断放大。", "You chose [Elongated Cervical Vertebrae & High Browsing], branching off to crop Conifer canopies. That build thrives in peaceful tree-top feeding, yet lacks the speed and burst power needed during Late Triassic volcanic frosts and direct territorial clashes—cold attrition steadily snowballs."], ["古生物科普 兽脚类与蜥脚形类的分工", "Paleontology Note · Division Between Theropods and Sauropodomorphs"], ["接管晚三叠世陆地顶级掠食生态位的是轻骨敏捷的早期兽脚类恐龙，而非专注树冠采食的长颈支系。", "It was light-boned, agile early theropods—not long-necked canopy browsers—that claimed the Late Triassic terrestrial apex predator niche."], ["厚重脂肪层既不透气又拖慢了冲刺脚步", "Thick Fat Layers Trap Weight Without Aiding Breath"], ["你当年选择了【皮下储能脂肪层】，靠增重囤脂应对季节波动。可面对低氧与寒潮双重夹击的晚三叠世，缺乏中空含气骨骼的高效换气支撑，沉重肥胖的躯体在奔袭与对抗中迅速透支，损耗正愈演愈烈。", "You chose [Subcutaneous Fat Reserves], bulking up to ride out seasonal swings. Facing the twin squeeze of low oxygen and cold snaps in the Late Triassic, without the high-efficiency airflow of Pneumatic Hollow Bones, a heavy, fat-laden body burns out rapidly in chases and clashes, worsening each turn."], ["解剖与演化科普 骨骼气腔化的不可替代性", "Anatomy & Evolution Note · Why Skeletal Pneumaticity Is Irreplaceable"], ["中空含气骨骼将呼吸气囊延伸进骨架内部，是兽脚类恐龙兼顾轻盈体型与高耐力的核心法宝。", "Pneumatic Hollow Bones extend respiratory air sacs into the skeleton itself—the key letting theropods combine featherlight frames with high endurance."], ["裸露的鳞片与重骨挡不住火山冬天的霜雪", "Bare Scales and Heavy Bone Cannot Hold Out Volcanic Frost"], ["你最终选择了【致密颅骨与强力颌肌】，试图以更硬的头骨正面碾压对手。但缺乏体表隔热覆盖物的鳞片在漫天霜雪中迅速导走体温，沉重的骨骼更放大了严寒中的能耗，失温损耗正一回合重过一回合。", "You chose [Dense Skull & Powerful Jaw Musculature], trying to crush rivals through sheer cranial force. Yet bare scales without insulation bleed warmth into the falling snow, and dense bone magnifies energy burn in the cold—hypothermia takes a heavier toll every turn."], ["生物力学科普 羽毛先于飞行", "Biomechanics Note · Feathers Before Flight"], ["三叠纪末的火山冬天淘汰了无隔热覆盖物的大型陆生主龙，原始丝状羽最初的演化价值正是保温而非飞行。", "The end-Triassic volcanic winter weeded out large uninsulated terrestrial archosaurs; Proto-feathers first earned their keep as insulation, not wings."], ["躲进岩穴冬眠让你白白交出了内陆王座", "Hiding in Caverns Hands Away the Interior Throne"], ["你最终选择了【背风岩穴集群冬眠】，在寒潮降临时缩回石缝停工。被动避寒既无法彻底阻挡持续数年的火山冬天侵蚀，更让你失去了正面压制并逼退波斯特鳄的最后窗口。", "You chose [Leeward Rock-Cavern Communal Hibernation], retreating into rock crevices when the cold hit. Passive sheltering can neither outlast years of volcanic winter nor win you the final window to pressure and drive off Postosuchus."], ["生理学科普 主动恒温与被动避寒", "Physiology Note · Active Endothermy vs. Passive Sheltering"], ["在三叠纪末的生态大洗牌中，能够在低温下依然保持活跃觅食与扩张的支系，才真正接管了侏罗纪的地球。", "In the end-Triassic ecological shake-up, only lineages that stayed active, foraging, and expanding in the cold truly inherited the Jurassic world."], ["晨昏微光中的避让无法改写陆地归属", "Slipping Through Twilight Cannot Rewrite Who Owns the Land"], ["你最终选择了【大眼眶晨昏微光视觉】，试图错开正面冲突。然而既无保温丝状羽抵御严寒，又无力在正面竞争中逼退波斯特鳄，刺骨霜雪正一步步吞噬你在微光中苟全的生机。", "You chose [Large Orbits & Crepuscular Low-Light Vision], trying to sidestep direct conflict. With neither insulating Proto-feathers to ward off the cold nor the punch to push Postosuchus out in head-on competition, biting frost steadily snuffs out your twilight refuge."], ["生态学科普 生态替代需要正面突破", "Ecology Note · Ecological Replacement Requires a Head-On Breakthrough"], ["早期恐龙之所以能取代伪鳄类成为陆地霸主，靠的是在严寒与低氧中依然能保持高活跃度的生理全面压制。", "Early dinosaurs replaced pseudosuchians as terrestrial rulers through across-the-board physiological dominance—staying fiercely active even in cold and low oxygen."], ["镜子里的对手", "The Rival in the Mirror"], ["照着河谷霸主的模样给自己量身定做了一套同款构型，结果真碰面时才发现，原版不仅块头更大，还早一步占了山头。", "You tailored your body after the valley's reigning overlord—only to realize face-to-face that the original was bigger and claimed the hill first."], ["与其复制对手的步态与定位，不如寻找一条更轻巧灵活、能彻底解放前肢的全新运动路线。", "Rather than copying your rival's gait and role, seek a lighter, nimbler locomotion path that completely frees the forelimbs."], ["生态学科普 生态位重叠竞争", "Ecology Note · Niche Overlap Competition"], ["生态学中的竞争排斥原理指出，两个生态位高度重叠的物种难以长期共存，后发者往往需要通过结构创新开辟新赛道。", "The competitive exclusion principle holds that two species with heavily overlapping niches rarely coexist long-term; newcomers usually need structural innovation to open a new lane."], ["岔路上的风景", "Scenery Down a Side Road"], ["水岸伏击够优雅，林间滑翔够潇洒，只可惜三叠纪末的气候剧变没给偏科生留出太多回旋余地。", "Waterside ambushes are sleek and canopy glides are dashing—too bad end-Triassic climate upheaval left specialists almost no room to maneuver."], ["想要正面接管盘古内陆，陆地双足机动的核心骨架改造比退居水岸或林冠更关键。", "To claim the Pangaean interior head-on, upgrading your core skeleton for terrestrial bipedal mobility matters far more than retreating to rivers or treetops."], ["生态学科普 偏科特化的风险", "Ecology Note · The Risk of Narrow Specialization"], ["三叠纪的植龙类与滑翔爬虫虽然一时风光，但高度绑定于单一微生境，在气候大洗牌中难以转型。", "Triassic phytosaurs and gliding reptiles enjoyed a bright moment, yet tight dependence on a single microhabitat left them unable to pivot during climate upheaval."], ["失衡的餐桌", "An Unbalanced Table"], ["要么守着一桌绿叶却丢了锋芒，要么盯着肉食不放却等不来猎物，餐桌一旦失去弹性，风浪一来便先掀了盘子。", "Stick to greens and lose your bite; chase only meat and starve when prey vanishes. Once a menu loses flexibility, the first storm flips the table."], ["当暴雨冲垮旧猎物而植物依然繁盛时，兼顾荤素的弹性食谱或许是最稳妥的过渡桥梁。", "When torrential rains wash out familiar prey while plants keep thriving, a flexible diet mixing meat and greenery may be the surest bridge across."], ["古生物科普 杂食缓冲效应", "Paleontology Note · The Omnivorous Buffer Effect"], ["在生态系统剧烈波动期，能够灵活切换食物来源的广谱杂食者往往比高度专一的纯肉食或纯植食动物拥有更高的存活率。", "During violent ecosystem swings, broad omnivores that switch food sources flexibly consistently outsurvive strict carnivores or strict herbivores."], ["喘息之间", "Between Breaths"], ["看似给自己添了厚实家当，可真到了争分夺秒的长途拉锯战里，还是差了那一口最轻盈顺畅的长气。", "It looked like you stocked up well, yet when the grueling endurance race began, you were still short that one light, effortless breath."], ["已经拥有单向气囊呼吸的你，若能让骨骼本身也变得轻巧透气，耐力与恢复效率将会截然不同。", "Already blessed with unidirectional air sacs, making the skeleton itself hollow and breathable will transform your stamina and recovery."], ["解剖与演化科普 气囊与中空骨骼协同", "Anatomy & Evolution Note · Air Sacs and Hollow Bones in Concert"], ["鸟颈类主龙将单向气囊与中空骨骼结合，大幅降低了奔跑与高代谢活动的氧气及体重负担。", "Avemetatarsalians paired unidirectional air sacs with pneumatic hollow bones, drastically cutting the oxygen and weight costs of running and high-metabolism life."], ["凛冬未尽", "Winter Unconquered"], ["刺骨寒风成了三叠纪最后的考官，没能同时守住体温与锋芒的竞争者，终究没能把对手请出内陆王座。", "Biting wind served as the Triassic's final examiner—contenders unable to keep both warmth and edge never unseated the interior's ruler."], ["面对突如其来的严寒与终局正面角逐，唯有既能保暖又不牺牲双足敏捷的体表革新才能笑到最后。", "Facing sudden frost and a final head-on duel, only a surface innovation that locks in warmth without sacrificing bipedal agility can take the crown."], ["解剖与演化科普 原始丝状羽的保暖意义", "Anatomy & Evolution Note · The Insulating Value of Proto-feathers"], ["三叠纪末的火山冬天让无隔热覆盖物的陆生大型伪鳄类举步维艰，而披覆原始丝状羽的早期恐龙借此占据了决定性先机。", "The end-Triassic volcanic winter crippled uninsulated terrestrial pseudosuchians, giving early dinosaurs clad in Proto-feathers a decisive head start."], ["一步之遥", "One Step Short"], ["眼看就要把波斯特鳄的血条比下去了，却总在关键回合差了半口气，没能叩开终局跃迁的大门。", "You were inches from overtaking Postosuchus's HP bar, yet came up half a breath short on the decisive turns and missed the endgame transition."], ["礼让三分", "Too Polite to Strike"], ["羽毛气囊全副武装，血量高得晃眼，结果一路客客气气熬到了第 28 回合，白白目送波斯特鳄体面下班。", "Fully kitted with feathers and air sacs and brimming with HP, you politely coasted all the way to Turn 28—watching Postosuchus clock out with dignity intact."], ["骰运欠佳", "Cursed Dice"], ["明明已经占尽演化优势，偏偏在最关键的几轮六面骰里接连掷出小点，只能含泪把内陆门票再押后一局。", "Every evolutionary advantage was yours, yet the crucial d6 rolls kept landing low, forcing you to postpone your ticket to the interior for another run."], ["自律过头", "Too Disciplined for Your Own Good"], ["河谷上跑的长的应有尽有，你却愣是连续两回合一口没动，堪称三叠纪意志力最惊人的节食先锋。", "The valley teemed with runners and foliage alike, yet you went two straight turns without a single bite—arguably the Triassic's most iron-willed faster."], ["最后的晚餐", "The Last Supper"], ["把河谷上最后一只食草动物也吃得干干净净，成功清场之后才发现，连带着自己的长期饭票也一起清零了。", "You ate every last herbivore in the valley down to zero—only to realize after clearing the board that you had wiped out your own meal ticket too."], ["起跑慢半拍", "Slow Off the Blocks"], ["早中三叠世河谷的风云已经翻涌，你却直到第 8 回合落幕既没放倒犬颌兽，也没凑齐 4 次捕食，在起跑线上便被甩在了身后。", "The Early-to-Middle Triassic valley was already surging ahead, yet by the end of Turn 8 you had neither toppled Cynognathus nor logged 4 hunts—left behind at the starting line."], ["雨季失速", "Stalled in the Deluge"], ["卡尼期暴雨席卷河谷的 5 个回合里，你没能借新食谱稳住进食节奏，雨过天晴时已无力加入晚三叠世的角逐。", "Across the 5 turns of the Carnian deluge, you failed to stabilize your feeding rhythm with a new diet—leaving you spent by the time the skies cleared for the Late Triassic."], ["冤家路窄", "Bumped Into the Wrong Rival"], ["刚踏进三叠纪河谷就盯上了 1 号位的犬颌兽，非要在起跑线上分个高低，结果把一身血线全交在了开局的意气之争上。", "Fresh into the Triassic valley, you locked onto Cynognathus in Slot 1 to settle scores at the starting gate—pouring your entire HP bar into an opening-turn ego brawl."], ["【倒刺口器】", "[Barbed Mouthparts]"], ["【革质背盾】", "[Leathery Dorsal Shield]"], ["【螯肢刺吸】", "[Piercing Chelicerae]"], ["【耐旱角质膜】", "[Drought-Proof Cuticle]"], ["【宽厚颧弓】", "[Broad Zygomatic Arch]"], ["【高冠裂齿】", "[High-Crowned Sectorial Teeth]"], ["【双排背甲】", "[Double-Row Dorsal Armor]"], ["【柱状直立肢】", "[Pillar-Erect Limbs]"], ["【细长尾平衡】", "[Slender Balancing Tail]"], ["【三指抓握爪】", "[Three-Fingered Grasping Claws]"], ["【腰肋退化】", "[Reduced Lumbar Ribs]"], ["【敏锐鼻甲骨】", "[Acute Turbinals]"], ["【精准臼齿咬合】", "[Precise Molar Occlusion]"], ["【细密绒毛】", "[Fine Downy Fur]"], ["【细长胫骨】", "[Slender Tibia]"], ["【微脊背鳞】", "[Micro-Keeled Dorsal Scales]"], ["【异型双功能齿】", "[Heterodont Dual-Purpose Teeth]"], ["【轻巧五指前肢】", "[Light Five-Fingered Forelimbs]"], ["【双獠牙掘根】", "[Twin Root-Digging Tusks]"], ["【桶状深胸腔】", "[Deep Barrel Chest]"], ["【弯钩角质喙】", "[Hooked Keratinous Beak]"], ["【宽板研磨齿】", "[Broad Grinding Tooth Plates]"], ["【强壮拇指爪】", "[Powerful Thumb Claw]"], ["【高位长颈】", "[High-Browsing Long Neck]"], ["【轻捷奔跑后肢】", "[Agile Cursorial Hindlimbs]"], ["【叶状锯齿颊齿】", "[Leaf-Shaped Serrated Cheek Teeth]"], ["【长丝触角】", "[Long Filamentous Antennae]"], ["【锯齿跳跃后足】", "[Serrated Jumping Hindlegs]"], ["【二叉分枝叶轴】", "[Forked Frond Rachis]"], ["【厚蜡质叶表】", "[Thick Waxy Cuticle]"], ["【螺旋短针叶】", "[Spiral Short Needles]"], ["【木质松果鳞片】", "[Woody Cone Scales]"], ["【鳞铠粗壮树干】", "[Scale-Armored Stout Trunk]"], ["【羽状革质叶冠】", "[Pinnate Leathery Crown]"], ["【簇生羽状硬叶】", "[Clustered Stiff Pinnate Fronds]"], ["【木质球果苞片】", "[Woody Cone Bracts]"], ["【卷曲嫩叶芽】", "[Coiled Fiddlehead Shoots]"], ["【羽裂孢子叶】", "[Pinnatifid Sporophylls]"], ["你（玩家）", "You (Player)"], ["河谷居民", "Valley Denizen"], ["【三叠纪演化构型】", "[Triassic Evolutionary Build]"], ["【河谷生境适应】", "[Valley Habitat Adaptation]"], ["在第一次演化抉择（第 5 回合）选择【大型惯性恒温】，在后续白昼压迫或晚三叠世寒潮中落败。", "Choose [Large-Body Inertial Homeothermy] at Evolutionary Choice 1 (Turn 5) and fall during subsequent daytime pressure or the Late Triassic cold snap."], ["在第一次演化抉择（第 5 回合）选择【节律性低温蛰伏】，因黑夜无法捕食而在后续回合失利。", "Choose [Rhythmic Cold Torpor] at Evolutionary Choice 1 (Turn 5) and lose in later turns due to being unable to hunt at night."], ["在第一次演化抉择（第 5 回合）选择【皮下血管热交换网】，在黑夜低温或晚三叠世寒潮中失温淘汰。", "Choose [Subcutaneous Vascular Heat-Exchange Net] at Evolutionary Choice 1 (Turn 5) and die of hypothermia during cold nights or the Late Triassic cold snap."], ["第一轮选对后，在第二次演化抉择（第 11 回合）选择非【三听小骨中耳】的任意一项并在后续回合淘汰。", "After choosing right in Round 1, pick any option other than [Three-Ossicle Middle Ear] at Choice 2 (Turn 11) and be eliminated in a later turn."], ["前两轮选对后，在第三次演化抉择（第 16 回合）选择非【肌肉膈膜与直立轻躯】的任意一项并在后续回合淘汰。", "After choosing right in Rounds 1–2, pick any option other than [Muscular Diaphragm & Upright Light Frame] at Choice 3 (Turn 16) and be eliminated in a later turn."], ["前三轮选对后，在第四次演化抉择（第 20 回合）选择非【泌乳育幼与亲代守巢】的任意一项并在终局断代。", "After choosing right in Rounds 1–3, pick any option other than [Lactation & Parental Nest Guarding] at Choice 4 (Turn 20) and let the lineage end in the finale."], ["演化路线正确的情况下，在白昼回合主动向波斯特鳄或腔骨龙发起种间竞争并因此血量归零。", "While on the correct evolutionary path, actively initiate Interspecific Competition against Postosuchus or Coelophysis during a Day turn and drop to 0 HP."], ["四轮全对演化为摩尔根兽并存活至第 30 回合结束，但累计完成的夜间育幼次数不足 3 次。", "Make all 4 right choices to evolve into Morganucodon and survive through Turn 30, but complete fewer than 3 Nocturnal Rearing cycles."], ["连续 2 回合未成功进食，在回合末因饥饿扣血致死。", "Go 2 consecutive turns without eating and die from end-of-turn starvation damage."], ["场上全部食草动物连续 3 回合归零，触发食物链崩溃淘汰。", "Let all herbivores on the board remain at zero for 3 consecutive turns, triggering food-chain collapse."], ["截至第 6 回合结束，早三叠世累计成功捕食次数不足 3 次。", "Finish Turn 6 with fewer than 3 successful Early Triassic hunts."], ["第 7 至 19 回合未达成第二阶段目标（黑夜捕食 2 次，或休眠路线白昼维持 4 血以上累计 4 回合）。", "Fail to complete the Phase 2 objective between Turns 7 and 19 (hunt twice at night, or stay at 4+ HP during Day for 4 cumulative turns on the torpor path)."], ["在第一次演化抉择（第 6 回合）选择【柱状直立四足】，与波斯特鳄路线重叠而在中后期落败。", "Choose [Pillar-Erect Quadruped] at Evolutionary Choice 1 (Turn 6), overlapping with Postosuchus's path and falling in the mid-to-late game."], ["在第一次演化抉择（第 6 回合）选择【侧扁桨尾与长吻】或【肋骨延展滑翔膜】，在晚三叠世剧变中淘汰。", "Choose [Laterally Flattened Paddle Tail & Elongated Snout] or [Rib-Supported Gliding Membrane] at Evolutionary Choice 1 (Turn 6) and be eliminated during Late Triassic upheavals."], ["第一轮选对后，在第二次演化抉择（第 10 回合）选择非【杂食齿列与弹性食谱】的任意一项并在后续回合失利。", "After choosing right in Round 1, pick any option other than [Omnivorous Dentition & Flexible Diet] at Choice 2 (Turn 10) and lose in a later turn."], ["前两轮选对后，在第三次演化抉择（第 15 回合）选择非【中空含气骨骼】的任意一项并在晚三叠世失利。", "After choosing right in Rounds 1–2, pick any option other than [Pneumatic Hollow Bones] at Choice 3 (Turn 15) and lose in the Late Triassic."], ["前三轮选对且血量反超后，在第四次演化抉择选择非【原始丝状羽与高速奔袭】的任意一项并在终局寒潮失利。", "After choosing right in Rounds 1–3 and taking the HP lead, pick any option other than [Proto-feathers & High-Speed Pursuit] at Choice 4 and fall to the endgame cold snap."], ["前三轮均选对，但截至第 21 回合结束仍未达成连续 2 回合血量高于波斯特鳄的目标。", "Choose right in the first 3 rounds, yet fail to maintain higher HP than Postosuchus for 2 consecutive turns by the end of Turn 21."], ["四轮全对演化为腔骨龙并存活至第 28 回合结束，但未完成主动竞争至少 2 次并逼退波斯特鳄。", "Make all 4 right choices to evolve into Coelophysis and survive through Turn 28, yet fail to actively challenge Postosuchus at least twice and drive it back."], ["终局阶段主动向波斯特鳄发起种间竞争时，因投骰战损导致自身血量归零。", "Drop to 0 HP from dice combat damage while actively challenging Postosuchus in Interspecific Competition during the finale."], ["连续 2 回合（或低耗特化下连续 3 回合）未进食，触发饥饿扣血致死。", "Go 2 consecutive turns (or 3 consecutive turns with low-metabolism fasting) without eating and die from starvation damage."], ["截至第 8 回合结束，既未击败犬颌兽，累计捕食次数又不足 3 次。", "By the end of Turn 8, neither defeat Cynognathus nor reach at least 3 cumulative hunts."], ["第 13 回合卡尼期暴雨结束时，自身血量低于 4 点。", "Finish Turn 13 with less than 4 HP when the Carnian deluge clears."], ["第 1 至 5 回合执着于与 1 号位犬颌兽种间竞争并因此血量归零。", "Insist on challenging Cynognathus in Slot 1 to Interspecific Competition during Turns 1–5 and drop to 0 HP."], ["🌙 黑夜回合", "🌙 Night Turn"], ["☀️ 白昼回合", "☀️ Day Turn"], ["大型变温掠食者进入低温迟滞；未具低温适应者回合末受寒损", "Large ectothermic predators grow sluggish in the cold; creatures without cold adaptation take frost damage at turn end"], ["白昼霸主全盛活跃；保留【触须与穴居】可执行地穴蛰伏避开捕食与竞争", "Daytime overlords are at peak activity; keeping [Whiskers & Burrowing] lets you use Burrow Dormancy to evade predation and competition"], ["第七关 合弓纲线：暗夜薪火", "Stage 7: Synapsida Line — Embers in the Night"], ["第一次抉择（第 5 回合）", "Choice 1 (Turn 5)"], ["选择 C【致密毛发与内温恒温】", "Pick C: [Dense Fur & Endothermy]"], ["第二次抉择（第 11 回合）", "Choice 2 (Turn 11)"], ["选择 B【三听小骨中耳】", "Pick B: [Three-Ossicle Middle Ear]"], ["第三次抉择（第 16 回合）", "Choice 3 (Turn 16)"], ["选择 C【肌肉膈膜与直立轻躯】", "Pick C: [Muscular Diaphragm & Upright Light Frame]"], ["第四次抉择（第 20 回合）", "Choice 4 (Turn 20)"], ["选择 D【泌乳育幼与亲代守巢】", "Pick D: [Lactation & Parental Nest Guarding]"], ["前期（第 1 至 6 回合）：常规捕食 3 次稳住根基。\n中期（第 7 至 19 回合）：开启昼夜交替后，白昼执行地穴蛰伏可完全躲过下个白昼波斯特鳄的直接捕食与竞争，黑夜捕食三叠纪古蟋蟀累计 3 次并适时繁殖。\n后期（第 20 至 30 回合）：在 5 个黑夜窗口中完成 3 次夜间育幼（发动夜间育幼前的白昼先地穴蛰伏可护住幼体平安），熬过寒潮至第 30 回合即可与腔骨龙达成错峰共存。", "Early Game (Turns 1–6): Hunt normally 3 times to secure your foothold.\nMid Game (Turns 7–19): Once the day-night cycle begins, using Burrow Dormancy on Day turns completely dodges Postosuchus's direct predation and competition on the next Day; hunt Triassic Crickets 3 times at Night and Reproduce as needed.\nLate Game (Turns 20–30): Complete 3 Nocturnal Rearing cycles across the 5 Night windows (use Burrow Dormancy on the Day right before Nocturnal Rearing to keep your young safe), then weather the cold snap to Turn 30 to achieve niche-partitioned coexistence with Coelophysis."], ["模拟引擎胜率参考：正确路线配合昼夜错峰与夜间育幼护航，通关胜率约 81%（全程不用羊膜卵约 74%）；白昼硬拼或忽视育幼胜率均为 0%；任一抉择选错胜率均为 0%。", "Simulation Win-Rate Reference: Taking the right path with day-night partitioning and protected Nocturnal Rearing yields ~81% win rate (~74% without using the Amniotic Egg); brawling in daylight or neglecting rearing yields 0%; any wrong evolutionary choice yields 0%."], ["第七关 蜥形纲线：双足黎明", "Stage 7: Sauropsida Line — Dawn of the Bipeds"], ["第一次抉择（第 6 回合）", "Choice 1 (Turn 6)"], ["选择 C【穿孔髋臼与双足直立】", "Pick C: [Perforate Acetabulum & Upright Bipedalism]"], ["第二次抉择（第 10 回合）", "Choice 2 (Turn 10)"], ["选择 D【杂食齿列与弹性食谱】", "Pick D: [Omnivorous Dentition & Flexible Diet]"], ["第三次抉择（第 15 回合）", "Choice 3 (Turn 15)"], ["选择 C【中空含气骨骼】", "Pick C: [Pneumatic Hollow Bones]"], ["第四次抉择（血线反超后）", "Choice 4 (After HP Lead)"], ["选择 B【原始丝状羽与高速奔袭】", "Pick B: [Proto-feathers & High-Speed Pursuit]"], ["前期（第 1 至 8 回合）：稳步捕食 4 次站稳脚跟，避免过早与犬颌兽或刚登场的波斯特鳄死磕。\n中期（第 9 至 20 回合）：卡尼期暴雨期间活用始盗龙的啃食植物功能，在第 13 回合雨歇时稳住血量不低于 4 点；随后在第 14 至 21 回合达成连续 3 回合血量严格高于波斯特鳄。\n后期（第 20 至 28 回合）：演化为腔骨龙后免疫寒潮并获进食高代谢续航，以标准六面骰主动向波斯特鳄发起种间竞争，逼迫其孵化羊膜卵求生后再将其血量压至 3 血及以下，即可将其逼退至水岸通关。", "Early Game (Turns 1–8): Steadily log 4 hunts to build your foothold; avoid brawling early with Cynognathus or freshly arrived Postosuchus.\nMid Game (Turns 9–20): Leverage Eoraptor's plant browsing during the Carnian deluge to stay at 4+ HP when rains clear on Turn 13; then hold strictly higher HP than Postosuchus for 3 consecutive turns between Turns 14 and 21.\nLate Game (Turns 20–28): Once evolved into Coelophysis, you are immune to cold snaps and gain high-metabolism sustain on feeding—actively challenge Postosuchus to standard d6 Interspecific Competition, force it to hatch its Amniotic Egg, and push its HP to 3 or below to drive it to the waterside and clear the stage."], ["模拟引擎胜率参考：正确路线结合杂食稳血反超与终局主动竞争逼退，通关胜率约 94%（不用羊膜卵约 90%）；终局不敢主动竞争或任一抉择选错胜率均为 0%。", "Simulation Win-Rate Reference: Taking the right path with omnivorous sustain, an HP overtake, and active endgame competition yields ~94% win rate (~90% without using the Amniotic Egg); hesitating to challenge in the endgame or making any wrong evolutionary choice yields 0%."], ["古生物科普", "Paleontology Note"], ["演化跃迁", "Evolutionary Leap"], ["你演化为始盗龙", "You Evolved into Eoraptor"], ["最早的杂食恐龙步入雨后林地", "The earliest omnivorous dinosaur steps into the rain-washed woods"], ["终局跃迁", "Endgame Transformation"], ["你演化为腔骨龙", "You Evolved into Coelophysis"], ["身披原始丝状羽，双足迎战寒潮", "Clad in Proto-feathers, facing the cold snap on two legs"], ["特征机制说明", "Trait Mechanics"], ["濒死自救：是否孵化【羊膜卵】？", "Last-Ditch Rescue: Hatch [Amniotic Egg]?"], ["孵化羊膜卵（回复 3 点血量，限一次）", "Hatch Amniotic Egg (Restore 3 HP, once per stage)"], ["立刻回复 3 点血量（不超过上限 6 点），本关仅可发动一次。", "Immediately restore 3 HP (up to the 6 HP cap). Can only be used once this stage."], ["保留羊膜卵留待更危急的时刻。", "Save the Amniotic Egg for an even more desperate moment."], ["三叠纪合弓纲线 演化终结", "Triassic Synapsida Line · Evolutionary End"], ["三叠纪蜥形纲线 演化终结", "Triassic Sauropsida Line · Evolutionary End"], ["两支古老血脉在白昼与黑夜达成错峰共存", "Two ancient bloodlines achieve day-night coexistence"], ["波斯特鳄退守水岸，恐龙正式接管盘古内陆", "Postosuchus retreats to the waterside as dinosaurs claim the Pangaean interior"], ["☁️ 河谷远方的天际开始聚拢厚重积雨云，干燥的空气渐渐变得闷热潮湿。", "☁️ Heavy cumulonimbus clouds gather on the far horizon of the valley as the dry air turns muggy and stifling."], ["🌦️ 零星骤雨落上干裂的红砂岩，远山传来低沉雷鸣，河谷水位悄然上涨。", "🌦️ Scattered downpours drum on cracked red sandstone, distant thunder rolls over the ridges, and valley waters begin to rise."], ["⚠️ 上个白昼遭遇惊扰，本次夜间育幼未能顺利完成。", "⚠️ Disturbed during the previous Day turn, your Nocturnal Rearing failed to complete."], ["盘古气候节律", "Pangaean Climate Rhythm"], ["昼夜交替即将开启", "Day-Night Cycle About to Begin"], ["白昼酷热主龙活跃，黑夜骤冷万物寂静", "Scorching days bring active archosaurs; frigid nights hush the valley"], ["🐊 犬颌兽退场，伪鳄霸主波斯特鳄接管 1 号位！", "🐊 Cynognathus exits—pseudosuchian overlord Postosuchus claims Slot 1!"], ["新入场霸主", "New Overlord Enters"], ["两亿三千四百万年前", "234 Million Years Ago"], ["持续百万年的全球暴雨席卷盘古大陆", "A million-year global deluge sweeps across Pangaea"], ["🦕 水龙兽难以适应暴雨撤离，新兴植食恐龙早期板龙补位 3 号位。", "🦕 Unable to cope with the deluge, Lystrosaurus withdraws; the emerging herbivorous dinosaur early Plateosaurus takes Slot 3."], ["新入场物种", "New Species Enters"], ["形态定型", "Final Form Achieved"], ["你演化为摩尔根兽", "You Evolved into Morganucodon"], ["暗夜中的早期哺乳形类正式诞生", "An early mammaliaform of the night is officially born"], ["两亿零一百万年前", "201 Million Years Ago"], ["中大西洋岩浆省与晚三叠世寒潮", "CAMP & the Late Triassic Cold Snap"], ["火山气溶胶遮天蔽日，剧烈寒潮席卷盘古大陆", "Volcanic aerosols blot out the sun as a severe cold snap grips Pangaea"], ["🦖 波斯特鳄在寒潮中退场，早期恐龙腔骨龙接管 1 号位白昼王座！", "🦖 Postosuchus bows out in the cold snap—early dinosaur Coelophysis claims the Slot 1 daytime throne!"], ["白昼新王入场", "New Daytime King Enters"], ["🐊 犬颌兽退场，伪鳄霸主波斯特鳄强势登场 1 号位！", "🐊 Cynognathus exits—pseudosuchian overlord Postosuchus storms into Slot 1!"], ["特大暴雨席卷河谷，旧食草动物迅速衰退，松柏苏铁繁盛", "Torrential rains sweep the valley; old herbivores fade rapidly while Conifers and Cycads flourish"], ["持续百万年的暴雨重塑盘古生态", "A million-year deluge reshapes Pangaean ecosystems"], ["🍂 晚三叠世干凉季风", "🍂 Late Triassic Cool Dry Monsoon"], ["目标：第 21 回合前达成连续 3 回合血量严格高于波斯特鳄", "Objective: Hold strictly higher HP than Postosuchus for 3 consecutive turns before Turn 21"], ["🦕 雨季退去，植食恐龙亲族板龙登场 3 号位！", "🦕 As the rains recede, your herbivorous dinosaur kin Plateosaurus enters Slot 3!"], ["🐭 石缝间的三尖叉齿兽悄然演化为警觉的摩尔根兽。", "🐭 In the rocky crevices, Thrinaxodon quietly evolves into the alert Morganucodon."], ["演化更替", "Evolutionary Turnover"], ["缺乏自主产热保温的体表与代谢构型，严寒正迅速抽干你的体温与生机", "Without endothermy and insulation to generate and hold warmth, bitter cold rapidly drains your body heat and vitality"], ["暗处缺乏敏锐的全向听觉预警，你在寒夜迷雾中屡屡陷入被动失血", "Without acute omnidirectional hearing to warn you in the dark, you repeatedly bleed HP in the freezing night fog"], ["奔跑与呼吸效率在严寒中急速透支，你的高代谢躯体已难以为继", "Running and breathing efficiency collapse in the freezing air—your high-metabolism body can no longer keep pace"], ["寒霜冻透了巢穴里的孤卵，缺乏亲代贴身保温与哺育的后代难以存活", "Frost freezes the lone eggs in the nest; without parental body warmth and nursing, your offspring cannot survive"], ["构型短板在晚三叠世严寒中彻底暴露", "Your build's flaws are laid bare by the Late Triassic freeze"], ["偏离轻盈双足主线的骨架构型在晚三叠世剧变中步履维艰", "A skeletal frame straying from light bipedalism struggles amid Late Triassic upheaval"], ["单一食谱在气候剧变与猎物波动中彻底暴露能量补给短板", "A narrow diet exposes severe energy gaps amid climate swings and prey crashes"], ["缺乏中空含气骨骼的轻盈耐力支撑，你在严寒与拉锯中呼吸吃紧", "Without the featherlight endurance of Pneumatic Hollow Bones, your breathing falters in the cold war of attrition"], ["缺乏抵御严寒的体表保温覆盖物，火山寒潮正迅速夺走你的体温", "Without insulating body covering against the freeze, the volcanic cold snap rapidly drains your warmth"], ["缺乏抵御严寒的体表保温覆盖物", "Lacks insulating body covering against the freeze"], ["防御失败受到重创", "Defense failed—heavy hit taken"], ["防御未能完全挡住", "Defense could not fully block the strike"], ["在黑夜洞穴中哺育幼体；若紧接着的白昼未受其他动物伤害，则育成一代幼体并自身回复 1 点血量。", "Nurse your young inside a nocturnal burrow; if you take no damage from other animals on the immediately following Day turn, you raise one generation of young and restore 1 HP."], ["地穴蛰伏（避开白昼竞争）", "Burrow Dormancy (Evade Day Competition)"], ["冷却1回合", "1-Turn Cooldown"], ["冷却2回合", "2-Turn Cooldown"], ["放弃本回合其他主动操作，下回合开始时血量回复 2 点。", "Forgo other active actions this turn to restore 2 HP at the start of the next turn."], ["迁徙（回复 2 血 避开寄生）", "Migrate (Heal 2 HP & Dodge Parasites)"], ["凭借【季风迁徙与耐力步态】转移猎场，回复 2 点血量并下回合免疫寄生虫吸取。", "Use [Monsoon Migration & Endurance Gait] to shift hunting grounds, restoring 2 HP and becoming immune to parasite siphoning next turn."], ["跳过开局特殊动作，进入本回合主动操作。", "Skip special opening actions and proceed to your active turn."], ["黑夜", "Night"], ["白昼", "Day"], ["开局抉择", "Opening Choice"], ["夜间育幼", "Nocturnal Rearing"], ["🍼 你在温暖的地穴中发动了夜间育幼！请在紧接着的白昼保持安稳护住幼体。", "🍼 You started Nocturnal Rearing inside your warm burrow! Stay safe through the following Day turn to protect your young."], ["地穴蛰伏", "Burrow Dormancy"], ["🕳️ 你留在温暖的地下洞穴休整，避开了白昼河谷上的正面冲突。", "🕳️ You rest inside your warm underground burrow, avoiding head-on clashes across the sunlit valley."], ["🐣 你选择了繁殖，下回合开始时将回复血量。", "🐣 You chose to Reproduce; your HP will be restored at the start of next turn."], ["结束本回合（低温休眠中）", "End Turn (In Cold Torpor)"], ["受【节律性低温蛰伏】影响，你在黑夜处于低耗休眠状态，无法执行任何主动操作。", "Affected by [Rhythmic Cold Torpor], you are in low-energy dormancy at Night and cannot take any active actions."], ["当前处于黑夜低温蛰伏状态，无法主动捕食。", "Currently in nocturnal cold torpor—cannot actively hunt."], ["指定一名食草动物进行标准捕食结算（成功回血 +1）。", "Target a herbivore for a standard predation roll (heals +1 HP on success)."], ["啃食植物", "Browse Plants"], ["啃食存活的陆生植物回复血量并重置饥饿计数。", "Browse a surviving land plant to restore HP and reset your hunger counter."], ["浅水觅食", "Shallow-Water Foraging"], ["凭借【扁尾蹼足与水陆两栖】在溪流觅食，回复 0.5 点血量并重置饥饿。", "Use [Flattened Tail & Webbed Amphibious Limbs] to forage in streams, restoring 0.5 HP and resetting hunger."], ["放弃本回合捕食并锁定目标，下回合对其捕食造成3 点不可防御伤害且自身回血 +2（冷却 1 回合）。", "Forgo hunting this turn to lock onto a target; next turn your hunt deals 3 unblockable damage and heals you +2 HP (1-turn cooldown)."], ["种间竞争（逼退波斯特鳄）", "Interspecific Competition (Drive Back Postosuchus)"], ["向 1 号位食肉动物发起标准六面骰对决（平局各减一；大者减零点五，小者减一点五）。", "Challenge the Slot 1 carnivore to a standard d6 duel (tie: -1 HP each; higher roll -0.5 HP, lower roll -1.5 HP)."], ["🧼 你执行了自我清洁，下回合免疫寄生虫吸取。", "🧼 You performed Self-Grooming and are immune to parasite siphoning next turn."], ["猎物", "Prey"], ["浅水觅食 +0.5", "Shallow Foraging +0.5"], ["💨 【中空含气骨骼】助力高效代谢，额外回复 0.5 点血量。", "💨 [Pneumatic Hollow Bones] boosts metabolic efficiency, restoring an extra 0.5 HP."], ["擦伤 -0.5", "Graze -0.5"], ["钻穴避伤", "Burrow Dodge"], ["⚠️ 犬颌兽体型远胜于你，贸然挑衅反遭重口咬伤！继续纠缠必将危及生机。", "⚠️ Cynognathus massively outweighs you—reckless provocation earns a crushing bite! Keep pushing and your survival is in jeopardy."], ["💢 犬颌兽已被彻底激怒，凶狠的反扑正迅速撕碎你的血线！", "💢 Cynognathus is completely enraged; its savage counterattack is tearing through your HP bar!"], ["生态观察 体型与咬合力悬殊", "Ecology Note · Huge Gap in Size and Bite Force"], ["犬齿兽类的颌肌爆发与领地反扑", "Cynodont Jaw-Muscle Burst and Territorial Counterattack"], ["生态观察 昼夜体能差异", "Ecology Note · Day-Night Stamina Gap"], ["正午高温下的外温与直立肌群爆发", "Midday Ectothermic & Upright-Muscle Surge"], ["🦖 波斯特鳄负伤无力再战，缓缓退守远方河岸湿地！", "🦖 Wounded and spent, Postosuchus retreats slowly toward the distant river wetlands!"], ["🍼 夜间育幼期间进入低耗护巢状态，本回合不计入连续饥饿。", "🍼 Entering low-energy nest-guarding mode during Nocturnal Rearing—this turn does not count toward consecutive hunger."], ["生理观察 亲代守巢节能", "Physiology Note · Energy-Saving Parental Nest Guarding"], ["守巢育幼时的代谢节律切换", "Metabolic Rhythm Shift While Guarding the Nest"], ["在夜间哺乳守巢期间，小型哺乳形类会将活动范围收缩至温暖的地穴巢室内，心率与非必要肌肉消耗同步下调，转而调动体内储备的脂肪与乳腺养分维持母体与幼崽的基础代谢，从而大幅降低当晚频繁外出觅食的即时需求。", "During nocturnal nursing and nest guarding, small mammaliaforms restrict their activity to warm underground nest chambers, dialing down heart rate and non-essential muscle use while drawing on stored fat and mammary nutrients to sustain both mother and young—dramatically reducing the immediate need to forage outside that night."], ["🌟 你已连续 3 回合血量压过波斯特鳄！河谷的掌控权天平已彻底倾斜。", "🌟 You have held higher HP than Postosuchus for 3 consecutive turns! Control of the valley has decisively tipped in your favor."], ["火山寒潮席卷内陆，王座决战正式打响", "Volcanic cold sweeps the interior—the final battle for the throne begins"], ["三叠纪河谷", "Triassic Valley"], ["早三叠世河谷", "Early Triassic Valley"], ["（羊膜卵已耗尽）", "(Amniotic Egg Depleted)"], ["三叠纪合弓纲演化观察笔记", "Triassic Synapsida Evolutionary Field Notes"], ["三叠纪蜥形纲演化观察笔记", "Triassic Sauropsida Evolutionary Field Notes"], ["完成三叠纪合弓纲暗夜共存通关可永久记录哺乳形类奠基特征。", "Clear the Triassic Synapsida nocturnal-coexistence ending to permanently record the founding traits of Mammaliaformes."], ["完成三叠纪蜥形纲逼退波斯特鳄通关可永久记录早期恐龙奠基特征。", "Clear the Triassic Sauropsida ending by driving back Postosuchus to permanently record the founding traits of early dinosaurs."], ["三叠纪分支尚未解锁", "Triassic Branch Not Yet Unlocked"], ["侏罗纪吸虫", "Jurassic Fluke"], ["永川龙", "Yangchuanosaurus"], ["中华侏罗兽", "Juramaia"], ["蜀龙", "Shunosaurus"], ["狸尾兽", "Castorocauda"], ["侏罗纪古蝉", "Jurassic Cicada"], ["银杏", "Ginkgo"], ["苏铁", "Cycad"], ["松柏", "Conifer"], ["侏罗纪森林 · 哺乳线", "Jurassic Forest · Mammal Line"], ["树冠真兽", "Canopy Eutherian"], ["侏罗纪（约 201–145 Ma）", "Jurassic (c. 201–145 Ma)"], ["破巢上树并切断吸虫生活史，令吸虫出局", "Leave the nest for the canopy and sever the fluke's life cycle to eliminate it"], ["两亿零一百万年前 至 一亿六千万年前", "201 Million to 160 Million Years Ago"], ["告别三叠纪寒夜，步入湿润林海", "Leaving the Triassic Chill for a Lush, Humid Canopy"], ["三叠纪末的火山寒潮散去后，摩尔根兽凭借致密绒毛与夜间抚育守住了血脉。随着盘古大陆裂解、托阿尔期升温多雨，昔日干热河谷化作水汽氤氲的侏罗纪温带森林，高大的银杏、松柏与苏铁撑起了立体的绿色穹顶。", "After the volcanic cold snaps of the late Triassic faded, Morganucodon preserved its lineage through dense fur and nocturnal nursing. As Pangaea broke apart and the Toarcian brought warm, heavy rains, arid river valleys transformed into mist-shrouded Jurassic temperate forests, where towering Ginkgo, Conifer, and cycad trees raised a soaring green canopy."], ["燕辽森林生态切片", "Yanliao Forest Ecological Cross-Section"], ["食虫小兽的林下局限", "Understory Limits of a Tiny Insectivore"], ["体重不过数十克的你，面对数吨重的永川龙与蜀龙根本无从下口，也追不上潜入深水的半水栖狸尾兽；尖细的早期食虫齿列同样咬不开银杏与松柏坚硬的球果。眼下，活跃在低矮灌丛与树干间的侏罗纪古蝉，是你唯一抓得动、咬得开的猎物。", "Weighing only a few dozen grams, you stand no chance of preying on multi-ton Yangchuanosaurus or Shunosaurus, nor can you chase the semi-aquatic Castorocauda into deep streams; your needle-thin early insectivore teeth cannot crack the hard cones of Ginkgo or Conifer either. For now, the Jurassic Cicada darting through low shrubs and tree trunks is the only prey you can catch and bite through."], ["湿热林下的暗流", "Hidden Currents Beneath the Humid Canopy"], ["深藏脏腑的对手", "An Adversary Deep Within"], ["踏入侏罗纪森林", "Enter the Jurassic Forest"], ["真正致命的威胁潜伏在潮湿苔藓与积水之中——演化出复杂体内生活史的侏罗纪吸虫专性钻入脏器与血液，常规皮毛梳理根本触及不到体内的虫体。先在潮湿林下稳住生机，设法寻找摆脱地面寄生泥潭的出路吧。", "The deadliest threat lurks in damp moss and standing puddles—the Jurassic Fluke, a parasite with a complex internal life cycle that burrows directly into organs and blood, far beyond the reach of surface grooming. Steady your foothold in the humid understory first, and look for a way out of this ground-level parasitic mire."], ["钻入脏器与血液的复杂生活史寄生虫，定期在小型中间宿主与大型终宿主之间轮换寄生。", "A complex life-cycle parasite that burrows into organs and blood, alternating between small intermediate hosts and large definitive hosts."], ["林下巡游的大型兽脚类恐龙，只把精力放在蜀龙等大型植食恐龙身上，步伐沉重而威慑力十足。", "A massive theropod dinosaur patrolling the understory, focused on large herbivores like Shunosaurus; its heavy stride commands the forest floor."], ["三叠纪暗夜幸存者：携恒温绒毛与三听小骨踏入侏罗纪森林，正面对潮湿林下与体内吸虫的新考验。", "A nocturnal survivor of the Triassic: stepping into the Jurassic forest with insulating fur and three middle-ear bones, now facing damp understory hazards and internal flukes."], ["绒毛保温与高代谢内温，赋予暗夜持续活动能力。", "Insulating fur and high-metabolism endothermy sustain continuous nocturnal activity."], ["下颌关节骨转入中耳，极敏锐捕捉微弱声波。", "Jaw-joint bones shifted into the middle ear to detect faint sound waves with extreme precision."], ["胸腹膈膜提升肺通气效率，支撑暗夜高能耗穿梭。", "A thoracic diaphragm boosts lung ventilation to fuel high-energy nighttime sprints."], ["夜间守巢泌乳哺育幼崽，守护脆弱后代度过寒夜。", "Guarding the nest and nursing young at night shields fragile offspring through cold darkness."], ["挥舞骨质尾锤的蜥脚类恐龙，永川龙的主要猎物，也是森林低层植被的庞大消费者。", "A sauropod dinosaur wielding a bony tail club—the primary prey of Yangchuanosaurus and a massive grazer of low forest foliage."], ["半水生哺乳形类同门：常年活动于林间溪流与潮湿河岸，容易反复卷入吸虫的水媒传播链。", "A semi-aquatic mammaliaform cousin: spending its life in forest streams and damp riverbanks, repeatedly caught in the fluke's waterborne transmission chain."], ["栖息于树冠与枝叶间的古老直翅目近亲，随林间气候节律起伏，是早期哺乳类的重要蛋白来源。", "An ancient orthopteran relative dwelling among branches and foliage, rising and falling with forest climate cycles as a vital protein source for early mammals."], ["高大乔木，枝头结有富含油脂的裸露种子与球果，远离地面水洼与吸虫污染。", "A towering tree whose high branches bear oil-rich naked seeds and cones, far above ground puddles and fluke contamination."], ["林下革质羽叶灌木，支撑着地面植食动物的基础口粮。", "A leathery, feather-leafed understory shrub that forms the staple forage for ground-dwelling herbivores."], ["高耸常绿针叶乔木，四季结有木质球果与洁净松籽，是树冠层的稳定能源。", "A lofty evergreen needle-leaf tree bearing woody cones and clean pine seeds year-round, offering a reliable canopy food supply."], ["返回第 1 次抉择（第 4 回合）", "Return to Choice 1 (Turn 4)"], ["早中侏罗世 湿热雨林", "Early–Middle Jurassic · Humid Rainforest"], ["潮湿林下的空间突围", "Breaking Out of the Damp Understory"], ["吸虫已将终宿主切向永川龙，把你当成稳定放血的中间宿主；林下暴雨积水不止，大型恐龙沉重的脚步更是让开阔地面步步惊心。面对危机四伏的林下环境，你决定向哪个方向改造四肢与栖息方式？", "The fluke has shifted its Definitive Host to Yangchuanosaurus, reducing you to a steady blood-bank Intermediate Host; relentless rain floods the forest floor, and the heavy footfalls of giant dinosaurs make open ground treacherous. Facing danger on all sides, how will you reshape your limbs and habitat?"], ["深层掘穴扩爪", "Deep-Burrowing Broad Claws"], ["加宽前爪与肩胛骨，向更深层的地下土层挖掘多层洞穴。", "Widen your foreclaws and shoulder blades to excavate multi-level burrows deep underground."], ["深土掘手", "Deep-Soil Digger"], ["你的前肢变得更加粗短有力，宽大的掘爪能迅速在树根与腐殖土间开辟出纵横交错的深层地穴。躲入地下洞道后，你获得了避开地面骤雨与大型掠食者视线的隐蔽巢区，同时解锁了迁徙转场能力。", "Your forelimbs grow stockier and stronger, with broad digging claws that swiftly carve winding underground tunnels among roots and humus. Retreating into subterranean burrows gives you hidden shelter from sudden downpours and large predators, while unlocking migration."], ["地质与气候科普 侏罗纪湿润气候与地穴困境", "Geology & Climate Note: Humid Jurassic Climate & the Burrow Dilemma"], ["盘古大陆裂解后，中侏罗世多雨湿润的温带森林取代了三叠纪干热河谷，单纯向地下深掘既难防地下水位上涨，也无法摆脱潮湿土表寄生虫的反复侵染。", "After Pangaea fractured, rainy Middle Jurassic temperate forests replaced Triassic dry valleys. Simply digging deeper cannot stop rising groundwater, nor can it escape repeated infection by damp-soil parasites."], ["半水生蹼爪泳尾", "Semi-Aquatic Webbed Feet & Paddle Tail"], ["趾间生出连蹼并将尾骨压扁，转入林间溪流与沼泽水域活动。", "Develop webbing between your toes and flatten your tail to move into forest streams and marshes."], ["溪涧潜影", "Stream Shadow"], ["你演化出密实防水的被毛与带蹼后肢，能够像狸尾兽一样灵活潜入林间溪流与浅滩。广阔的水域为你开辟了全新的避险通道与活动空间，同时也解锁了迁徙转场能力。", "You evolve dense waterproof fur and webbed hind feet, diving nimbly into forest streams and shallows just like Castorocauda. Open waterways grant new escape routes and living space, while unlocking migration."], ["寄生生物学科普 水生媒介与吸虫传播", "Parasitology Note: Aquatic Vectors & Fluke Transmission"], ["多数吸虫的毛蚴与尾蚴阶段高度依赖淡水水体扩散，中侏罗世半水生哺乳形类虽拓宽了食谱，却也长期承受着高强度的水媒寄生压力。", "Most flukes depend heavily on freshwater for their miracidia and cercariae to disperse. While semi-aquatic Middle Jurassic mammaliaforms broadened their diet, they also endured relentless waterborne parasitic pressure."], ["树栖抓握与平衡尾", "Arboreal Grasping Hands & Balancing Tail"], ["拉长掌骨与指节形成对握结构，配以细长平衡尾，转向乔木树冠活动。", "Elongate your metacarpals and phalanges for grasping, paired with a slender balancing tail to take to the tree canopy."], ["枝头新路", "New Path in the Branches"], ["修长灵活的五指稳稳扣住银杏与松柏的粗枝，细长尾巴在跳跃间精准配重。从此你发动迁徙时将沿高空树冠穿行，彻底免疫大型恐龙的地面踩踏与扰动，脱离林下水洼后也能更从容地周旋于吸虫的宿主轮换之间。", "Long, nimble digits grip the stout boughs of Ginkgo and Conifer trees while a slender tail balances every leap. From now on, your migrations travel high through the canopy—granting complete immunity to ground trampling and disturbance from giant dinosaurs, and letting you maneuver far more calmly around the fluke's host rotations."], ["古生物科普 中华侏罗兽的树栖适应", "Paleontology Note: Arboreal Adaptations of Juramaia"], ["产自中国燕辽生物群的中华侏罗兽距今约 1.6 亿年，其前肢掌骨与指骨比例高度适配攀爬抓握，率先向树冠层开拓立体生态位，有效避开了地面大型恐龙与林下湿地的双重挤压。", "Discovered in China's Yanliao Biota and dating back about 160 million years, Juramaia had forelimb metacarpal and phalangeal proportions finely tuned for climbing and grasping—pioneering a three-dimensional canopy niche that escaped both giant ground dinosaurs and damp forest wetlands."], ["角质硬甲重皮", "Keratinized Armor Plates"], ["体表毛发退化并重新增厚角质鳞片，靠硬甲滞留林下腐叶层。", "Shed your fur to re-thicken keratin scales, relying on heavy armor to stay in the leaf litter."], ["铁甲护身", "Ironclad Shell"], ["厚实致密的角质鳞甲覆盖了你的背脊与侧腹，为娇小的身躯披上了一层坚韧的物理外壳。林下荆棘刮擦与轻微撞击已难以伤你分毫，同时也解锁了迁徙转场能力。", "Thick, dense keratin scales armor your back and flanks, wrapping your small body in a tough physical shell. Understory thorns and minor impacts can scarcely scratch you, while unlocking migration."], ["生理学科普 体型机动与恒温代价", "Physiology Note: Body Mobility & the Cost of Endothermy"], ["小型恒温哺乳动物依赖高代谢与灵活机动立足，退化毛发并背负厚重外甲会同时削弱体温维持与逃逸能力，在湿热森林中极易陷入被动。", "Small endothermic mammals survive on high metabolism and agile movement. Losing fur and carrying heavy armor simultaneously undermines thermoregulation and escape speed, leaving you dangerously vulnerable in a warm, humid forest."], ["返回第 2 次抉择（第 9 回合）", "Return to Choice 2 (Turn 9)"], ["中侏罗世 寄生拉锯", "Middle Jurassic · Parasitic Tug-of-War"], ["体内防线的重塑", "Rebuilding Internal Defenses"], ["攀上枝头让你躲开了地面踩踏，可钻入血液与脏器的吸虫仍借着复杂生活史反复纠缠。体表梳理对它毫无作用，你决定如何调整内部生理防线？", "Climbing into the branches spared you from ground trampling, yet the fluke burrowed in your blood and organs keeps draining you through its complex life cycle. Surface grooming cannot touch it—how will you overhaul your internal physiological defenses?"], ["低温低耗休眠", "Low-Temperature Torpor"], ["大幅压低基础体温与心率，试图以低代谢拖慢体内寄生虫发育。", "Sharply lower your baseline body temperature and heart rate, hoping a sluggish metabolism will slow the parasite's growth."], ["节能休眠", "Energy-Saving Torpor"], ["你学会了在食物紧缺或气温微凉时主动压低心率与基础体温，将日常能量消耗降至最低，让原本高耗能的恒温身躯获得了更从容的耐饥缓冲。", "You learn to deliberately drop your heart rate and body temperature when food is scarce or air turns cool, slashing daily energy burn and giving your high-metabolism body a wider buffer against starvation."], ["免疫学科普 恒温与免疫协同", "Immunology Note: Synergy Between Endothermy & Immunity"], ["恒定的高体温不仅支撑哺乳动物夜间与树冠活动，更是高效免疫细胞快速增殖与清除体内寄生虫的重要热力学条件。", "A steady high body temperature not only powers nocturnal and arboreal activity in mammals, it also provides the thermodynamic conditions needed for immune cells to proliferate rapidly and clear internal parasites."], ["高效适应性免疫", "High-Efficiency Adaptive Immunity"], ["强化淋巴与免疫细胞应答能力，并维持稳定高体温加速体内清除反应。", "Strengthen lymphoid and immune-cell responses while maintaining a steady high body temperature to accelerate internal clearance."], ["血脉防线", "Bloodline Defense"], ["体内的免疫哨兵迅速记住了吸虫的蛋白特征。你立即习得并强化了免疫抗性，此后每次遭到吸虫啃食时，将其彻底逐出体内的清除概率大幅提升至 75%，终于不再任由吸虫把你当作免费血库。", "Your internal immune sentinels rapidly memorize the fluke's protein signature. You immediately gain and strengthen immune resistance—from now on, whenever the fluke feeds on you, your chance of expelling it completely surges to 75%, ending its free reign over your bloodstream."], ["免疫学科普 哺乳动物适应性免疫", "Immunology Note: Mammalian Adaptive Immunity"], ["发达的淋巴组织与高体温协同作用，让早期哺乳动物能针对复杂体内寄生虫建立记忆性免疫应答，显著缩短受感染周期。", "Well-developed lymphoid tissues working in concert with elevated body temperature allowed early mammals to build immune memory against complex internal parasites, sharply shortening infection cycles."], ["高频蜕毛排脂", "Frequent Molting & Sebum Secretion"], ["增大体表汗腺与皮脂分泌，定期在树皮上摩擦蜕除旧毛。", "Expand sweat and sebaceous glands, regularly rubbing against tree bark to shed old fur."], ["洁净换羽", "Fresh Coat"], ["高频换毛与旺盛的皮脂分泌让你的毛皮始终光亮顺滑，体表附着的泥垢、螨虫与外寄生虫几乎无处立足，整副皮囊焕然一新。", "Frequent molting and rich sebum keep your coat sleek and gleaming, leaving surface grime, mites, and ectoparasites with nowhere to cling."], ["生理学科普 体表防御的局限", "Physiology Note: Limits of Surface Defenses"], ["体表换毛与皮脂分泌主要针对附着在毛发与皮肤表层的体外寄生节肢动物，对已经穿透黏膜、进入血管与脏器深处的体内吸虫几乎无能为力。", "Molting and skin oils primarily target external arthropod parasites clinging to hair and skin; they are virtually powerless against internal flukes that have already breached mucosal barriers into blood vessels and deep organs."], ["短肠速排代谢", "Short-Gut Rapid Transit"], ["缩减消化道长度并加快排空频率，减少食物在体内的停留时间。", "Shorten the digestive tract and speed up gut emptying to minimize how long food stays inside."], ["极速清空", "Rapid Flush"], ["极短的消化道与高频肠蠕动让吃进去的食物飞快通过体内，大幅缩短了寄生虫卵与有害物质在消化道内停留的时间。", "An ultra-short gut and rapid peristalsis rush ingested food through your body, sharply cutting the time parasite eggs and toxins linger in the digestive tract."], ["生理学科普 消化效率与高代谢平衡", "Physiology Note: Digestive Efficiency vs. High Metabolism"], ["高代谢的小型恒温动物对能量转化率要求极高，盲目缩短消化道会直接切断能量补给，比寄生消耗更早拖垮宿主。", "High-metabolism small endotherms demand maximum energy extraction. Blindly shortening the digestive tract cuts off nutrient supply, exhausting the host even faster than parasitic drain."], ["返回第 3 次抉择（第 12 回合）", "Return to Choice 3 (Turn 12)"], ["中晚侏罗世 干湿季交替", "Middle–Late Jurassic · Shifting Wet & Dry Seasons"], ["颊齿与食谱的跨越", "A Leap in Cheek Teeth & Diet"], ["雨季连绵之下，森林里的虫群、林下蕨叶与树冠枝叶随气候起伏不定。单靠早期的尖细小齿已难以从容应对多变的森林食源，你决定如何重塑自己的颊齿与取食器官？", "Under relentless seasonal rains, forest insects, understory ferns, and canopy foliage wax and wane with the weather. Your early needle-like teeth can no longer keep up with a fickle food web—how will you reshape your cheek teeth and feeding apparatus?"], ["单一尖锐食虫齿", "Single-Purpose Piercing Insectivore Teeth"], ["将颊齿全部特化为单一尖锐刺状齿，专精咬穿硬壳昆虫。", "Specialize all cheek teeth into sharp, piercing spikes built solely to puncture hard-shelled insects."], ["破甲尖齿", "Armor-Piercing Fangs"], ["更加纤长尖锐的食虫齿列让你咬穿古蝉与甲虫几丁质外壳的效率再上一层楼，每一次树间伏击都能干脆利落地刺穿猎物。", "Even longer, sharper insectivore teeth boost your efficiency at cracking the chitinous shells of Jurassic cicadas and beetles, making every canopy ambush crisp and lethal."], ["生态学科普 食性单一化的季节风险", "Ecology Note: Seasonal Risks of Dietary Specialization"], ["高度特化的纯食虫齿列在虫群繁盛期效率出众，但在季节性虫群休眠或虫媒寄生高发期极易遭遇断粮与反复感染。", "Highly specialized insectivore teeth shine when insects boom, but leave you exposed to starvation and repeated infection during seasonal insect dormancy or outbreaks of insect-borne parasites."], ["平坦纯植食臼齿", "Flat Pure-Herbivore Molars"], ["齿冠全面扁平化并拉长盲肠，彻底转为专食硬质蕨叶。", "Flatten every tooth crown and elongate your cecum to switch exclusively to tough fern fronds."], ["宽面磨齿", "Broad Grinding Molars"], ["平坦宽阔的植食臼齿让你能够轻松咀嚼林下大片茂盛的蕨类与嫩叶，森林中随处可见的绿色植被仿佛都成了触手可及的口粮。", "Wide, flat herbivorous molars let you chew effortlessly through lush understory ferns and tender shoots—turning the forest's abundant greenery into an endless pantry."], ["生理学科普 小型哺乳动物的能量密度约束", "Physiology Note: Energy-Density Constraints on Small Mammals"], ["体格微小的恒温哺乳动物单位体重基础代谢极高，而低矮蕨叶纤维粗糙、能量密度低，单靠咀嚼蕨叶往往难以补足日常散热与活动的能耗缺口。", "Tiny endothermic mammals have an extraordinarily high mass-specific metabolic rate, whereas low fern fronds are fibrous and calorie-poor—making it hard to cover daily heat loss and activity costs on ferns alone."], ["无齿角质细喙", "Toothless Keratin Beak"], ["上下颌牙齿退化，转为角质喙啄食树皮与嫩芽。", "Lose both upper and lower teeth in favor of a slender keratin beak for pecking bark and buds."], ["轻巧角喙", "Nimble Keratin Beak"], ["轻盈细长的角质喙显著减轻了头骨前部重量，让你能更灵巧地探入树皮缝隙与松针深处啄食微小的树汁与虫卵。", "A light, slender keratin beak trims weight from the front of your skull, letting you probe bark crevices and pine needles for tiny droplets of sap and insect eggs."], ["生物力学科普 咀嚼机械效率", "Biomechanics Note: Mechanical Efficiency of Chewing"], ["精密咬合的异型颊齿是哺乳动物快速获取高能量的核心武器，放弃牙齿将大幅降低对硬质种子与甲壳的摄取效率。", "Precisely occluding heterodont cheek teeth are a mammal's core tool for extracting high energy quickly. Abandoning teeth drastically reduces efficiency on hard seeds and chitinous shells."], ["磨楔齿", "Tribosphenic Molars"], ["演化出兼具剪切齿尖与研磨盆状面的复合颊齿，可同时咬碎虫壳与磨碎植物种子。", "Evolve multifunctional cheek teeth combining shearing cusps with a grinding basin, capable of both crushing insect shells and milling plant seeds."], ["荤素双刃", "Dual-Purpose Dentition"], ["一套上下精准咬合的复合颊齿为你打开了全新的树冠粮仓。从此你既能在晴朗时节捕食古蝉，也能在干季虫群潜藏或雨季古蝉携带囊蚴时，直接啃食 6 号银杏与 8 号松柏的洁净球果种子回血，既不断粮又彻底斩断经口再感染链。", "A set of precisely interlocking multifunctional cheek teeth unlocks a brand-new canopy larder. Now you can hunt Jurassic cicadas in clear weather—and when dry seasons drive cicadas underground or rainy-season cicadas carry metacercariae, you can bite straight into the clean cones and seeds of Ginkgo #6 and Conifer #8 to heal without starving, severing the oral reinfection chain for good."], ["解剖与演化科普 磨楔齿与早期真兽类崛起", "Anatomy & Evolution Note: Tribosphenic Molars & the Rise of Early Eutherians"], ["磨楔齿将剪切三角座与研磨跟座融为一体，使早期真兽类得以在昆虫与高能裸子植物种子间无缝切换，是中生代哺乳动物演化史上最具里程碑意义的牙齿革新。", "Tribosphenic Molars merge a shearing trigonid with a grinding talonid, allowing early eutherians to switch seamlessly between insects and energy-rich gymnosperm seeds—one of the defining dental breakthroughs in Mesozoic mammal evolution."], ["返回第 4 次抉择（第 20 回合）", "Return to Choice 4 (Turn 20)"], ["晚侏罗世 树冠决战", "Late Jurassic · Canopy Showdown"], ["破巢而出的生殖跃迁", "Breaking Free of the Nest: A Reproductive Leap"], ["狸尾兽已在吸虫与干湿季的夹击下撤离林间，你正式演进为中华侏罗兽。眼下雨季巢穴潮湿易生虫卵，永川龙巡林又随时震落枝干。为了不再给吸虫留下任何脆弱靶子，你决定如何革新繁衍方式？", "Driven out by flukes and swinging seasons, Castorocauda has abandoned the forest, and you have evolved into Juramaia. Today, rainy-season nests fester with parasite eggs while patrolling Yangchuanosaurus can shake branches loose at any moment. To leave the fluke with zero vulnerable targets, how will you revolutionize reproduction?"], ["高频多产薄壳卵", "High-Frequency Thin-Shelled Clutches"], ["每次产下更多薄壳卵，靠数量弥补巢穴损耗。", "Lay larger clutches of thin-shelled eggs each cycle, relying on sheer numbers to offset nest losses."], ["高产满巢", "Brimming Clutch"], ["每窝产卵数量翻倍，缩短了单次产卵的投入成本。树洞中很快铺满了密密麻麻的薄壳卵，族群扩张的速度看似达到了前所未有的高峰。", "Clutch sizes double while the cost per egg drops. Tree hollows quickly fill with thin-shelled eggs, making population growth appear faster than ever before."], ["生殖生物学科普 潮湿森林中的产卵风险", "Reproductive Biology Note: Egg-Laying Risks in a Humid Forest"], ["在湿热多雨且寄生虫繁盛的森林环境中，固定巢穴里的卵群极易遭受真菌、寄生虫与捕食者的集中破坏。", "In a warm, rainy forest teeming with parasites, stationary clutches inside fixed nests are prime targets for fungi, parasites, and predators alike."], ["林下腐叶堆孵卵", "Understory Leaf-Litter Incubation"], ["将卵埋入温热的林下腐殖叶堆，借助发酵热量自行孵化。", "Bury eggs in warm mounds of rotting forest leaf litter, letting fermentation heat incubate them on their own."], ["腐叶恒温巢", "Compost Incubator"], ["林下发酵的厚重腐叶层散发出稳定而温和的热量，替你省去了亲自伏巢孵卵的大量精力，让你得以抽出更多时间外出觅食。", "Thick mounds of fermenting leaf litter radiate gentle, steady warmth, sparing you from brooding in person and freeing up more time to forage."], ["生殖生物学科普 离巢孵化的代价", "Reproductive Biology Note: The Cost of Ground Incubation"], ["脱离树冠庇护回到林下地面孵化，等于主动放弃了早期真兽类好不容易建立起来的立体生态位优势。", "Leaving the canopy to incubate eggs on the forest floor surrenders the very three-dimensional niche advantage early eutherians fought so hard to win."], ["早期胎盘与体内孕育", "Early Placenta & Viviparity"], ["延长受精卵在母体内的发育周期，借早期胎盘结构直接向胚胎输送养分与免疫保护。", "Extend internal gestation so an early placental structure delivers nutrients and immune protection directly to the embryo."], ["随行摇篮", "Mobile Cradle"], ["你正式褪去了爬行时代遗留的【羊膜卵】特征，彻底告别困守固定巢穴的旧时代，新生命在母体恒温与免疫屏障的庇护下随行成长。至此你已封死吸虫最后的漏洞：只需借树冠迁徙与高效免疫彻底清虫，并用磨楔齿取食洁净球果避免再次染虫，失去全部中间宿主的吸虫便会生活史断裂、持续失血直至彻底出局！", "You formally shed the reptilian-era [Amniotic Egg] trait, leaving fixed nests behind forever as new life grows safely within your warm, immune-shielded body. The fluke's final loophole is sealed: clear any remaining infection via canopy migration and adaptive immunity, feed on clean cones with Tribosphenic Molars to avoid reinfection, and with no Intermediate Host left anywhere, the fluke will suffer Life-Cycle Rupture and bleed out until eliminated!"], ["免疫学科普 真兽类胎生与免疫屏障", "Immunology Note: Eutherian Viviparity & the Immune Barrier"], ["中华侏罗兽代表了已知最早的真兽类祖先谱系。延长体内孕育并借助胎盘传递母体养分与免疫因子，让幼崽摆脱了脆弱巢穴的束缚，为后来有胎盘哺乳动物的繁盛奠定了根基。", "Juramaia represents the earliest known lineage of eutherian ancestors. Prolonged internal gestation with placental transfer of nutrients and maternal immune factors freed offspring from fragile nests, laying the foundation for the triumph of placental mammals."], ["厚草树洞守巢", "Thick-Grass Tree-Hollow Nesting"], ["在树洞中筑起厚重干草大巢，产卵后长期停留巢内寸步不离。", "Weave a thick nest of dry grass inside a tree hollow and stay inside nonstop after laying eggs."], ["厚草暖窝", "Warm Grass Hollow"], ["你在高枝树洞里编织出厚实蓬松的干草保温巢，将风雨与寒气隔绝在外，为新生幼体搭起了一座看似坚固安稳的庇护所。", "High in a tree hollow, you weave a thick, insulated nest of dry grass that blocks out wind, rain, and chill—building what looks like a snug, sturdy refuge for newborns."], ["生殖生物学科普 移动育幼的生态优势", "Reproductive Biology Note: Ecological Edge of Mobile Parenting"], ["在湿热多雨且寄生虫活跃的森林中，厚重的植物干草巢极易吸潮发霉并滋生虫卵，长期固守单一巢穴也让亲代与幼体更易暴露在持续的寄生风险下。", "In a damp, rainy forest alive with parasites, thick plant-fiber nests readily soak up moisture, mold, and harbor parasite eggs—while staying tied to one nest exposes both parent and young to nonstop infection."], ["生态转折", "Ecological Turning Point"], ["吸虫切换终宿主，你沦为中间宿主", "The Fluke Shifts Definitive Hosts—Leaving You as Intermediate Host"], ["林间水汽将吸虫幼虫带入了更广阔的食物网。吸虫已将体格庞大的永川龙锁定为终宿主，而你则沦为供养其幼虫发育的中间宿主，体内失血骤然加剧。若想暂避锋芒，不妨趁机迁徙转移到较干燥的新微生境，借机打断吸虫下一轮啃食并稍作喘息。", "Forest humidity has carried fluke larvae deep into the food web. The fluke has locked onto massive Yangchuanosaurus as its Definitive Host, reducing you to an Intermediate Host nourishing its larvae—causing your internal blood loss to spike. To blunt the onslaught, migrate to a drier microhabitat to disrupt the fluke's next feeding cycle and catch a brief breather."], ["寄生生物学科普 为什么寄生虫对中间宿主造成的伤害往往比终宿主更大？", "Parasitology Note: Why Do Parasites Often Harm Intermediate Hosts More Than Definitive Hosts?"], ["许多吸虫需要先后经历小型中间宿主与大型终宿主才能完成繁殖。在中间宿主体内，寄生虫往往会积极消耗宿主精力，以便终宿主更容易捕食并延续寄生循环。", "Many flukes must pass through a small intermediate host before reaching a large definitive host to reproduce. Inside the intermediate host, the parasite aggressively drains vitality so the definitive host can more easily prey on it and complete the cycle."], ["生态观察 处处皆是尾蚴", "Ecological Observation · Cercariae Everywhere"], ["无处可逃的寄生微生境", "No Escape in a Saturated Microhabitat"], ["你试图借迁徙换一处栖息点，可无论钻进哪条积水洞道、潜入哪段林间溪滩，还是贴着潮湿落叶层穿行，四周的泥水与湿气里全都密布着活跃的侏罗纪吸虫尾蚴。迁徙并未能切断吸虫的侵袭，体内的寄生消耗仍在照旧加剧。", "You try migrating to a fresh lair, yet every waterlogged burrow, forest stream bank, and damp patch of leaf litter teems with active Jurassic Fluke cercariae. Moving fails to break the fluke's assault, and your internal drain continues unabated."], ["寄生生物学科普 为什么微生境决定寄生虫暴露风险？", "Parasitology Note: Why Microhabitat Dictates Parasite Exposure"], ["水媒与湿土传播的吸虫尾蚴高度集中在潮湿地面与静水层。只要宿主仍停留在同一湿润生态层内水平移动，无论迁徙多远都难以真正脱离尾蚴密集的感染源。", "Waterborne and damp-soil fluke cercariae concentrate densely along wet ground and still water layers. As long as a host only moves horizontally within the same humid stratum, no distance can truly escape the dense source of infection."], ["生态观察 体内定居", "Ecological Observation · Internal Colonization"], ["体内定居，换境难逃", "Rooted Within: No Outrunning an Internal Infection"], ["尽管你纵身跃上了干燥洁净的高枝树冠，可先前随雨季古蝉吞下的吸虫囊蚴早已在消化道内脱囊，钻入脏器深处扎下了根。换一处栖息环境只能避开外界新来的尾蚴，却无法把已经定居在体内的成虫留在原地，腹腔内的失血消耗仍在步步加剧。", "Even though you leap up into the dry, clean upper canopy, the fluke metacercariae you swallowed with rainy-season Jurassic cicadas have already excysted in your gut and burrowed deep into your organs. Changing habitats blocks fresh external cercariae, but it cannot leave established adult worms behind—your internal blood loss keeps mounting."], ["寄生生物学科普 为什么迁徙无法清除体内定居的吸虫？", "Parasitology Note: Why Migration Cannot Clear Established Internal Flukes"], ["空间转移可以降低宿主接触环境中自由游泳尾蚴的概率，但一旦寄生虫经食物链以囊蚴形式进入消化道并在肝胆或血管中发育为成虫，它们便随宿主一同移动，单纯的栖息地迁徙无法将其排出体外。", "Relocating reduces exposure to free-swimming cercariae in the environment, but once parasites enter the gut via prey as metacercariae and mature into adults in the liver, bile ducts, or blood vessels, they travel with the host—habitat migration alone cannot expel them."], ["生态观察 微生境喘息", "Ecological Observation · Microhabitat Respite"], ["换境避虫的有限喘息", "Limited Breathing Room from Switching Habitats"], ["你纵身迁往更高更干燥的树冠微生境，暂时甩开了林间水汽中不断补给的新尾蚴，也打乱了体内吸虫的摄食节律，让它在下一回合无力继续啃食你。不过，已经钻入脏器深处的成虫仍潜伏在体内，这次换境只能为你争得小幅喘息（恢复 1.5 点血量），无法像甩掉体外寄生虫那样一口气大幅复原。", "You bound into a higher, drier canopy microhabitat, cutting off fresh cercariae from the forest mist and disrupting the internal fluke's feeding rhythm so it cannot drain you next turn. Still, adult worms embedded deep in your organs remain inside—this move buys only a modest breather (restoring 1.5 HP), far short of the rapid recovery you'd get from shaking off external parasites."], ["寄生生物学科普 体内寄生与微生境转移", "Parasitology Note: Endoparasitism & Microhabitat Shifts"], ["与附着在皮毛表面的体外寄生虫不同，钻入脏器与循环系统的体内吸虫不会随宿主迁徙而脱落；迁徙能阻断外部尾蚴的持续补充并争取短暂生理恢复窗口，但彻底清除仍需依靠宿主体内的免疫应答。", "Unlike ectoparasites clinging to fur, endoparasitic flukes inside organs and blood vessels do not drop off when a host relocates. Migration blocks new cercariae and buys a short recovery window, but full clearance still requires internal immune defense."], ["生理观察 吸收不足", "Physiological Observation · Poor Absorption"], ["穿肠而过的能量折损", "Energy Lost in Transit"], ["虽然你顺利捕食并吞下了猎物，但过度缩短的肠道与飞快的排空节律让食糜来不及充分分解吸收便匆匆排出体外。对于高代谢的恒温小兽而言，这一顿大餐能真正转化为体力的养分只剩寻常的一半（仅恢复 0.5 点血量）。", "Although you caught and swallowed your prey, an overly shortened gut and rapid transit push digesta out before it can be properly broken down and absorbed. For a high-metabolism endotherm, this hearty meal yields only half the usual energy (restoring just 0.5 HP)."], ["生理学科普 肠道长度与营养吸收效率", "Physiology Note: Gut Length & Nutrient Absorption"], ["小型恒温哺乳动物需要极高的消化吸收率来维持基础代谢。消化道停留时间过短会显著降低蛋白质与脂类的吸收比例，导致进食收益大幅缩水。", "Small endothermic mammals need high digestive absorption to sustain baseline metabolism. Excessively short gut residence sharply lowers protein and lipid uptake, slashing the payoff of every meal."], ["霸主凝视 第一人称警告", "Apex Gaze · First-Person Warning"], ["「脚边的小毛球，你是认真的吗？」", "\"Little furball at my feet—are you serious?\""], ["我是永川龙——这片燕辽森林八米长的绝对主宰。平时林下巡游，连正眼我都懒得往草缝里瞧上一眼。可刚才你这几十克重的小东西，居然敢迈着小短腿冲我龇牙谈地盘？\n\n这算不上什么竞争，我不过是低头顺嘴咬了你一口（你 -2 血，我 +1 血）。权当给你个记性：滚回你的灌丛或高枝去，别再拿这种可笑的挑衅来消磨我的耐心。", "I am Yangchuanosaurus—eight meters of undisputed sovereign over this Yanliao forest. Normally I don't even glance down into the grass as I patrol. Yet here you are, a few dozen grams of fluff, stomping up on stubby legs to bare your teeth at me over territory?\n\nCall it a lesson, not a rivalry: I just lowered my head and snapped a casual bite out of you (-2 HP for you, +1 HP for me). Take the hint—scurry back to your shrubs or high branches before your laughable antics wear my patience thin."], ["生态学科普 集团内捕食与体型悬殊", "Ecology Note: Intraguild Predation & Extreme Size Disparity"], ["当体型相差悬殊的肉食动物在同一生境中发生正面冲突时，弱势一方的所谓“竞争”在顶级掠食者眼中往往直接等同于送上门的猎物（集团内捕食，Intraguild Predation）。", "When carnivores of vastly different sizes clash in the same habitat, what the smaller party treats as \"competition\" is often treated by the apex predator as an easy snack (Intraguild Predation)."], ["霸主震怒 死斗锁定", "Apex Fury · Fight to the Death"], ["「行，你成功把我看烦了。」", "\"Fine. You've officially annoyed me.\""], ["一次不够，还敢再来第二次？我本来懒得为了几口塞牙缝的小肉浪费力气，偏偏你要一而再、再而三地往我嘴边撞。\n\n从现在起，这林子里的蜀龙先放一边——不管你躲去哪儿，往后每回合我都会亲自把你翻出来咬碎，直到你彻底化进这片岩层里为止。", "Once wasn't enough—you actually came back for seconds? I had no interest in wasting energy on a morsel barely big enough to stick between my teeth, yet you keep throwing yourself straight into my jaws.\n\nForget the Shunosaurus for now—no matter where you hide, I'm hunting you down and crunching you every single turn until you're pressed flat into the bedrock."], ["生态学科普 顶级掠食者的领地清场", "Ecology Note: Territorial Clearing by Apex Predators"], ["大型兽脚类恐龙虽然常规猎物是大中型植食恐龙，但面对持续骚扰领地的竞争者时，会不惜耗费额外能量将其彻底清除，以维护核心领地秩序。", "Although large theropods normally hunt medium-to-large herbivores, they will spend extra energy to eradicate persistent territorial nuisances and maintain control of their core range."], ["生态观察 巨兽足迹与林下扰动", "Ecological Observation · Giant Footfalls & Understory Tremors"], ["地面穿行的隐形震荡", "Unseen Shockwaves Along the Forest Floor"], ["数吨重的永川龙与蜀龙从灌丛间大步穿行而过。这些庞然大物甚至没有低头看你一眼，但沉重脚掌砸落泥地掀起的泥块、枯枝与剧烈震荡，仍结结实实地波及到了林下活动的小小身躯。只要还被困在开阔地面上奔走与迁徙，类似的大型恐龙踩踏与领地扰动就随时可能再次发生。", "Multi-ton Yangchuanosaurus and Shunosaurus stride heavily through the brush. The giants don't even notice you, yet the clods of mud, snapped branches, and ground-shaking tremors sent flying by their massive feet batter your tiny frame all the same. As long as you remain trapped running and migrating on open ground, giant dinosaur trampling and tremors can strike again at any time."], ["生态学科普 中生代森林中的体型悬殊", "Ecology Note: Extreme Size Gaps in Mesozoic Forests"], ["在侏罗纪温带森林中，早期哺乳形动物体重往往仅有数十克，与数吨重的兽脚类、蜥脚类恐龙相差十万倍以上。即便大型恐龙并非以它们为食，林下地面活动依然充满被踩踏与扰动的物理风险。", "In Jurassic temperate forests, early mammaliaforms weighed only a few dozen grams—over a hundred thousand times lighter than multi-ton theropods and sauropods. Even when giants ignore them as prey, ground-level activity carries constant physical risk of trampling and disturbance."], ["季节更替 湿热雨季", "Seasonal Shift · Warm Monsoon Rains"], ["连绵季风雨笼罩燕辽森林", "Relentless Monsoon Rains Blanket the Yanliao Forest"], ["温暖湿润的季风雨开始笼罩整片森林，树冠滴水不止，林下泥土与积水洼连成一片。湿气弥漫的雨林里，虫鸣比往日更加密集，林间生态正悄然发生变化。", "Warm, humid monsoon rains sweep across the forest, dripping ceaselessly from the canopy and turning understory soil into linked pools of standing water. Across the mist-soaked woods, insect choruses swell louder than ever as the ecosystem quietly shifts."], ["地质与气候科普 侏罗纪温带季风与湿润森林", "Geology & Climate Note: Jurassic Temperate Monsoons & Humid Forests"], ["盘古大陆裂解带来的暖湿气流使中侏罗世燕辽地区呈现显著的季风雨特征，高湿度环境不仅繁茂了裸子植物森林，也加速了水媒与虫媒寄生生物的生命周期流转。", "Warm, moist airflows from the breakup of Pangaea brought pronounced monsoon rains to Middle Jurassic Yanliao. High humidity fueled lush gymnosperm forests while accelerating the life cycles of both waterborne and insect-borne parasites."], ["生态异变 经口感染", "Ecological Anomaly · Oral Infection"], ["病从口入：囊蚴在脏腑定居", "Poison from the Mouth: Metacercariae Settle in Your Organs"], ["你吞下这只雨季古蝉后不久，腹腔深处便传来一阵尖锐的灼痛。原来潮湿雨季里的古蝉体内早已潜伏着吸虫囊蚴——它们随食物进入你的消化道后迅速脱囊，穿透肠壁直接定居在脏器深处。既然成虫已在体内扎根，再怎么迁徙换境也无法将其甩脱，体内的失血消耗正在急剧恶化！", "Moments after swallowing that rainy-season Jurassic Cicada, a sharp burning pain stabs deep inside your abdomen. The humid-season cicada was already harboring fluke metacercariae—which excysted in your gut, pierced the intestinal wall, and anchored deep in your organs. Now that adult worms have taken root inside you, no amount of migration can shake them off, and your internal blood loss is spiraling worse!"], ["寄生生物学科普 经口感染与囊蚴定居", "Parasitology Note: Oral Infection & Metacercarial Establishment"], ["复殖吸虫常以昆虫或软体动物作为第二中间宿主，在它们体内形成耐受性极强的囊蚴。捕食者一旦吞下带囊蚴的猎物，囊蚴便会在消化道内脱囊并经门静脉迁入肝胆与血管定居，单纯改变外部栖息环境已无法阻止体内成虫持续掠夺营养。", "Digenean flukes often use insects or mollusks as second intermediate hosts, forming highly resilient metacercariae inside them. Once a predator eats infected prey, the metacercariae excyst in the gut and migrate via the portal vein into the liver, bile ducts, and blood vessels—where changing habitats can no longer stop internal adults from siphoning nutrients."], ["季节更替 雨歇放晴", "Seasonal Shift · Clearing Skies"], ["季风雨消散，林间古蝉重归洁净", "Monsoon Clears—Forest Cicadas Are Clean Again"], ["连绵五日的湿热季风雨终于彻底停歇，和煦的阳光重新穿透银杏与松柏的枝叶，林下积水迅速退去。随着湿润水汽散尽、新一代未染虫的羽化古蝉爬上枝干鸣叫，眼下重新捕食古蝉已不再有染虫之忧，你可以放心猎食它们来补足体力。", "After five straight days, the steamy monsoon finally breaks. Warm sunlight filters back through Ginkgo and Conifer boughs, and forest puddles rapidly drain away. As humidity dissipates and a fresh generation of uninfected Jurassic cicadas emerges onto the branches to sing, hunting them is safe once more—you can freely prey on them to restore your strength."], ["寄生生物学科普 湿度下降如何阻断虫媒传播", "Parasitology Note: How Falling Humidity Breaks Insect-Borne Transmission"], ["水媒与湿土吸虫的自由游泳尾蚴高度依赖地表积水膜存活。当季风雨停歇、林冠与地表湿度回落后，新生羽化昆虫接触尾蚴并形成囊蚴的概率随之骤降。", "Free-swimming cercariae of water- and soil-borne flukes rely on thin surface water films to survive. Once monsoon rains end and canopy and ground humidity drop, newly emerged insects face a sharply lower chance of encountering cercariae and forming metacercariae."], ["干季蛰伏", "Dry-Season Dormancy"], ["干季来临，古蝉连续 3 回合潜藏地下", "Dry Season Arrives: Jurassic Cicadas Burrow Underground for 3 Turns"], ["林间转为干凉季节，古蝉成片钻入树根与土层深处潜藏，枝头骤然安静下来。恒温小兽的高代谢躯体若接连两夜颗粒未进便会陷入能量亏空，唯有早已磨出跨食源颊齿的个体，方能从容啃食树冠银杏与松柏的洁净球果安稳度过干季。", "Cool, dry weather settles over the woods, sending swarms of Jurassic cicadas burrowing deep among roots and soil until the branches fall eerily silent. A tiny endotherm's high-metabolism body slips into energy deficit after just two hungry nights—only those who evolved multi-diet cheek teeth can calmly munch clean Ginkgo and Conifer cones in the canopy to ride out the drought."], ["生理学科普 周期性虫群蛰伏", "Physiology Note: Periodic Insect Dormancy"], ["侏罗纪中晚期的季节性干湿波动曾导致林间昆虫丰度剧烈起伏，推动早期哺乳动物从单一食虫走向兼食植物种子的杂食化演化。", "Seasonal wet–dry swings in the Middle–Late Jurassic caused forest insect numbers to boom and crash, driving early mammals to evolve from strict insectivory toward omnivory that included plant seeds."], ["树冠新篇 第 6 回合", "Canopy Chapter · Turn 6"], ["立于高枝，正面化解体内隐患", "High in the Boughs: Confronting the Threat Within"], ["对握前肢与细长平衡尾让你终于告别了巨兽踩踏频发的地面。然而钻入血液深处的吸虫仍会趁着湿气与水洼寻踪而至，单靠躲避已不足以根除威胁。\n\n树冠层为你打开了全新的栖息空间：现在你可以随时发动迁徙转入树冠避虫（未来 3 回合免受新寄生，若已被寄生则下回合免啃食并喘息恢复 1.5 血，2 回合冷却），彻底远离地面震荡。", "Grasping hands and a slender balancing tail have finally carried you off the tremor-shaken forest floor. Yet the fluke burrowed deep in your blood still follows mist and puddles—hiding alone will not eradicate it.\n\nThe canopy opens an entirely new refuge: you can now trigger canopy migration anytime to evade parasites (immune to new infection for the next 3 turns; if already infected, skips next turn's drain and recovers 1.5 HP, 2-turn cooldown), leaving ground tremors behind for good."], ["迎战第二阶段", "Enter Phase Two"], ["中晚侏罗世 生态位分流", "Middle–Late Jurassic · Niche Divergence"], ["水岸与树冠的命运岔口", "Fork in the Road: Riverbank vs. Canopy"], ["干季彻底退去，林间重归温润晴朗，潜藏在泥土深处的健康古蝉再度破土爬上枝干鸣叫，现在已经可以重新放心捕食古蝉补足体力了。下方溪畔的狸尾兽凭借宽扁桨尾继续在水体中讨生活，却也因此日复一日暴露在密集的水生吸虫尾蚴之下；而攀上高枝的你，已在树冠间开辟出了一片远离泥泞与巨兽脚步的天地。", "The dry season passes and warm, clear weather returns. Healthy Jurassic cicadas emerge from the soil to sing in the branches, safe to hunt again for recovery. Below by the stream, Castorocauda still paddles through the water with its broad flat tail—exposing itself day after day to swarms of aquatic fluke cercariae—while you, perched high in the boughs, have carved out a realm far above the mud and giant footfalls."], ["古生物科普 侏罗纪哺乳形动物的生态辐射", "Paleontology Note: Ecological Radiation of Jurassic Mammaliaforms"], ["燕辽生物群化石揭示，中晚侏罗世的早期哺乳动物并未死守单一生态位，而是同步分化出半水栖（狸尾兽）、滑翔（翔兽）、掘穴（掘兽）与树栖（中华侏罗兽）等多元形态，其中树栖真兽类最终走向了现生胎盘哺乳动物的演化主干。", "Fossils from the Yanliao Biota reveal that Middle–Late Jurassic early mammals did not cling to one niche, but radiated simultaneously into semi-aquatic (Castorocauda), gliding (Volaticotherium), burrowing (Docofossor), and arboreal (Juramaia) forms—with arboreal eutherians ultimately leading to the main trunk of modern placental mammals."], ["同门退场", "A Cousin Departs"], ["狸尾兽撤离水岸，你演进为中华侏罗兽", "Castorocauda Leaves the Stream—You Evolve into Juramaia"], ["长期困守溪岸的狸尾兽终究没能熬过吸虫反复侵染与季节更替，悄然撤离了这片森林。而稳居高枝的你历经多轮蜕变，已正式演进为早期真兽类祖先中华侏罗兽。吸虫失去了地面同门这处血库，最后的决战就在眼前！", "Trapped along the stream bank, Castorocauda could no longer endure endless fluke reinfections and shifting seasons, quietly withdrawing from the forest. High in the canopy, your own transformations culminate as you evolve into Juramaia, ancestor of early eutherians. With its ground-level blood bank gone, the final showdown with the fluke is at hand!"], ["古生物科普 燕辽生物群的哺乳类分化", "Paleontology Note: Mammalian Diversification in the Yanliao Biota"], ["中晚侏罗世中国燕辽生物群同时保存了半水生的狸尾兽、滑翔的翔兽与树栖真兽类中华侏罗兽，展现了早期哺乳动物惊人的生态位分化与优胜劣汰。", "The Middle–Late Jurassic Yanliao Biota of China preserves semi-aquatic Castorocauda, gliding Volaticotherium, and arboreal eutherian Juramaia side by side, showcasing remarkable niche partitioning and natural selection among early mammals."], ["终局阶段", "Final Phase"], ["生活史决战：切断吸虫最后的血脉", "Life-Cycle Showdown: Sever the Fluke's Final Lifeline"], ["狸尾兽退场后，你已借助体内孕育彻底摆脱了潮湿固定巢穴的束缚。如今这片森林里再也没有供吸虫发育的中间宿主——只要你保持体内洁净、避开带虫昆虫并只取食树冠球果，吸虫便会因生活史彻底断裂而迅速枯竭消散，亲手终结这场漫长的寄生博弈！", "With Castorocauda gone, internal gestation has freed you from damp, fixed nests for good. No Intermediate Host remains in this forest for the fluke to mature in—keep your body clear, avoid infected insects, and feed strictly on canopy cones, and the fluke will suffer complete Life-Cycle Rupture and wither away, ending this long parasitic duel by your own hand!"], ["寄生生物学科普 断链瓦解寄生循环", "Parasitology Note: Collapsing a Parasitic Cycle by Breaking the Chain"], ["拥有复杂多宿主生活史的寄生虫虽然传播能力强，但只要中间宿主环节彻底阻断，即便终宿主依然健在，寄生虫种群也会迅速断代崩溃。", "Even when a multi-host parasite spreads aggressively, severing its intermediate host link causes the entire parasite population to collapse across generations—even if the definitive host remains thriving."], ["演化困境", "Evolutionary Dead End"], ["积水地穴无处容身", "No Shelter in a Flooded Burrow"], ["当年选择的【深层掘穴扩爪】沿用了三叠纪干热河谷的旧经验，可湿润多雨的侏罗纪森林不断灌满深洞。你既避不开连绵积水与潮湿洞壁上的吸虫幼虫，仓促地面迁徙又频频遭遇巨兽踩踏，血线正加速失守。", "Choosing [Deep-Burrowing Broad Claws] leaned on old Triassic dry-valley habits, but the rainy Jurassic forest keeps flooding your tunnels. You can escape neither standing water nor fluke larvae coating damp burrow walls, and hasty surface migrations keep running into giant dinosaur trampling—your health is slipping away fast."], ["水域成了吸虫的猎场", "Waterways Turned into the Fluke's Hunting Ground"], ["当年选择的【半水生蹼爪泳尾】让你一头扎进了淡水水域——这里恰好是吸虫幼虫密度最高的传播中心。即便暂时躲开恐龙脚步，你却每回合都在水中反复染虫，彻底沦为吸虫抽不干的血包。", "Choosing [Semi-Aquatic Webbed Feet & Paddle Tail] plunged you straight into freshwater—the densest transmission hub for fluke larvae. Even when dodging dinosaur footfalls, you get reinfected in the water turn after turn, becoming an endless blood bag for the fluke."], ["厚重鳞甲拖垮了机动", "Heavy Scales Dragged Down Your Agility"], ["当年选择的【角质硬甲重皮】让你失去了敏捷身手与保温绒毛，在潮湿林下既躲不开巨兽沉重的脚步，又挡不住钻入脏器的体内吸虫，每次行动都举步维艰。", "Choosing [Keratinized Armor Plates] cost you both nimble speed and insulating fur. Down in the damp understory, you can neither outrun giant footsteps nor block internal flukes burrowing into your organs—every move is a struggle."], ["低温压垮了体内防线", "Low Temperatures Crippled Your Internal Defenses"], ["当年选择的【低温低耗休眠】虽省了点热量，却让免疫细胞一同陷入迟缓。体内吸虫趁机疯狂吸血，林间寒意更雪上加霜。", "Choosing [Low-Temperature Torpor] saved a bit of energy, but put your immune cells to sleep right alongside it. Internal flukes feast unchecked while the forest chill makes matters worse."], ["体表梳理挡不住体内吸虫", "Surface Grooming Cannot Stop Internal Flukes"], ["当年选择的【高频蜕毛排脂】只能清理皮毛表层，对早已钻入血液与脏器的吸虫束手无策，你始终无法将其彻底清除出体内。", "Choosing [Frequent Molting & Sebum Secretion] only cleans the outer coat, leaving you helpless against flukes already deep in your blood and organs—you can never fully purge them."], ["营养流失拖垮了体力", "Nutrient Loss Drained Your Stamina"], ["当年选择的【短肠速排代谢】让你吃进去的能量大半白白流失，捕食回血大打折扣，根本扛不住吸虫与林间动荡的持续消耗。", "Choosing [Short-Gut Rapid Transit] flushes away most of the energy you eat, crippling meal recovery until you can no longer withstand the combined toll of flukes and forest hazards."], ["干季断粮与雨季染虫的两难", "Caught Between Dry-Season Famine and Rainy-Season Infection"], ["当年选择的【单一尖锐食虫齿】让你咬不动银杏与松柏球果。干季古蝉连续 3 回合潜藏地下时你只能干挨饥饿，雨季好不容易等到虫群露头，吃下去又会立刻重新染上吸虫囊蚴。", "Choosing [Single-Purpose Piercing Insectivore Teeth] leaves you unable to crack Ginkgo or Conifer cones. When Jurassic cicadas hide underground for 3 straight turns in the dry season, you starve; when they finally reappear in the rains, eating them immediately reinfects you with fluke metacercariae."], ["粗糙蕨叶难撑恒温消耗", "Tough Ferns Cannot Fuel an Endotherm"], ["当年选择的【平坦纯植食臼齿】迫使你频频回到潮湿林下啃食低热量的蕨叶，既补不足高代谢耗能，又屡屡撞上吸虫与巨兽踩踏。", "Choosing [Flat Pure-Herbivore Molars] forces you back to the damp understory to chew low-calorie ferns—failing to cover your high metabolic burn while walking straight into flukes and dinosaur footfalls."], ["退化齿列无力啃开球果", "Lost Teeth Cannot Crack Hard Cones"], ["当年选择的【无齿角质细喙】既嚼不开坚硬的松柏球果，也抓不稳敏捷的古蝉，食谱越走越窄，血线已难以维系。", "Choosing [Toothless Keratin Beak] leaves you unable to chew tough Conifer cones or grip nimble Jurassic cicadas. Your diet narrows to a sliver, and your health can barely hold on."], ["固定卵窝成了吸虫温床", "Fixed Egg Nests Became a Fluke Incubator"], ["当年选择的【高频多产薄壳卵】把你牢牢拴在潮湿巢穴里，脆弱的卵与幼体源源不断地为吸虫续命，生活史始终无法切断。", "Choosing [High-Frequency Thin-Shelled Clutches] chains you to damp nests, where fragile eggs and hatchlings keep feeding the fluke's cycle—preventing you from ever breaking its life history."], ["林下腐叶堆危机四伏", "Peril in the Understory Leaf Litter"], ["当年选择的【林下腐叶堆孵卵】让你不得不频频下树照看地面卵堆，重新撞进吸虫与巨兽脚步的夹击之中。", "Choosing [Understory Leaf-Litter Incubation] forces you down from the canopy again and again to tend ground nests, throwing you right back between flukes and giant dinosaur footsteps."], ["厚重草巢困住了脚步", "A Heavy Grass Nest Anchored You in Place"], ["当年选择的【厚草树洞守巢】在雨季霉变生虫，让你既无法灵活迁徙避虫，又切断不了吸虫最后的繁殖链。", "Choosing [Thick-Grass Tree-Hollow Nesting] turns moldy and worm-ridden in the rains, leaving you unable to migrate freely from parasites or sever the fluke's last breeding link."], ["一亿六千万年前 燕辽晨光", "160 Million Years Ago · Dawn Over Yanliao"], ["断链新生，真兽登枝", "Cycle Broken, Eutherians Ascend"], ["随着最后一只侏罗纪吸虫因生活史彻底断裂而从森林中消散，高耸的银杏与松柏树冠迎来了真正的晨光。林下依旧回荡着永川龙与蜀龙低沉的脚步声，但身怀磨楔齿与早期胎盘的中华侏罗兽已稳稳占据了立体的树冠新世界。从破巢出穴到随行孕育，真兽类哺乳动物的漫长史诗就此掀开第一页。", "As the final Jurassic Fluke fades from the forest through complete Life-Cycle Rupture, true dawn breaks across the towering Ginkgo and Conifer canopy. Below, the low footfalls of Yangchuanosaurus and Shunosaurus still rumble through the understory, yet Juramaia—armed with Tribosphenic Molars and an early placenta—now commands a vibrant three-dimensional world in the branches. From leaving the nest to carrying life within, the grand epic of eutherian mammals turns its opening page."], ["古生物科普 中华侏罗兽与真兽类黎明", "Paleontology Note: Juramaia & the Dawn of Eutherians"], ["2011 年命名于中国辽宁建昌髫髻山组的中华侏罗兽，距今约 1.6 亿年，将真兽类（有胎盘哺乳动物祖先）的化石记录大幅提前。它凭借树栖抓握前肢、磨楔齿与真兽类生殖优势，在恐龙鼎盛的侏罗纪开辟出了生机勃勃的树冠生态位。", "Named in 2011 from the Tiaojishan Formation of Jianchang, Liaoning, China, the 160-million-year-old Juramaia pushed back the fossil record of eutherians (ancestors of placental mammals) dramatically. With arboreal grasping forelimbs, Tribosphenic Molars, and eutherian reproductive advantages, it carved out a thriving canopy niche at the height of the Age of Dinosaurs."], ["暴雨灌满的旧地穴", "An Old Burrow Flooded by Rain"], ["沿用三叠纪的老经验拼命往地下深挖，却忘了侏罗纪温带森林最不缺的就是雨水与潮湿泥土，结果洞穴灌满积水，成了吸虫与洪涝的现成口袋。", "Clinging to Triassic habits, you dug relentlessly underground—forgetting that a Jurassic temperate forest has no shortage of rain and sodden soil. Your burrows flooded, turning into a ready-made trap of water and flukes."], ["地质与气候科普 湿润森林的地下水位困境", "Geology & Climate Note: Groundwater Dilemmas in Humid Forests"], ["三叠纪干热河谷中有效的深穴避难策略，在多雨湿润的侏罗纪温带森林里反而容易遭遇积水倒灌，潮湿洞壁更成了水媒寄生虫幼虫聚集的微生境。", "Deep-burrowing refuges that worked in arid Triassic valleys easily flood in rainy Jurassic temperate forests, while damp tunnel walls become prime microhabitats for waterborne parasite larvae."], ["水媒尾蚴包围的浅溪", "Shallows Surrounded by Waterborne Cercariae"], ["长出一身漂亮泳蹼潜入林间溪流，本以为躲开了地面巨兽的脚步，却一头扎进了吸虫幼虫密度最高的淡水水域，成了对方最顺手的移动血库。", "You grew sleek webbed feet and dove into forest streams—thinking you'd escaped giant footsteps, only to plunge straight into the densest freshwater pool of fluke larvae and become their most convenient mobile blood bank."], ["寄生生物学科普 水媒吸虫传播", "Parasitology Note: Waterborne Fluke Transmission"], ["淡水环境是吸虫幼虫扩散的核心媒介，半水生哺乳形类虽拓宽了水域食谱，却也承受着极高的水媒寄生风险。", "Freshwater is the primary dispersal medium for fluke larvae. Although semi-aquatic mammaliaforms expanded their aquatic diet, they paid the price in extreme waterborne parasite risk."], ["林下震荡中迟滞的旧甲", "Sluggish Armor Amid Understory Tremors"], ["脱去毛发换上一身厚重角质鳞甲，结果既爬不上高枝又跑不快，在林下踩踏与体内吸虫的双重夹击下步履维艰。", "You traded fur for heavy keratin scales, ending up unable to climb high or sprint fast—crushed slowly between understory trampling and internal flukes."], ["生理学科普 小型恒温动物的机动优势", "Physiology Note: Agility Advantage of Small Endotherms"], ["早期哺乳动物的成功很大程度上归功于轻捷体型与恒温毛发，背负厚重外甲反而会丧失躲避风险的核心优势。", "Early mammalian success owed much to a light, agile frame and insulating fur; hauling heavy external armor forfeits the core advantage needed to evade danger."], ["免疫防线全面失守", "Total Collapse of Internal Defenses"], ["不管是降温躺平、树皮蹭毛还是缩短肠道，都没能奈何藏在血液与脏器里的吸虫，体内防线一破，再怎么折腾也只是白白失血。", "Whether cooling down to wait it out, rubbing fur on bark, or shortening your gut, nothing touched the flukes hidden in your blood and organs. Once internal defenses failed, every struggle only bled you drier."], ["寄生生物学科普 体内寄生虫为何难以靠体表或降耗摆脱", "Parasitology Note: Why Surface Grooming or Low Metabolism Cannot Beat Endoparasites"], ["钻入血液与脏器深处的体内吸虫不受体表梳理影响，而单纯压低体温或缩短肠道又会反过来削弱宿主自身的代谢与抵抗能力。", "Internal flukes lodged in blood and organs are untouched by surface grooming, while simply lowering body temperature or shortening the gut weakens the host's own metabolism and resistance."], ["断粮与染虫之间的两难", "Trapped Between Starvation and Infection"], ["干季古蝉连着三回合躲进地下不见踪影，雨季冒出头来又满身吸虫囊蚴，守着单一食谱左右为难，最终在断粮与反复感染中耗尽了体力。", "In the dry season, Jurassic cicadas vanished underground for three straight turns; in the rains, they resurfaced packed with fluke metacercariae. Locked into a single diet, you burned out between hunger and endless reinfection."], ["生态学科普 单一食谱在季节波动中的脆弱性", "Ecology Note: Vulnerability of a Single Diet Under Seasonal Swings"], ["高度特化于单一食源的小型恒温动物极易受到季节性食物短缺的冲击：一旦主要猎物蛰伏或低热量植物无法补足基础代谢，族群便会迅速陷入能量枯竭。", "Small endotherms locked onto one food source are acutely vulnerable to seasonal shortages: once primary prey goes dormant or low-calorie plants fail to cover baseline metabolism, energy reserves collapse fast."], ["留在湿土卵窝里的余孽", "Lingering Scourge in Damp Egg Nests"], ["把希望全都押在潮湿树洞或林下卵堆里，结果连绵阴雨与寄生虫顺着固定巢穴反复反扑，吸虫的生活史始终断不掉，族群终究止步于黎明前。", "Betting everything on damp tree hollows or ground egg mounds let relentless rains and parasites strike back through fixed nests again and again. The fluke's life cycle never broke, and your lineage fell just short of dawn."], ["生殖生物学科普 潮湿森林中固定卵巢的脆弱性", "Reproductive Biology Note: Fragility of Fixed Nests in Humid Forests"], ["在多雨且寄生虫与掠食者密集的温带森林里，固定于树洞或林下腐叶堆中的卵窝既易受潮霉变，也迫使亲代频繁折返同一地点，大幅增加了暴露风险。", "In rainy temperate forests thick with parasites and predators, fixed nests in tree hollows or leaf litter easily mold and force parents to return repeatedly to the same spot, multiplying exposure risk."], ["巨兽奔袭掀起的林下震荡", "Understory Shockwaves from Striding Giants"], ["数吨重的永川龙与蜀龙在林下大步穿行，压根没把藏在落叶层里几十克重的你放在眼里。偏偏你在地面仓促迁徙时一头撞进了巨兽巡游的沉重步点里，掀起的泥块与剧烈地动结结实实带走了你的最后一丝生机。", "Multi-ton Yangchuanosaurus and Shunosaurus strode through the understory without sparing a glance for a few dozen grams of mammal hiding in the leaf litter. Rushing across open ground during migration, you blundered straight into their heavy footsteps—the flying mud and violent tremors snuffed out your last spark of life."], ["沦为吸虫的活体血库", "Reduced to a Living Blood Bank"], ["面对钻入脏器与血管深处的复杂生活史吸虫，你从头到尾既没能借微生境转移争取喘息，也没能打破对方借你供血的寄生循环，硬生生把自己养成了侏罗纪吸虫最省心的常驻中间宿主，在日复一日的失血中耗尽了最后一滴体力。", "Confronted by a complex life-cycle fluke deep in your organs and blood vessels, you never gained breathing room through microhabitat shifts nor broke its cycle of feeding on you—becoming the Jurassic Fluke's ideal permanent Intermediate Host until day-after-day blood loss drained your final drop of strength."], ["不自量力的挑衅", "Reckless Provocation"], ["人家八米长的永川龙本来正眼都没瞧你，你偏要主动冲上去挑衅这位森林霸主，先被顺嘴咬了一口还不肯收手，终于把人家彻底惹毛，在接连不断的追咬中进了霸主肚皮。", "An eight-meter Yangchuanosaurus hadn't even spared you a glance, yet you charged straight up to challenge the forest sovereign. Still refusing to back off after a warning bite, you finally provoked its full wrath and ended up inside the apex predator's belly."], ["吞下雨季囊蚴的苦果", "Bitter Harvest of Rainy-Season Metacercariae"], ["你在湿热雨季大口吞下了携带吸虫囊蚴的古蝉，囊蚴在消化道内脱囊并直接定居脏器深处，连迁徙也无法将其甩脱，最终在急剧恶化的体内寄生中耗尽了血线。", "During the steamy monsoon, you gulped down a Jurassic Cicada carrying fluke metacercariae. They excysted in your gut and settled deep inside your organs where even migration couldn't dislodge them—draining your health to zero as the internal infection spiraled out of control."], ["寄生生物学科普 食物链中的囊蚴传播", "Parasitology Note: Food-Chain Transmission of Metacercariae"], ["许多复殖吸虫会在昆虫或软体动物体内形成耐受性极强的囊蚴，借由捕食关系直接进入脊椎动物消化道并迁入脏器定居。", "Many digenean flukes form hardy metacercariae inside insects or mollusks, entering vertebrate digestive tracts directly via predation before migrating into internal organs."], ["终局未断的最后半环", "Half a Link Left Unbroken at the Curtain"], ["一路稳稳活到了第 26 回合落幕，树冠也上了、胎盘也有了，偏偏最后几回合没彻底掐断吸虫的血源，眼睁睁看着它拖到了终局。", "You survived all the way to the close of Turn 26—up in the canopy, placenta evolved—yet in the final turns you failed to cut off the fluke's blood supply completely, watching it cling on to the very end."], ["未能站稳的林下起跑线", "Lost Footing on the Understory Starting Line"], ["未能在早中侏罗世稳住进食与血线底线，或没能及时化解体内吸虫的反复侵袭，终究止步于树冠黎明之前。", "Unable to stabilize your feeding and health floor in the Early–Middle Jurassic, or failing to check repeated assaults from internal flukes, you fell before the dawn of the canopy."], ["空转的树冠引擎", "An Idling Canopy Engine"], ["体重仅有数十克的恒温哺乳动物单位体重散热量惊人，基础代谢像一台全速运转的小型引擎。接连两回合颗粒未进之后，还没等体内的吸虫和林下的巨兽动手，高代谢带来的能量赤字已经先一步把你的血条彻底烧穿了。", "Weighing just a few dozen grams, an endothermic mammal loses heat at a staggering rate per gram, its baseline metabolism roaring like a miniature engine at full throttle. After two straight turns without a single bite of food, the energy deficit alone burned through your health bar before either internal flukes or understory giants could finish the job."], ["双脊龙", "Dilophosaurus"], ["异特龙", "Allosaurus"], ["赫氏近鸟龙", "Anchiornis"], ["始祖鸟", "Archaeopteryx"], ["角鼻龙", "Ceratosaurus"], ["弯龙", "Camptosaurus"], ["早期剑龙", "Early Stegosaurus"], ["喙嘴龙", "Rhamphorhynchus"], ["真蕨", "True Fern"], ["侏罗纪森林 · 恐龙线", "Jurassic Forest · Dinosaur Line"], ["双轨天际", "Twin Horizons"], ["寻得真正破局赛道，称雄晚侏罗世新天地", "Find the true breakthrough path and claim a new Late Jurassic realm"], ["两亿零一百万年前 至 一亿五千万年前", "201 to 150 Million Years Ago"], ["三叠纪冠军迈入恐龙盛世", "A Triassic Champion Enters the Age of Dinosaurs"], ["披覆丝状羽的腔骨龙在三叠纪末逼退了波斯特鳄，率先踏入气候湿润、植被繁茂的侏罗纪河谷。昔日的干热河床扩成辽阔泛滥平原，松柏、本内苏铁与真蕨连绵不绝，恐龙家族的军备竞赛正全面升温。", "Clad in filamentous protofeathers, Coelophysis drove back Postosuchus at the end of the Triassic and became the first to step into the humid, lush river valleys of the Jurassic. Former arid riverbeds have widened into vast floodplains blanketed with Conifers, Bennettitales, and True Ferns, and the dinosaur arms race is heating up on every front."], ["莫里森河谷生态切片", "Morrison Valley Ecological Slice"], ["十字路口的两种可能", "Two Paths at the Crossroads"], ["河谷中既有敏捷的双脊龙与你争夺猎物，也有身披剑板尾刺的早期剑龙、群居奔跑的弯龙，以及活跃于林缘枝头的中华侏罗兽。与此同时，侏罗纪吸虫也在暗中切换终宿主与中间宿主，不断搅动着场上猎物的血线。", "In this valley, agile Dilophosaurus competes with you for prey, alongside Early Stegosaurus armored with back plates and Tail Spikes (Thagomizer), swift herd-running Camptosaurus, and Juramaia darting along forest-edge branches. Meanwhile, the Jurassic Fluke quietly cycles between definitive and intermediate hosts, constantly shifting the health of prey across the field."], ["莫里森河谷的序幕", "Prelude to the Morrison Valley"], ["借势猎食，抢占河谷先机", "Strike Smart, Seize the Valley Advantage"], ["在大型肉食恐龙与高大植食恐龙共存的河谷里，盲目硬拼只会白白消耗体力。敏锐的猎手懂得什么叫“趁你病要你命”，而对于那些带有致命武器的猎物也要谨慎出击。先在河谷中积蓄力量，静观其变吧。", "In a river valley shared by large carnivores and towering herbivores, reckless head-on brawls only drain your stamina. A sharp hunter knows when to strike a weakened target—and when to stay cautious around prey wielding lethal weapons. Build your strength in the valley first and watch how the tide turns."], ["隐蔽摄取体液的多宿主寄生虫，盘踞大型恐龙体内时克制索取，持续削弱地面草食群落。", "A stealthy multi-host parasite that draws bodily fluids; it feeds sparingly inside large dinosaurs while steadily weakening ground-dwelling herbivores."], ["早中侏罗世敏捷中型兽脚类：头顶双冠嵴，擅长河谷巡猎与同生态位竞争。", "An agile Early-to-Middle Jurassic medium theropod with twin head crests, adept at valley patrols and same-niche competition."], ["三叠纪双足新王：携中空含气骨骼与原始丝状羽步入侏罗纪，站在体型演化的十字路口。", "The bipedal champion of the Triassic: entering the Jurassic with hollow pneumatic bones and primitive filamentous feathers, standing at an evolutionary crossroads of body size."], ["双足垂直支撑躯干，释放前肢抓握潜能。", "Upright bipedal stance supports the torso and frees the forelimbs for grasping."], ["兼顾肉食与耐饥弹性，平稳度过河谷动荡。", "Balances carnivory with fasting resilience to weather valley upheavals."], ["气囊侵入骨骼减重，大幅提升高速奔袭续航。", "Air sacs invade the bones to cut weight, greatly boosting high-speed pursuit endurance."], ["体表披覆原始丝状羽保温，抢占晚三叠世爆发身位。", "Primitive filamentous feathers insulate the body, securing an explosive edge in the Late Triassic."], ["河谷主流植食恐龙：奔跑迅捷，是陆地肉食恐龙最常争夺的主力猎物。", "A mainstream valley herbivore: swift on its feet and the primary prey contested by terrestrial carnivorous dinosaurs."], ["背生骨板、尾端长有四枚尖刺：防御力极高，强攻极易遭到尾刺反击。", "Armored with dorsal bone plates and four tail spikes: heavily defended, and reckless attacks easily invite a thagomizer counterstrike."], ["林缘与树冠间的敏捷小兽，身姿灵巧，是小型掠食者眼中的优质口粮。", "An agile little mammal darting between forest edges and branches—nimble prey and a prime meal for small predators."], ["高耸常绿针叶乔木，勾勒出侏罗纪河谷与海岸林缘的天际线。", "Towering evergreen conifers that trace the skyline of Jurassic river valleys and coastal forests."], ["中生代标志性裸子植物，簇生羽叶为弯龙与早期剑龙提供丰沛草料。", "Iconic Mesozoic gymnosperms whose clustered fronds provide abundant forage for Camptosaurus and Early Stegosaurus."], ["遍布湿润河岸的蕨类草原，支撑着整个侏罗纪河谷的底层生态。", "Lush fern prairies carpeting damp riverbanks, sustaining the foundational tier of the Jurassic valley ecosystem."], ["返回第 1 次抉择（第 5 回合）", "Return to Choice 1 (Turn 5)"], ["早中侏罗世 河谷分叉", "Early–Middle Jurassic · Valley Fork"], ["体型的十字路口", "Crossroads of Body Size"], ["河谷中的植食恐龙愈发高大厚重，同场肉食竞争者也日益凶悍。面对白热化的河谷争夺，你决定向哪个方向重塑体型与骨骼？", "The valley's herbivorous dinosaurs are growing ever larger and heavier, while rival carnivores grow fiercer by the turn. Facing an intensifying struggle for the valley, how will you reshape your body and skeleton?"], ["背侧密集骨板", "Dense Dorsal Osteoderms"], ["在背部与体侧生出密集皮下骨板，牺牲奔跑速度换取贴身防护。", "Grow dense dermal bone plates along your back and flanks, sacrificing running speed for close-quarters protection."], ["骨甲加身", "Clad in Bone Armor"], ["坚硬的皮下骨板沿背脊与侧腹排布开来，为你筑起了一层厚实的物理护盾。面对河谷中大型掠食者的扑咬与碰撞时，你的躯干抗击打能力明显增强。", "Hard dermal bone plates line up along your spine and flanks, forging a thick physical shield. Your torso now absorbs bites and impacts from large valley predators far better."], ["解剖学科普 主龙类的真皮骨板权衡", "Anatomy Note · Archosaur Dermal Armor Trade-Offs"], ["在主龙类家族中，真皮层成骨作用常用来构筑背部骨板以抵御侧后方咬合，例如食肉牛龙与部分早期伪鳄类；但成排骨板显著增加了躯干转动惯量与体表散热负荷，对依赖高频冲刺的小型兽脚类而言负担极重。", "Within the archosaur lineage, dermal ossification often formed dorsal plates to ward off flank and rear bites—as seen in Carnotaurus and some early pseudosuchians. Yet rows of osteoderms sharply raise rotational inertia and heat-dissipation load, creating a crushing burden for small theropods that rely on frequent sprints."], ["强壮颌骨与体型增重", "Powerful Jaws & Increased Body Mass"], ["整体增大体型与肌肉横截面积，加厚颅骨并强化颌部咬合。", "Expand overall body size and muscle cross-section, thickening the skull and reinforcing jaw bite force."], ["重颌崛起", "Rise of the Heavy Jaws"], ["你的体格迅速膨胀，厚实颅骨配以锋利锯齿，正式演进为陆地强悍掠食者角鼻龙！从此捕食弯龙等中型猎物如探囊取物，正面与双脊龙交锋也占据上风，只是厚重的身躯已让你彻底告别枝头与天空。", "Your frame swells rapidly; a thick skull lined with serrated blades marks your evolution into Ceratosaurus, a formidable terrestrial predator! Hunting medium prey like Camptosaurus becomes effortless, and you gain the upper hand in head-on clashes with Dilophosaurus—though your heavy bulk bids permanent farewell to the branches and skies."], ["古生物科普 角鼻龙的陆地强权", "Paleontology Note · Ceratosaurus's Terrestrial Clout"], ["角鼻龙是晚侏罗世体长可达 6 米以上的中大型兽脚类，宽深颅骨与长刃上颌齿令它在莫里森生态的中型猎物面前颇具威慑力。", "Ceratosaurus was a medium-to-large Late Jurassic theropod reaching over 6 meters in length. Its deep skull and long, blade-like upper teeth made it an intimidating hunter of medium-sized prey across the Morrison Formation ecosystem."], ["轻量化长前肢", "Lightweight Long Forelimbs"], ["进一步缩减体型并轻量化骨骼，同时显著拉长前肢与手指比例。", "Shrink your body further and lighten your skeleton while markedly elongating your forelimbs and fingers."], ["轻骨长臂", "Light Bones, Long Arms"], ["你反其道而行之，主动缩减体格、拉长双臂，演进为轻巧敏捷的赫氏近鸟龙！你退出了河谷正中的重装内卷，转向林缘与枝头灵活捕食，大型陆地肉食恐龙对你也少了大半兴趣。", "Going against the grain, you shrink your build and lengthen your arms, evolving into the nimble, lightweight Anchiornis! Stepping out of the heavy-armored rat race on the valley floor, you shift to agile foraging along forest edges and branches—and giant terrestrial carnivores lose most of their interest in you."], ["古生物科普 兽脚类的持续小型化", "Paleontology Note · Sustained Miniaturization in Theropods"], ["通往鸟类的手盗龙类经历了一条在恐龙中极为罕见的持续小型化演化路径，中空轻骨与拉长前肢是迈向树栖滑翔的先决条件。", "Maniraptora on the lineage to birds underwent a sustained miniaturization trend exceedingly rare among dinosaurs. Hollow lightweight bones and elongated forelimbs were indispensable prerequisites for arboreal gliding."], ["深水桨尾转向", "Deep-Water Paddle Tail Shift"], ["拉长尾部并压扁成桨状，将活动重心转向深水河道伏击水生猎物。", "Elongate and laterally flatten your tail into a paddle, shifting your activity to deep river channels to ambush aquatic prey."], ["浅滩桨尾", "Shallow-Water Paddle Tail"], ["侧扁强健的尾部在水中挥动自如，让你在河谷丰水期的溪流与浅滩间拥有了极佳的潜伏与伏击爆发力。", "Your muscular, laterally flattened tail sweeps smoothly through water, granting you superb stealth and ambush burst power along streams and shallows during the valley's high-water season."], ["古生态科普 莫里森河谷的季节性水系", "Paleoecology Note · Seasonal Waterways of the Morrison Valley"], ["晚侏罗世莫里森组沉积记录显示，当时内陆泛滥平原存在强烈的干湿季交替。棘龙类等半水生兽脚类依赖常年深水河道与桨状尾巡游捕鱼；一旦栖息地变成季节性干涸浅滩，侧扁重尾在陆地上反而会成为拖拽行进的累赘。", "Sedimentary records from the Late Jurassic Morrison Formation show pronounced wet-and-dry seasonal swings across its inland floodplains. Semi-aquatic theropods like spinosaurids depended on year-round deep rivers for paddle-tailed fish hunting; once habitats shrink to seasonal drying shallows, a heavy flattened tail becomes dead weight on land."], ["返回第 2 次抉择（第 10 回合）", "Return to Choice 2 (Turn 10)"], ["中侏罗世 林冠初探", "Middle Jurassic · First Venture into the Canopy"], ["羽片结构的革新", "Revolution in Feather Structure"], ["原本蓬松保暖的丝状绒羽已不足以支撑你在林冠枝桠间快速起跳与腾跃，地面双脊龙的步步紧逼更让你需要新的脱身手段。你决定如何改造体表羽毛？", "Fluffy, insulating filamentous feathers are no longer enough to carry you in swift leaps between canopy branches, and Dilophosaurus's relentless pressure on the ground demands a new escape route. How will you redesign your plumage?"], ["颈尾炫彩长鬃羽", "Vibrant Neck-and-Tail Mane Filaments"], ["让丝状羽在颈部与尾部呈鲜艳鬃毛状垂落，主要用于视觉展示。", "Let filamentous feathers drape in vivid manes from your neck and tail, primarily for visual display."], ["锦羽生辉", "Radiant Display Plumage"], ["鲜艳夺目的丝状鬃羽在林缘阳光下格外醒目，让你在同类示威与日常体温调节中展现出众的生理状态。", "Dazzling filamentous manes gleam in the forest-edge sunlight, showcasing peak vigor during intraspecific displays and daily thermoregulation."], ["古生物科普 辽西带羽恐龙的色彩信号", "Paleontology Note · Color Signaling in Liaoxi Feathered Dinosaurs"], ["通过对中华龙鸟等早白垩世及侏罗纪兽脚类化石的黑素体扫描电镜分析，科学家复原出其尾部红褐与白色相间的条纹。这类蓬松丝状羽主要承担保温与视觉求偶信号功能，羽枝之间缺乏互锁结构，无法形成承受气动压力的连续平面。", "Scanning electron microscopy of melanosomes in Jurassic and Early Cretaceous theropods such as Sinosauropteryx reveals alternating reddish-brown and white tail stripes. These fluffy filamentous feathers served primarily for insulation and courtship signaling; lacking interlocking barbules, they could not form a continuous aerodynamic surface."], ["轻捷裸肢攀援", "Agile Bare-Limb Climbing"], ["脱去四肢上的羽毛，仅在躯干核心保留厚密保温绒层。", "Shed the feathers on all four limbs, retaining thick insulating down only over your core torso."], ["轻爪攀援", "Bare-Claw Climber"], ["完全裸露的四肢指爪抓握树皮干脆利落，没有任何多余绒毛绊脚，你在林间树干上攀爬穿梭显得格外利索。", "Completely bare claws grip tree bark cleanly without stray fuzz getting in the way, letting you scramble up and down forest trunks with crisp agility."], ["生物力学科普 树栖攀援与四翼气动面", "Biomechanics Note · Arboreal Climbing vs. Four-Wing Aerodynamics"], ["现生树栖动物多以裸露指爪抓取树皮完成垂直攀爬，但在脱离树干跃向邻近枝桠时，缺少前肢与后肢延伸翼面会导致下坠速度过快，无法利用空气阻力缓冲落差，也难以借林间气流扩大活动半径。", "Many living arboreal animals use bare claws to scale trunks vertically, but when leaping from a trunk toward neighboring branches, lacking extended airfoils on fore- and hindlimbs causes rapid drops, offering neither air-resistance braking nor extended range on forest air currents."], ["背尾硬化羽棘", "Hardened Back-and-Tail Quill Spines"], ["将丝状羽硬化为中空尖刺，覆盖在背部与尾侧抵御偷袭。", "Harden filamentous feathers into hollow sharp quills covering your back and tail flanks to deter ambushers."], ["棘羽护体", "Quill-Spined Defense"], ["硬化角质化的粗壮羽棘在体表形成一排排锋利芒刺，令试图从侧面偷袭你的小型掠食者颇感棘手。", "Stout, keratinized quill spines bristle in sharp rows across your body, giving small predators pause before trying a flank ambush."], ["演化生物学科普 角蛋白结构的两条演化分叉", "Evolutionary Biology Note · Two Divergent Paths for Keratin"], ["表皮角蛋白既能特化成刚性棘刺（如鹦鹉嘴龙尾部的角质鬃毛），也能分化出柔韧轻盈的羽枝。将大量角蛋白投入硬化棘刺虽能威慑小型捕食者，却会让羽毛失去柔韧弹性，在林间跳跃时既增加死重又无法产生升力。", "Epidermal keratin can specialize into rigid spines—like the tail bristles of Psittacosaurus—or into supple, featherlight barbs. Investing heavily in hardened quills may deter minor attackers, but strips feathers of elasticity, adding dead weight without lift during arboreal leaps."], ["片状正羽滑翔", "Pennaceous Feather Gliding"], ["演化出带有中央羽轴与紧密钩连羽小枝的片状正羽，密布前肢与后肢外侧。", "Evolve Pennaceous Feathers with central shafts and tightly interlocking barbules arrayed along the outer edges of your forelimbs and hindlimbs."], ["四翼初张", "Four Wings Unfurled"], ["整齐排列的黑白片状正羽在枝头骤然舒展！从此你可以在松柏林冠间平稳滑翔，大幅削弱地面双脊龙的扑击与竞争锁定，并能居高临下捕捉林缘猎物与吸虫削弱后的残血目标。", "Neatly ordered black-and-white Pennaceous Feathers fan out from the treetops! You can now glide smoothly between Conifer canopies, greatly blunting Dilophosaurus's lunges and competitive lock-on while swooping down on forest-edge prey and fluke-weakened targets."], ["古生物科普 赫氏近鸟龙的四翼构型", "Paleontology Note · The Four-Winged Architecture of Anchiornis"], ["产自中国燕辽生物群的赫氏近鸟龙保存了清晰的黑白色带状正羽，其前肢与后肢均具宽大羽片，展示了从树栖滑翔迈向飞行的关键过渡形态。", "Discovered in China's Yanliao Biota, Anchiornis preserves crisp black-and-white Pennaceous Feathers with broad vanes on both forelimbs and hindlimbs, capturing a pivotal transitional form from arboreal gliding toward powered flight."], ["返回第 3 次抉择（第 15 回合）", "Return to Choice 3 (Turn 15)"], ["晚侏罗世前夕 升力之门", "Eve of the Late Jurassic · Gateway to Lift"], ["不对称飞羽与叉骨突破", "Breakthrough in Asymmetric Flight Feathers & Furcula"], ["短距滑翔让你暂时避开了地面厮杀，但一旦遭遇河谷侧风或需要紧急转向，左右对称的羽片便容易翻折失速。你决定如何进一步改造前肢与羽翼？", "Short-range gliding keeps you out of ground brawls for now, but whenever valley crosswinds strike or you need an emergency turn, symmetric feather vanes buckle and stall. How will you further upgrade your forelimbs and wings?"], ["宽幅对称羽衣", "Broad Symmetric Plumage"], ["将前肢羽片继续对称加宽，依靠被动迎风飘荡拉长滞空时间。", "Continue widening your forelimb feather vanes symmetrically, relying on passive wind-catching to extend airtime."], ["宽翼滑降", "Broad-Winged Glide"], ["宽阔对称的羽片充分铺展开来，让你在无风晴朗的林冠间滑翔时拥有了极佳的升力面积与静态稳定性。", "Wide, symmetric feather vanes spread to full breadth, granting generous lift area and calm static stability when gliding through still, sunlit canopies."], ["空气动力学 羽片对称性与失速临界角", "Aerodynamics · Feather Symmetry & Stall Angle"], ["对称飞羽的羽轴位于正中，下扑时前后缘承受的气动扭矩接近，高速气流极易将羽片前缘向上掀翻导致失速。现生飞行鸟类的初级飞羽普遍呈现前窄后宽的高度不对称构型，才能在振翅与侧风中保持翼面稳定。", "In a symmetric feather, the shaft runs down the middle, so aerodynamic torque on the leading and trailing edges stays nearly equal—high-speed airflow easily flips the leading edge upward into a stall. Modern flying birds feature strongly asymmetric primaries (narrow in front, wide behind) to keep the airfoil stable during flapping and crosswinds."], ["不对称飞羽与弹性叉骨", "Asymmetric Flight Feathers & Elastic Furcula"], ["让飞羽外侧羽片窄而挺括、内侧宽而柔韧，同时强化锁骨愈合而成的叉骨结构。", "Make the outer vane of each flight feather narrow and stiff and the inner vane broad and flexible, while reinforcing the fused collarbones into an elastic Furcula."], ["不对称之翼", "Wings of Asymmetry"], ["窄挺的外羽片如刀锋般破开气流，弹性叉骨在每次振翅间蓄力回弹——你正式演进为始祖鸟！你已掌握真正的气动升力与空中转向能力，即便地面即将迎来史上最恐怖的陆地霸主，你的翅膀也已为你叩开了天空之门。", "Narrow, stiff outer vanes slice cleanly through the air as your elastic Furcula stores and rebounds energy with every wingbeat—you have officially evolved into Archaeopteryx! You now command true aerodynamic lift and midair steering. Even as the deadliest terrestrial apex predator in history prepares to claim the ground below, your wings have unlocked the gateway to the sky."], ["生物力学科普 始祖鸟与动力飞行起源", "Biomechanics Note · Archaeopteryx and the Origin of Powered Flight"], ["距今约 1.5 亿年的始祖鸟兼具爬行动物的牙齿、翼爪与长骨尾，以及现代鸟类的不对称飞羽与愈合叉骨，是恐龙向鸟类跨越的里程碑式过渡化石。", "Dating to roughly 150 million years ago, Archaeopteryx combined reptilian teeth, wing claws, and a long bony tail with avian Asymmetric Flight Feathers and a fused Furcula—a landmark transitional fossil bridging dinosaurs and birds."], ["弯钩倒挂伏击爪", "Hooked Hanging Ambush Claws"], ["缩减前肢羽毛并将趾爪弯钩加厚，彻底转为倒挂树枝的静止伏击者。", "Reduce forelimb feathers and thicken curved toe claws, becoming a motionless ambush hunter hanging beneath branches."], ["铁钩抓握", "Iron-Hook Grip"], ["极度强化的三指弯钩让你能够牢牢倒挂在粗壮树枝上纹丝不动，借高枝掩护伏击下方经过的小型猎物。", "Heavily reinforced three-fingered hooks let you hang motionless from stout branches, ambushing small prey passing beneath the canopy cover."], ["生态学科普 树栖伏击与跨林冠机动", "Ecology Note · Arboreal Ambush vs. Cross-Canopy Mobility"], ["依赖倒挂与爪钩攀附的静态伏击者虽能节省日常巡航能耗，但活动范围被死死锁在单棵大树周边。当森林结构破碎或地面顶级掠食者逼近时，缺乏主动水平飞跃能力的物种极易被困在孤立树冠中坐以待毙。", "Static ambushers relying on hanging claws save daily cruising energy, yet their range stays locked to a single tree. When forests fragment or apex ground predators close in, species lacking active horizontal flight are easily trapped in isolated crowns."], ["极简短尾减重", "Minimalist Short-Tail Weight Reduction"], ["将尾羽退化为光秃细鞭，以减轻尾部迎风面积。", "Reduce your tail plumage to a bare slender whip to cut tail wind resistance."], ["极简轻尾", "Streamlined Light Tail"], ["尾部末端大幅减重缩短，进一步压缩了身体总质量，让你的前肢起跳动作更加轻快利落。", "Drastic trimming at the tail tip cuts overall body mass further, making your forelimb launches noticeably snappier."], ["生物力学科普 始祖鸟的长骨尾配平机制", "Biomechanics Note · Trim Control of Archaeopteryx's Long Bony Tail"], ["在演化出类似现代鸟类的扇形尾综骨之前，早期鸟类仍保留着超过二十节尾椎组成的长骨尾，并在两侧成对长出宽大尾羽。这枚长羽尾在空中充当水平尾舵与俯仰配平器，一旦退化成光秃细鞭便会在转弯时失去方向控制。", "Before evolving the fan-like pygostyle of modern birds, early birds retained a long bony tail of over twenty vertebrae flanked by paired broad tail feathers. This feathered tail acted as a horizontal stabilizer and pitch trim; stripping it down to a bare whip forfeits directional control in turns."], ["返回第 4 次抉择（第 19 回合）", "Return to Choice 4 (Turn 19)"], ["晚侏罗世 空域争霸", "Late Jurassic · Mastery of the Skies"], ["林冠扑翼的终局跃迁", "Endgame Leap to Canopy Flapping"], ["地面已彻底沦为异特龙主宰的重创修罗场，而林冠与滨海上空则盘踞着翼展宽阔的喙嘴龙。为了在密林枝桠与开阔空域中击败这位老牌天空守门员，你决定如何完善飞行构造？", "The valley floor has become a brutal arena ruled by Allosaurus, while the canopy and coastal skies are patrolled by broad-winged Rhamphorhynchus. To defeat this veteran gatekeeper of the air across dense branches and open skies, how will you perfect your flight anatomy?"], ["单指宽幅皮膜翼", "Single-Finger Broad Membrane Wing"], ["继续拉长单根指骨撑开大面积皮质翼膜，模仿滑翔翼龙的迎风面积。", "Elongate a single finger bone to stretch out a vast leathery wing membrane, mimicking the wind-catching span of gliding pterosaurs."], ["长指皮翼", "Long-Fingered Membrane Wing"], ["延长的第四指撑起一张宽阔光滑的皮膜翼，赋予了你在开阔水域与高空微风中长距离滑翔的舒展翼展。", "An elongated fourth finger stretches a wide, smooth skin membrane, giving you an expansive wingspan suited to long glides over open water and high breezes."], ["古生物科普 奇翼龙的膜翼实验", "Paleontology Note · The Membrane-Wing Experiment of Yi qi"], ["产自中国河北侏罗纪髫髻山组的奇翼龙，曾尝试用腕部棒状骨撑起类似蝙蝠的皮膜翼。膜翼在开阔气流中升阻比颇佳，但整张皮膜只要被密林松针或树枝划破一道裂口就会引发整体泄压，在复杂林冠空域容错率远低于独立拼合的飞羽。", "Yi qi, from the Jurassic Tiaojishan Formation of Hebei, China, experimented with a bat-like membrane wing supported by a wrist styliform bone. Membrane wings achieve strong lift-to-drag ratios in open air, but a single tear from Conifer needles or twigs collapses the whole surface—far less fault-tolerant in dense canopies than interlocking feathers."], ["强骨重翼俯冲", "Heavy-Bone Diving Wings"], ["增加前肢骨骼密度以提升俯冲撞击力度。", "Increase forelimb bone density to boost diving impact force."], ["强力胸骨", "Reinforced Sternum"], ["厚实宽大的龙骨突与加粗锁骨为你提供了强劲的胸肌附着面，单次振翅下扑的爆发力显著提升。", "A thick, broad keel and beefed-up clavicles anchor powerful flight muscles, sharply raising the explosive punch of a single downstroke."], ["生物力学科普 翼载与爬升能耗", "Biomechanics Note · Wing Loading & Climb Power Cost"], ["飞行器的翼载等于总体重除以翼面积。若前肢骨骼密度过高而翼面积未同步倍增，最小平飞速度与爬升耗氧量就会急剧飙升，使小型飞行者在林冠枝桠间的短距急起与悬停拉锯中迅速力竭。", "Wing loading equals body weight divided by wing area. When forelimb bone density climbs without a matching surge in wing area, minimum level-flight speed and climb oxygen demand skyrocket, exhausting small fliers during tight canopy takeoffs and sustained aerial duels."], ["林冠扑翼机动", "Canopy Flapping Maneuverability"], ["强化轻质胸骨附着面与尾羽扇面协调，使双翼可在林间高频扑动并急停转向。", "Reinforce lightweight sternal muscle attachments and coordinate your tail-feather fan so both wings flap at high frequency for snap stops and tight turns among branches."], ["振翅破云", "Wings Piercing the Clouds"], ["轻质胸骨牵动双翼高频振翅，尾羽扇面在林冠枝桠间画出凌厉急转弧线！从此你彻底免疫地面异特龙的重创竞争拉扯，并在与喙嘴龙的空域争夺中享有灵活转向优势（竞争投骰点数 +1 且防反更稳）。主动发起空域竞争，将喙嘴龙彻底驱逐出这片天空吧！", "A lightweight sternum drives rapid wingbeats as your tail fan carves razor-sharp turns between canopy boughs! You are now completely immune to Allosaurus's Heavy-Damage Competition on the ground and gain an agility edge in airspace duels against Rhamphorhynchus (competition dice +1 and steadier defense). Launch airspace competitions to drive Rhamphorhynchus out of these skies for good!"], ["生态学科普 早期鸟类的林冠机动优势", "Ecology Note · Early Birds' Canopy Agility Advantage"], ["凭借可独立微调的飞羽与灵活尾扇，早期鸟类在密林与林缘空域中展现出了超越早期长尾翼龙的急停转向与起降能力，逐步接管了中小型空中生态位。", "With independently adjustable flight feathers and a nimble tail fan, early birds outperformed long-tailed pterosaurs in tight turns, braking, and takeoffs among forest edges and dense canopies, gradually claiming the small-to-medium aerial niche."], ["高枝隐蔽滑降", "High-Branch Stealth Gliding"], ["彻底放弃前肢推进，仅保留后肢弹跳配合短翼滑降。", "Abandon forelimb propulsion altogether, relying solely on hindlimb leaps paired with short-wing gliding."], ["静谧降落", "Silent Descent"], ["加宽的降落伞式羽衣让你从高枝跃下时悄无声息、平稳缓冲，在林间树干的起落之间显得从容优雅。", "Broad parachute-like plumage lets you drop from high branches in whisper-quiet, cushioned glides, moving gracefully between tree trunks."], ["生态学科普 滑翔降落与空域争夺", "Ecology Note · Passive Gliding vs. Airspace Contests"], ["单纯依靠重力顺风滑降的动物每次移动都在损失高度，必须重新费力爬回树顶才能开始下一轮滑翔。在面对能够主动拍翼爬升、反复从上方俯冲压制的竞争对手时，只会滑降的一方永远只能处于被动挨打的低位。", "Animals that rely purely on gravity-powered glides lose altitude with every move and must laboriously climb back up to launch again. Against rivals capable of powered climbing and repeated diving attacks from above, a glider is trapped forever on the defensive."], ["中侏罗世 河谷称雄", "Middle Jurassic · Reign Over the Valley"], ["陆地利齿的锋芒", "Edge of Terrestrial Fangs"], ["壮硕的角鼻龙之躯让你在河谷中步步生风，弯龙在你面前节节败退，双脊龙也屡屡避让。为了进一步巩固陆地掠食者的统治力，你决定如何升级捕猎武器？", "Your brawny Ceratosaurus frame strides unchallenged through the valley—Camptosaurus retreats before you, and even Dilophosaurus repeatedly gives way. To cement your reign as terrestrial predator, how will you upgrade your hunting arsenal?"], ["短吻钝齿碎骨颌", "Short-Snouted Blunt Bone-Crushing Jaws"], ["缩短吻部并加厚下颌骨，转为专咬龟壳与骨髓的碎骨咬合。", "Shorten your snout and thicken your lower jaw to specialize in crushing shells and marrow-rich bones."], ["重颌碎骨", "Bone-Crushing Jaws"], ["短宽厚重的吻部与粗壮圆锥齿让你的绝对咬合力暴增，哪怕是坚硬的骨头也能一口咬得粉碎。", "A short, broad, heavy snout armed with stout conical teeth sends your raw bite force soaring—capable of crunching straight through solid bone."], ["功能形态学 碎骨齿列与切割齿列的生态分化", "Functional Morphology · Bone-Crushing vs. Slicing Dentition"], ["短吻圆锥齿擅长像铁锤般击碎甲壳与骨干，但牺牲了张口宽度与瞬间横向切割效率；相比之下，侧扁带锯齿的刀片状牙齿能以较小咬合力迅速划破中型猎物肌腱与血管，更契合中小型兽脚类的快节奏追猎。", "Short snouts with conical teeth smash shells and long bones like hammers, yet sacrifice gape width and rapid lateral slicing. By contrast, laterally compressed serrated blade teeth sever tendons and blood vessels in medium prey with less bite force, suiting fast-paced pursuits by medium theropods."], ["锯齿放血长刃齿", "Serrated Slashing Blade Teeth"], ["拉长上颌犬齿状锯齿利齿，并加宽颈部肌肉以增强撕扯放血效率。", "Lengthen canine-like serrated upper teeth and broaden neck muscles to maximize tearing and blood-loss efficiency."], ["刃齿裂风", "Wind-Slicing Blades"], ["如匕首般细长锋利的上颌刃齿配合强健颈肌，让你在捕食弯龙时威力倍增，与双脊龙正面竞争更是占尽上风！河谷陆地王座仿佛已触手可及。", "Dagger-long, razor-sharp upper teeth paired with powerful neck muscles multiply your lethality against Camptosaurus and put you firmly ahead in head-on clashes with Dilophosaurus! The valley's terrestrial throne feels within reach."], ["解剖与演化科普 角鼻龙的长刃齿列", "Anatomy & Evolution Note · Ceratosaurus's Long Blade Teeth"], ["角鼻龙的上颌牙齿相对于颅骨长度而言格外修长锋利，非常适合对中型植食恐龙造成深层切割伤。", "Relative to its skull length, Ceratosaurus's upper jaw teeth were remarkably long and keen—ideally suited for inflicting deep slicing wounds on medium herbivorous dinosaurs."], ["极简双指前肢", "Minimalist Two-Fingered Forelimbs"], ["前肢进一步退化至仅剩两指，彻底将重心压在头颈。", "Reduce your forelimbs further to just two fingers, concentrating all mass in the head and neck."], ["特化短臂", "Specialized Short Arms"], ["退化缩减的前肢将更多骨骼与肌肉资源集中到了颈部与头颅，让你的头部前冲更具威势。", "Shrunken forelimbs channel more bone and muscle budget into your neck and skull, lending greater heft to every head-first lunge."], ["古生物科普 兽脚类前肢缩减的门槛", "Paleontology Note · The Threshold for Theropod Forelimb Reduction"], ["暴龙科之所以能将前肢缩减至仅剩两指，是因为它们演化出了长达一点五米、足以独立制伏猎物的巨型碎骨颅骨；而莫里森组的角鼻龙仍保留着四指前肢，在近身控制挣扎的弯龙时依然需要前肢利爪辅助固定。", "Tyrannosaurids could shrink their arms to two tiny fingers only because they evolved 1.5-meter bone-crushing skulls capable of subduing prey single-handedly. Morrison Formation Ceratosaurus still kept four-fingered forelimbs, relying on clawed arms to pin struggling Camptosaurus at close range."], ["低伏贴地步态", "Low-Slung Ground-Hugging Gait"], ["四肢转为半匍匐外展姿态，靠贴地潜伏等待猎物靠近。", "Shift all four limbs into a semi-sprawling stance, hugging the earth to ambush approaching prey."], ["沉稳四足", "Grounded Quadruped"], ["回归四足支撑后，你庞大的身躯在河谷地面站得稳如磐石，正面抗冲撞的底盘更加扎实。", "Returning to four-legged support plants your bulky frame like bedrock on the valley floor, giving you a sturdier base against frontal collisions."], ["生物力学科普 步幅、髋臼与追击速度", "Biomechanics Note · Stride Length, Hip Socket & Pursuit Speed"], ["穿孔髋臼与垂直下肢让兽脚类得以用极小能量摆动长腿、获得远超半匍匐爬行动物的步幅。在开阔的莫里森泛滥平原上，一旦主动放弃双足直立步态，最高冲刺速度与领地巡航半径都会断崖式下跌。", "A perforated hip socket and upright legs allowed theropods to swing long limbs with minimal energy, far outstriding semi-sprawling reptiles. On the open Morrison floodplains, abandoning an upright bipedal gait causes top sprint speed and patrol radius to plummet."], ["晚侏罗世前夕 霸主前夜", "Eve of the Late Jurassic · Before the Apex"], ["陆地威慑与冲刺", "Terrestrial Intimidation & Sprint"], ["河谷远方已传来更沉重低沉的咆哮，新的大型竞争者正在逼近。为了守住你亲手打下的河谷领地，你决定如何打磨陆地决战配置？", "Deeper, heavier roars echo from the far end of the valley—a new giant rival is closing in. To defend the territory you fought so hard to claim, how will you tune your terrestrial battle build?"], ["重装背甲护躯", "Heavy Dorsal Armor Plating"], ["大幅增厚背部鳞甲，以慢速重装硬扛猎物反击。", "Greatly thicken your dorsal scales into armor, enduring prey counterattacks as a slow-moving juggernaut."], ["鳞甲披挂", "Armored in Scales"], ["沿颈背延伸至躯干的厚重骨质鳞甲让你浑身上下宛如披挂重甲，防御各类撕咬抓挠的能力再上一层。", "Thick bony armor scales stretching from neck to torso wrap you like heavy plate mail, further boosting defense against bites and slashes."], ["生态生理学 活跃掠食者的散热与负重红线", "Ecophysiology · Heat & Weight Redlines for Active Predators"], ["中大型兽脚类恐龙在湿热的河谷中高速追猎时，核心体温上升极快；虽然角鼻龙背部沿中线生有一排小巧皮内骨结节，但若将全身背甲过度加厚，不仅拖慢起跑加速度，还会阻断体表散热导致迅速中暑力竭。", "During high-speed chases in humid river valleys, a large theropod's core temperature climbs rapidly. While Ceratosaurus sported a modest row of small midline osteoderms along its back, piling on heavy full-body armor slows acceleration and blocks heat dissipation, causing rapid heatstroke and exhaustion."], ["刚性短尾突刺", "Rigid Short Tail Thrust"], ["将尾椎完全僵直并缩短，牺牲转向换取直线冲锋。", "Stiffen and shorten your tail vertebrae completely, trading turning agility for straight-line charges."], ["强力尾锤", "Power Tail Club"], ["短粗僵直、肌肉紧绷的后尾在近身缠斗时能充当极具威慑力的横扫重锤。", "A stubby, rigid, tautly muscled tail doubles as an intimidating sweeping bludgeon in close-quarters brawls."], ["生物力学科普 兽脚类长尾的角动量调节", "Biomechanics Note · Angular Momentum Control in Theropod Tails"], ["兽脚类恐龙约占体重四分之一的肌肉长尾是天然的“动态舵轮”。高速追猎中猎物一旦急转，长尾可通过反向甩动瞬间产生角动量帮助躯干变向；若尾部僵直缩短，急转时极易侧翻失衡。", "A theropod's muscular tail—roughly a quarter of its body mass—served as a natural dynamic rudder. When prey juked at top speed, whipping the tail in reverse generated instant angular momentum to pivot the body; a stiff, shortened tail risks toppling during sharp turns."], ["鼻角威慑与爆发追击", "Nasal Horn Display & Burst Pursuit"], ["鼻骨上方隆起骨质鼻角，同时加长后肢胫骨提升短距爆发追击。", "Raise a bony nasal horn atop your snout while lengthening your lower leg bones for explosive short-range sprints."], ["独角争锋", "Horned Contender"], ["吻部高耸的刃状鼻角在河谷阳光下寒光凛凛，强健后肢让你短距冲刺如风！此刻你已是这片河谷数一数二的陆地强者，正昂首准备迎接晚侏罗世最强者的到来。", "A tall, blade-like nasal horn gleams atop your snout in the valley sun, while powerful hindlimbs launch you into wind-swift bursts! You now stand among the valley's premier terrestrial powers, head held high to face the Late Jurassic's ultimate titan."], ["解剖与演化科普 角鼻龙的标志性鼻角", "Anatomy & Evolution Note · Ceratosaurus's Signature Nasal Horn"], ["角鼻龙最显著的特征便是吻部上方单枚侧扁骨质鼻角，可能用于种内展示与领地威慑。", "Ceratosaurus's most unmistakable hallmark was the single laterally compressed bony horn on its snout, likely used for intraspecific display and territorial intimidation."], ["纯食腐低耗转向", "Pure Scavenging Low-Energy Shift"], ["转为完全食腐习性，放弃主动追捕活体猎物。", "Switch to strict scavenging, abandoning active pursuit of live prey."], ["铁胃腐食", "Iron-Stomach Scavenger"], ["高度敏锐的嗅觉与强酸胃液让你能够安然消化林间遗留的腐肉，省去了不少追猎奔波。", "Razor-sharp olfaction and potent stomach acid let you safely digest forest carrion, sparing you many exhausting chases."], ["能量生态学 为什么大型陆地动物难做纯食腐者？", "Energetic Ecology · Why Large Land Animals Rarely Become Pure Scavengers"], ["秃鹫等高空滑翔鸟类能以极低能耗巡视上百平方公里寻找尸体，但重达数百公斤的陆地兽脚类每迈出一步都要消耗巨量卡路里。在顶级掠食者成群守候猎物残骸的河谷里，纯靠地面搜寻腐肉必然入不敷出。", "Soaring birds like vultures patrol hundreds of square kilometers for carcasses at tiny energy cost, whereas a terrestrial theropod weighing hundreds of kilograms burns massive calories with every stride. In a valley where apex predators guard fresh kills in packs, ground-based scavenging alone runs an inevitable energy deficit."], ["晚侏罗世 陆地血战", "Late Jurassic · Bloodbath on Land"], ["背水一战的陆地博弈", "Last-Stand Ground Gamble"], ["九米长的异特龙已携重创骰子踏入河谷，每轮交锋都血肉横飞。身躯厚重的你已不可能飞离地面，面对这尊陆地天花板，你决定如何倾尽最后一搏？", "Nine-meter Allosaurus has entered the valley with Heavy-Damage Dice—every clash tears flesh and bone. Too heavy to ever leave the ground, how will you stake everything in your final stand against this terrestrial ceiling?"], ["河滩迂回游走", "Riverbank Flanking Skirmish"], ["主动缩减活动范围至干涸河滩，减少正面接触频率。", "Shrink your range to arid riverbanks to reduce the frequency of head-on encounters."], ["边缘游走", "Skirting the Margins"], ["你主动让出河谷中心地带，沿着宽阔的河滩边缘隐蔽游走，暂时避开了正面的剑拔弩张。", "You yield the heart of the valley and prowl covertly along broad riverbank margins, dodging direct showdowns for the moment."], ["保护生物学 边缘生境的代谢陷阱", "Conservation Biology · The Metabolic Trap of Marginal Habitats"], ["表面上看退守贫瘠河滩能躲开正面冲突，但大型肉食动物的最低日均蛋白需求并不会因此降低。边缘带稀疏的猎物密度一旦遇上旱季减产，次强者往往会先一步死于能量赤字而非正面搏斗。", "Retreating to barren riverbanks looks like a safe way to avoid open conflict, yet a large carnivore's minimum daily protein requirement never drops. When dry seasons thin out already sparse marginal prey, the runner-up starves from energy deficit before ever losing a fight."], ["破甲重颚强攻", "Armor-Breaking Heavy Jaw Assault"], ["放弃与异特龙争夺弯龙，转而专门硬啃身披尾刺的早期剑龙。", "Give up contesting Camptosaurus with Allosaurus and focus instead on cracking Early Stegosaurus and its tail spikes."], ["破甲巨颚", "Armor-Cracking Jaws"], ["强化的裂甲咬合令你拥有了撕开大型装甲植食恐龙坚韧皮肤的蛮力，眼前的剑龙似乎也不再那么高不可攀。", "Reinforced armor-cracking bite force gives you the brute power to tear through the tough hides of armored herbivores—even Stegosaurus no longer looks untouchable."], ["古病理学 莫里森组的剑龙尾刺伤痕", "Paleopathology · Stegosaurus Thagomizer Wounds in the Morrison Formation"], ["在莫里森组发掘的一件异特龙尾椎标本上，古生物学家发现了与剑龙尾刺截面完全吻合的圆锥形穿孔及严重的骨髓炎增生。连九米长的顶级霸主强攻剑龙都会付出惨重代价，体型更小的掠食者硬啃更是凶多吉少。", "On an Allosaurus tail vertebra excavated from the Morrison Formation, paleontologists found a conical puncture matching a Stegosaurus tail spike—complete with severe osteomyelitis bone infection. If even a nine-meter apex predator pays dearly for attacking Stegosaurus, a smaller carnivore fares far worse."], ["深裂颌肌与耐力冲撞", "Deep Jaw Muscles & Endurance Charge"], ["进一步强化颞颥咬肌与躯干耐力，在正面近身缠斗中咬紧牙关死拼到底。", "Further reinforce your temporal jaw muscles and torso endurance, gritting your teeth to brawl toe-to-toe until the bitter end."], ["孤勇血战", "Lone Last Stand"], ["你把角鼻龙的陆地战力推到了极致，咬紧牙关迎向异特龙的铁爪与巨口！接下来的每一回合都是拳拳到肉的重创硬碰，且看陆地次强者究竟能否撼动侏罗纪真正的地面霸主。", "You push Ceratosaurus's terrestrial combat prowess to its absolute limit and charge headlong into Allosaurus's iron claws and gaping jaws! Every turn from here is a brutal, bone-rattling slugfest—let's see if the runner-up can truly topple the Jurassic's undisputed king of the land."], ["生态学科普 莫里森组的掠食者梯度", "Ecology Note · Predator Hierarchy of the Morrison Formation"], ["在北美晚侏罗世莫里森组中，角鼻龙与异特龙化石共生，但异特龙的数量与体型均占压倒性优势，角鼻龙长期处于激烈的竞争劣势之中。", "In North America's Late Jurassic Morrison Formation, Ceratosaurus and Allosaurus fossils occur side by side—yet Allosaurus overwhelmingly dominated in both body size and population, keeping Ceratosaurus locked in fierce competitive disadvantage."], ["节律低耗静候", "Low-Metabolism Waiting Rhythm"], ["压缩每日进食次数，试图以极低进食频率硬熬过晚侏罗世。", "Cut back your daily feeding frequency, trying to outlast the Late Jurassic on minimal intake."], ["低耗蛰伏", "Low-Energy Dormancy"], ["你放缓呼吸与巡游频率，试图用低耗静候熬过资源紧缺期，静待河谷风向再次转变。", "You slow your breathing and patrol tempo, trying to ride out the lean stretch at low power while waiting for the valley winds to shift."], ["生理生态学 活跃兽脚类的基础代谢率", "Physiological Ecology · Basal Metabolic Rate of Active Theropods"], ["骨骼组织学切片与生长纹研究表明，中小型至中大型兽脚类拥有远高于鳄类的快速生长率与组织代谢水平。它们无法像冷血鳄鱼那样靠几个月不吃东西硬熬旱季，长期节食静候只会让肌群迅速萎缩。", "Bone histology and growth-ring studies show that small-to-large theropods had far higher growth rates and tissue metabolism than crocodilians. Unable to fast for months like cold-blooded crocs during dry spells, prolonged fasting rapidly wastes their muscles away."], ["晚侏罗世巨变", "Late Jurassic Upheaval"], ["异特龙降临地面，喙嘴龙盘踞长空", "Allosaurus Claims the Ground; Rhamphorhynchus Rules the Sky"], ["双脊龙在更激烈的领地洗牌中退场，九米长的侏罗纪陆地霸主异特龙踏入河谷！如此庞大的体格与宽幅劈砍颅骨带来了悬殊的量级差，一旦在地面被它拖入正面对撞，每一次交锋的创伤都将远超从前。与此同时，长尾翼龙喙嘴龙接管了林冠上空。\n\n本阶段目标：切勿落地与地面巨兽硬拼，向高空发起突破并将喙嘴龙驱逐出林冠空域！", "Dilophosaurus bows out amid a fiercer territorial shake-up as Allosaurus, the nine-meter apex predator of the Jurassic, strides into the valley! Its colossal bulk and wide-slashing skull create a crushing gap in weight class—getting dragged into a ground clash now deals far heavier wounds than ever before. Meanwhile, the long-tailed pterosaur Rhamphorhynchus takes command of the canopy skies.\n\nStage Objective: Never drop to the ground to trade blows with the giant—break into the upper air and drive Rhamphorhynchus out of the canopy airspace!"], ["古生物科普 异特龙与索伦霍芬空域", "Paleontology Note · Allosaurus & the Solnhofen Skies"], ["晚侏罗世陆地由异特龙等大型肉食恐龙主宰，而低空与滨海空域则由喙嘴龙等长尾翼龙统治。早期鸟类始祖鸟正是在这两大强者的夹缝间开辟出了全新的林冠飞行生态位。", "In the Late Jurassic, large carnivorous dinosaurs like Allosaurus ruled the land while long-tailed pterosaurs like Rhamphorhynchus commanded the coastal and low-altitude skies. Between these two titans, the early bird Archaeopteryx carved out a brand-new canopy flight niche."], ["晚侏罗世霸主入场", "Arrival of the Late Jurassic Apex"], ["异特龙踏入河谷，重创竞争全面打响", "Allosaurus Enters the Valley—Heavy-Damage Competition Begins"], ["双脊龙黯然退场，体格远胜于你的晚侏罗世顶级霸主异特龙轰然降临！两头巨型掠食者的正面碰撞再无轻伤试探，每一次角力都意味着筋骨撕裂般的重创。与此同时，吸虫也将终宿主切向了更加强盛的异特龙。\n\n本阶段目标：在晚侏罗世的地面领地争夺中与异特龙一较高下，守住属于陆地掠食者的王座。", "Dilophosaurus fades from the stage as Allosaurus—the Late Jurassic's ultimate apex predator, vastly larger than you—storms into the valley! Clashes between two giant carnivores leave no room for light skirmishes; every contest means bone-rending trauma. Meanwhile, the fluke shifts its definitive host to the stronger Allosaurus.\n\nStage Objective: Go head-to-head with Allosaurus in the Late Jurassic territorial struggle and defend the terrestrial predator's throne."], ["古生物科普 晚侏罗世顶级掠食者内卷", "Paleontology Note · Apex Predator Hyper-Competition in the Late Jurassic"], ["异特龙拥有宽阔颅骨、强劲前肢三爪与 8 至 9 米级体型，在晚侏罗世陆地生态系统中占据绝对统治地位，对体型略小的角鼻龙构成了全方位的生态位压制。", "Armed with a wide skull, powerful three-clawed forelimbs, and an 8-to-9-meter frame, Allosaurus held absolute sway over Late Jurassic terrestrial ecosystems, exerting across-the-board niche suppression on the slightly smaller Ceratosaurus."], ["林缘新途 第 6 回合", "Forest-Edge Path · Turn 6"], ["轻装避锋，积蓄羽翼蜕变", "Travel Light, Avoid the Clash, Prepare for Wings"], ["轻量化骨骼与加长前肢让你得以远离地面巨兽的正面领地摩擦，转向林缘与低枝间灵活觅食。\n\n本阶段目标：避开双脊龙的正面争锋，稳步捕食与休整，维持 4 点以上的充沛血线，为后续摆脱地面竞争积蓄体能。", "Lightweight bones and elongated forelimbs let you step away from brutal ground turf wars and forage nimbly along forest edges and low branches.\n\nStage Objective: Avoid head-on clashes with Dilophosaurus, hunt and rest steadily, and maintain at least 4 HP to build energy for leaving ground competition behind."], ["重颌立威 第 6 回合", "Heavy-Jawed Authority · Turn 6"], ["正面压制，争夺河谷主权", "Press Head-On, Claim the Valley"], ["强壮的颌骨与厚实肌肉让你在面对中型猎物与同生态位竞争者时底气十足。\n\n本阶段目标：在第 10 回合结束时保持自身血量不低于 3.5 点，并在第 5 至 10 回合期间主动与双脊龙正面竞争至少 2 次以压制其气焰。", "Powerful jaws and heavy musculature give you confidence against medium prey and same-niche rivals alike.\n\nStage Objective: Finish Turn 10 with at least 3.5 HP, and initiate head-on competition with Dilophosaurus at least 2 times between Turns 5 and 10 to break its momentum."], ["生态观察 尾刺反击", "Field Note · Tail Spikes (Thagomizer) Counterstrike"], ["剑龙尾锤与四枚骨刺的威慑", "Deterrence of the Stegosaur Tail & Four Bony Spikes"], ["当你扑向这头看似笨重的早期剑龙时，它猛然甩动肌肉发达的长尾，尾端四枚尖锐的骨质长刺呼啸扫过，不仅瞬间化解了你的扑击，还结结实实地反伤了你 1.5 点血量。盲目硬啃武装到尾尖的剑龙，代价远超寻常猎物。", "As you lunge at the seemingly lumbering Early Stegosaurus, it whips its muscular tail around—four razor-sharp bony Tail Spikes (Thagomizer) whistle through the air, instantly halting your pounce and inflicting a punishing 1.5 HP counter-damage. Recklessly attacking a Stegosaurus armed to the tail tip costs far more than ordinary prey."], ["解剖与演化科普 剑龙类的尾刺防御", "Anatomy & Evolution Note · Stegosaurid Tail Spikes (Thagomizer) Defense"], ["剑龙类尾部末端生长着两对长达数十厘米的实心骨质长刺，配合强健的尾椎肌群可进行高速横向挥击。莫里森组中已发现多件被剑龙尾刺刺穿骨骼的肉食恐龙化石，证实这是晚侏罗世最致命的被动防御武器之一。", "Stegosaurids bore two pairs of solid bony tail spikes up to dozens of centimeters long, driven in high-speed lateral sweeps by massive tail musculature. Multiple carnivorous dinosaur fossils from the Morrison Formation bear puncture wounds from these spikes, proving them one of the Late Jurassic's deadliest defensive weapons."], ["生态观察 量级悬殊", "Field Note · Weight-Class Mismatch"], ["轻骨羽翼难撼陆地巨兽", "Light Bones & Feathers Cannot Shake a Ground Titan"], ["体态轻盈、骨骼中空的你收起飞羽落回地面，竟向九米长的顶级掠食者异特龙正面发起挑衅。在数吨重的体型与巨口利爪的绝对碾压面前，单次正面碰撞便让你承受了高达 4 点血量的毁灭性重创。", "Light-framed and hollow-boned, you fold your flight feathers, drop to the ground, and brazenly challenge nine-meter apex predator Allosaurus head-on. Against tons of muscle, gaping jaws, and iron claws, a single collision deals a devastating 4 HP blow."], ["生物力学科普 体型量级与轻量化骨骼的权衡", "Biomechanics Note · Body Scale vs. Lightweight Skeletons"], ["通往飞行的手盗龙类为了减重大幅薄化了骨壁并拉长前肢，这赋予了它们卓越的空中与林冠机动性，但也彻底放弃了与大型兽脚类恐龙正面抗衡的骨骼抗冲击强度。", "Flight-bound Maniraptora drastically thinned their bone walls and lengthened their forelimbs to shed weight—gaining extraordinary aerial and canopy agility while forfeiting the structural impact resistance needed to clash head-on with giant theropods."], ["河谷旱季收紧", "Valley Dry Season Tightens"], ["猎物紧缩，异特龙发起全面清场", "Prey Dwindles as Allosaurus Begins a Full Purge"], ["晚侏罗世旱季席卷河谷，大型猎物日渐紧俏。受吸虫保护、血线充沛的异特龙不再留情，开始每回合高频将无法飞离地面的你拉入重创骰子死斗！", "The Late Jurassic dry season sweeps across the valley and large prey grows scarce. Protected by the fluke and flush with HP, Allosaurus shows no mercy—dragging your earthbound frame into Heavy-Damage Dice deathmatches turn after turn!"], ["生态学科普 生态位重叠的残酷淘汰", "Ecology Note · Ruthless Exclusion in Overlapping Niches"], ["竞争排斥原理指出，生态位高度重叠的两个物种在资源紧缩期无法长期共存，体型与种群占优的一方往往会将次强者彻底挤出核心生境。", "The competitive exclusion principle holds that two species with heavily overlapping niches cannot coexist indefinitely when resources tighten; the larger, more numerous rival inevitably drives the runner-up out of prime habitat."], ["沉重骨板拖垮了捕猎节奏", "Heavy Bone Plates Ruined Your Hunting Tempo"], ["当年选择的【背侧密集骨板】让你失去了双足冲刺优势，河谷猎物屡屡脱逃，双脊龙的步步紧逼让血线难以维系。", "Your earlier choice of [Dense Dorsal Osteoderms] cost you your bipedal sprint edge; valley prey slipped away time and again while Dilophosaurus's relentless pressure bled your HP dry."], ["旱季浅滩断绝了生路", "Drying Shallows Cut Off Your Escape"], ["当年选择的【深水桨尾转向】在河谷水位下降后彻底失灵，陆地奔跑能力退化让你进退两难。", "Your earlier choice of [Deep-Water Paddle Tail Shift] failed completely once valley waters receded, and your degraded land stride left you trapped with nowhere to turn."], ["炫彩丝羽换不来半寸升力", "Showy Mane Filaments Buy Zero Lift"], ["当年选择的【颈尾炫彩长鬃羽】毫无气动滑翔能力，你只能滞留地面硬吃掠食者施压。", "Your earlier choice of [Vibrant Neck-and-Tail Mane Filaments] offered no aerodynamic gliding lift at all, stranding you on the ground under relentless predator pressure."], ["光秃四肢无法滑翔脱身", "Bare Limbs Cannot Glide to Safety"], ["当年选择的【核心保温光肢】断送了林冠滑翔之路，让你在地面竞争中孤立无援。", "Your earlier choice of [Core-Insulated Bare Limbs] closed off the canopy gliding path, leaving you isolated and exposed in ground competition."], ["硬棘羽毛挡不住巨兽獠牙", "Quill Spines Cannot Stop a Titan's Fangs"], ["当年选择的【背尾硬化羽棘】既飞不起来又扛不住正面猛攻，局面已彻底失控。", "Your earlier choice of [Hardened Back-and-Tail Quill Spines] could neither lift you into the air nor withstand frontal assaults—the situation has spiraled out of control."], ["对称羽片在强风中失速", "Symmetric Vanes Stalled in Strong Winds"], ["当年选择的【宽幅对称飘羽】无法提供向前扑翼升力，晚侏罗世双霸主入场后你无力升空破局。", "Your earlier choice of [Broad Symmetric Drifting Feathers] failed to generate forward flapping lift, leaving you unable to break into the sky once the Late Jurassic's twin apex rulers arrived."], ["倒挂守株难敌空域强敌", "Hanging in Ambush Cannot Win the Sky"], ["当年选择的【弯钩倒挂伏击爪】让你放弃了主动飞行，既打不过地面霸主又上不去天空。", "Your earlier choice of [Hooked Hanging Ambush Claws] forfeited powered flight—leaving you too weak to fight the ground king and unable to rise into the sky."], ["缺少尾羽舵面频频失衡", "Missing Tail Rudder Caused Constant Spin-Outs"], ["当年选择的【细鞭光秃尾】让你在空中难以配平转向，始终跨不过动力飞行的门槛。", "Your earlier choice of [Bare Whip Tail] stripped away midair trim and steering, keeping you forever short of the powered-flight threshold."], ["皮膜翼在密林中屡屡受创", "Membrane Wings Tore Repeatedly in Dense Forest"], ["当年选择的【单指宽幅皮膜翼】在复杂林冠中极易受损，空域争夺完全不是喙嘴龙的对手。", "Your earlier choice of [Single-Finger Broad Membrane Wing] shredded easily among dense branches, leaving you completely outmatched by Rhamphorhynchus in airspace duels."], ["重骨双翼难以持续爬升", "Heavy-Boned Wings Could Not Sustain Climbs"], ["当年选择的【致密重骨俯冲翼】让飞行翼载严重超标，在空域拉锯中频频失速坠落。", "Your earlier choice of [Dense Heavy-Bone Diving Wings] pushed wing loading far past safe limits, causing repeated stalls and falls during prolonged aerial dogfights."], ["被动滑降夺不回天空", "Passive Gliding Cannot Reclaim the Sky"], ["当年选择的【高枝隐蔽滑降】只能顺着重力向下滑行，根本无法在林冠空域与喙嘴龙展开持续周旋，你的生存空间正迅速被压缩。", "Your earlier choice of [High-Branch Stealth Gliding] only rides gravity downward, unable to contest the canopy airspace with Rhamphorhynchus as your living space rapidly shrinks."], ["生态观察 咬合节奏失调", "Field Note · Broken Bite Tempo"], ["短吻重颚追不上奔跑的猎物", "Short Heavy Jaws Cannot Catch Fleeing Prey"], ["短宽厚重的吻部虽然咬合力惊人，却大幅牺牲了张口幅度与快速甩头咬捕的灵活性。河谷里的弯龙与双脊龙转身极快，你屡屡一口咬空、白白耗费大量体力，在激烈的领地周旋中血线开始持续下滑。", "Though your short, broad snout packs crushing bite force, it severely sacrifices gape width and rapid head-snap agility. Nimble Camptosaurus and Dilophosaurus pivot in a flash—you snap at empty air again and again, burning stamina as your HP steadily slides."], ["生物力学科普 碎骨咬合与高速追猎的矛盾", "Biomechanics Note · Bone-Crushing Bites vs. High-Speed Pursuit"], ["厚重圆锥齿与短宽颅骨通常需要庞大的体型与群猎围堵来配合；对于体长尚未进入十米级的中大型兽脚类而言，过于笨重的吻部会显著拖慢追击咬合速度，导致猎食回报率骤降。", "Stout conical teeth and stubby wide skulls generally require massive size or pack encirclement; for a sub-10-meter theropod, an overly bulky snout slows strike speed and sends hunting returns plunging."], ["生态观察 近身失衡", "Field Note · Off-Balance Up Close"], ["过早退化的前肢失去了搏斗支点", "Over-Reduced Forelimbs Lost Their Grappling Anchor"], ["在你的颅骨与咬合体格尚未演化到绝对碾压级之前，过度缩减的两指短前肢让你在近身扑击挣扎的猎物与同生态位竞争者时失去了按压固定的支点。一次次扑抓失手与重心前倾，正让你的体能迅速透支。", "Before your skull and bite reached overwhelming tyrannosaur scale, shrinking your arms to two stubby fingers robbed you of a grappling anchor against struggling prey and rivals. Repeated whiffs and forward lurches are rapidly draining your stamina."], ["解剖与演化科普 兽脚类前肢缩减的前提条件", "Anatomy & Evolution Note · Prerequisites for Forelimb Reduction"], ["晚白垩世暴龙类之所以能演化出极度缩小的两指前肢，是以长达一点五米的巨型碎骨颅骨为前提的；而在中晚侏罗世，六米级兽脚类在近身控制猎物时仍高度依赖带爪前肢的辅助抓握。", "Late Cretaceous tyrannosaurs could afford tiny two-fingered arms only because they wielded 1.5-meter bone-crushing skulls. In the Middle-to-Late Jurassic, six-meter theropods still relied heavily on clawed forelimbs to pin prey at close quarters."], ["生态观察 步态拖累", "Field Note · Gait Drag"], ["低伏四足跟不上河谷的高速角逐", "Low-Slung Quadrupedalism Falls Behind Valley Speed"], ["放低重心转为四足支撑虽然站得稳当，却让你彻底失去了双足奔跑的步幅与转向爆发力。敏捷的弯龙轻松甩开你的追击，双脊龙也趁着你转身迟缓频频抢先夺食，你的体力正在长途奔波中快速流失。", "Dropping onto all fours grants a steady stance, but strips away your bipedal stride length and explosive pivot speed. Agile Camptosaurus easily outruns your chase, while Dilophosaurus exploits your sluggish turns to steal kills—draining your stamina on fruitless marches."], ["生物力学科普 中生代河谷的速度竞赛", "Biomechanics Note · The Speed Race of Mesozoic Valleys"], ["侏罗纪河谷的开阔泛滥平原上，主流植食恐龙与中型肉食恐龙普遍具备出色的双足高速奔跑能力。一旦主动放弃直立步态的步幅优势，捕猎成功率与领地巡航效率便会双双陷入困境。", "Across the open floodplains of Jurassic valleys, both mainstream herbivores and medium carnivores excelled at high-speed bipedal running. Giving up upright stride length cripples hunting success and territorial patrol efficiency alike."], ["生态观察 负重过载", "Field Note · Weight Overload"], ["沉重骨甲拖垮了冲刺与散热", "Heavy Bone Armor Sabotaged Sprint & Cooling"], ["覆盖颈背的厚重骨质鳞甲让你在正面硬扛时硬朗了几分，但额外背负的数百公斤死重严重拖慢了起跑加速度，还让湿热河谷里的体表散热变得异常困难。每追出一截路，剧烈的体能透支都在抽干你的血线。", "Thick bony armor scales across your neck and back stiffened your frontal defense, yet hundreds of kilograms of dead weight ruined your launch acceleration and choked heat dissipation in the humid valley. Every short chase leaves you overheating and bleeding HP."], ["生理学科普 大型活跃掠食者的散热与负重红线", "Physiology Note · Heat & Weight Limits for Active Predators"], ["主动追击型肉食动物需要极高的力量体重比与散热效率。过度堆砌被动骨甲虽然常见于植食恐龙，但在需要高频冲刺的肉食生态位中反而会导致能量收支严重失衡。", "Active pursuit carnivores require a high power-to-weight ratio and rapid heat shedding. Piling on passive bone armor works for herbivores, but wrecks the energy budget in a high-sprint predatory niche."], ["生态观察 转向失控", "Field Note · Loss of Turning Control"], ["刚性短尾失去了动态平衡", "A Stiff Short Tail Lost Dynamic Balance"], ["将长尾大幅缩短僵化后，你在直线冲锋时虽显得紧凑，可一旦弯龙急转甩尾或对手从侧翼绕袭，你的躯干立刻失去惯性配重、转身笨拙无比。屡屡扑空与侧腹受创，正让你的状态迅速恶化。", "Shortening and stiffening your tail makes straight-line charges look compact, yet the moment Camptosaurus cuts sharply or a rival flanks you, your body loses its inertial counterweight and turns with clumsy lag. Missed lunges and flank hits are rapidly eroding your condition."], ["生物力学科普 恐龙长尾的“动态舵轮”作用", "Biomechanics Note · The Dinosaur Tail as a Dynamic Rudder"], ["兽脚类恐龙肌肉发达的长尾不仅用来平衡前半身重量，更在高速急转弯时充当类似猎豹长尾的角动量调节器；缺乏灵活长尾配平的大型双足恐龙在复杂地形追猎时极易失衡。", "A theropod's muscular tail didn't merely counterbalance the torso—it acted like a cheetah's tail to regulate angular momentum during high-speed turns. Without a flexible tail rudder, large bipedal dinosaurs easily lose balance on broken ground."], ["生态观察 腐肉断供", "Field Note · Carrion Shortage"], ["纯靠食腐养不活六米级的庞大身躯", "Pure Scavenging Cannot Feed a Six-Meter Body"], ["虽然你凭着灵敏嗅觉四处搜寻腐肉，可河谷里的顶级掠食者与成群小型食腐动物早就把残骸瓜分得干干净净。对于需要海量蛋白质维持代谢的六米级大块头而言，偶得的残羹冷炙远远填不饱肚子，饥饿与虚弱正迅速吞噬你的体力。", "Sharp olfaction leads you from carcass to carcass, yet apex predators and swarms of small scavengers pick every kill clean long before you arrive. For a six-meter heavyweight demanding vast protein just to stay upright, occasional scraps leave you starving and weak."], ["生态学科普 为什么大型陆地动物极少成为纯食腐者？", "Ecology Note · Why Large Land Animals Rarely Scavenge Exclusively"], ["陆地行走的能耗远高于秃鹫等高空滑翔鸟类。生态学研究表明，体型达到数百公斤以上的陆地肉食动物仅靠随机搜寻尸体根本无法覆盖日常巡游的能耗支出，必须保持高效的主动捕猎能力。", "Walking overland costs vastly more energy than high-altitude soaring by vultures. Ecological studies show terrestrial carnivores weighing hundreds of kilograms cannot cover daily patrol costs through random carrion alone—they must remain efficient active hunters."], ["生态观察 生境贫瘠", "Field Note · Barren Habitat"], ["边缘浅滩难以支撑庞大代谢", "Marginal Shallows Cannot Sustain Heavy Metabolism"], ["退守贫瘠的河滩边缘虽然暂时避开了河谷核心区的锋芒，可这里的猎物本就稀少，随着旱季水位下降更是寸草不生。在食物匮乏与强敌外围挤压的双重消耗下，你的体能正飞快滑向枯竭。", "Retreating to barren riverbank margins dodges the valley core's sharpest clashes for now, yet prey is scarce here—and dry-season drawdowns leave the flats desolate. Squeezed between hunger and rival pressure on the perimeter, your strength is fast running dry."], ["生态学科普 边缘生境的资源天花板", "Ecology Note · Resource Ceilings of Marginal Habitats"], ["当次级掠食者被挤压出核心富饶栖息地后，边缘带极低的猎物密度往往无法支撑大型肉食动物的繁殖与日常代谢，最终导致局部种群衰落。", "Once secondary predators are forced out of rich core habitats, sparse prey densities along the margins rarely support reproduction or baseline metabolism, driving local populations into decline."], ["生态观察 硬甲反噬", "Field Note · Armor Backlash"], ["强攻重甲猎物反遭重创", "Forcing Armored Prey Backfires Brutally"], ["你仗着强化的咬合力一次次扑向身披骨板与尾刺的重甲植食恐龙，却在激烈的近身肉搏中屡屡被对方沉重的尾击与尖刺震伤。还没来得及吞下几口肉，浑身新旧创伤便已让你摇摇欲坠。", "Trusting your reinforced bite, you lunge repeatedly at an armored herbivore bristling with plates and Tail Spikes (Thagomizer), only to absorb bone-jarring tail sweeps and punctures in close combat. Before you can tear off a single meal, mounting wounds leave you reeling."], ["生态学科普 捕食风险与能量收益的失衡", "Ecology Note · Risk vs. Energy Return in Predation"], ["最优觅食理论指出，掠食者面对高防御武装猎物时，一旦单次捕猎引发的受伤概率过高，即便偶有得手也难以弥补养伤期间的代谢亏空与竞争劣势。", "Optimal foraging theory shows that when tackling heavily armed prey carries too high a risk of injury, even occasional kills cannot offset the metabolic losses and competitive penalties of recovering from wounds."], ["生态观察 代谢赤字", "Field Note · Metabolic Deficit"], ["低耗静候扛不住高强度领地消耗", "Low-Energy Waiting Cannot Survive Intense Turf Pressure"], ["放缓巡游与进食节奏固然省下了一点力气，可六米级活跃肉食恐龙的基础代谢依然居高不下，更挡不住河谷霸主频频上门驱赶。长期的进食不足让你的肌肉迅速萎缩、血线节节败退。", "Dialing back patrols and meals saves a trickle of energy, yet a six-meter active carnivore's basal metabolism remains stubbornly high—and the valley's apex ruler keeps showing up to drive you off. Chronic underfeeding wastes your muscles away as your HP slides."], ["生理学科普 体型与断食耐受极限", "Physiology Note · Body Size & Fasting Limits"], ["与伏击型外温鳄类不同，活跃奔跑型兽脚类恐龙维持着较高的组织代谢率，在竞争激烈、需要随时应对驱逐的晚侏罗世河谷中，长期减食静候只会加速体能崩溃。", "Unlike ambush-hunting ectothermic crocodilians, active cursorial theropods sustained elevated tissue metabolic rates. In a fiercely contested Late Jurassic valley demanding constant readiness against eviction, prolonged fasting only hastens collapse."], ["一亿五千万年前 蓝天首航", "150 Million Years Ago · Maiden Flight into Blue Skies"], ["换道称王，羽翼破云", "Switch Lanes to Rule—Wings Break the Clouds"], ["随着喙嘴龙在林冠空域的频频受挫与黯然撤离，始祖鸟迎着金色晨光振翅高飞，掠过连绵的松柏林海与闪亮潟湖。遥远的地平线下，异特龙依旧统治着陆地河谷，但那场永无止境的体型内卷已与你无关——你亲手为恐龙谱系推开了天空之门，鸟类的漫长纪元就此启航。", "As Rhamphorhynchus suffers setback after setback in the canopy airspace and retreats for good, Archaeopteryx beats its wings into the golden dawn, soaring above endless Conifer crowns and glittering lagoons. Far below on the horizon, Allosaurus still rules the river valleys—yet that endless terrestrial arms race no longer concerns you. By your own wings, you have pushed open the gateway to the sky for the dinosaur lineage, launching the long age of birds."], ["生态学科普 始祖鸟与天空生态位开拓", "Ecology Note · Archaeopteryx & the Dawn of the Aerial Niche"], ["在陆地大型肉食恐龙竞争趋于饱和的晚侏罗世，小型手盗龙类反其道而行之，通过轻量化骨骼、不对称飞羽与扑翼机动成功跃升至空中生态位，最终演化为繁盛至今的鸟类。", "As competition among large terrestrial carnivores reached saturation in the Late Jurassic, small Maniraptora went the opposite way—combining lightweight bones, Asymmetric Flight Feathers, and flapping agility to ascend into the skies and give rise to today's thriving birds."], ["陆地王座前的永恒亚军", "Eternal Runner-Up Before the Terrestrial Throne"], ["从长出强壮厚实的颌骨，到顶起寒光凛凛的骨质鼻角，你一路把中型陆地掠食者的威风做到了极致，连河谷里的双脊龙都曾被你压得抬不起头。然而当九米长的异特龙踏入晚侏罗世河谷，一切局势瞬间改写——在绝对的体型、力量与族群数量碾压之下，你终究没能扛过这场注定失衡的陆地死斗。不是你不够凶猛，而是陆地顶级赛道早已卷到了天花板。", "From thick, powerful jaws to a gleaming bony nasal horn, you pushed the prowess of a medium terrestrial predator to its peak—even Dilophosaurus bowed before your valley reign. Yet the moment nine-meter Allosaurus stepped into the Late Jurassic valley, the board was rewritten overnight. Overwhelmed by sheer size, strength, and numbers, you could not survive an inherently lopsided ground deathmatch. It wasn't that you lacked ferocity—the apex terrestrial lane was already saturated to its ceiling."], ["当陆地大型掠食者赛道已经内卷饱和、成为次强者仍难逃淘汰时，不妨回到第 1 次抉择，尝试一条截然不同的演进维度。", "When the large terrestrial predator lane is saturated and even the runner-up faces elimination, return to Choice 1 and explore an entirely different evolutionary dimension."], ["古生物科普 莫里森组的巨头阴影", "Paleontology Note · Living in the Shadow of Morrison Giants"], ["在北美晚侏罗世莫里森组的岩层里，角鼻龙化石的数量还不到异特龙的十分之一。科学家曾长期好奇：这位体长六米、嘴里长满匕首状长牙、鼻子上还顶着威风骨角的凶猛猎手，究竟为什么没能当上主角？答案很现实——隔壁邻居异特龙体长九米、数量成群，硬生生把同一条陆地肉食赛道卷成了地狱难度，将体型稍小的角鼻龙死死压制在次强者的位置上。", "In the rock layers of North America's Late Jurassic Morrison Formation, Ceratosaurus fossils number less than a tenth of Allosaurus's. Scientists long wondered why this six-meter predator—armed with dagger-like teeth and a striking nasal horn—never claimed the starring role. The answer is blunt: its nine-meter neighbor Allosaurus ran in numbers and turned the terrestrial carnivore lane into nightmare difficulty, pinning the smaller Ceratosaurus permanently in second place."], ["退守贫瘠河滩的边缘者", "Exile of the Barren Riverbanks"], ["凭着惊人的韧性与一次次险象环生的周旋，你硬生生在异特龙眼皮底下熬到了终局落幕。可你始终没能撼动这位陆地霸主的王座，丰饶的河谷中心早已被异特龙族群牢牢把持，伤痕累累的你最终只能黯然退守猎物稀少的贫瘠河滩，眼睁睁看着时代的主角光环从自己头顶移开。", "Through sheer grit and hair-breadth maneuvering, you somehow survived under Allosaurus's shadow until the curtain fell. Yet you never shook the apex ruler's throne; packs of Allosaurus locked down the fertile valley core, leaving your scarred frame exiled to sparse, barren riverbanks as the spotlight of the era passed you by."], ["陆地巨兽赛道早已有真正的天花板坐镇，想要真正破局，不妨回到最初的分叉口另辟蹊径。", "A true ceiling already sits on the giant land-predator lane—to truly break through, head back to the first fork and chart a new path."], ["生态学科普 竞争排斥与次强者的边缘宿命", "Ecology Note · Competitive Exclusion & the Runner-Up's Fate"], ["生态学中的竞争排斥原理告诉我们，两个生态位高度重叠的物种在资源有限的环境中很难平分秋色。晚侏罗世莫里森河谷的化石分布显示，每当大型异特龙占据核心泛滥平原时，体型相近的次级掠食者即便勉强存活下来，也会被长期挤压到林缘与贫瘠河岸带，很难真正主导整个时代的演化格局。", "The ecological principle of competitive exclusion teaches that two species with heavily overlapping niches rarely share limited resources equally. Fossil distributions in the Late Jurassic Morrison valley show that whenever giant Allosaurus dominated core floodplains, similarly built secondary predators—even when they survived—were squeezed to forest margins and poor riverbanks, never defining the era."], ["连老对手双脊龙都未能压制", "Unable to Subdue Even Your Old Rival Dilophosaurus"], ["虽然你已经长出了强壮厚实的颌骨与增重的身躯，但在早中侏罗世的河谷角逐里，你既没能把自己的体能维持在充沛水准，也没能主动压制昔日对手双脊龙的气焰。等到晚侏罗世河谷格局骤然洗牌时，连老对手都未能压制的你瞬间失去了立足之地，还没来得及直面真正的顶级巨兽便黯然退场。", "Even after growing thick, powerful jaws and extra bulk, you neither kept your stamina high nor proactively suppressed your old rival Dilophosaurus during the Early-to-Middle Jurassic valley contest. When the Late Jurassic shake-up hit, unable to best even your former rival, you lost your footing instantly—bowing out before ever facing the true apex titan."], ["生态学科普 生态位门槛与次强者的入场券", "Ecology Note · Niche Thresholds & the Price of Entry"], ["在大型掠食者云集的侏罗纪河谷里，中小型竞争者必须先在早中期的同类角逐中确立压倒性优势并储备充沛体能，才能扛住后续资源紧缩与新霸主登场带来的双重冲击。任何在早期竞争中便陷入拉锯消耗、迟迟打不开局面的支系，往往在生态格局剧变的一瞬间就会率先被淘汰出局。", "In a Jurassic valley crowded with large carnivores, medium contenders had to establish decisive dominance and build rich energy reserves in early peer contests to survive later resource crunches and new apex arrivals. Any lineage bogged down in early attrition was the first swept away when the ecosystem shifted."], ["背侧骨甲下的迟缓靶子", "Slow Target Beneath Heavy Bone Armor"], ["原本凭借中空含气骨骼来去如风的你，在体型的十字路口给自己披上了层层叠叠的背侧密集骨板。沉重的真皮骨甲拖慢了起步加速度，敏捷的弯龙频频从你口边溜走，双脊龙的持续施压更让你在消耗战中迅速掉血出局。", "Once swift as the wind on hollow pneumatic bones, you layered dense dorsal osteoderms across your back at the body-size crossroads. Heavy dermal armor ruined your launch acceleration—agile Camptosaurus slipped from your jaws while Dilophosaurus's steady pressure ground your HP down to zero."], ["生物力学科普 轻捷兽脚类的负重陷阱", "Biomechanics Note · The Weight Trap for Agile Theropods"], ["中空骨骼原本是为了把每一克体重都换成冲刺加速度，相当于给猎手装上了轻量化的竞速车架。如果在这种轻骨底盘上强行焊满厚重骨板，机动性与散热效率会同时崩盘，沦为河谷里追不上猎物又躲不开厮杀的活靶子。", "Hollow bones existed to convert every gram of mass into sprint acceleration, like a lightweight racing chassis. Welding heavy bone armor onto that frame wrecks mobility and cooling at once, turning a hunter into a slow target that can neither catch prey nor evade rivals."], ["浅滩干涸后的无路可退", "Nowhere to Run Once the Shallows Dried"], ["你把演化的赌注押在了拉长侧扁的深水桨尾上，试图退进河道浅滩伏击水生猎物。然而河谷水位随着季节波动骤然回落，拖在身后的宽大桨尾在干燥岸滩上笨拙无比，陆地捕猎与逃生能力双双失灵，很快被河谷竞争淘汰。", "You gambled your evolution on a long, flattened paddle tail to ambush aquatic prey in river shallows. Yet when seasonal waters receded from the valley, that broad tail dragged clumsily across dry mudflats—crippling both hunting and escape until valley rivals eliminated you."], ["古生态科普 季节性水系的生境风险", "Paleoecology Note · Habitat Risks of Seasonal Waterways"], ["半水生特化需要全年稳定的深水湖泊或大河水系支撑。在季节性干湿交替明显的河谷泛滥平原上，一旦枯水期到来，失去水体浮力支撑的桨尾动物在陆地上既跑不过敏捷的陆生恐龙，也无法有效躲避岸边掠食者的追击。", "Semi-aquatic specialization demands deep lakes or major rivers year-round. On floodplains with sharp wet-and-dry seasons, once low water arrives, paddle-tailed animals stripped of buoyancy can neither outrun nimble land dinosaurs nor evade bankside predators."], ["绚丽鬃羽兜不住半分风", "Showy Mane Filaments Catch Zero Wind"], ["你在颈部与尾部披上了光彩夺目的丝状长鬃羽，在林缘阳光下固然威风凛凛，可面对地面双脊龙的步步紧逼，松散的展示绒毛根本无法提供哪怕半点气动升力。危机降临时你依然只能贴地逃窜，最终倒在了林缘灌丛之中。", "You draped vibrant filamentous manes over your neck and tail—stunning in the forest-edge sunlight, yet utterly useless for aerodynamic lift when Dilophosaurus closed in. Forced to flee on foot when crisis struck, you fell at last in the forest-edge scrub."], ["解剖与演化科普 展示羽毛与飞行羽毛的界限", "Anatomy & Evolution Note · The Line Between Display & Flight Feathers"], ["早期兽脚类恐龙演化出羽毛的初衷往往是保温与求偶炫耀。这些缺乏紧密羽小枝钩连的丝状鬃羽如同散开的流苏，空气会直接从缝隙间漏过，无论长得再长再华丽，也无法把动物托离危机四伏的地面。", "Early theropod feathers first evolved for insulation and courtship display. Lacking tightly interlocking barbules, fluffy mane filaments behave like loose tassels—air leaks straight through the gaps, lifting nothing off a dangerous forest floor no matter how dazzling they grow."], ["光秃四肢难离林间地面", "Bare Limbs Trapped Near the Forest Floor"], ["你脱去了四肢上的全部羽毛，换来了一双抓握树皮干脆利落的裸露利爪。你在树干上垂直攀爬确实灵活，可一旦需要跨树跃出躲避地面掠食者的围堵，光秃的前后肢瞬间失去缓冲与滑翔面积，重重跌回地面淘汰出局。", "Shedding every feather from your limbs gave you crisp bare claws for gripping bark. Vertical climbing went smoothly, yet the moment you needed to leap across gaps to escape ground predators, bare limbs offered zero gliding surface—sending you crashing back to the floor and out of the race."], ["生物力学科普 攀援特化与四翼滑翔的分水岭", "Biomechanics Note · Climbing Specialization vs. Four-Wing Gliding"], ["单纯依靠利爪垂直攀爬的树栖动物，活动半径常常被锁死在单株乔木附近。要想在危机时刻从高枝安全跃向另一片树冠、彻底脱离地面掠食者的威胁范围，四肢外侧必须具备能够兜住气流的宽阔翼面。", "Arboreal animals relying purely on claws for vertical climbing often stay marooned on a single tree. To leap safely from high boughs to another crown and escape ground predators altogether, the outer edges of the limbs need broad surfaces that catch the air."], ["空心羽棘挡不住巨兽扑杀", "Hollow Quill Spines Cannot Stop a Giant's Jaws"], ["你将体表丝状羽硬化成一排排中空尖刺，指望靠这套硬棘护体抵御侧面偷袭。然而面对体型大出数倍、咬合力凶悍的地面掠食恐龙，几根脆弱的角质棘刺不过是螳臂当车，沉重且毫无升力的身躯让你始终无法脱身。", "You hardened your filamentous feathers into rows of hollow quills, hoping prickly armor would deter flank attacks. Against ground predators several times your size with crushing jaws, brittle keratin spines were futile—heavy and flightless, you had no way out."], ["演化生物学科普 小型化分支的防御极限", "Evolutionary Biology Note · Defensive Limits of Miniaturized Lineages"], ["当动物选择了持续小型化路线后，单纯依靠体表硬棘或被动防御去硬扛大型肉食恐龙几乎没有胜算。真正让小型手盗龙类逃出地面修罗场的，不是把羽毛变硬当盾牌，而是把羽毛铺展成通往树冠的翅膀。", "Once a lineage commits to sustained miniaturization, trying to tank giant carnivores with stiff spines or passive armor is a losing bet. What truly rescued small Maniraptora from the ground arena wasn't turning feathers into shields—it was spreading them into wings for the canopy."], ["对称宽翼在侧风中骤然失速", "Symmetric Broad Wings Stalled in Crosswinds"], ["你把前肢羽片继续对称加宽，在无风晴朗的林冠间滑翔确实稳当。可一旦遭遇晚侏罗世河谷吹来的强劲侧风或需要紧急转向躲避霸主，左右对称的宽翼前缘在气流冲击下瞬间翻折失速，直接将你摔回了地面危险区。", "You widened your forelimb feathers symmetrically, gliding calmly through still, sunlit treetops. Yet the moment Late Jurassic valley crosswinds hit—or you banked sharply to dodge an apex rival—the symmetric leading edge buckled and stalled, pitching you straight back into the danger zone below."], ["空气动力学 不对称飞羽的抗扭转机制", "Aerodynamics · Anti-Twist Mechanics of Asymmetric Flight Feathers"], ["对称羽片的压力中心靠近羽轴后方，在下扑或迎风时极易产生令羽毛扭曲翻转的扭矩。只有将外侧羽片窄化并加厚羽轴，让气动压力中心贴近前缘，双翼才能在主动振翅与强侧风中稳稳切开气流。", "In a symmetric feather, the center of pressure sits behind the shaft, generating twisting torque on downstrokes and in crosswinds. Only by narrowing the outer vane and thickening the shaft—shifting pressure near the leading edge—can wings slice cleanly through powered beats and gusts."], ["倒挂高枝难与天空争锋", "Hanging in the Branches Cannot Contest the Sky"], ["你缩减前肢羽毛、加厚三指弯钩，彻底转为倒挂粗枝的静止伏击者。你在树荫下躲过了一时的地面搜捕，却永久锁死了主动飞行的演化通道——既无力对抗地面涌来的顶级巨兽，也无法跃上林冠去争夺天空生态位。", "Reducing wing feathers and thickening your three-fingered hooks turned you into a static ambusher hanging beneath thick boughs. Shaded branches hid you from ground patrols for a while, yet permanently sealed off powered flight—too weak for the ground giants below, and unable to climb into the skies above."], ["生态学科普 静态伏击者的生境死角", "Ecology Note · Habitat Dead Ends of Static Ambushers"], ["将前肢特化为强力吊钩固然能省去不少移动能耗，却也把生存空间局限在了寥寥几根高枝之间。在两大生态位霸主同时挤压的时代，失去主动机动能力的中间过渡型往往最先被边缘化淘汰。", "Specializing forelimbs into hanging hooks saves cruising energy, yet locks survival to a handful of high limbs. In an era squeezed by apex rulers from both land and air, transitional forms that forfeit active mobility are the first marginalized and eliminated."], ["光秃鞭尾失去了空中舵面", "A Bare Whip Tail Lost Its Aerial Rudder"], ["你把尾部羽毛退化成一根光秃细鞭，虽然起跳瞬间轻了几分，但冲出枝头后立刻失去了空中水平配平与急转方向舵。每次试图在林间变向避险都会像断线风筝般打转下坠，终究没能跨过动力飞行的门槛。", "Stripping your tail plumage down to a bare slender whip shaved a little launch weight, but robbed you of horizontal trim and sharp-turn rudder control the instant you left the branch. Every evasive bank sent you spinning downward like a cut kite, never clearing the bar for powered flight."], ["生物力学科普 早期鸟类的长羽尾配平", "Biomechanics Note · Long Feathered Tail Trim in Early Birds"], ["现代鸟类依靠短尾综骨与大脑高速神经反射来维持飞行稳定，而尚处于演化过渡期的早期鸟类，必须仰仗长骨尾两侧成对排列的尾羽作为物理配平翼面，才能在复杂的林冠气流中保持航向。", "Modern birds rely on a short pygostyle and split-second neural reflexes for flight stability, whereas transitional early birds depended on paired feathers along their long bony tail as a physical stabilizing airfoil to hold course through turbulent canopy air."], ["单指皮膜在密林中频频挂破", "Single-Finger Membrane Torn to Ribbons in Dense Forest"], ["你模仿长尾翼龙极度拉长单根指骨，撑起了一张宽阔光滑的皮膜翼。然而林冠空域并非开阔无垠的海湾，穿梭于松柏尖锐枝桠间时，整张连片皮膜频频被树枝刮伤泄压，在喙嘴龙的追逐下接连失速坠落。", "Imitating long-tailed pterosaurs, you stretched a wide, smooth skin membrane off one elongated finger. Yet canopy airspace is no open bay—weaving through sharp Conifer needles and twigs tore the continuous membrane time after time, dropping you into stalls under Rhamphorhynchus's pursuit."], ["生物力学科普 拼合飞羽与连片皮膜的容错率差距", "Biomechanics Note · Fault Tolerance of Feathered vs. Membrane Wings"], ["连片皮膜翼在开阔海风中滑翔效率极高，但结构脆弱、牵一发而动全身；由数十枚独立飞羽叠瓦状拼合而成的羽翼，即便在密林穿行中折断或擦伤一两根羽毛，其余羽片依然能够协同闭合维持升力。", "Continuous membrane wings glide efficiently on open sea breezes, yet one rip compromises the whole airfoil. A wing built of dozens of overlapping independent feathers stays airborne even if a branch snaps or scuffs one or two quills."], ["致密重骨拖垮了爬升极限", "Dense Heavy Bones Wrecked Your Climb Ceiling"], ["为了增强单次俯冲的撞击力度，你大幅增加了前肢骨骼密度。虽然拍打下去力道十足，但暴涨的飞行翼载让你在林冠空域频频陷入爬升喘息，面对轻巧盘旋的喙嘴龙根本跟不上反复拉升的节奏，很快力竭坠毁。", "To hit harder on dives, you packed dense bone into your forelimbs. Downstrokes felt weighty, yet soaring wing loading left you gasping on every climb—unable to match nimble, circling Rhamphorhynchus in sustained aerial exchanges until exhaustion sent you plummeting."], ["生物力学科普 翼载红线与高频扑翼能耗", "Biomechanics Note · Wing-Loading Redlines & High-Frequency Flapping"], ["主动飞行是一场极度斤斤计较的能量账单。鸟类之所以演化出薄如蛋壳的中空骨壁，正是为了把翼载压到最低——过重的骨骼会令持续爬升所需的功率呈指数级暴增。", "Powered flight runs on a razor-thin energy budget. Birds evolved eggshell-thin hollow bone walls precisely to minimize wing loading—excess skeletal weight drives the power required for sustained climbing up exponentially."], ["顺风滑降夺不回林冠制空权", "Gravity Glides Cannot Win Canopy Air Superiority"], ["你放弃了前肢的主动推进，仅保留后肢弹跳配合宽大降落伞式羽衣进行高枝隐蔽滑降。顺着重力滑翔虽然悄无声息，却永远只能向下掉高度，在盘踞高空的喙嘴龙一次次俯冲压制下，你的活动空域被迅速压缩殆尽。", "Abandoning forelimb thrust, you relied solely on hindlimb leaps and broad parachute-like plumage for silent high-branch glides. Drifting with gravity is whisper-quiet, yet always loses altitude—leaving your airspace whittled down to nothing under Rhamphorhynchus's repeated diving assaults."], ["生态学科普 滑翔者与主动飞行者的维度差", "Ecology Note · The Dimensional Gap Between Gliders and Fliers"], ["被动滑翔本质上是在消耗预先爬树换来的重力势能，永远无法主动抢占制高点。只有具备高频扑翼与急停转向的主动飞行能力，早期鸟类才能在林冠上空真正与翼龙展开正面对等角逐。", "Passive gliding merely spends gravitational potential energy earned by climbing trees, never seizing the high ground. Only active powered flight with high-frequency flapping and snap turns let early birds meet pterosaurs on equal terms above the canopy."], ["短吻碎骨咬合追不上敏捷弯龙", "Short Bone-Crushing Jaws Couldn't Catch Agile Camptosaurus"], ["你缩短吻部并加厚下颌骨，换来了一口能咬碎硬壳的蛮力，却大幅牺牲了张口幅度与快速甩头撕咬的灵活性。河谷里的弯龙与双脊龙转身极快，你屡屡一口咬空、体力白白透支，早早倒在了中盘角逐里。", "Shortening your snout and thickening your lower jaw bought shell-cracking brute force at the expense of gape width and rapid snapping agility. Agile Camptosaurus and Dilophosaurus pivoted past your strikes again and again, draining your stamina to an early midgame exit."], ["过早退化的双指失去了搏斗支点", "Premature Two-Fingered Arms Lost Their Grappling Leverage"], ["在颅骨咬合尚未达到绝对碾压级之前，你把前肢退化成了几乎派不上用场的短小两指。近身扑击挣扎的猎物与同生态位竞争者时失去了按压固定的支点，一次次扑抓失手让你的体能迅速见底。", "Before your skull grew large enough to dominate solo, shrinking your forelimbs to two tiny fingers left you with no leverage to pin struggling prey or rivals up close. Repeated missed grabs emptied your stamina fast."], ["低伏四足跟不上河谷高速追猎", "Low-Slung Quadrupedal Gait Lost the Valley Speed Race"], ["你把四肢转为半匍匐外展姿态，站得虽稳，却彻底失去了双足奔跑的步幅与转向爆发力。敏捷的弯龙轻松甩开你的追击，双脊龙也趁你转身迟缓频频抢先夺食，体力在长途奔波中消耗殆尽。", "Shifting to a semi-sprawling four-legged stance steadied your footing, yet cost you your bipedal stride and turning burst. Agile Camptosaurus outran you effortlessly while Dilophosaurus stole kills around your slow turns until exhaustion claimed you."], ["沉重背甲拖垮了冲刺与散热", "Heavy Dorsal Armor Crushed Sprint & Cooling"], ["你大幅增厚了背部骨质鳞甲以硬扛反击，却在湿热河谷里背上了数百公斤的死重。起跑加速度暴跌不说，厚甲阻断了体表散热，每追出一截路都在剧烈透支体力，尚未迎来终局便已先行崩盘。", "Piling on thick dorsal bony scales to tank counterattacks saddled you with hundreds of kilograms of dead weight in the humid valley. Launch speed collapsed and trapped heat drained your stamina on every chase, ending your run before the endgame even began."], ["僵直短尾在急转中失去平衡", "Rigid Short Tail Lost Balance in Sharp Turns"], ["你将尾椎僵直并大幅缩短，指望换来更干脆的直线冲锋。可一旦弯龙急转甩尾或对手从侧翼绕袭，躯干立刻失去长尾配平、转身笨拙无比，屡屡扑空与侧腹受创让你提前倒在了红砂岩河谷之中。", "Stiffening and shortening your tail promised punchier straight-line charges, yet whenever Camptosaurus juked or a rival flanked you, your torso lost its counterweight and spun clumsily—missed strikes and flank wounds felled you early in the red-sandstone valley."], ["纯靠食腐养不活六米级身躯", "Pure Scavenging Cannot Feed a Six-Meter Frame"], ["你放弃了主动追猎，转为专门搜寻腐肉的纯食腐习性。然而河谷里的残骸早被顶级掠食者与成群小兽瓜分一空，偶得的残羹冷炙远远填不饱六米级活跃肉食恐龙的高代谢胃口，饥饿与虚弱迅速吞噬了你。", "Abandoning active hunts for strict carrion-seeking left you competing for scraps already picked clean by apex predators and small scavengers. Occasional leftovers could never fuel a six-meter active carnivore's metabolism, and hunger quickly finished you off."], ["贫瘠河滩撑不起大型掠食代谢", "Barren Riverbanks Cannot Support a Large Carnivore's Metabolism"], ["面对九米长异特龙的逼近，你主动退守干涸贫瘠的河滩边缘迂回游走。正面冲突虽然少了，可边缘地带本就稀缺的猎物根本支撑不起六米级肉食恐龙的基础代谢，很快在饥饿与外围挤压中枯竭。", "Facing nine-meter Allosaurus, you retreated to barren, dry riverbank margins to skirt direct clashes. Open brawls eased up, yet sparse marginal prey could never cover a six-meter carnivore's baseline needs—starvation and perimeter pressure soon drained you dry."], ["强攻剑龙尾刺反遭重创", "Forcing Stegosaurus's Tail Spikes Backfired Fatally"], ["你放弃与异特龙争夺弯龙，转而专门硬啃身披四枚尾刺的早期剑龙。看似笨重的植食巨兽在近身肉搏中不断挥动带刺长尾重击你的肋侧，新旧创伤叠加令你还没吞下几口肉便已摇摇欲坠。", "Yielding Camptosaurus to Allosaurus, you turned to brute-forcing Early Stegosaurus and its four Tail Spikes (Thagomizer). The seemingly slow herbivore whipped its spiked tail straight into your ribs again and again, leaving you battered and broken before you could finish a meal."], ["低耗静候扛不住领地驱逐", "Low-Energy Waiting Couldn't Survive Turf Eviction"], ["你压缩了每日进食频率，试图以低耗静候熬过晚侏罗世的紧缺期。然而活跃兽脚类的基础代谢根本压不下来，河谷霸主又频频上门驱逐，长期进食不足让你的肌肉迅速萎缩、血线节节败退。", "Cutting back your feeding schedule to wait out the Late Jurassic crunch couldn't lower an active theropod's high basal metabolism—and the valley's apex ruler kept driving you out. Chronic starvation wasted your muscles away until your HP collapsed."], ["轻盈羽翼撞上九米巨兽", "Featherlight Wings Collided with a Nine-Meter Titan"], ["你明明已经演化出令人羡慕的轻盈中空骨骼与满身飞羽，本该在松柏枝头与长空之间自在穿梭，却偏偏收起双翼落回地面，径直走到九米长的顶级掠食者异特龙面前叫阵。数吨重的巨口与三指利爪根本没把这副轻飘飘的小身板当回事，短短一记重击便让你彻底明白了什么叫量级差距。", "You had already evolved enviable hollow bones and full flight plumage meant for Conifer boughs and open skies—yet you folded your wings, dropped to the dirt, and picked a fight with nine-meter Allosaurus. Tons of bone-crushing jaws and three-clawed arms brushed your fragile frame aside in one brutal lesson on weight class."], ["生物力学科普 轻量化骨骼的“脆弱红线”", "Biomechanics Note · The Fragility Redline of Lightweight Bones"], ["为了对抗地球引力，通往天空的兽脚类恐龙把骨壁削薄到近乎蛋壳般的极致轻盈，并将大量肌肉资源从粗壮颌骨转移到了胸肌与前肢上。这笔演化交易换来了无与伦比的空中自由，代价则是彻底告别了与大型陆地肉食恐龙正面硬碰硬的物理抗冲击能力。", "To beat gravity, flight-bound theropods thinned their bone walls to near-eggshell lightness and shifted muscle mass from heavy jaws to chest and forelimbs. That evolutionary trade bought unmatched freedom in the air—at the price of never again trading blows head-on with giant land carnivores."], ["望向长空却未曾振翅", "Gazing at the Sky Without Ever Spreading Your Wings"], ["四轮关键演化步步踩准、双翼丰满、体能充沛，你安安稳稳地活到了终局落幕。可从头到尾你都只顾着躲在树冠缝隙里自保觅食，始终没敢向盘踞在林冠上空的喙嘴龙发起真正的空域争夺。机会的窗口悄然合上，长尾翼龙依旧稳坐天空之主，你白白错过了在晚侏罗世长空加冕的历史契机。", "You nailed all four evolutionary choices, grew full wings, kept your stamina high, and survived cleanly to the final turn. Yet from start to finish you hugged the safety of canopy gaps, never daring to challenge Rhamphorhynchus for the skies above. The window of opportunity quietly closed, leaving the long-tailed pterosaur on its aerial throne as your historic moment slipped away."], ["生态学科普 新生态位从来不是“让”出来的", "Ecology Note · New Niches Are Never Handed Over"], ["晚侏罗世的索伦霍芬潟湖与周边森林上空并非无主之地，以喙嘴龙为代表的长尾翼龙早已在此统治了数千万年。早期鸟类之所以能在密林与林缘空域撕开一道缺口，靠的不仅是飞起来的能力，更是在高频机动与主动竞争中一步步挤占了原有天空霸主的活动空间。", "The skies above Late Jurassic Solnhofen lagoons and forests were no empty frontier—long-tailed pterosaurs like Rhamphorhynchus had ruled them for tens of millions of years. Early birds broke into forest-edge and canopy skies not just by flying, but by actively outmaneuvering and displacing the reigning aerial incumbents."], ["剑龙尾刺下的惨痛教训", "A Painful Lesson Under Stegosaurus's Tail Spikes"], ["河谷里奔跑的弯龙与林缘小兽明明触手可及，你却偏偏盯上了那头背脊立着双排骨板、尾巴末端挂着四枚森森骨刺的早期剑龙反复硬啃。看似行动缓慢的植食巨兽猛地一记甩尾横扫，锋利骨刺结结实实抽在了你的肋侧，直接把你送进了晚侏罗世的化石岩层里。", "Swift Camptosaurus and forest-edge mammals were right within reach, yet you kept lunging at Early Stegosaurus with its twin rows of dorsal plates and four grim Tail Spikes (Thagomizer). One thunderous tail sweep drove bony spikes straight into your flanks, stamping your remains straight into the Late Jurassic rock record."], ["古生物科普 令肉食恐龙闻风丧胆的剑龙尾刺", "Paleontology Note · The Tail Spikes Carnivores Feared"], ["古生物学家曾在北美莫里森组发现过一块触目惊心的异特龙尾椎化石——骨头上赫然留着一个与剑龙尾刺截面完全吻合的致命穿孔，伤口周围甚至还有生前严重感染留下的骨质增生。连九米长的异特龙招惹剑龙都会吃大亏，体型更小的肉食恐龙硬啃它更是自讨苦吃。", "Paleontologists unearthed a chilling Allosaurus tail vertebra in North America's Morrison Formation pierced cleanly by a conical puncture matching a Stegosaurus tail spike—rimmed with heavy bone growth from severe infection. If even a nine-meter Allosaurus paid dearly for tangling with Stegosaurus, smaller carnivores stood no chance."], ["折戟于河谷起跑线", "Stumbled at the Valley Starting Line"], ["早中侏罗世的河谷竞争瞬息万变，你在最关键的起步阶段既没能建立起稳定的捕猎节奏，也没能守住充沛的体能底线，早早被河谷里更加敏捷凶狠的竞争者甩在了演化起跑线外。", "Competition in the Early-to-Middle Jurassic valley shifted at breakneck speed; failing to establish a steady hunting rhythm or preserve your stamina buffer early on let swifter, fiercer valley rivals leave you behind at the starting gate."], ["生态学科普 顶级生态位演替中的先发优势", "Ecology Note · First-Mover Edge in Apex Niche Turnover"], ["在三叠纪末大灭绝留下的生态空窗期之后，侏罗纪河谷迅速进入高强度物种辐射阶段。未能及时在早期积累足够种群数量与体能储备的支系，极易在随后爆发的资源争夺中被迅速边缘化。", "Following the ecological vacuum left by the end-Triassic mass extinction, Jurassic river valleys entered intense adaptive radiation. Lineages that failed to build population numbers and energy reserves early were swiftly marginalized when resource competition flared."], ["高代谢引擎下的断粮危机", "Starvation Crisis Under a High-Metabolism Engine"], ["满脑子都在盘算着如何称雄河谷与抢占长空，却硬是接连两回合颗粒未进。拥有中空骨骼与高代谢引擎的活跃肉食恐龙根本耗不起空转，还没等异特龙、双脊龙或喙嘴龙对你动手，剧烈的饥饿先一步把你的血条彻底烧穿了。", "Busy plotting how to rule the valley or claim the skies, you went two full turns without a single bite. An active carnivore running hollow bones and a high-metabolism engine cannot idle on empty—before Allosaurus, Dilophosaurus, or Rhamphorhynchus even touched you, raging hunger burned your HP bar to ash."], ["生理学科普 活跃兽脚类恐龙的高代谢账单", "Physiology Note · The High Metabolic Bill of Active Theropods"], ["骨骼组织学切片显示，小型与中型兽脚类恐龙拥有极高的生长速率和接近恒温动物的基础代谢水平。这种高功率生理引擎赋予了它们惊人的冲刺与飞行潜能，但也意味着必须保持高频稳定的食物摄入，一旦断粮很快就会陷入能量赤字。", "Bone histology reveals that small and medium theropods maintained rapid growth rates and near-endothermic basal metabolism. That high-output physiological engine powered astonishing bursts of speed and flight potential—but demanded steady, frequent meals, plunging swiftly into energy deficit whenever food ran dry."], ["【口腹双吸盘】", "[Oral & Ventral Suckers]"], ["【多宿主复杂生活史】", "[Complex Multi-Host Life Cycle]"], ["【颌部锯齿刀刃】", "[Serrated Jaw Blades]"], ["【领地巡游步态】", "[Territorial Patrol Gait]"], ["【三听小骨中耳】", "[Three-Ossicle Middle Ear]"], ["【夜间恒温代谢】", "[Nocturnal Endothermic Metabolism]"], ["【树栖对握前肢】", "[Arboreal Grasping Forelimbs]"], ["【灵巧夜视感官】", "[Acute Night-Vision Senses]"], ["【尾锤防御骨结】", "[Defensive Tail Club]"], ["【高冠匙形食叶齿】", "[High-Crowned Spoon-Shaped Browsing Teeth]"], ["【扁平鳞状泳尾】", "[Flattened Scaly Swimming Tail]"], ["【防水针毛护层】", "[Waterproof Guard-Hair Coat]"], ["【刺吸式韧性口器】", "[Tough Piercing-Sucking Mouthparts]"], ["【季节性若虫蛰伏】", "[Seasonal Nymph Dormancy]"], ["【扇形二裂叶脉】", "[Fan-Shaped Bilobed Venation]"], ["【厚肉质种皮球果】", "[Fleshy-Coated Seed Cones]"], ["【羽状革质硬叶】", "[Leathery Pinnate Fronds]"], ["【顶生大孢子叶球】", "[Terminal Megasporophyll Cones]"], ["【针状抗蒸腾叶】", "[Transpiration-Resistant Needle Leaves]"], ["【木质鳞片球果】", "[Woody Scaled Cones]"], ["【双冠头嵴】", "[Twin Head Crests]"], ["【窄长抓握吻部】", "[Slender Grasping Snout]"], ["【宽幅劈砍颅骨】", "[Wide-Slashing Skull]"], ["【强壮三指猎爪】", "[Powerful Three-Clawed Forelimbs]"], ["【中空含气骨骼】", "[Hollow Pneumatic Bones]"], ["【原始丝状体羽】", "[Primitive Filamentous Plumage]"], ["【黑白带状正羽】", "[Banded Black-and-White Pennaceous Feathers]"], ["【轻巧四翼滑翔】", "[Light Four-Wing Gliding]"], ["【不对称飞羽】", "[Asymmetric Flight Feathers]"], ["【弹性愈合叉骨】", "[Elastic Fused Furcula]"], ["【骨质刃状鼻角】", "[Bony Blade-Like Nasal Horn]"], ["【修长锯齿上颌齿】", "[Long Serrated Upper Teeth]"], ["【弹性肌腱后肢】", "[Elastic-Tendon Hindlimbs]"], ["【集群警觉奔跑】", "[Alert Herd Running]"], ["【背部骨质剑板】", "[Dorsal Bony Plates]"], ["【四枚尾部骨刺】", "[Four Tail Spikes (Thagomizer)]"], ["【加长第四指翼膜】", "[Elongated Fourth-Finger Wing Membrane]"], ["【长尾菱形舵叶】", "[Long-Tail Diamond Vane]"], ["林间居民", "Forest Dweller"], ["【侏罗纪演化构型】", "[Jurassic Evolutionary Build]"], ["【林间生境适应】", "[Forest Habitat Adaptation]"], ["旧路积水", "Flooded Old Burrow"], ["在第 1 次抉择（第 5 回合）选择【深层掘穴扩爪】，在后续暴雨淹洞与吸虫消耗中淘汰。", "Choose [Deep Burrowing Claws] at Choice 1 (Turn 5), and get eliminated by subsequent burrow flooding and fluke drain."], ["水中迷途", "Lost in the Waters"], ["在第 1 次抉择（第 5 回合）选择【半水生蹼爪泳尾】，因水媒吸虫反复感染淘汰。", "Choose [Semi-Aquatic Webbed Paws & Swimming Tail] at Choice 1 (Turn 5), and get eliminated by repeated waterborne fluke infections."], ["沉重旧甲", "Heavy Old Armor"], ["在第 1 次抉择（第 5 回合）选择【角质硬甲重皮】，在地面踩踏与吸虫夹击下淘汰。", "Choose [Keratinized Heavy Armor Hide] at Choice 1 (Turn 5), and get eliminated by ground trampling and fluke pressure."], ["失守的内线", "Breached Inner Defense"], ["第 1 题选对后，在第 2 次抉择（第 11 回合）选择非【高效适应性免疫】的任意一项并在后续淘汰。", "After picking correctly at Choice 1, choose any option other than [High-Efficiency Adaptive Immunity] at Choice 2 (Turn 11) and get eliminated later."], ["挑食的代价", "The Cost of Picky Eating"], ["前两题选对后，在第 3 次抉择（第 15 回合）选择非【磨楔齿】的任意一项并在干湿季更替中淘汰。", "After picking correctly at Choices 1–2, choose any option other than [Tribosphenic Molars] at Choice 3 (Turn 15) and get eliminated across seasonal shifts."], ["雨夜空巢", "Empty Nest on a Rainy Night"], ["前三题选对后，在第 4 次抉择（第 19 回合）选择非【早期胎盘与体内孕育】的任意一项并在终局淘汰。", "After picking correctly at Choices 1–3, choose any option other than [Early Placenta & Internal Gestation] at Choice 4 (Turn 19) and get eliminated in the endgame."], ["林下余震", "Understory Aftershock"], ["尚未上树前，在地面点击迁徙时不幸触发大型恐龙踩踏扰动导致血量归零。", "Before moving up into the trees, click Migrate on the ground and fatally drop to 0 HP from giant-dinosaur trampling."], ["温顺的血库", "Docile Blood Bank"], ["在成为吸虫中间宿主后缺乏有效脱钩或清虫手段，被吸虫直接吸干血量。", "After becoming an intermediate host for the fluke, lack effective detachment or purging tools and let the fluke drain your HP to zero."], ["无视开局提示，主动点击向 1 号位永川龙发起种间竞争并因此血量归零。", "Ignore the opening warning, actively click to initiate Interspecific Competition against Slot 1 Yangchuanosaurus, and drop to 0 HP."], ["病从口入", "Infection by Mouth"], ["在湿热雨季主动捕食带囊蚴的古蝉，令囊蚴在脏器定居并耗尽血线。", "Actively hunt metacercaria-infected Jurassic Cicadas during the hot rainy season, letting metacercariae colonize your organs and drain your HP."], ["迟来一步", "One Step Too Late"], ["四轮抉择全对并存活至第 26 回合落幕，但未能彻底断链将 0 号位侏罗纪吸虫耗至出局。", "Make all four correct choices and survive through the end of Turn 26, yet fail to sever the life cycle and drain Slot 0 Jurassic Fluke out of the game."], ["林间止步", "Halted in the Forest"], ["第 5 回合结束未完成 2 次有效进食，或第 11 回合结束未化解 2 次吸虫威胁。", "Fail to complete 2 valid feedings by the end of Turn 5, or fail to neutralize 2 fluke threats by the end of Turn 11."], ["王座的亚军", "Runner-Up to the Throne"], ["第 1 次抉择选 B 演进为角鼻龙并顺势打完中盘，在晚侏罗世最后几回合与异特龙的重创骰子血战中力竭战死。", "Pick B at Choice 1 to evolve into Ceratosaurus, play smoothly through the midgame, and fall exhausted during the Late Jurassic Heavy-Damage Dice deathmatch against Allosaurus."], ["退居边缘", "Driven to the Margins"], ["走角鼻龙路线硬撑至第 26 回合结束，仍未能将异特龙淘汰出河谷。", "Follow the Ceratosaurus path and endure until the end of Turn 26 without managing to eliminate Allosaurus from the valley."], ["双脊未退", "Dilophosaurus Unbroken"], ["选入角鼻龙路线后，第 10 回合结束时自身血量低于 4 点或双脊龙血量仍高于 4 点。", "After entering the Ceratosaurus path, end Turn 10 with below 4 HP or with Dilophosaurus still above 4 HP."], ["折戟中盘", "Fallen in the Midgame"], ["走角鼻龙路线但在专属第 2 或第 3 次抉择中选偏，未能撑到晚侏罗世便在中盘倒下。", "Follow the Ceratosaurus path but pick off-track at its exclusive Choice 2 or Choice 3, falling in the midgame before reaching the Late Jurassic."], ["沉壳难行", "Weighed Down by Armor"], ["第 1 次抉择选择【背侧密集骨板】或【深水桨尾转向】，在中盘争夺中淘汰。", "Choose [Dense Dorsal Osteoderms] or [Deep-Water Paddle Tail Shift] at Choice 1, and get eliminated during midgame contests."], ["落叶归尘", "Fallen Leaf to Dust"], ["第 1 题选对演进为赫氏近鸟龙后，第 2 次抉择（第 10 回合）选择非【片状正羽滑翔】的任意一项并淘汰。", "After picking correctly at Choice 1 to evolve into Anchiornis, choose any option other than [Pennaceous Feather Gliding] at Choice 2 (Turn 10) and get eliminated."], ["逆风失速", "Stalled in the Headwind"], ["前两题选对后，第 3 次抉择（第 15 回合）选择非【不对称飞羽与弹性叉骨】的任意一项并淘汰。", "After picking correctly at Choices 1–2, choose any option other than [Asymmetric Flight Feathers & Elastic Furcula] at Choice 3 (Turn 15) and get eliminated."], ["空域折翼", "Broken Wings in the Airspace"], ["前三题选对演进为始祖鸟后，第 4 次抉择（第 19 回合）选择非【林冠扑翼机动】的任意一项并淘汰。", "After picking correctly at Choices 1–3 to evolve into Archaeopteryx, choose any option other than [Canopy Flapping Maneuverability] at Choice 4 (Turn 19) and get eliminated."], ["轻羽撼山", "Feathers Against a Mountain"], ["走赫氏近鸟龙或始祖鸟正路时，在第 17 回合后主动向地面异特龙发起重创骰子竞争并战死。", "While on the Anchiornis or Archaeopteryx main path, initiate Heavy-Damage Dice competition against ground-bound Allosaurus after Turn 17 and die in battle."], ["望空兴叹", "Sighing at the Sky"], ["始祖鸟路线四轮全对并存活至第 26 回合结束，但未能将空域守门员喙嘴龙驱逐出局。", "Make all four correct choices on the Archaeopteryx path and survive through the end of Turn 26, yet fail to expel the airspace gatekeeper Rhamphorhynchus."], ["尾刺教训", "Lesson of the Tail Spikes"], ["反复捕食高防早期剑龙，被其尾部四枚骨刺反伤带走。", "Repeatedly hunt high-defense Early Stegosaurus and get taken out by its four Tail Spikes (Thagomizer) counter-damage."], ["起跑失利", "False Start"], ["截至第 5 回合结束，早中侏罗世累计成功捕食次数不足 2 次。", "Finish Turn 5 with fewer than 2 total successful predations in the Early–Middle Jurassic."], ["高飞忘食", "Soared High, Forgot to Eat"], ["侏罗纪森林 · 哺乳线：树冠真兽", "Jurassic Forest · Mammal Line: Canopy Eutherian"], ["第 1 次抉择（第 5 回合）", "Choice 1 (Turn 5)"], ["选择 C【树栖抓握与平衡尾】", "Choose C [Arboreal Grasping & Balancing Tail]"], ["第 2 次抉择（第 11 回合）", "Choice 2 (Turn 11)"], ["选择 B【高效适应性免疫】", "Choose B [High-Efficiency Adaptive Immunity]"], ["第 3 次抉择（第 15 回合）", "Choice 3 (Turn 15)"], ["选择 D【磨楔齿】", "Choose D [Tribosphenic Molars]"], ["第 4 次抉择（第 19 回合）", "Choice 4 (Turn 19)"], ["选择 C【早期胎盘与体内孕育】", "Choose C [Early Placenta & Internal Gestation]"], ["前期（第 1 至 4 回合）：本关不提供自我清洁，稳步捕食古蝉 2 次（可借助潜行伏击稳回 +2 血）并在第 5 回合末保持血量 ≥ 5 点，切勿招惹 1 号位永川龙；第 4 回合成为中间宿主后，仅在血线吃紧时谨慎迁徙（+1.5 血并跳过下回合吸虫啃食）。\n中期（第 5 至 14 回合）：上树后迁徙免疫踩踏，第 6 至 11 回合在树冠层主动发动 2 次迁徙避虫；雨季古蝉带囊蚴、干季古蝉潜藏 3 回合，拿到【磨楔齿】后直接啃食 6 号银杏与 8 号松柏洁净球果，彻底不断粮且不染虫。\n后期（第 15 至 20 回合）：狸尾兽退场并获得【早期胎盘与体内孕育】后，保持零寄生并只吃洁净球果，令 0 号位吸虫生活史断裂、每回合自损 2 血直至出局即立刻获胜。", "Early Game (Turns 1–4): No self-cleaning is available in this stage—steadily hunt Jurassic Cicadas twice (use Stealth Ambush for a reliable +2 HP) and end Turn 5 with ≥ 5 HP. Never provoke Slot 1 Yangchuanosaurus. After becoming an intermediate host on Turn 4, migrate cautiously only when your HP runs tight (+1.5 HP and skips next turn's fluke feeding).\nMidgame (Turns 5–14): Moving up into the trees grants immunity to ground trampling; trigger 2 canopy Migrations between Turns 6 and 11 to evade the fluke. Rainy-season cicadas carry metacercariae while dry-season cicadas burrow underground for 3 turns—once you acquire [Tribosphenic Molars], feed directly on clean cones from Slot 6 Ginkgo and Slot 8 Conifer to stay fed and parasite-free.\nEndgame (Turns 15–20): After Castorocauda exits and you gain [Early Placenta & Internal Gestation], stay at zero parasites and eat only clean cones—disrupting Slot 0 Fluke's life cycle so it bleeds 2 HP per turn until elimination for an instant victory."], ["模拟引擎胜率参考：正确路线配合树冠迁徙与洁净球果断链，通关胜率约 87%（不用羊膜卵约 62%）；任一抉择选错胜率均为 0%。", "Simulator Win-Rate Reference: Taking the optimal path with canopy migration and clean-cone life-cycle disruption yields ~87% win rate (~62% without Amniotic Egg); any wrong evolutionary choice yields 0%."], ["侏罗纪森林 · 恐龙线：双轨天际", "Jurassic Forest · Dinosaur Line: Twin Horizons"], ["首局先选 B【强壮颌骨与体型增重】体验角鼻龙线并战死于异特龙，即可永久解锁 C【轻量化长前肢】并一键回溯开启始祖鸟正路", "On your first run, pick B [Powerful Jaws & Increased Body Mass] to experience the Ceratosaurus path and fall to Allosaurus—permanently unlocking C [Lightweight Long Forelimbs] and one-click rewind to launch the true Archaeopteryx path"], ["第 2 次抉择（第 10 回合）", "Choice 2 (Turn 10)"], ["选择 D【片状正羽滑翔】", "Choose D [Pennaceous Feather Gliding]"], ["选择 B【不对称飞羽与弹性叉骨】", "Choose B [Asymmetric Flight Feathers & Elastic Furcula]"], ["选择 C【林冠扑翼机动】", "Choose C [Canopy Flapping Maneuverability]"], ["前期（第 1 至 4 回合）：对弯龙或中华侏罗兽累计造成 3 点伤害（可直接潜行伏击一击破防）并在第 5 回合末保持血量 ≥ 5 点，避开高防带尾刺的早期剑龙。\n中期（第 5 至 10 回合）：演化为赫氏近鸟龙与始祖鸟后，借滑翔躲开双脊龙施压，可趁 0 号位吸虫削弱中间宿主时伺机捕食回血。\n后期（第 11 至 20 回合）：异特龙携重创骰子（平局 -1.5/-1.5，胜 -1 / 负 -2）降临地面，切勿落地与异特龙硬拼；取得【林冠扑翼机动】后主动与 5 号位喙嘴龙展开空域竞争，将其压至 2 血以下驱逐出林冠空域即可通关。", "Early Game (Turns 1–4): Deal 3 cumulative damage to Camptosaurus or Juramaia (Stealth Ambush breaks defense in one strike) and end Turn 5 with ≥ 5 HP; steer clear of high-defense Early Stegosaurus and its Tail Spikes (Thagomizer).\nMidgame (Turns 5–10): After evolving into Anchiornis and Archaeopteryx, glide to evade Dilophosaurus pressure and opportunistically hunt intermediate hosts weakened by Slot 0 Fluke to recover HP.\nEndgame (Turns 11–20): Allosaurus enters the valley floor with Heavy-Damage Dice (tie -1.5/-1.5, win -1 / loss -2)—never drop down to fight it. After gaining [Canopy Flapping Maneuverability], actively engage Slot 5 Rhamphorhynchus in airspace competition, pushing it below 2 HP to expel it from the canopy skies and clear the stage."], ["模拟引擎胜率参考：始祖鸟正路通关胜率约 94%（不用羊膜卵约 93%）；角鼻龙长线陷阱虽中盘强劲，但终局必在最后几回合战死于异特龙（0%）；其余错选胜率均为 0%。", "Simulator Win-Rate Reference: The true Archaeopteryx path has ~94% win rate (~93% without Amniotic Egg); the Ceratosaurus long-trap path dominates the midgame but inevitably falls to Allosaurus in the final turns (0%); all other wrong choices yield 0%."], ["已退场", "Exited"], ["侏罗纪事件", "Jurassic Event"], ["· 新领悟", "· New Insight"], ["🌳 你演化出【树栖抓握与平衡尾】，迁徙转入树冠层，从此彻底免疫大型恐龙地面踩踏！", "🌳 You evolved [Arboreal Grasping & Balancing Tail]! Migration shifts into the forest canopy, granting permanent immunity to giant-dinosaur ground trampling!"], ["🛡️ 你演化出【高效适应性免疫】，立即习得免疫抗性且每次被吸虫啃食的清除概率提升至 75%！", "🛡️ You evolved [High-Efficiency Adaptive Immunity]! You immediately gain Immune Resistance, and your chance to purge the fluke each time it feeds rises to 75%!"], ["🌿 你演化出【磨楔齿】，从此可直接啃食 6 号银杏与 8 号松柏的洁净球果种子，无惧干季潜藏与雨季囊蚴！", "🌿 You evolved [Tribosphenic Molars]! You can now feed directly on clean seed cones from Slot 6 Ginkgo and Slot 8 Conifer—unaffected by dry-season dormancy or rainy-season metacercariae!"], ["✨ 你演化出【早期胎盘与体内孕育】并正式褪去【羊膜卵】特征，进入生活史决战期：保持零寄生即可令吸虫持续失血出局！", "✨ You evolved [Early Placenta & Internal Gestation] and formally shed the [Amniotic Egg] trait, entering the Life-Cycle Showdown: stay parasite-free to bleed the fluke out of the forest!"], ["中侏罗世四翼带羽小兽脚类：身轻臂长，退出河谷重装内卷，转向林缘与枝头敏捷捕食。", "Middle Jurassic four-winged feathered small theropod: light-bodied and long-armed, stepping out of the valley's heavy-armor rat race to hunt nimbly along forest edges and branches."], ["🪶 你演进为【赫氏近鸟龙】，走上轻量化与羽翼突围之路！", "🪶 You evolved into [Anchiornis], embarking on the path of miniaturization and winged breakthrough!"], ["晚侏罗世中大型陆地掠食者：厚重颅骨配锋利锯齿，陆地捕食与正面威慑极具锋芒。", "Late Jurassic medium-to-large terrestrial predator: heavy skull armed with serrated blades, formidable in ground hunting and frontal intimidation."], ["🦖 你演进为【角鼻龙】，在河谷陆地掠食者竞争中锋芒毕露！", "🦖 You evolved into [Ceratosaurus], cutting a fierce figure in the valley's terrestrial predator contest!"], ["🪶 【片状正羽滑翔】让你能在松柏枝头平稳滑翔，大幅避开地面大型掠食者施压！", "🪶 [Pennaceous Feather Gliding] lets you glide smoothly among Conifer branches, sharply dodging pressure from large ground predators!"], ["晚侏罗世早期鸟类：身披不对称飞羽与弹性叉骨，已叩开天空生态位的大门。", "Late Jurassic early bird: clad in Asymmetric Flight Feathers and an elastic Furcula, knocking on the gateway to the aerial niche."], ["🦅 你正式演进为【始祖鸟】，掌握空气动力学升力与空中转向控制！", "🦅 You formally evolved into [Archaeopteryx], mastering aerodynamic lift and midair steering!"], ["🌤️ 【林冠扑翼机动】成型！免疫地面异特龙重创拉扯，与喙嘴龙空域竞争时骰点 +1！", "🌤️ [Canopy Flapping Maneuverability] complete! Immune to ground Allosaurus's Heavy-Damage Competition, and +1 die bonus in airspace duels against Rhamphorhynchus!"], ["🦷 【锯齿放血长刃齿】大幅增强陆地捕食与中盘竞争压制！", "🦷 [Serrated Slashing Blade Teeth] sharply boost terrestrial predation and midgame competitive dominance!"], ["🦏 【鼻角威慑与爆发追击】让你成为中晚侏罗世河谷的强力主宰！", "🦏 [Nasal Horn Display & Burst Pursuit] establishes you as a powerhouse of the Middle-to-Late Jurassic valley!"], ["🔥 【深裂颌肌与耐力冲撞】已至极限，准备与异特龙死拼到底！", "🔥 [Deep Jaw Muscles & Endurance Charge] pushed to the absolute limit—prepare to fight Allosaurus to the bitter end!"], ["干季蛰伏期", "Dry-Season Dormancy"], ["古蝉潜藏地下不可捕食，须靠洁净树冠球果渡过", "Jurassic Cicadas burrow underground and cannot be hunted—rely on clean canopy cones to pull through"], ["湿热雨季", "Hot Rainy Season"], ["林间湿热多雨，水汽弥漫，觅食与栖息需格外留心", "The forest is steamy, rain-soaked, and thick with mist—forage and roost with extra care"], ["生活史决战期", "Life-Cycle Showdown"], ["侏罗纪温带森林", "Jurassic Temperate Forest"], ["异特龙重创血战", "Allosaurus Heavy-Damage Bloodbath"], ["双霸主时代", "Age of Twin Apex Rulers"], ["与异特龙竞争适用重创骰子（-1.5/-1.5 与 -1/-2）", "Competition with Allosaurus uses Heavy-Damage Dice (-1.5/-1.5 and -1/-2)"], ["避开地面异特龙，升空驱逐 5 号位喙嘴龙", "Avoid Allosaurus on the ground; take to the sky and expel Slot 5 Rhamphorhynchus"], ["侏罗纪河谷与林缘", "Jurassic River Valley & Forest Edge"], ["演化中断", "Evolution Halted"], ["你在侏罗纪的演化之路戛然而止。", "Your evolutionary journey in the Jurassic came to an abrupt end."], ["✨ 你已亲身领教晚侏罗世陆地赛道的极限内卷！第 1 次抉择全新选项【轻量化长前肢】现已永久解锁，点击下方「返回第 1 次抉择（推荐）」即可直接从第 5 回合开启天空之路。", "✨ You've experienced firsthand the brutal saturation of the Late Jurassic terrestrial lane! The brand-new Choice 1 option [Lightweight Long Forelimbs] is now permanently unlocked—click \"Return to Choice 1 (Recommended)\" below to launch the path to the sky directly from Turn 5."], ["演化中断 · 侏罗纪", "Evolution Halted · Jurassic"], ["🪱 侏罗纪吸虫发动【宿主转换】，将 1 号位永川龙锁定为终宿主，你将沦为中间宿主！", "🪱 The Jurassic Fluke triggers [Host Switching], locking onto Slot 1 Yangchuanosaurus as its definitive host—making you its intermediate host!"], ["终宿主转换", "Definitive Host Switched"], ["🪱 侏罗纪吸虫借森林湿气完成宿主轮换，再次将你锁定为中间宿主！", "🪱 Riding the forest humidity, the Jurassic Fluke completes its host rotation and locks onto you as an intermediate host once more!"], ["大型掠食者", "Large Predator"], ["🌊 林间水体中吸虫尾蚴密布，你再次经水媒沦为吸虫中间宿主！", "🌊 Forest pools teem with fluke cercariae—you are infected via water and become an intermediate host once more!"], ["🪱 潮湿环境中的吸虫尾蚴顺着破绽卷土重来，再次将你锁定为中间宿主！", "🪱 Fluke cercariae lurking in the damp air slip through your guard, locking onto you as an intermediate host again!"], ["生活史断裂-2", "Life Cycle Disrupted -2"], ["🌟 侏罗纪吸虫彻底耗尽血量退出森林，寄生链宣告瓦解！", "🌟 The Jurassic Fluke runs completely out of HP and exits the forest—the parasite chain is broken!"], ["（因经口囊蚴在脏器大量定居，单次寄生消耗加剧）", " (Metacercariae ingested orally have heavily colonized your organs, intensifying each parasitic drain)"], ["（因先前演化短板导致体内抵抗/营养失衡，寄生消耗持续加剧）", " (Earlier evolutionary flaws impaired your resistance and nutrition, steadily worsening parasitic drain)"], ["🛡️ 累计承受吸虫伤害达到 2 点，你已习得本体【免疫抗性】（每次受啃食有 50% 概率清除体内吸虫）！", "🛡️ After taking 2 cumulative HP of fluke damage, you have developed intrinsic [Immune Resistance] (50% chance to purge the fluke each time it feeds)!"], ["免疫清除", "Immune Purge"], ["吸虫轻咬-0.5", "Fluke Nibble -0.5"], ["震怒追咬-2", "Furious Pursuit Bite -2"], ["🦖 已被彻底激怒的永川龙无视其余猎物，张开巨口对你发动了不可防御的追咬（你 -2 血，永川龙 +1 血）！", "🦖 Utterly provoked, Yangchuanosaurus ignores all other prey and lunges at you with an unblockable bite (You -2 HP, Yangchuanosaurus +1 HP)!"], ["🦖 永川龙在林下巡游觅食，维持着森林顶级掠食者的威压。", "🦖 Yangchuanosaurus patrols the forest understory, maintaining the oppressive presence of the apex predator."], ["林下震荡-0.5", "Understory Tremor -0.5"], ["💥 永川龙与蜀龙在林下奔袭掀起剧烈震荡与飞溅泥块，躲避不及的你受创 -0.5 血！", "💥 Yangchuanosaurus and Shunosaurus thunder through the understory, sending shockwaves and flying mud—unable to dodge in time, you take -0.5 HP!"], ["平局重创", "Mutual Heavy Blow"], ["角鼻龙险胜", "Ceratosaurus Narrow Win"], ["异特龙碾压", "Allosaurus Overwhelming Crush"], ["巨兽压制-2", "Titan Suppression -2"], ["🦖 你未能飞离地面，遭异特龙迎面扑击重创 -2 血！", "🦖 Unable to lift off the ground, you take a brutal frontal pounce from Allosaurus for -2 HP!"], ["空域俯冲-1.5", "Aerial Dive -1.5"], ["🦅 喙嘴龙抓住你的飞行破绽发动空域压制（-1.5 血）！", "🦅 Rhamphorhynchus exploits an opening in your flight to press an aerial attack (-1.5 HP)!"], ["🦅 喙嘴龙掠过潟湖水面捕鱼，恢复 +0.5 血。", "🦅 Rhamphorhynchus skims the lagoon to catch fish, recovering +0.5 HP."], ["繁殖（下回合 +2 血）", "Reproduce (+2 HP next turn)"], ["放弃本回合其余主动操作，下回合开始时回复 2 点血量（2 回合冷却）。", "Forgo remaining active actions this turn to restore 2 HP at the start of next turn (2-turn cooldown)."], ["放弃本回合其余主动操作，未来 2 回合免受寄生虫新锁定；若已被寄生则下回合寄生虫无法捕食你并小幅恢复 1.5 点血量（3 回合冷却）。", "Forgo remaining active actions this turn to gain 2 turns of immunity to new parasite lock-on; if already infected, the fluke cannot feed on you next turn and you recover 1.5 HP (3-turn cooldown)."], ["进入本回合行动", "Proceed to Turn Actions"], ["不执行繁殖或迁徙，进入本回合 3 次主动操作。", "Skip Reproduce and Migrate, and proceed directly to this turn's 3 active actions."], ["🌱 你选择休整繁殖，下回合开始时将恢复 +2 血量。", "🌱 You choose to rest and reproduce, recovering +2 HP at the start of next turn."], ["🧭 你纵身跃向高处树冠试图换境避虫，但随雨季古蝉吞下的囊蚴已在脏器深处定居，体内寄生照旧持续！", "🧭 You leap into the high canopy to escape parasites, but metacercariae swallowed with rainy-season cicadas have already settled deep in your organs—internal parasitism continues!"], ["体内定居", "Organ Colonization"], ["🧭 你试图迁徙换境，但四周潮湿环境里依然密布吸虫尾蚴，体内寄生照旧持续！", "🧭 You try migrating to a new microhabitat, but the surrounding dampness still swarms with fluke cercariae—internal parasitism continues!"], ["尾蚴环伺", "Cercariae Everywhere"], ["🧭 你发动迁徙转移微生境，未来 3 回合免受吸虫新锁定。", "🧭 You migrate to a new microhabitat, blocking new fluke lock-on for the next 3 turns."], ["迁徙避虫", "Migrated to Evade Fluke"], ["当前为干季，古蝉潜藏地下无法捕食。", "It is currently the dry season—Jurassic Cicadas have burrowed underground and cannot be hunted."], ["指定一名存活猎物进行标准捕食结算（成功回血 +1）。", "Target a living prey for standard predation resolution (+1 HP on success)."], ["啃食洁净球果（磨楔齿）", "Eat Clean Cones (Tribosphenic Molars)"], ["松柏树冠捕虫", "Canopy Insect-Hunting"], ["凭借【磨楔齿】取食 6 号银杏或 8 号松柏的洁净球果，稳回 1 血且不染吸虫。", "Use [Tribosphenic Molars] to eat clean cones from Slot 6 Ginkgo or Slot 8 Conifer, reliably restoring 1 HP with zero fluke risk."], ["凭借飞羽掠过 6 号松柏树冠捕食林间昆虫，稳回 1 血且远离地面巨兽。", "Glide through the Slot 6 Conifer canopy on feathered wings to hunt insects, reliably restoring 1 HP well clear of ground titans."], ["锁定一名动物猎物进入伏击状态，下次对其捕食大幅提升命中率。", "Lock onto an animal prey in Stealth Ambush, greatly raising hit rate on your next predation against it."], ["种间竞争 / 空域驱逐", "Interspecific Competition / Airspace Expulsion"], ["向 1 号位永川龙发起种间竞争（体型悬殊，后果难料）。", "Initiate Interspecific Competition against Slot 1 Yangchuanosaurus (massive size gap—consequences unpredictable)."], ["与 1 号位异特龙竞争触发重创骰子（平局 -1.5/-1.5，胜 -1 / 负 -2）；鸟类请优先与 5 号位喙嘴龙空域竞争。", "Competing with Slot 1 Allosaurus triggers Heavy-Damage Dice (tie -1.5/-1.5, win -1 / loss -2); birds should prioritize airspace competition against Slot 5 Rhamphorhynchus."], ["向 1 号位肉食恐龙发起标准六面骰种间竞争。", "Initiate standard d6 Interspecific Competition against the Slot 1 carnivorous dinosaur."], ["尾刺反击-1.5", "Thagomizer Counterstrike -1.5"], ["🦕 早期剑龙猛甩尾端四枚尖刺，不仅化解捕食还反伤你 -1.5 血！", "🦕 Early Stegosaurus whips its four Tail Spikes (Thagomizer) around, deflecting your attack and dealing -1.5 HP counter-damage!"], ["（因短肠排空过快，营养吸收减半）", " (Rapid short-gut emptying halves nutrient absorption)"], ["🪱 剧痛袭来！雨季古蝉体内潜伏的吸虫囊蚴在你消化道内脱囊并定居脏器，迁徙已无法甩脱体内成虫！", "🪱 Searing pain strikes! Fluke metacercariae hidden inside the rainy-season Jurassic Cicada excyst in your digestive tract and colonize your organs—Migration can no longer shake off the adult worms!"], ["不可防御捕食-2", "Unblockable Predation -2"], ["🦖 你贸然向体型悬殊的永川龙发起种间竞争，对方根本不屑角力，直接转为一次不可防御的捕食（你 -2 血，永川龙 +1 血）！", "🦖 You rashly challenge the vastly larger Yangchuanosaurus to Interspecific Competition—it doesn't even bother sparring and turns it into an unblockable predation (You -2 HP, Yangchuanosaurus +1 HP)!"], ["重创压制-4", "Heavy Suppression -4"], ["🦖 你收起飞羽落地找九米长异特龙硬拼重创骰子，遭毁灭性重创 -4 血！", "🦖 You fold your flight feathers and drop to the dirt to trade Heavy-Damage Dice with nine-meter Allosaurus, suffering a devastating -4 HP blow!"], ["，旱季压制+2", ", Dry-Season Pressure +2"], ["，体型压制+1", ", Size Advantage +1"], ["已驱逐", "Expelled"], ["🦅 喙嘴龙在林冠急转角逐中节节败退，彻底撤离这片空域！", "🦅 Outmaneuvered in tight canopy turns, Rhamphorhynchus retreats for good and abandons this airspace!"], ["🌤️ 季风雨彻底消散，林间放晴，新一代洁净的古蝉重回枝头，现在可以放心捕食古蝉了。", "🌤️ The monsoon rains clear and sunlight returns to the forest—a fresh generation of clean Jurassic Cicadas returns to the branches, safe to hunt once more."], ["晚侏罗世早期真兽类祖先：身怀树栖抓握前肢与磨楔齿，即将迎来彻底断链的终局决战。", "Late Jurassic early eutherian ancestor: armed with arboreal grasping forelimbs and Tribosphenic Molars, poised for the final life-cycle showdown."], ["晚侏罗世顶级陆地霸主：9 米级体型压制，与异特龙竞争触发重创骰子。", "Late Jurassic apex terrestrial ruler: 9-meter size dominance; competing with Allosaurus triggers Heavy-Damage Dice."], ["晚侏罗世林冠空域守门员：长尾翼龙，在始祖鸟升空后成为你的终局空域竞争对手。", "Late Jurassic canopy airspace gatekeeper: a long-tailed pterosaur that becomes your final aerial rival once Archaeopteryx takes flight."], ["一亿五千万年前 晚侏罗世", "150 Million Years Ago · Late Jurassic"], ["异特龙降临河谷", "Allosaurus Enters the Valley"], ["重创竞争骰子（-1.5/-1.5 与 -1/-2）正式生效", "Heavy-Damage Competition Dice (-1.5/-1.5 and -1/-2) are now active"], ["新霸主入场", "New Apex Arrives"], ["空域对手入场", "Aerial Rival Arrives"], ["🍂 连续 2 回合未能进食，你因高代谢饥饿扣血 -1！", "🍂 Having gone 2 consecutive turns without eating, high-metabolism starvation drains -1 HP!"], ["生态适应受阻", "Adaptation Hindered"], ["一亿五千万年前 晚侏罗世 · 新物种定型", "150 Million Years Ago · Late Jurassic · New Species Established"], ["演进为：始祖鸟", "Evolved into: Archaeopteryx"], ["不对称飞羽与弹性叉骨已成，动力飞行新形态正式定型", "Asymmetric Flight Feathers and elastic Furcula complete—a new powered-flight form is formally established"], ["迁徙状态 生态层转移", "Migrating · Ecological Layer Shift"], ["迁徙状态 栖息地转移", "Migrating · Habitat Shift"], ["侏罗纪哺乳线演化观察笔记", "Jurassic Mammal Line · Evolutionary Field Notes"], ["侏罗纪恐龙线演化观察笔记", "Jurassic Dinosaur Line · Evolutionary Field Notes"], ["完成侏罗纪哺乳线断链通关可永久记录早期真兽类奠基特征。", "Clear the Jurassic Mammal Line by disrupting the fluke's life cycle to permanently record foundational early eutherian traits."], ["完成侏罗纪恐龙线驱逐喙嘴龙通关可永久记录早期鸟类奠基特征。", "Clear the Jurassic Dinosaur Line by expelling Rhamphorhynchus to permanently record foundational early avian traits."], ["侏罗纪分支尚未解锁", "Jurassic Branch Not Yet Unlocked"], ["这里收录了本关全部观察笔记与隐藏彩蛋的触发条件。亲自试错、探索不同演化分支也是乐趣之一，请确认是否继续查看。", "This archive lists the trigger conditions for every field note and hidden Easter egg in this stage. Discovering branches through trial and error is part of the fun—confirm if you wish to view spoilers."], ["返回对局", "Return to Match"], ["返回战役大厅", "Return to Campaign Lobby"], ["🦖 永川龙突袭 3 号位蜀龙，被蜀龙挥动尾锤成功挡下！", "🦖 Yangchuanosaurus ambushes Slot 3 Shunosaurus, but Shunosaurus swings its tail club to block the attack!"]], "patterns": [["{v0}（已体验）", "{v0} (Completed)"], ["{v0}（推荐）", "{v0} (Recommended)"], ["{v0} · 新领悟", "{v0} · Newly Unlocked"], ["防寄生 下回合 +{v0}", "Parasite Shield, Next Round +{v0}"], ["至第 {v0} 回合前不能被指定为寄生虫的新目标；若发动迁徙时已被寄生，则下回合寄生虫无法捕食自己且自身血量 +{v1}（冷却 2 回合）。", "Cannot be targeted by a new parasite until Round {v0}; if already parasitized when migrating, the parasite cannot feed on you next round and you recover +{v1} HP (2-round cooldown)."], ["已{v0}", "{v0}"], ["第{v0}回合{v1}", "Round {v0} {v1}"], ["{v0} 错误选项图鉴", "{v0} Wrong-Choice Compendium"], ["{v0}（第 {v1}/{v2} 回合）", "{v0} (Round {v1}/{v2})"], ["{v0}正栖息在三叠纪河谷之中。", "{v0} currently inhabits the Triassic valley."], ["需先通关第六关二叠纪{v0}", "Clear Stage 6 Permian {v0} first"], ["完成第六关二叠纪{v0}的火种留存后，三叠纪对应支线将自动解锁。", "After preserving the spark in Stage 6 Permian {v0}, the corresponding Triassic branch will unlock automatically."], ["查看「{v0}」彩蛋解锁方法前请稍候", "Please wait before viewing Easter Egg unlock guides for \"{v0}\""], ["下一步（{v0}s）", "Next ({v0}s)"], ["{v0} 全部彩蛋解锁方法（共 {v1} 项）", "All Easter Egg Unlock Guides for {v0} ({v1} total)"], ["🥚 你在危急时刻孵化了【羊膜卵】，血量回复至 {v0} 点！", "🥚 At the brink of death, you hatched [Amniotic Egg], restoring your HP to {v0}!"], ["方向提示：{v0}", "Hint: {v0}"], ["🌧️ 持续暴雨冲垮泥滩，旧食草动物明显衰退：{v0}。", "🌧️ Relentless rain washes out the mudflats, and old herbivores sharply decline: {v0}."], ["繁殖 +{v0}", "Reproduce +{v0}"], ["🐣 上回合的繁殖生效，你的血量回复至 {v0} 点。", "🐣 Last turn's Reproduction takes effect, restoring your HP to {v0}."], ["☀️ 【皮下血管热交换网】借晨光升温，你的血量回复 0.5 点至 {v0}。", "☀️ [Subcutaneous Vascular Heat-Exchange Net] warms up in the morning sun, restoring 0.5 HP to {v0}."], ["🍼 幼体在白昼安然无恙！你成功育成第 {v0} 代幼体，血量回复至 {v1} 点。", "🍼 Your young made it through the Day safely! You successfully raised Generation {v0} and restored your HP to {v1}."], ["❄️ {v0}！你的血量下降 {v1} 点至 {v2}。", "❄️ {v0}! Your HP drops by {v1} to {v2}."], ["🧼 你的自我清洁生效，{v0} 本回合无法吸取你的血液。", "🧼 Your Self-Grooming takes effect—{v0} cannot siphon your blood this turn."], ["🕷️ {v0} 吸取了 {v1}（-0.5 → {v2}）。", "🕷️ {v0} siphoned {v1} (-0.5 → {v2})."], ["🌙 夜色深沉，{v0} 在低温中进入静息迟滞状态。", "🌙 Night falls deep, and {v0} enters cold-induced sluggishness."], ["🕳️ 你正藏身地下洞穴，{v0} 的白昼巡猎从洞口擦肩而过。", "🕳️ Hidden inside your underground burrow, you let {v0}'s daytime patrol pass right by the entrance."], ["💨 {v0} 在白昼对你发动捕食！你灵巧防御成功，未受伤害。", "💨 {v0} lunges to hunt you during the Day! You deftly defend and take no damage."], ["捕食 -{v0}", "Hunt -{v0}"], ["🦷 {v0} 在白昼直接捕食了你（{v1}，你 -{v2} → {v3}）！", "🦷 {v0} hunted you directly during the Day ({v1}, you -{v2} → {v3})!"], ["💨 你凭借特化优势灵巧避开了 {v0} 的种间竞争！", "💨 Using your specialized advantage, you deftly evaded {v0}'s Interspecific Competition!"], ["种间竞争 {v0}:{v1}", "Competition {v0}:{v1}"], ["🎲 {v0} 向你发起种间竞争（对手 {v1} vs 你 {v2}）：你 -{v3} 血，对手 -{v4} 血。", "🎲 {v0} initiates Interspecific Competition against you (Rival {v1} vs You {v2}): You -{v3} HP, Rival -{v4} HP."], ["💨 {v0} 捕食 {v1} 未能得手。", "💨 {v0} failed to hunt {v1}."], ["{v0} {v1} 捕食了 {v2}（-{v3} → {v4}，{v5} +{v6} → {v7}）。", "{v0} {v1} hunted {v2} (-{v3} → {v4}, {v5} +{v6} → {v7})."], ["夜间育幼（当前 {v0}/3 代）", "Nocturnal Rearing ({v0}/3 Generations)"], ["留在地下洞穴休整并加固洞口，下 1 个白昼回合（第 {v0} 回合）彻底免受 1 号位霸主的捕食与种间竞争。", "Rest inside your underground burrow and reinforce the entrance, gaining full immunity to Slot 1 overlord's predation and Interspecific Competition on the next Day turn (Turn {v0})."], ["繁殖（下回合 +2 血 {v0}）", "Reproduce (Next turn +2 HP {v0})"], ["第 {v0} 回合 {v1}（{v2}）", "Turn {v0} · {v1} ({v2})"], ["🧭 你发动迁徙转移至新猎场，血量回复至 {v0} 点。", "🧭 You migrated to new hunting grounds, restoring your HP to {v0}."], ["捕食（伏击{v0}就绪）", "Hunt (Ambush on {v0} Ready)"], ["第 {v0} 回合 你的回合（{v1}）", "Turn {v0} · Your Turn ({v1})"], ["🐾 你悄悄伏低身形，锁定了 {v0}，下回合可发动潜行伏击。", "🐾 You crouch low and lock onto {v0}; next turn you can unleash a Stealth Ambush."], ["🌊 你在浅溪中觅得水生猎物，血量回复至 {v0} 点。", "🌊 You caught aquatic prey in the shallow stream, restoring your HP to {v0}."], ["啃食 -{v0}", "Browse -{v0}"], ["🌿 你啃食了 {v0}（-{v1} → {v2}，你 +{v3} → {v4}）。", "🌿 You browsed {v0} (-{v1} → {v2}, You +{v3} → {v4})."], ["⚡ 潜行伏击命中 {v0}（-3 → {v1}，你 +2 → {v2}）！", "⚡ Stealth Ambush hits {v0} (-3 → {v1}, You +2 → {v2})!"], ["💨 {v0} 防御成功挡住正面扑击，但仍被你擦伤 0.5 血（免计本次饥饿）。", "💨 {v0} defended against your direct lunge, yet you still grazed it for 0.5 HP (hunger not incremented)."], ["💨 {v0} 钻入石缝洞穴避开扑击，本次捕食未造成伤害。", "💨 {v0} darted into a rocky burrow to evade your lunge—no damage dealt."], ["💨 {v0} 防御成功，本次捕食未造成伤害。", "💨 {v0} defended successfully—no damage dealt."], ["🍖 捕食 {v0} 成功（{v1}，-{v2} → {v3}），你回复 +{v4} 血（→ {v5}）。", "🍖 Hunt on {v0} succeeded ({v1}, -{v2} → {v3}); you heal +{v4} HP (→ {v5})."], ["🎲 你向 {v0} 发起种间竞争（你 {v1} vs 对手 {v2}）：你 -{v3} 血，对手 -{v4} 血。", "🎲 You initiate Interspecific Competition against {v0} (You {v1} vs Rival {v2}): You -{v3} HP, Rival -{v4} HP."], ["早中三叠世的{v0}不仅体格远超体型纤细的早期双孔类，其硕大的下颞颥孔内更附着了极其发达的咀嚼肌群，配合前切齿、长犬齿与分化颊齿的协同咬合，正面对峙时单次撕咬即可造成远超普通种间冲突的深层创伤。", "Early-to-Middle Triassic {v0} not only towered over slender early diapsids, its massive lower temporal fenestra anchored extraordinarily powerful jaw-closing muscles—paired with incisors, long canines, and differentiated cheek teeth, a single bite in a head-on clash could inflict far deeper trauma than ordinary interspecific skirmishes."], ["正午充足的日照使 {v0} 维持着极高的肌肉温度与爆发力，配合其宽厚颌骨与直立四肢的体型优势，体型娇小的合弓纲在白昼正面挑衅时往往会承受远超常规的撕咬与撞击创伤。", "Abundant midday sunshine keeps {v0}'s muscle temperature and explosive power at their peak; combined with broad jaws and upright limbs, a small synapsid provoking it in daylight suffers far heavier bite and impact trauma than usual."], ["羊膜卵+{v0}", "Amniotic Egg +{v0}"], ["🥚 波斯特鳄触发【羊膜卵】破壳护佑！同为羊膜动物的陆地霸主借后代补充稳住阵脚，血量回复至 {v0} 点！", "🥚 Postosuchus triggers [Amniotic Egg] protection! Fellow amniote and overlord of the land steadies its footing through new offspring, restoring its HP to {v0}!"], ["⚔️ {v0} 在竞争中落败退场！", "⚔️ {v0} is defeated in competition and withdraws!"], ["🥀 你已连续 {v0} 回合未进食，饥饿扣除 1 点血量（剩余 {v1}）。", "🥀 You have gone {v0} consecutive turns without eating and lose 1 HP to starvation ({v1} left)."], ["🌙 黑夜骤冷，缺乏有效保温的你损失 1 点血量（剩余 {v0}）。", "🌙 Night turns freezing—lacking effective insulation, you lose 1 HP ({v0} left)."], ["📈 本回合结束时你的血量（{v0}）高于波斯特鳄（{v1}），连续反超 {v2}/3 回合！", "📈 At turn end, your HP ({v0}) exceeds Postosuchus ({v1})—consecutive lead {v2}/3 turns!"], ["（第 {v0}/{v1} 回合）", "(Turn {v0}/{v1})"], ["✅ 已完成早期捕食积累（3/3）！{v0}", "✅ Early predation goal complete (3/3)! {v0}"], ["目标：捕食 3 次，在早三叠世河谷站稳脚跟（{v0}/3）{v1}", "Objective: Hunt 3 times to establish a foothold in the Early Triassic valley ({v0}/3) {v1}"], ["✅ 寒夜储备已达标（4/4）！{v0}", "✅ Cold-night reserves reached (4/4)! {v0}"], ["目标：白昼维持血量 ≥ 4 点累计 4 回合，蓄积寒夜储备（{v0}/4）{v1}", "Objective: Hold HP ≥ 4 during Day for 4 cumulative turns to build cold-night reserves ({v0}/4) {v1}"], ["✅ 已适应黑夜节奏（3/3）！{v0}", "✅ Nocturnal rhythm mastered (3/3)! {v0}"], ["目标：黑夜中捕食 3 次，适应黑夜生存节奏（{v0}/3）{v1}", "Objective: Hunt 3 times at Night to adapt to nocturnal life ({v0}/3) {v1}"], ["✅ 已护住 3 代幼体成长（3/3）！{v0}", "✅ Protected 3 generations of young (3/3)! {v0}"], ["目标：熬过严寒至第 30 回合，护住 3 代幼体成长（{v0}/3）{v1}", "Objective: Survive the freeze to Turn 30 and raise 3 generations of young ({v0}/3) {v1}"], ["目标：熬过晚三叠世严寒至第 30 回合，延续族群血脉{v0}", "Objective: Survive the Late Triassic freeze to Turn 30 and preserve your lineage {v0}"], ["✅ 已在河谷站稳脚跟！{v0}", "✅ Foothold established in the valley! {v0}"], ["目标：捕食 4 次或击败犬颌兽，在河谷站稳脚跟（{v0}/4）{v1}", "Objective: Hunt 4 times or defeat Cynognathus to establish a foothold ({v0}/4) {v1}"], ["目标：熬过卡尼期暴雨，第 13 回合雨歇时保持血量 ≥ 4 点（当前 {v0} 血）{v1}", "Objective: Weather the Carnian deluge and hold HP ≥ 4 when rains clear on Turn 13 (Current: {v0} HP) {v1}"], ["✅ 已证明族群更繁荣！{v0}", "✅ Proved your lineage thrives! {v0}"], ["目标：第 21 回合前连续 3 回合血量高于波斯特鳄（{v0}/3）{v1}", "Objective: Hold strictly higher HP than Postosuchus for 3 consecutive turns before Turn 21 ({v0}/3) {v1}"], ["目标：逼迫波斯特鳄孵化羊膜卵求生，并将其血量压至 ≤ 3 点逼退{v0}{v1}", "Objective: Force Postosuchus to hatch its Amniotic Egg and drive its HP to ≤ 3 to push it back {v0}{v1}"], ["进化特征({v0})", "Evolutionary Traits ({v0})"], ["📜 演化日志已记录：第 {v0} 次三叠纪试错，已解锁记录 {v1} 项", "📜 Evolutionary Log recorded: Triassic trial #{v0}, {v1} entries unlocked"], ["{v0}正栖息在侏罗纪森林与河谷之中。", "{v0} dwells among the Jurassic forests and river valleys."], ["需先通关第七关三叠纪{v0}", "Complete Stage 7 (Triassic: {v0}) first"], ["完成第七关三叠纪{v0}后，第八关侏罗纪对应支线将自动解锁。", "Once you complete Stage 7 (Triassic: {v0}), the corresponding Stage 8 (Jurassic) branch will unlock automatically."], ["孵化 +{v0}", "Hatch +{v0}"], ["演化特征 【{v0}】", "Evolved Trait [{v0}]"], ["通关达成 · {v0}", "Stage Cleared · {v0}"], ["🪱 侏罗纪吸虫完成宿主轮换，稳固终宿主{v0}，持续削弱中间宿主。", "🪱 The Jurassic Fluke completes its host rotation, securing its definitive host ({v0}) while steadily weakening its intermediate hosts."], ["💥 失去全部中间宿主，侏罗纪吸虫【生活史断裂】，本回合流失 -2 血（剩余 {v0}）！", "💥 With all intermediate hosts lost, the Jurassic Fluke suffers [Life Cycle Disrupted] and loses -2 HP this turn ({v0} remaining)!"], ["吸虫啃食-{v0}", "Fluke Feeding -{v0}"], ["🪱 侏罗纪吸虫重点啃食中间宿主【{v0}】（-{v1} 血）{v2}，自身恢复 +0.5 血。", "🪱 The Jurassic Fluke focuses on feeding on its intermediate host [{v0}] (-{v1} HP){v2}, recovering +0.5 HP."], ["✨ 【免疫抗性】生效！你成功将体内的侏罗纪吸虫彻底清除（累计化解 {v0} 次）！", "✨ [Immune Resistance] triggered! You completely purged the Jurassic Fluke from your body ({v0} total threats neutralized)!"], ["🪱 你借迁徙避开了吸虫啃食，侏罗纪吸虫空咬受饥 -1 血（剩余 {v0}）。", "🪱 You migrated to evade the fluke's feeding; the Jurassic Fluke bites empty air and loses -1 HP from starvation ({v0} remaining)."], ["🪱 侏罗纪吸虫轻咬终宿主【{v0}】（-0.5 血），刻意护住其血线。", "🪱 The Jurassic Fluke lightly nibbles its definitive host [{v0}] (-0.5 HP), carefully preserving its health."], ["🪱 为保护低血量终宿主且无中间宿主可啃，侏罗纪吸虫饥饿自损 -1 血（剩余 {v0}）。", "🪱 Protecting its low-HP definitive host with no intermediate host to feed on, the Jurassic Fluke loses -1 HP to starvation ({v0} remaining)."], ["捕食-{v0}", "Predation -{v0}"], ["🦖 永川龙捕食蜀龙成功（蜀龙 -{v0}，永川龙 +1），完全未把树影中的小哺乳动物放在眼里。", "🦖 Yangchuanosaurus successfully preys on Shunosaurus (Shunosaurus -{v0}, Yangchuanosaurus +1), paying no mind to the tiny mammal hidden in the canopy shadows."], ["重创竞争-{v0}", "Heavy Competition -{v0}"], ["⚔️ 异特龙向你发起巨兽重创竞争（你 {v0} 点 vs 异特龙 {v1} 点，{v2}）：你 -{v3} 血，异特龙 -{v4} 血！", "⚔️ Allosaurus drags you into a Heavy-Damage Apex Competition (You: {v0} vs. Allosaurus: {v1}, {v2}): You -{v3} HP, Allosaurus -{v4} HP!"], ["竞争压制-{v0}", "Competitive Suppression -{v0}"], ["🦖 双脊龙趁你步伐滞重发动压制（-{v0} 血）！", "🦖 Dilophosaurus exploits your sluggish stride to press the attack (-{v0} HP)!"], ["🦖 {v0}捕食{v1}被对方成功防住。", "🦖 {v0}'s predation attempt on {v1} was successfully fended off."], ["🦖 {v0}捕食{v1}成功（-{v2}），自身恢复 +{v3} 血。", "🦖 {v0} successfully preys on {v1} (-{v2}), recovering +{v3} HP."], ["🥚 喙嘴龙退回滨海岩崖发动【羊膜卵】储蓄生机并迅速休整，恢复 +{v0} 血（当前 {v1} 血）！", "🥚 Rhamphorhynchus retreats to the coastal cliffs, triggering [Amniotic Egg] to conserve vitality and quickly recover +{v0} HP (now {v1} HP)!"], ["🦅 喙嘴龙掠过潟湖水面高效捕鱼，恢复 +{v0} 血（当前 {v1} 血）。", "🦅 Rhamphorhynchus skims the lagoon surface to fish efficiently, recovering +{v0} HP (now {v1} HP)."], ["🏃 迁徙 (2回合防新寄生{v0})", "🏃 Migrate (2-turn new-parasite immunity{v0})"], ["第 {v0}/{v1} 回合 {v2}（开局抉择）", "Turn {v0}/{v1} · {v2} (Opening Choice)"], ["🧭 你发动迁徙转移微生境，下回合吸虫无法啃食你并小幅恢复 +{v0} 血，未来 2 回合免受新锁定。", "🧭 You migrate to a new microhabitat, preventing the fluke from feeding on you next turn, recovering +{v0} HP, and blocking new parasite lock-on for 2 turns."], ["迁徙 +{v0}", "Migrate +{v0}"], ["林下踩踏-{v0}", "Understory Trampling -{v0}"], ["💥 地面迁徙途中遭遇大型恐龙林下踩踏与扰动，扣血 -{v0}！", "💥 While migrating across the forest floor, you are caught in the trampling and commotion of giant dinosaurs, losing -{v0} HP!"], ["捕食（{v0}伏击准备就绪）", "Hunt ({v0} Ambush Ready)"], ["第 {v0}/{v1} 回合 你的回合（{v2}）", "Turn {v0}/{v1} · Your Turn ({v2})"], ["👁️ 你已锁定【{v0}】进入潜行伏击状态，下次对其捕食将造成 3 点伤害并回复 2 血（无法防御）！", "👁️ You lock onto [{v0}] in Stealth Ambush! Your next predation against it deals 3 damage and restores 2 HP (unblockable)!"], ["取食球果+{v0}", "Cone Feeding +{v0}"], ["🌰 你用【磨楔齿】啃食{v0}洁净球果，恢复 +{v1} 血，完全远离吸虫污染。", "🌰 Using your [Tribosphenic Molars], you munch on clean {v0} cones, recovering +{v1} HP completely free of fluke contamination."], ["树冠捕虫+{v0}", "Canopy Insect-Hunting +{v0}"], ["🪶 你掠过{v0}高耸树冠捕食林间昆虫，恢复 +{v1} 血。", "🪶 You glide through the towering {v0} canopy hunting forest insects, recovering +{v1} HP."], ["🛡️ 你向【{v0}】发动捕食，但被对方敏捷防御成功！", "🛡️ You launch a predation attack on [{v0}], but it agilely defends itself!"], ["🍖 你成功捕食【{v0}】（猎物 -{v1}，你 +{v2} 血）{v3}。", "🍖 You successfully prey on [{v0}] (prey -{v1}, you +{v2} HP){v3}."], ["⚔️ 重创竞争骰子（你 {v0} vs 异特龙 {v1}{v2}）：你 -{v3} 血，异特龙 -{v4} 血！", "⚔️ Heavy-Damage Competition Dice (You: {v0} vs. Allosaurus: {v1}{v2}): You -{v3} HP, Allosaurus -{v4} HP!"], ["空域竞争-{v0}", "Airspace Competition -{v0}"], ["🌤️ 林冠空域竞争（你 {v0} vs 喙嘴龙 {v1}）：你 -{v2} 血，喙嘴龙 -{v3} 血（剩余 {v4}）！", "🌤️ Canopy Airspace Competition (You: {v0} vs. Rhamphorhynchus: {v1}): You -{v2} HP, Rhamphorhynchus -{v3} HP ({v4} remaining)!"], ["竞争-{v0}", "Competition -{v0}"], ["⚔️ 种间竞争（你 {v0} vs {v1} {v2}）：你 -{v3} 血，{v4} -{v5} 血。", "⚔️ Interspecific Competition (You: {v0} vs. {v1}: {v2}): You -{v3} HP, {v4} -{v5} HP."], ["🌱 繁殖生效，你恢复了 +{v0} 点血量。", "🌱 Reproduction takes effect! You recover +{v0} HP."], ["繁殖+{v0}", "Reproduce +{v0}"], ["演化受阻-{v0}", "Evolution Hindered -{v0}"], ["⚠️ 【{v0}】持续拖累你的生存效率，本回合额外流失 -{v1} 血！", "⚠️ [{v0}] continues to drag down your survival efficiency—you lose an extra -{v1} HP this turn!"], ["目标：在潮湿林下捕食古蝉稳住血线，抵御体内吸虫消耗{v0}", "Objective: Hunt Jurassic Cicadas in the damp understory to stabilize your HP and withstand internal fluke drain{v0}"], ["目标：善用迁徙与免疫防线周旋于吸虫与干湿季之间{v0}", "Objective: Use Migration and Immune Resistance to outlast the fluke across wet and dry seasons{v0}"], ["目标：保持体内洁净并取食树冠球果，切断 0 号位吸虫生活史（吸虫剩余 {v0} 血）{v1}", "Objective: Stay parasite-free and feed on canopy cones to sever the Slot 0 Fluke's life cycle (Fluke HP remaining: {v0}){v1}"], ["目标：在河谷捕食猎物积蓄体力{v0}", "Objective: Hunt prey in the river valley to build up strength{v0}"], ["目标：第 10 回合结束时自身血量 ≥ 3.5 点，且与双脊龙正面竞争 ≥ 2 次（{v0}/2）{v1}", "Objective: End Turn 10 with ≥ 3.5 HP and engage Dilophosaurus in head-on competition ≥ 2 times ({v0}/2){v1}"], ["目标：与 1 号位异特龙展开正面对决，争夺陆地王座{v0}", "Objective: Confront Slot 1 Allosaurus head-on for the terrestrial throne{v0}"], ["目标：借松柏树冠捕虫稳住血线，避开地面双脊龙争锋{v0}", "Objective: Hunt insects in the Conifer canopy to keep your HP steady and avoid Dilophosaurus on the ground{v0}"], ["目标：在空域竞争中将 5 号位喙嘴龙压制至 1.5 血以下并驱逐（喙嘴龙剩余 {v0} 血）{v1}", "Objective: Drive Slot 5 Rhamphorhynchus below 1.5 HP in airspace competition to expel it (Rhamphorhynchus HP remaining: {v0}){v1}"], ["📜 演化日志已记录：第 {v0} 次侏罗纪试错，已解锁记录 {v1} 项", "📜 Evolution Log recorded: Jurassic attempt #{v0}, {v1} entries unlocked"], ["角{v0}", "Slot {v0}"]]};
+  const EXTRA = {
+  "words": {
+    "三尖叉齿兽": "Thrinaxodon",
+    "犬颌兽": "Cynognathus",
+    "水龙兽": "Lystrosaurus",
+    "摩尔根兽": "Morganucodon",
+    "波斯特鳄": "Postosuchus",
+    "派克鳄": "Euparkeria",
+    "始盗龙": "Eoraptor",
+    "腔骨龙": "Coelophysis",
+    "板龙": "Plateosaurus",
+    "喙头龙": "Hyperodapedon",
+    "三叠纪蟋蟀": "Triassic Cricket",
+    "原直翅目蟋蟀": "Triassic Cricket",
+    "叉叶": "Dicroidium",
+    "本内苏铁": "Bennettitales",
+    "苏铁": "Cycad",
+    "三叠纪真蕨": "Triassic Fern",
+    "真蕨": "True Fern",
+    "松柏": "Conifer",
+    "侏罗纪吸虫": "Jurassic Fluke",
+    "永川龙": "Yangchuanosaurus",
+    "蜀龙": "Shunosaurus",
+    "狸尾兽": "Castorocauda",
+    "中华侏罗兽": "Juramaia",
+    "侏罗纪古蝉": "Jurassic Cicada",
+    "古蝉": "Jurassic Cicada",
+    "银杏": "Ginkgo",
+    "双脊龙": "Dilophosaurus",
+    "异特龙": "Allosaurus",
+    "角鼻龙": "Ceratosaurus",
+    "赫氏近鸟龙": "Anchiornis",
+    "始祖鸟": "Archaeopteryx",
+    "弯龙": "Camptosaurus",
+    "早期剑龙": "Early Stegosaurus",
+    "剑龙": "Stegosaurus",
+    "喙嘴龙": "Rhamphorhynchus",
+    "哺乳形类": "Mammaliaformes",
+    "真兽类": "Eutheria",
+    "伪鳄类": "Pseudosuchia",
+    "兽脚类": "Theropoda",
+    "手盗龙类": "Maniraptora",
+    "退场": "Exited",
+    "已退场": "Exited",
+    "已驱逐": "Driven Off",
+    "崩溃": "Collapsed",
+    "演化作弊": "Evo Cheats",
+    "演化作弊手册": "Evo Cheat Guide",
+    "错误选项图鉴": "Wrong-Choice Compendium",
+    "已解锁错误选项": "Unlocked Wrong Choices",
+    "隐藏彩蛋": "Hidden Endings",
+    "三叠纪古螨": "Triassic Mite",
+    "三叠纪古蟋蟀": "Triassic Cricket",
+    "三叠纪苏铁": "Triassic Cycad",
+    "三叠纪硬蜱": "Triassic Hard Tick",
+    "主龙形类": "Archosauriformes",
+    "种子蕨": "Seed Fern",
+    "霍瓦蜥": "Hovasaurus",
+    "魏格替蜥": "Weigeltisaurus",
+    "埃尔金龙": "Elginia",
+    "雷塞兽": "Rubidgea",
+    "冠鳄兽": "Estemmenosuchus",
+    "赛氏龙": "Secodontosaurus",
+    "演化奇迹": "Evolutionary Miracle",
+    "已固化": "Fixed",
+    "磨楔齿": "Tribosphenic Molars",
+    "囊蚴": "Metacercariae",
+    "尾蚴": "Cercariae"
+  },
+  "compact": {},
+  "exact": [
+    [
+      "退场",
+      "Exited"
+    ],
+    [
+      "三叠纪剧情战役",
+      "Triassic Story Campaign"
+    ],
+    [
+      "侏罗纪剧情战役",
+      "Jurassic Story Campaign"
+    ],
+    [
+      "关闭演化作弊手册",
+      "Close Evolution Cheat Guide"
+    ],
+    [
+      "按地质年代排列的作弊章节目录",
+      "Cheat Guide Chapters by Geological Period"
+    ],
+    [
+      "生理学科普 早二叠世盘龙类的温控探索",
+      "Physiology: Early Permian Pelycosaur Thermoregulation"
+    ],
+    [
+      "解剖与演化科普 次生腭与咀嚼呼吸同步",
+      "Anatomy & Evolution: The Secondary Palate"
+    ],
+    [
+      "生殖生物学科普 生存武装与生殖投入的生活史权衡",
+      "Reproductive Biology: Survival Armor vs. Reproductive Investment"
+    ],
+    [
+      "解剖与演化科普 恐头兽类的厚颅特征",
+      "Anatomy & Evolution: Dinocephalian Pachyostosis"
+    ],
+    [
+      "生态学科普 小人国效应与犬齿兽幸存",
+      "Ecology: The Lilliput Effect & Cynodont Survival"
+    ],
+    [
+      "地质与气候科普 西伯利亚暗色岩的直接破坏",
+      "Geology & Climate: Siberian Traps Devastation"
+    ],
+    [
+      "生态学科普 盛世特化者的灭绝陷阱",
+      "Ecology: The Specialist's Extinction Trap"
+    ],
+    [
+      "生理学科普 尿酸排泄为何极度节水？",
+      "Physiology: Why Uric Acid Conserves Water"
+    ],
+    [
+      "生物力学科普 地球最早的脊椎动物滑翔者",
+      "Biomechanics: Earth's Earliest Gliding Vertebrates"
+    ],
+    [
+      "解剖与演化科普 盾甲龙的皮内骨甲",
+      "Anatomy & Evolution: Pareiasaur Dermal Armor"
+    ],
+    [
+      "地质与气候科普 见证大陆漂移的中龙",
+      "Geology & Climate: Mesosaurus & Continental Drift"
+    ],
+    [
+      "生物力学科普 依赖林冠的滑翔生态",
+      "Biomechanics: Canopy-Dependent Gliding"
+    ],
+    [
+      "地质与气候科普 西伯利亚暗色岩与森林空白期",
+      "Geology & Climate: The Siberian Traps & Coal Gap"
+    ],
+    [
+      "生态学科普 为什么泛化者能跨过灭绝门槛？",
+      "Ecology: Why Generalists Survive Mass Extinctions"
+    ],
+    [
+      "需对方同意：每回合双方各+0.5血；一方死亡另一方-2血；互攻即立刻破裂。植物共生期间回合末触发【光合产物分流】（光合+1后分流-1）并暂停寄生特化，解除后恢复。",
+      "Requires consent: both gain +0.5 HP/round; if one dies, the other loses 2 HP; mutual attack breaks it immediately. While partnered, plants trigger Photosynthate Sharing (+1 photosynthesis, -1 shared) and pause parasite specialization until the bond ends."
+    ],
+    [
+      "需对方同意：每回合双方各+0.5血；不可互攻；同生共死；一方获胜或仅剩双方时共赢（≥2对同时达标须待仅剩唯一一对时结算）。植物共生期间回合末触发【光合产物分流】（光合+1后分流-1）并暂停寄生特化，解除后恢复。",
+      "Requires consent: both gain +0.5 HP/round; cannot attack each other; share life and death; co-win if either wins or only the pair remains (if 2+ pairs qualify, wait until one pair remains). While partnered, plants trigger Photosynthate Sharing (+1 photosynthesis, -1 shared) and pause parasite specialization until the bond ends."
+    ],
+    [
+      "结束当前玩家回合；植物若本回合未发动食肉者捕食将自动光合作用+1血（处于互利共生时随后触发【光合产物分流】-1血）。",
+      "End your turn; plants that did not use carnivorous predation automatically photosynthesize +1 HP (followed by -1 HP Photosynthate Sharing if in mutualism)."
+    ],
+    [
+      "专性互利共生：每回合各+0.5血，不可互攻，同生共死，一方获胜另一方连带获胜（≥2对同时达标须待仅剩唯一一对时结算）。植物共生期间回合末触发【光合产物分流】（光合+1后分流-1）并暂停寄生特化，解除后恢复。",
+      "Obligate Mutualism: +0.5 HP each/round, no mutual attacks, shared life and death, co-victory (if 2+ pairs qualify, wait until one pair remains). Plants trigger Photosynthate Sharing (+1 photosynthesis, -1 shared) and pause parasite specialization while partnered."
+    ],
+    [
+      "兼性互利共生：每回合各+0.5血，一方死亡另一方-2血，互攻即破裂。植物共生期间回合末触发【光合产物分流】（光合+1后分流-1）并暂停寄生特化，解除后恢复。",
+      "Facultative Mutualism: +0.5 HP each/round; if one dies, the other loses 2 HP; mutual attack breaks the bond. Plants trigger Photosynthate Sharing (+1 photosynthesis, -1 shared) and pause parasite specialization while partnered."
+    ],
+    [
+      "三叠纪硬蜱",
+      "Triassic Hard Tick"
+    ],
+    [
+      "犬颌兽",
+      "Cynognathus"
+    ],
+    [
+      "波斯特鳄",
+      "Postosuchus"
+    ],
+    [
+      "腔骨龙",
+      "Coelophysis"
+    ],
+    [
+      "三尖叉齿兽",
+      "Thrinaxodon"
+    ],
+    [
+      "摩尔根兽",
+      "Morganucodon"
+    ],
+    [
+      "水龙兽",
+      "Lystrosaurus"
+    ],
+    [
+      "早期板龙",
+      "Early Plateosaurus"
+    ],
+    [
+      "喙头龙",
+      "Hyperodapedon"
+    ],
+    [
+      "三叠纪古蟋蟀",
+      "Triassic Cricket"
+    ],
+    [
+      "叉叶",
+      "Dicroidium"
+    ],
+    [
+      "三叠纪苏铁",
+      "Triassic Cycad"
+    ],
+    [
+      "第七关 三叠纪合弓纲线：暗夜薪火",
+      "Stage 7 · Triassic Synapsida Line: Ember in the Dark"
+    ],
+    [
+      "三叠纪河谷 · 合弓纲线",
+      "Triassic River Valley · Synapsida Line"
+    ],
+    [
+      "暗夜薪火",
+      "Ember in the Dark"
+    ],
+    [
+      "三叠纪陆生体表寄生节肢动物，长期锁定同一终宿主吸取血液",
+      "A terrestrial ectoparasitic arthropod of the Triassic that locks onto a single definitive host long-term to feed on blood"
+    ],
+    [
+      "熬过二叠纪劫难的小型犬齿兽，完整继承原犬鳄龙的全部演化特征",
+      "A small cynodont that survived the Permian catastrophe, fully inheriting all evolved traits of Procynosuchus"
+    ],
+    [
+      "前后牙齿分工明确，便于处理与吞咽小型猎物。",
+      "Differentiated front and back teeth make it easier to process and swallow small prey."
+    ],
+    [
+      "分隔口鼻通道，进食与呼吸得以同时进行。",
+      "Separates the oral and nasal passages, allowing feeding and breathing at the same time."
+    ],
+    [
+      "吻部生有感知触须并保留挖掘地穴的习性。",
+      "Sensory whiskers line the snout, while retaining the habit of digging burrows."
+    ],
+    [
+      "早三叠世灾后迅速铺满大陆的二齿兽类，每 2 回合繁殖 1 次，在湿热暴雨期难以适应",
+      "A dicynodont that rapidly blanketed the continents after the Early Triassic catastrophe; reproduces every 2 turns, but struggles to adapt during hot, wet monsoon deluges"
+    ],
+    [
+      "以坚硬角质喙啃食低矮蕨类与苏铁的三叠纪植食爬行动物",
+      "A Triassic herbivorous reptile that crops low-growing ferns and cycads with its tough horny beak"
+    ],
+    [
+      "在夜幕与岩石缝隙间活跃的古老直翅目昆虫，繁殖迅速，耐受气候震荡",
+      "An ancient orthopteran insect active under cover of night and among rock crevices; breeds rapidly and tolerates climate swings"
+    ],
+    [
+      "种子蕨",
+      "Seed Fern"
+    ],
+    [
+      "三叠纪冈瓦纳大陆标志性的分叉叶种子蕨，耐受干热河谷",
+      "An iconic fork-leaved seed fern of Triassic Gondwana, well adapted to hot, arid river valleys"
+    ],
+    [
+      "扎根三叠纪内陆的高大松柏类裸子植物",
+      "A tall conifer gymnosperm rooted across the Triassic interior"
+    ],
+    [
+      "树干粗壮、羽叶坚韧的古老苏铁类植物",
+      "An ancient cycad with a stout trunk and tough, pinnate fronds"
+    ],
+    [
+      "伪鳄类",
+      "Pseudosuchia"
+    ],
+    [
+      "早期恐龙",
+      "Early Dinosaur"
+    ],
+    [
+      "晚三叠世新兴的植食蜥脚形类恐龙，能够采食高大松柏树冠",
+      "An emerging herbivorous sauropodomorph dinosaur of the Late Triassic capable of browsing tall conifer canopies"
+    ],
+    [
+      "承接二叠纪终章 约两亿五千万年前",
+      "Following the Permian Finale · ~250 Million Years Ago"
+    ],
+    [
+      "走出灰烬的合弓纲火种",
+      "The Synapsid Spark Emerging from the Ashes"
+    ],
+    [
+      "早三叠世河谷 旧脉余晖与新锐暗涌",
+      "Early Triassic Valley · Fading Old Guard, Rising Contenders"
+    ],
+    [
+      "空悬王座下的河谷初醒",
+      "An Awakening Valley Beneath an Empty Throne"
+    ],
+    [
+      "踏入三叠纪河谷",
+      "Step into the Triassic Valley"
+    ],
+    [
+      "回到第一次演化抉择（第 5 回合）",
+      "Return to Evolution Choice 1 (Turn 5)"
+    ],
+    [
+      "第一次演化抉择 第 5 回合",
+      "Evolution Choice 1 · Turn 5"
+    ],
+    [
+      "大型惯性恒温",
+      "Large Inertial Homeothermy"
+    ],
+    [
+      "生理学科普 惯性恒温",
+      "Physiology Note: Inertial Homeothermy"
+    ],
+    [
+      "绒毛初生，体内恒温炉火点燃",
+      "First Fur Sprouts: The Internal Furnace Ignites"
+    ],
+    [
+      "生理学科普 毛发与内温恒温",
+      "Physiology Note: Fur & Endothermy"
+    ],
+    [
+      "回到第二次演化抉择（第 11 回合）",
+      "Return to Evolution Choice 2 (Turn 11)"
+    ],
+    [
+      "第二次演化抉择 第 11 回合",
+      "Evolution Choice 2 · Turn 11"
+    ],
+    [
+      "三听小骨中耳",
+      "Three-Ossicle Middle Ear"
+    ],
+    [
+      "解剖与演化科普 下颌骨化耳",
+      "Anatomy & Evolution Note: From Jaw Bones to Ear Ossicles"
+    ],
+    [
+      "回到第三次演化抉择（第 16 回合）",
+      "Return to Evolution Choice 3 (Turn 16)"
+    ],
+    [
+      "第三次演化抉择 第 16 回合",
+      "Evolution Choice 3 · Turn 16"
+    ],
+    [
+      "扁尾蹼足与水陆两栖",
+      "Flat Tail, Webbed Feet & Amphibious Life"
+    ],
+    [
+      "蹼足扁尾，重返河谷浅溪寻觅生机",
+      "Webbed Feet & Paddle Tail: Seeking Refuge in Valley Streams"
+    ],
+    [
+      "古生物科普 半水栖尝试",
+      "Paleontology Note: Semiaquatic Experiments"
+    ],
+    [
+      "肌肉膈膜与直立轻躯",
+      "Muscular Diaphragm & Agile Upright Frame"
+    ],
+    [
+      "横膈膜成型，奔跑与深呼吸终得解耦",
+      "Diaphragm Formed: Decoupling Running from Breathing"
+    ],
+    [
+      "解剖与演化科普 肌肉膈膜与卡氏约束",
+      "Anatomy & Evolution Note: The Muscular Diaphragm & Carrier's Constraint"
+    ],
+    [
+      "回到第四次演化抉择（第 20 回合）",
+      "Return to Evolution Choice 4 (Turn 20)"
+    ],
+    [
+      "第四次演化抉择 第 20 回合",
+      "Evolution Choice 4 · Turn 20"
+    ],
+    [
+      "腐殖土堆温暖巢",
+      "Humus Mound Incubator Nest"
+    ],
+    [
+      "腐叶筑巢，借发酵余温守护卵壳",
+      "Leaf-Litter Mound: Guarding Eggs with Fermentation Warmth"
+    ],
+    [
+      "生殖生物学科普 堆温孵卵",
+      "Reproductive Biology Note: Mound Incubation"
+    ],
+    [
+      "泌乳育幼与亲代守巢",
+      "Lactation & Parental Nest Guarding"
+    ],
+    [
+      "母乳温巢，开启哺乳形类的亲代守望",
+      "Warm Nest & Mother's Milk: The Dawn of Mammaliaform Care"
+    ],
+    [
+      "生殖生物学科普 生殖力",
+      "Reproductive Biology Note: Reproductive Success"
+    ],
+    [
+      "气候节律开启 第 6 回合",
+      "Climate Rhythm Begins · Turn 6"
+    ],
+    [
+      "太阳落下之后，河谷换了另一副面孔",
+      "Once the Sun Sets, the Valley Wears Another Face"
+    ],
+    [
+      "地质与气候科普 三叠纪盘古内陆气候",
+      "Geology & Climate Note: Inland Climate of Triassic Pangaea"
+    ],
+    [
+      "步入昼夜交替",
+      "Enter the Day-Night Cycle"
+    ],
+    [
+      "育幼受挫 残酷的生存现实",
+      "Brooding Setback · Harsh Reality of Survival"
+    ],
+    [
+      "生殖生物学科普 早期哺乳类的育幼风险",
+      "Reproductive Biology Note: Brooding Risks in Early Mammals"
+    ],
+    [
+      "继续坚守",
+      "Keep Holding On"
+    ],
+    [
+      "生态位更替 第 10 回合",
+      "Niche Turnover · Turn 10"
+    ],
+    [
+      "犬颌兽退场，伪鳄霸主波斯特鳄降临",
+      "Cynognathus Departs, Pseudosuchian Overlord Postosuchus Arrives"
+    ],
+    [
+      "古生物科普 伪鳄类的黄金时代",
+      "Paleontology Note: The Golden Age of Pseudosuchia"
+    ],
+    [
+      "在中晚三叠世，陆地生态系统的真正主宰并非恐龙，而是现代鳄鱼的远古近亲伪鳄类。波斯特鳄体长可达四至五米，凭借直立步态与厚重骨甲统治了白昼河谷。",
+      "In the Middle and Late Triassic, the true rulers of terrestrial ecosystems were not dinosaurs, but Pseudosuchia—ancient relatives of modern crocodiles. Reaching four to five meters in length, Postosuchus ruled the sunlit valleys with its upright gait and heavy bony armor."
+    ],
+    [
+      "迎战新格局",
+      "Face the New Order"
+    ],
+    [
+      "两亿三千四百万年前 重大地质事件",
+      "234 Million Years Ago · Major Geological Event"
+    ],
+    [
+      "卡尼期洪积事件：持续百万年的暴雨",
+      "Carnian Pluvial Episode: A Million-Year Deluge"
+    ],
+    [
+      "剧烈的火山活动向大气释放了大量温室气体，原本干涸的盘古内陆被连绵不断的季风特大暴雨彻底浇透。红土河谷化作泥泞沼泽，喜干的早三叠世先锋水龙兽难以适应，悄然退出了河谷。\n\n紧随暴雨之后，身材渐长的新兴植食恐龙早期板龙踏入了这片湿润的新林地。",
+      "Intense volcanism poured vast greenhouse gases into the atmosphere, drenching the once-parched interior of Pangaea in relentless monsoon megastorms. Red-earth valleys turned into sodden marshes; the drought-loving Early Triassic pioneer Lystrosaurus could not adapt and quietly vanished from the valley.\n\nClose on the heels of the rains, an emerging herbivorous dinosaur—growing ever taller—steps into these lush new woodlands: Early Plateosaurus."
+    ],
+    [
+      "地质与气候科普 卡尼期洪积事件",
+      "Geology & Climate Note: Carnian Pluvial Episode"
+    ],
+    [
+      "约两亿三千四百万年前，地球经历了持续约一至两百万年的全球特大降雨期，古地质学称之为卡尼期洪积事件。这场暴雨冲垮了旧的干热生态系统，催生了松柏等裸子植物繁盛，也改写了陆地脊椎动物的演化格局。",
+      "About 234 million years ago, Earth experienced a global megamonsoon lasting roughly one to two million years, known to geologists as the Carnian Pluvial Episode. These deluges swept away old arid ecosystems, spurred the rise of conifers and other gymnosperms, and rewrote the evolutionary trajectory of land vertebrates."
+    ],
+    [
+      "穿过雨幕",
+      "Press Through the Rain"
+    ],
+    [
+      "形态定型 第 22 回合",
+      "Form Crystallized · Turn 22"
+    ],
+    [
+      "暗夜里的第一缕哺乳薪火：摩尔根兽",
+      "First Mammalian Ember in the Dark: Morganucodon"
+    ],
+    [
+      "生态学科普 夜行瓶颈",
+      "Ecology Note: The Nocturnal Bottleneck"
+    ],
+    [
+      "古生物学将哺乳动物祖先在三叠纪被迫退入黑夜的演化历程称为夜行瓶颈。正是长达上亿年的夜间生活，雕琢出了哺乳动物的恒温代谢、体毛、精密中耳与发达嗅觉。",
+      "Paleontologists call the evolutionary phase in which mammalian ancestors were forced into the night during the Triassic the Nocturnal Bottleneck. It was over a hundred million years of nocturnal life that sculpted mammalian endothermy, fur, precision middle ears, and acute smell."
+    ],
+    [
+      "直面晚三叠世寒潮",
+      "Confront the Late Triassic Cold Snap"
+    ],
+    [
+      "约两亿零一百万年前 重大地质事件",
+      "~201 Million Years Ago · Major Geological Event"
+    ],
+    [
+      "中大西洋岩浆省喷发与晚三叠世寒潮",
+      "CAMP (Central Atlantic Magmatic Province) Eruption & Late Triassic Freeze"
+    ],
+    [
+      "古生物科普 三叠纪末大灭绝",
+      "Paleontology Note: End-Triassic Mass Extinction"
+    ],
+    [
+      "进入终局共存阶段",
+      "Enter the Endgame Coexistence"
+    ],
+    [
+      "白昼新王登场 第 22 回合",
+      "A New Daytime Sovereign Arrives · Turn 22"
+    ],
+    [
+      "双足身影接管阳光：腔骨龙",
+      "A Bipedal Silhouette Claims the Sun: Coelophysis"
+    ],
+    [
+      "开启暗夜薪火终局",
+      "Begin the Ember in the Dark Finale"
+    ],
+    [
+      "三叠纪通关 合弓纲暗夜薪火",
+      "Triassic Cleared · Synapsida: Ember in the Dark"
+    ],
+    [
+      "白昼归龙，黑夜归兽",
+      "Day to the Dinosaurs, Night to the Mammals"
+    ],
+    [
+      "三叠纪通关 1 / 3",
+      "Triassic Cleared · 1 / 3"
+    ],
+    [
+      "复盘三叠纪风云",
+      "Review the Triassic Upheaval"
+    ],
+    [
+      "三叠纪通关 2 / 3",
+      "Triassic Cleared · 2 / 3"
+    ],
+    [
+      "昔日白昼霸主为何悄然谢幕",
+      "Why Yesterday's Daytime Rulers Quietly Exited the Stage"
+    ],
+    [
+      "展望侏罗纪",
+      "Look Ahead to the Jurassic"
+    ],
+    [
+      "三叠纪通关 3 / 3",
+      "Triassic Cleared · 3 / 3"
+    ],
+    [
+      "迈向侏罗纪的漫长蛰伏",
+      "The Long Vigil Toward the Jurassic"
+    ],
+    [
+      "古生物科普 摩尔根兽与哺乳动物黎明",
+      "Paleontology Note: Morganucodon & the Dawn of Mammals"
+    ],
+    [
+      "生活于晚三叠世至早侏罗世的摩尔根兽体长仅约十厘米，已经具备上下颌精准咬合的臼齿、中耳听小骨雏形、体毛与泌乳行为，是古生物学公认的最早哺乳形类代表之一。",
+      "Living from the Late Triassic to Early Jurassic, Morganucodon measured only about ten centimeters long yet already possessed precisely occluding molars, nascent middle-ear ossicles, fur, and lactation—making it one of the earliest universally recognized representatives of Mammaliaformes."
+    ],
+    [
+      "慢了一拍",
+      "Half a Beat Too Slow"
+    ],
+    [
+      "不合时宜的切磋",
+      "An Ill-Timed Spar"
+    ],
+    [
+      "独行至黎明",
+      "Solo to Dawn"
+    ],
+    [
+      "空转的引擎",
+      "Idling Engine"
+    ],
+    [
+      "静悄悄的河谷",
+      "A Quiet Valley"
+    ],
+    [
+      "河谷过客",
+      "Passing Visitor"
+    ],
+    [
+      "节奏失衡",
+      "Out of Rhythm"
+    ],
+    [
+      "三叠纪古螨",
+      "Triassic Paleomite"
+    ],
+    [
+      "派克鳄",
+      "Euparkeria"
+    ],
+    [
+      "始盗龙",
+      "Eoraptor"
+    ],
+    [
+      "板龙",
+      "Plateosaurus"
+    ],
+    [
+      "本内苏铁",
+      "Bennettitales"
+    ],
+    [
+      "三叠纪真蕨",
+      "Triassic True Fern"
+    ],
+    [
+      "第七关 三叠纪蜥形纲线：双足黎明",
+      "Stage 7: Triassic Sauropsida Line — Dawn of the Bipeds"
+    ],
+    [
+      "三叠纪河谷 · 蜥形纲线",
+      "Triassic Valley · Sauropsida Line"
+    ],
+    [
+      "双足黎明",
+      "Dawn of the Bipeds"
+    ],
+    [
+      "累计捕食 4 次或击败犬颌兽，在早三叠世站稳脚跟",
+      "Hunt successfully 4 times in total or defeat Cynognathus to establish a foothold in the Early Triassic"
+    ],
+    [
+      "三叠纪陆生寄生螨类，长期锁定同一终宿主吸取体液",
+      "A terrestrial Triassic parasitic mite that latches onto a single host long-term to siphon bodily fluids"
+    ],
+    [
+      "早三叠世残存的大型肉食合弓纲，正试图夺回盘古大陆的主导权",
+      "A large carnivorous synapsid surviving into the Early Triassic, attempting to reclaim dominance over Pangaea"
+    ],
+    [
+      "主龙形类",
+      "Archosauriformes"
+    ],
+    [
+      "由古鳄演化而来的敏捷主龙形类，完整继承二叠纪留存的全部特征",
+      "An agile archosauriform evolved from Proterosuchus, inheriting all surviving traits from the Permian"
+    ],
+    [
+      "以半固态尿酸排出含氮废物，显著节约体内水分。",
+      "Excretes nitrogenous waste as semi-solid uric acid, dramatically conserving body water."
+    ],
+    [
+      "优化后肢踝关节受力角度，提升奔跑与转向效率。",
+      "Optimizes the load-bearing angle of the hindlimb ankle joint, improving running speed and turning agility."
+    ],
+    [
+      "肺部末端分化出辅助气囊，实现单向高效换气。",
+      "Differentiates auxiliary air sacs at the ends of the lungs for highly efficient unidirectional airflow."
+    ],
+    [
+      "早三叠世繁盛的灾后二齿兽类，每 2 回合可繁殖 1 次",
+      "A post-extinction dicynodont thriving in the Early Triassic; can reproduce once every 2 turns"
+    ],
+    [
+      "拥有弯钩状角质喙的三叠纪植食爬行动物",
+      "A Triassic herbivorous reptile armed with a hooked keratinous beak"
+    ],
+    [
+      "三叠纪内陆高大繁盛的松柏类裸子植物",
+      "A tall, flourishing conifer gymnosperm of the Triassic interior"
+    ],
+    [
+      "枝叶丰茂的古老苏铁类裸子植物",
+      "An ancient cycad gymnosperm with lush, spreading fronds"
+    ],
+    [
+      "沿河谷湿润岩缝生长的三叠纪真蕨植物",
+      "A Triassic True Fern growing along damp, rocky crevices in the valley"
+    ],
+    [
+      "中晚三叠世陆地霸主，身披骨甲且纯肉食压迫力强盛；晚三叠世寒流下回血受限但仍盘踞内陆",
+      "Apex land predator of the Mid-to-Late Triassic, clad in osteoderms with overwhelming carnivorous pressure; its healing is hampered during the Late Triassic cold snap, yet it still dominates the interior"
+    ],
+    [
+      "晚三叠世兴起的植食蜥脚形类恐龙，代表你的支系向高大植食生态位辐射",
+      "A herbivorous sauropodomorph dinosaur emerging in the Late Triassic, marking your lineage's radiation into tall-browsing herbivore niches"
+    ],
+    [
+      "哺乳形类",
+      "Mammaliaformes"
+    ],
+    [
+      "焦土余烬后的主龙黎明",
+      "Archosaur Dawn After the Scorched Embers"
+    ],
+    [
+      "在二叠纪末的烈焰与毒海中，你主动卸下了皮甲、桨肢与林冠翼膜，以轻盈克制的早期主龙形类古鳄之躯挺过劫难，并在焦土上顺利繁衍出新的火种。\n\n烟尘散去，松柏与真蕨重新沿着河岸铺开。凭借【尿酸排泄】、【轻颅直立步态】与【单向气囊呼吸】，你的后代演化为更加矫健的派克鳄，踏入了生机重燃的早三叠世河谷。",
+      "Amid the firestorms and toxic seas of the end-Permian, you willingly shed dermal armor, paddles, and gliding membranes, surviving the cataclysm in the lean, restrained form of the early archosauriform Proterosuchus and kindling a new spark on the scorched earth.\n\nAs the ash clears, Conifers and True Ferns spread back along the riverbanks. Armed with [Uric Acid Excretion], [Light Skull & Upright Gait], and [Unidirectional Air-Sac Breathing], your descendants have evolved into the swifter Euparkeria, stepping into a revitalized Early Triassic valley."
+    ],
+    [
+      "早三叠世河谷 群雄并起",
+      "Early Triassic Valley: Contenders Rise"
+    ],
+    [
+      "同宗分流与石缝微影",
+      "Diverging Kin and Shadows in the Cracks"
+    ],
+    [
+      "残存的合弓纲犬颌兽正试图夺回昔日王座，岩缝洞口间还藏着警觉灵敏的小型犬齿兽三尖叉齿兽；而在你同属主龙的亲族之中，一支身披重甲的庞大力量也在河谷远端悄然蓄势。\n\n请先在早三叠世河谷站稳脚跟——累计成功捕食 4 次，或击败早期对手犬颌兽，为你的支系争得一席之地。",
+      "The holdout synapsid Cynognathus is trying to reclaim its former throne, while the alert, nimble little cynodont Thrinaxodon lurks in rocky burrows; meanwhile, among your fellow archosaurs, a heavily armored titan is quietly gathering strength at the far end of the valley.\n\nFirst, establish a foothold in the Early Triassic valley—hunt successfully 4 times in total, or defeat your early rival Cynognathus to carve out a place for your lineage."
+    ],
+    [
+      "强敌压境：步态与骨盆重塑",
+      "A Formidable Foe Arrives: Reshaping Gait and Pelvis"
+    ],
+    [
+      "柱状直立四足",
+      "Pillar-Erect Quadruped"
+    ],
+    [
+      "柱状四足落地，下盘稳固如磐石",
+      "Pillar-Erect Stance Locked In—Solid as Bedrock"
+    ],
+    [
+      "生物力学科普 柱状直立步态",
+      "Biomechanics Note · Pillar-Erect Gait"
+    ],
+    [
+      "穿孔髋臼与双足直立",
+      "Perforate Acetabulum & Upright Bipedalism"
+    ],
+    [
+      "穿孔髋臼贯通，双足奔袭就此启程",
+      "Perforate Acetabulum Unlocked—The Bipedal Sprint Begins"
+    ],
+    [
+      "解剖与演化科普 恐龙的解剖学钥匙",
+      "Anatomy & Evolution Note · The Anatomical Key to Dinosaurs"
+    ],
+    [
+      "贯通开放的穿孔髋臼是恐龙区别于其他主龙类的核心解剖特征，赋予了早期恐龙敏捷的双足奔跑能力与前肢抓握空间。",
+      "An open Perforate Acetabulum is the defining anatomical trait that separates dinosaurs from other archosaurs, granting early dinosaurs agile bipedal locomotion and forelimbs free for grasping."
+    ],
+    [
+      "回到第二次演化抉择（第 10 回合）",
+      "Return to Evolutionary Choice 2 (Turn 10)"
+    ],
+    [
+      "第二次演化抉择 第 10 回合",
+      "Evolutionary Choice 2 · Turn 10"
+    ],
+    [
+      "暴雨洗牌：齿列与摄食策略",
+      "Deluge Reshuffle: Dentition and Feeding Strategy"
+    ],
+    [
+      "细密锯齿裂肉齿",
+      "Finely Serrated Blade-Like Teeth"
+    ],
+    [
+      "锯齿刃寒光闪动，专注猎杀脊椎猎物",
+      "Serrated Blades Gleam—Focused on Vertebrate Prey"
+    ],
+    [
+      "生态学科普 纯肉食特化的风险",
+      "Ecology Note · Risks of Strict Carnivory"
+    ],
+    [
+      "杂食齿列与弹性食谱",
+      "Omnivorous Dentition & Flexible Diet"
+    ],
+    [
+      "口腔前部保留锋利弯曲的撕肉锯齿，后部则长出边缘带齿的叶状颊齿，使同一张嘴既能猎食小动物，又能采食嫩枝与种子。",
+      "Retain sharp, recurved serrated teeth at the front of the jaw while growing leaf-shaped, serrated cheek teeth in the back—letting one mouth hunt small animals and crop tender shoots and seeds alike."
+    ],
+    [
+      "始盗龙降世，荤素兼收的弹性食谱",
+      "Eoraptor Emerges—A Flexible Omnivorous Diet"
+    ],
+    [
+      "解剖与演化科普 始盗龙的异型齿",
+      "Anatomy & Evolution Note · Eoraptor's Heterodonty"
+    ],
+    [
+      "生活于约两亿三千万年前的始盗龙是已知最早的恐龙之一。它口中同时拥有肉食锯齿与植食叶状齿，这种弹性杂食能力为早期恐龙熬过生态动荡提供了关键缓冲。",
+      "Living roughly 230 million years ago, Eoraptor is one of the earliest known dinosaurs. Its jaws held both carnivorous serrated teeth and herbivorous leaf-shaped teeth—a flexible omnivory that gave early dinosaurs a vital buffer through ecological turmoil."
+    ],
+    [
+      "回到第三次演化抉择（第 15 回合）",
+      "Return to Evolutionary Choice 3 (Turn 15)"
+    ],
+    [
+      "第三次演化抉择 第 15 回合",
+      "Evolutionary Choice 3 · Turn 15"
+    ],
+    [
+      "季风重返：骨骼与耐力进阶",
+      "Monsoons Return: Skeletal and Stamina Upgrades"
+    ],
+    [
+      "厚重皮内骨甲",
+      "Heavy Dermal Osteoderms"
+    ],
+    [
+      "真皮层沿背部与颈侧骨化出连片坚硬鳞甲，为躯干和要害部位提供厚实的物理护盾。",
+      "Ossify interlocking rows of tough bony scutes within the dermis along your back and neck, forming thick physical armor over your torso and vitals."
+    ],
+    [
+      "皮内骨甲连片，为躯干披上硬壳护盾",
+      "Dermal Osteoderms Interlocked—Clad in Bony Plate"
+    ],
+    [
+      "古生物科普 坚蜥类与重甲化",
+      "Paleontology Note · Aetosaurs and Heavy Armor"
+    ],
+    [
+      "中空含气骨骼",
+      "Pneumatic Hollow Bones"
+    ],
+    [
+      "骨骼中空含气，轻盈躯体迎来耐力跃升",
+      "Bones Hollowed and Pneumatic—A Leap in Stamina"
+    ],
+    [
+      "解剖与演化科普 骨骼气腔化",
+      "Anatomy & Evolution Note · Skeletal Pneumaticity"
+    ],
+    [
+      "中空含气骨骼是兽脚类恐龙与现代鸟类一脉相承的标志性结构，它不仅减轻体重，还把呼吸气囊延伸进骨骼深处，支撑起持久的高代谢耐力。",
+      "Pneumatic Hollow Bones are a hallmark shared by theropod dinosaurs and modern birds—not only lightening the skeleton, but extending respiratory air sacs deep into the bone to power sustained, high-metabolism endurance."
+    ],
+    [
+      "回到第四次演化抉择（血线反超节点）",
+      "Return to Evolutionary Choice 4 (HP Lead Milestone)"
+    ],
+    [
+      "第四次演化抉择 血线反超解锁",
+      "Evolutionary Choice 4 · Unlocked by HP Lead"
+    ],
+    [
+      "致密颅骨与强力颌肌",
+      "Dense Skull & Powerful Jaw Musculature"
+    ],
+    [
+      "加厚颅顶骨壁与下颌骨密度，强化正面撕咬与领地冲撞时的瞬间爆发力。",
+      "Thicken the skull roof and mandible density to amplify raw bite force and burst power in head-on territorial clashes."
+    ],
+    [
+      "颅骨致密如铁，正面冲撞爆发力倍增",
+      "Iron-Dense Skull—Explosive Force in Head-On Clashes"
+    ],
+    [
+      "古生物科普 寒潮中的无羽困境",
+      "Paleontology Note · The Unfeathered Plight in a Cold Snap"
+    ],
+    [
+      "原始丝状羽与高速奔袭",
+      "Proto-feathers & High-Speed Pursuit"
+    ],
+    [
+      "腔骨龙披羽，双足直面盘古霜雪",
+      "Coelophysis Feathered—Facing Pangaea's Frost on Two Legs"
+    ],
+    [
+      "生物力学科普 羽毛先于飞行与火山冬天",
+      "Biomechanics Note · Feathers Before Flight & Volcanic Winter"
+    ],
+    [
+      "强敌降临 第 6 回合",
+      "Formidable Foe Arrives · Turn 6"
+    ],
+    [
+      "犬颌兽退场，伪鳄霸主波斯特鳄登场",
+      "Cynognathus Exits—Pseudosuchian Overlord Postosuchus Enters"
+    ],
+    [
+      "古生物科普 主龙类的双雄分流",
+      "Paleontology Note · The Twin Archosaur Lineages"
+    ],
+    [
+      "进入三叠纪后，主龙类分化为两大支系：一支是伪鳄类，衍生出波斯特鳄与现代鳄鱼；另一支则是鸟颈类主龙，孕育出翼龙、恐龙与现代鸟类。",
+      "Entering the Triassic, archosaurs split into two great branches: Pseudosuchia, giving rise to Postosuchus and modern crocodilians; and Avemetatarsalia, which bore pterosaurs, dinosaurs, and modern birds."
+    ],
+    [
+      "卡尼期洪积事件：河谷化作雨林泥泽",
+      "Carnian Pluvial Episode: The Valley Turns to Mire"
+    ],
+    [
+      "地质与气候科普 卡尼期暴雨与恐龙崛起",
+      "Geology & Climate Note · The Carnian Deluge and Dinosaur Rise"
+    ],
+    [
+      "直面雨季洗牌",
+      "Brave the Deluge Reshuffle"
+    ],
+    [
+      "第三阶段目标 第 14 回合",
+      "Phase 3 Objective · Turn 14"
+    ],
+    [
+      "雨歇风凉，蓄势反超波斯特鳄",
+      "Rains Clear, Cool Winds Blow—Prepare to Surpass Postosuchus"
+    ],
+    [
+      "连绵暴雨终于退去，高大的植食恐龙板龙步入河谷，石缝间的三尖叉齿兽也悄然演化为更加警觉的摩尔根兽。干凉季风之下，纯肉食的波斯特鳄状态开始起伏，不再像早中三叠世那样不可撼动。\n\n若你能证明你的族群比波斯特鳄更繁荣，河谷的掌控权便会易手。请在第 21 回合结束前，达成连续 3 回合结束时自身血量严格高于波斯特鳄。",
+      "At last the endless rains subside. The tall herbivorous dinosaur Plateosaurus strides into the valley, while Thrinaxodon in the rocky crevices quietly evolves into the even warier Morganucodon. Under cool, dry monsoons, strictly carnivorous Postosuchus begins to falter, no longer as untouchable as it once was.\n\nProve your lineage is thriving more robustly than Postosuchus, and control of the valley will change hands. Before the end of Turn 21, finish 3 consecutive turns with your HP strictly higher than Postosuchus's."
+    ],
+    [
+      "开始血线反超",
+      "Begin the HP Push"
+    ],
+    [
+      "约两亿零一百万年前 终局决战",
+      "~201 Million Years Ago · Final Showdown"
+    ],
+    [
+      "中大西洋岩浆省寒潮降临，主动逼退波斯特鳄",
+      "CAMP Cold Snap Strikes—Drive Postosuchus Back"
+    ],
+    [
+      "生态学科普 生态替代与伪鳄退守",
+      "Ecology Note · Ecological Replacement & Pseudosuchian Retreat"
+    ],
+    [
+      "三叠纪末的火山冬天重创了陆生大型伪鳄类，但它们并未彻底灭绝——部分小型水栖鳄形类退守河湖湿地存活了下来，最终演化为今天的鳄鱼；而广袤陆地从此由恐龙全面接管。",
+      "The end-Triassic volcanic winter devastated large terrestrial pseudosuchians, yet they did not vanish entirely—smaller aquatic crocodylomorphs retreated to rivers and wetlands and evolved into modern crocodilians, while dinosaurs claimed the vast landmasses."
+    ],
+    [
+      "吹响反攻号角",
+      "Sound the Counterattack"
+    ],
+    [
+      "三叠纪通关 蜥形纲双足黎明",
+      "Triassic Cleared · Sauropsida: Dawn of the Bipeds"
+    ],
+    [
+      "伪鳄退水岸，恐龙启新元",
+      "Pseudosuchians Retreat to the Waterside—Dinosaurs Begin a New Era"
+    ],
+    [
+      "复盘主龙争霸",
+      "Review the Archosaur Rivalry"
+    ],
+    [
+      "一场没有彻底灭绝的王座更替",
+      "A Changing of the Guard Without Total Extinction"
+    ],
+    [
+      "你并没有把伪鳄类赶尽杀绝——退守河湖湿地的远亲将凭借低耗伏击习性在水中绵延两亿年，成为现代鳄鱼的祖先。而在干燥广阔的陆地舞台上，依靠弹性杂食熬过暴雨、依靠中空骨骼赢得耐力、依靠原始羽毛扛过火山冬天的早期恐龙，赢得了无可争议的统治权。",
+      "You did not wipe out Pseudosuchia—retreating to river wetlands, your distant cousins will endure for 200 million years through low-energy ambushes as the ancestors of modern crocodilians. Meanwhile, across the vast dry lands, early dinosaurs—buffered through the deluge by omnivory, powered by hollow bones, and warmed through volcanic winter by proto-feathers—have won undisputed dominion."
+    ],
+    [
+      "推开侏罗纪的壮阔大门",
+      "Open the Grand Gates of the Jurassic"
+    ],
+    [
+      "冰冷的火山灰渐渐散去，松柏与苏铁森林重新铺满大地。板龙等植食亲族正在向更庞大的身躯迈进，而石缝暗影里，那只小小的摩尔根兽也悄悄活到了新的纪元。\n\n下一站，侏罗纪——属于恐龙与飞鸟祖先的传奇时代，正式拉开帷幕。",
+      "Frigid volcanic ash slowly settles as Conifer and Cycad forests blanket the land anew. Herbivorous kin like Plateosaurus are already growing toward colossal proportions, while in the shadows of the rocks, tiny Morganucodon slips quietly into the new epoch.\n\nNext stop: the Jurassic—the legendary age of dinosaurs and the ancestors of birds has officially begun."
+    ],
+    [
+      "古生物科普 腔骨龙与恐龙时代揭幕",
+      "Paleontology Note · Coelophysis and the Dawn of the Dinosaur Age"
+    ],
+    [
+      "生物力学科普 羽毛先于飞行",
+      "Biomechanics Note · Feathers Before Flight"
+    ],
+    [
+      "一步之遥",
+      "One Step Short"
+    ],
+    [
+      "骰运欠佳",
+      "Cursed Dice"
+    ],
+    [
+      "【倒刺口器】",
+      "[Barbed Mouthparts]"
+    ],
+    [
+      "【革质背盾】",
+      "[Leathery Dorsal Shield]"
+    ],
+    [
+      "【螯肢刺吸】",
+      "[Piercing Chelicerae]"
+    ],
+    [
+      "【耐旱角质膜】",
+      "[Drought-Proof Cuticle]"
+    ],
+    [
+      "【宽厚颧弓】",
+      "[Broad Zygomatic Arch]"
+    ],
+    [
+      "【高冠裂齿】",
+      "[High-Crowned Sectorial Teeth]"
+    ],
+    [
+      "【双排背甲】",
+      "[Double-Row Dorsal Armor]"
+    ],
+    [
+      "【柱状直立肢】",
+      "[Pillar-Erect Limbs]"
+    ],
+    [
+      "【细长尾平衡】",
+      "[Slender Balancing Tail]"
+    ],
+    [
+      "【三指抓握爪】",
+      "[Three-Fingered Grasping Claws]"
+    ],
+    [
+      "【腰肋退化】",
+      "[Reduced Lumbar Ribs]"
+    ],
+    [
+      "【敏锐鼻甲骨】",
+      "[Acute Turbinals]"
+    ],
+    [
+      "【精准臼齿咬合】",
+      "[Precise Molar Occlusion]"
+    ],
+    [
+      "【细密绒毛】",
+      "[Fine Downy Fur]"
+    ],
+    [
+      "【细长胫骨】",
+      "[Slender Tibia]"
+    ],
+    [
+      "【微脊背鳞】",
+      "[Micro-Keeled Dorsal Scales]"
+    ],
+    [
+      "【异型双功能齿】",
+      "[Heterodont Dual-Purpose Teeth]"
+    ],
+    [
+      "【轻巧五指前肢】",
+      "[Light Five-Fingered Forelimbs]"
+    ],
+    [
+      "【双獠牙掘根】",
+      "[Twin Root-Digging Tusks]"
+    ],
+    [
+      "【桶状深胸腔】",
+      "[Deep Barrel Chest]"
+    ],
+    [
+      "【弯钩角质喙】",
+      "[Hooked Keratinous Beak]"
+    ],
+    [
+      "【宽板研磨齿】",
+      "[Broad Grinding Tooth Plates]"
+    ],
+    [
+      "【强壮拇指爪】",
+      "[Powerful Thumb Claw]"
+    ],
+    [
+      "【高位长颈】",
+      "[High-Browsing Long Neck]"
+    ],
+    [
+      "【轻捷奔跑后肢】",
+      "[Agile Cursorial Hindlimbs]"
+    ],
+    [
+      "【叶状锯齿颊齿】",
+      "[Leaf-Shaped Serrated Cheek Teeth]"
+    ],
+    [
+      "【长丝触角】",
+      "[Long Filamentous Antennae]"
+    ],
+    [
+      "【锯齿跳跃后足】",
+      "[Serrated Jumping Hindlegs]"
+    ],
+    [
+      "【二叉分枝叶轴】",
+      "[Forked Frond Rachis]"
+    ],
+    [
+      "【厚蜡质叶表】",
+      "[Thick Waxy Cuticle]"
+    ],
+    [
+      "【螺旋短针叶】",
+      "[Spiral Short Needles]"
+    ],
+    [
+      "【木质松果鳞片】",
+      "[Woody Cone Scales]"
+    ],
+    [
+      "【鳞铠粗壮树干】",
+      "[Scale-Armored Stout Trunk]"
+    ],
+    [
+      "【羽状革质叶冠】",
+      "[Pinnate Leathery Crown]"
+    ],
+    [
+      "【簇生羽状硬叶】",
+      "[Clustered Stiff Pinnate Fronds]"
+    ],
+    [
+      "【木质球果苞片】",
+      "[Woody Cone Bracts]"
+    ],
+    [
+      "【卷曲嫩叶芽】",
+      "[Coiled Fiddlehead Shoots]"
+    ],
+    [
+      "【羽裂孢子叶】",
+      "[Pinnatifid Sporophylls]"
+    ],
+    [
+      "你（玩家）",
+      "You (Player)"
+    ],
+    [
+      "河谷居民",
+      "Valley Denizen"
+    ],
+    [
+      "【三叠纪演化构型】",
+      "[Triassic Evolutionary Build]"
+    ],
+    [
+      "【河谷生境适应】",
+      "[Valley Habitat Adaptation]"
+    ],
+    [
+      "连续 2 回合未成功进食，在回合末因饥饿扣血致死。",
+      "Go 2 consecutive turns without eating and die from end-of-turn starvation damage."
+    ],
+    [
+      "场上全部食草动物连续 3 回合归零，触发食物链崩溃淘汰。",
+      "Let all herbivores on the board remain at zero for 3 consecutive turns, triggering food-chain collapse."
+    ],
+    [
+      "截至第 6 回合结束，早三叠世累计成功捕食次数不足 3 次。",
+      "Finish Turn 6 with fewer than 3 successful Early Triassic hunts."
+    ],
+    [
+      "第 13 回合卡尼期暴雨结束时，自身血量低于 4 点。",
+      "Finish Turn 13 with less than 4 HP when the Carnian deluge clears."
+    ],
+    [
+      "🌙 黑夜回合",
+      "🌙 Night Turn"
+    ],
+    [
+      "☀️ 白昼回合",
+      "☀️ Day Turn"
+    ],
+    [
+      "白昼霸主全盛活跃；保留【触须与穴居】可执行地穴蛰伏避开捕食与竞争",
+      "Daytime overlords are at peak activity; keeping [Whiskers & Burrowing] lets you use Burrow Dormancy to evade predation and competition"
+    ],
+    [
+      "古生物科普",
+      "Paleontology Note"
+    ],
+    [
+      "演化跃迁",
+      "Evolutionary Leap"
+    ],
+    [
+      "你演化为始盗龙",
+      "You Evolved into Eoraptor"
+    ],
+    [
+      "最早的杂食恐龙步入雨后林地",
+      "The earliest omnivorous dinosaur steps into the rain-washed woods"
+    ],
+    [
+      "终局跃迁",
+      "Endgame Transformation"
+    ],
+    [
+      "你演化为腔骨龙",
+      "You Evolved into Coelophysis"
+    ],
+    [
+      "身披原始丝状羽，双足迎战寒潮",
+      "Clad in Proto-feathers, facing the cold snap on two legs"
+    ],
+    [
+      "特征机制说明",
+      "Trait Mechanics"
+    ],
+    [
+      "濒死自救：是否孵化【羊膜卵】？",
+      "Last-Ditch Rescue: Hatch [Amniotic Egg]?"
+    ],
+    [
+      "孵化羊膜卵（回复 3 点血量，限一次）",
+      "Hatch Amniotic Egg (Restore 3 HP, once per stage)"
+    ],
+    [
+      "立刻回复 3 点血量（不超过上限 6 点），本关仅可发动一次。",
+      "Immediately restore 3 HP (up to the 6 HP cap). Can only be used once this stage."
+    ],
+    [
+      "保留羊膜卵留待更危急的时刻。",
+      "Save the Amniotic Egg for an even more desperate moment."
+    ],
+    [
+      "三叠纪合弓纲线 演化终结",
+      "Triassic Synapsida Line · Evolutionary End"
+    ],
+    [
+      "三叠纪蜥形纲线 演化终结",
+      "Triassic Sauropsida Line · Evolutionary End"
+    ],
+    [
+      "两支古老血脉在白昼与黑夜达成错峰共存",
+      "Two ancient bloodlines achieve day-night coexistence"
+    ],
+    [
+      "波斯特鳄退守水岸，恐龙正式接管盘古内陆",
+      "Postosuchus retreats to the waterside as dinosaurs claim the Pangaean interior"
+    ],
+    [
+      "⚠️ 上个白昼遭遇惊扰，本次夜间育幼未能顺利完成。",
+      "⚠️ Disturbed during the previous Day turn, your Nocturnal Rearing failed to complete."
+    ],
+    [
+      "盘古气候节律",
+      "Pangaean Climate Rhythm"
+    ],
+    [
+      "昼夜交替即将开启",
+      "Day-Night Cycle About to Begin"
+    ],
+    [
+      "白昼酷热主龙活跃，黑夜骤冷万物寂静",
+      "Scorching days bring active archosaurs; frigid nights hush the valley"
+    ],
+    [
+      "🐊 犬颌兽退场，伪鳄霸主波斯特鳄接管 1 号位！",
+      "🐊 Cynognathus exits—pseudosuchian overlord Postosuchus claims Slot 1!"
+    ],
+    [
+      "新入场霸主",
+      "New Overlord Enters"
+    ],
+    [
+      "两亿三千四百万年前",
+      "234 Million Years Ago"
+    ],
+    [
+      "持续百万年的全球暴雨席卷盘古大陆",
+      "A million-year global deluge sweeps across Pangaea"
+    ],
+    [
+      "🦕 水龙兽难以适应暴雨撤离，新兴植食恐龙早期板龙补位 3 号位。",
+      "🦕 Unable to cope with the deluge, Lystrosaurus withdraws; the emerging herbivorous dinosaur early Plateosaurus takes Slot 3."
+    ],
+    [
+      "新入场物种",
+      "New Species Enters"
+    ],
+    [
+      "形态定型",
+      "Final Form Achieved"
+    ],
+    [
+      "你演化为摩尔根兽",
+      "You Evolved into Morganucodon"
+    ],
+    [
+      "暗夜中的早期哺乳形类正式诞生",
+      "An early mammaliaform of the night is officially born"
+    ],
+    [
+      "两亿零一百万年前",
+      "201 Million Years Ago"
+    ],
+    [
+      "中大西洋岩浆省与晚三叠世寒潮",
+      "CAMP & the Late Triassic Cold Snap"
+    ],
+    [
+      "火山气溶胶遮天蔽日，剧烈寒潮席卷盘古大陆",
+      "Volcanic aerosols blot out the sun as a severe cold snap grips Pangaea"
+    ],
+    [
+      "🦖 波斯特鳄在寒潮中退场，早期恐龙腔骨龙接管 1 号位白昼王座！",
+      "🦖 Postosuchus bows out in the cold snap—early dinosaur Coelophysis claims the Slot 1 daytime throne!"
+    ],
+    [
+      "白昼新王入场",
+      "New Daytime King Enters"
+    ],
+    [
+      "🐊 犬颌兽退场，伪鳄霸主波斯特鳄强势登场 1 号位！",
+      "🐊 Cynognathus exits—pseudosuchian overlord Postosuchus storms into Slot 1!"
+    ],
+    [
+      "特大暴雨席卷河谷，旧食草动物迅速衰退，松柏苏铁繁盛",
+      "Torrential rains sweep the valley; old herbivores fade rapidly while Conifers and Cycads flourish"
+    ],
+    [
+      "持续百万年的暴雨重塑盘古生态",
+      "A million-year deluge reshapes Pangaean ecosystems"
+    ],
+    [
+      "🍂 晚三叠世干凉季风",
+      "🍂 Late Triassic Cool Dry Monsoon"
+    ],
+    [
+      "目标：第 21 回合前达成连续 3 回合血量严格高于波斯特鳄",
+      "Objective: Hold strictly higher HP than Postosuchus for 3 consecutive turns before Turn 21"
+    ],
+    [
+      "🦕 雨季退去，植食恐龙亲族板龙登场 3 号位！",
+      "🦕 As the rains recede, your herbivorous dinosaur kin Plateosaurus enters Slot 3!"
+    ],
+    [
+      "🐭 石缝间的三尖叉齿兽悄然演化为警觉的摩尔根兽。",
+      "🐭 In the rocky crevices, Thrinaxodon quietly evolves into the alert Morganucodon."
+    ],
+    [
+      "演化更替",
+      "Evolutionary Turnover"
+    ],
+    [
+      "防御失败受到重创",
+      "Defense failed—heavy hit taken"
+    ],
+    [
+      "防御未能完全挡住",
+      "Defense could not fully block the strike"
+    ],
+    [
+      "在黑夜洞穴中哺育幼体；若紧接着的白昼未受其他动物伤害，则育成一代幼体并自身回复 1 点血量。",
+      "Nurse your young inside a nocturnal burrow; if you take no damage from other animals on the immediately following Day turn, you raise one generation of young and restore 1 HP."
+    ],
+    [
+      "冷却1回合",
+      "1-Turn Cooldown"
+    ],
+    [
+      "冷却2回合",
+      "2-Turn Cooldown"
+    ],
+    [
+      "放弃本回合其他主动操作，下回合开始时血量回复 2 点。",
+      "Forgo other active actions this turn to restore 2 HP at the start of the next turn."
+    ],
+    [
+      "跳过开局特殊动作，进入本回合主动操作。",
+      "Skip special opening actions and proceed to your active turn."
+    ],
+    [
+      "黑夜",
+      "Night"
+    ],
+    [
+      "白昼",
+      "Day"
+    ],
+    [
+      "开局抉择",
+      "Opening Choice"
+    ],
+    [
+      "夜间育幼",
+      "Nocturnal Rearing"
+    ],
+    [
+      "🍼 你在温暖的地穴中发动了夜间育幼！请在紧接着的白昼保持安稳护住幼体。",
+      "🍼 You started Nocturnal Rearing inside your warm burrow! Stay safe through the following Day turn to protect your young."
+    ],
+    [
+      "地穴蛰伏",
+      "Burrow Dormancy"
+    ],
+    [
+      "🐣 你选择了繁殖，下回合开始时将回复血量。",
+      "🐣 You chose to Reproduce; your HP will be restored at the start of next turn."
+    ],
+    [
+      "指定一名食草动物进行标准捕食结算（成功回血 +1）。",
+      "Target a herbivore for a standard predation roll (heals +1 HP on success)."
+    ],
+    [
+      "啃食植物",
+      "Browse Plants"
+    ],
+    [
+      "浅水觅食",
+      "Shallow-Water Foraging"
+    ],
+    [
+      "凭借【扁尾蹼足与水陆两栖】在溪流觅食，回复 0.5 点血量并重置饥饿。",
+      "Use [Flattened Tail & Webbed Amphibious Limbs] to forage in streams, restoring 0.5 HP and resetting hunger."
+    ],
+    [
+      "种间竞争（逼退波斯特鳄）",
+      "Interspecific Competition (Drive Back Postosuchus)"
+    ],
+    [
+      "🧼 你执行了自我清洁，下回合免疫寄生虫吸取。",
+      "🧼 You performed Self-Grooming and are immune to parasite siphoning next turn."
+    ],
+    [
+      "猎物",
+      "Prey"
+    ],
+    [
+      "浅水觅食 +0.5",
+      "Shallow Foraging +0.5"
+    ],
+    [
+      "💨 【中空含气骨骼】助力高效代谢，额外回复 0.5 点血量。",
+      "💨 [Pneumatic Hollow Bones] boosts metabolic efficiency, restoring an extra 0.5 HP."
+    ],
+    [
+      "擦伤 -0.5",
+      "Graze -0.5"
+    ],
+    [
+      "钻穴避伤",
+      "Burrow Dodge"
+    ],
+    [
+      "生态观察 昼夜体能差异",
+      "Ecology Note · Day-Night Stamina Gap"
+    ],
+    [
+      "🦖 波斯特鳄负伤无力再战，缓缓退守远方河岸湿地！",
+      "🦖 Wounded and spent, Postosuchus retreats slowly toward the distant river wetlands!"
+    ],
+    [
+      "🍼 夜间育幼期间进入低耗护巢状态，本回合不计入连续饥饿。",
+      "🍼 Entering low-energy nest-guarding mode during Nocturnal Rearing—this turn does not count toward consecutive hunger."
+    ],
+    [
+      "生理观察 亲代守巢节能",
+      "Physiology Note · Energy-Saving Parental Nest Guarding"
+    ],
+    [
+      "守巢育幼时的代谢节律切换",
+      "Metabolic Rhythm Shift While Guarding the Nest"
+    ],
+    [
+      "火山寒潮席卷内陆，王座决战正式打响",
+      "Volcanic cold sweeps the interior—the final battle for the throne begins"
+    ],
+    [
+      "三叠纪河谷",
+      "Triassic Valley"
+    ],
+    [
+      "早三叠世河谷",
+      "Early Triassic Valley"
+    ],
+    [
+      "（羊膜卵已耗尽）",
+      "(Amniotic Egg Depleted)"
+    ],
+    [
+      "三叠纪合弓纲演化观察笔记",
+      "Triassic Synapsida Evolutionary Field Notes"
+    ],
+    [
+      "三叠纪蜥形纲演化观察笔记",
+      "Triassic Sauropsida Evolutionary Field Notes"
+    ],
+    [
+      "三叠纪分支尚未解锁",
+      "Triassic Branch Not Yet Unlocked"
+    ],
+    [
+      "侏罗纪吸虫",
+      "Jurassic Fluke"
+    ],
+    [
+      "永川龙",
+      "Yangchuanosaurus"
+    ],
+    [
+      "中华侏罗兽",
+      "Juramaia"
+    ],
+    [
+      "蜀龙",
+      "Shunosaurus"
+    ],
+    [
+      "狸尾兽",
+      "Castorocauda"
+    ],
+    [
+      "侏罗纪古蝉",
+      "Jurassic Cicada"
+    ],
+    [
+      "银杏",
+      "Ginkgo"
+    ],
+    [
+      "苏铁",
+      "Cycad"
+    ],
+    [
+      "松柏",
+      "Conifer"
+    ],
+    [
+      "树冠真兽",
+      "Canopy Eutherian"
+    ],
+    [
+      "侏罗纪（约 201–145 Ma）",
+      "Jurassic (c. 201–145 Ma)"
+    ],
+    [
+      "两亿零一百万年前 至 一亿六千万年前",
+      "201 Million to 160 Million Years Ago"
+    ],
+    [
+      "林下革质羽叶灌木，支撑着地面植食动物的基础口粮。",
+      "A leathery, feather-leafed understory shrub that forms the staple forage for ground-dwelling herbivores."
+    ],
+    [
+      "返回第 1 次抉择（第 4 回合）",
+      "Return to Choice 1 (Turn 4)"
+    ],
+    [
+      "潮湿林下的空间突围",
+      "Breaking Out of the Damp Understory"
+    ],
+    [
+      "半水生蹼爪泳尾",
+      "Semi-Aquatic Webbed Feet & Paddle Tail"
+    ],
+    [
+      "溪涧潜影",
+      "Stream Shadow"
+    ],
+    [
+      "树栖抓握与平衡尾",
+      "Arboreal Grasping Hands & Balancing Tail"
+    ],
+    [
+      "枝头新路",
+      "New Path in the Branches"
+    ],
+    [
+      "返回第 2 次抉择（第 9 回合）",
+      "Return to Choice 2 (Turn 9)"
+    ],
+    [
+      "低温低耗休眠",
+      "Low-Temperature Torpor"
+    ],
+    [
+      "节能休眠",
+      "Energy-Saving Torpor"
+    ],
+    [
+      "高效适应性免疫",
+      "High-Efficiency Adaptive Immunity"
+    ],
+    [
+      "返回第 3 次抉择（第 12 回合）",
+      "Return to Choice 3 (Turn 12)"
+    ],
+    [
+      "颊齿与食谱的跨越",
+      "A Leap in Cheek Teeth & Diet"
+    ],
+    [
+      "单一尖锐食虫齿",
+      "Single-Purpose Piercing Insectivore Teeth"
+    ],
+    [
+      "破甲尖齿",
+      "Armor-Piercing Fangs"
+    ],
+    [
+      "磨楔齿",
+      "Tribosphenic Molars"
+    ],
+    [
+      "荤素双刃",
+      "Dual-Purpose Dentition"
+    ],
+    [
+      "早期胎盘与体内孕育",
+      "Early Placenta & Viviparity"
+    ],
+    [
+      "随行摇篮",
+      "Mobile Cradle"
+    ],
+    [
+      "厚草树洞守巢",
+      "Thick-Grass Tree-Hollow Nesting"
+    ],
+    [
+      "厚草暖窝",
+      "Warm Grass Hollow"
+    ],
+    [
+      "吸虫切换终宿主，你沦为中间宿主",
+      "The Fluke Shifts Definitive Hosts—Leaving You as Intermediate Host"
+    ],
+    [
+      "生态观察 微生境喘息",
+      "Ecological Observation · Microhabitat Respite"
+    ],
+    [
+      "换境避虫的有限喘息",
+      "Limited Breathing Room from Switching Habitats"
+    ],
+    [
+      "寄生生物学科普 体内寄生与微生境转移",
+      "Parasitology Note: Endoparasitism & Microhabitat Shifts"
+    ],
+    [
+      "霸主凝视 第一人称警告",
+      "Apex Gaze · First-Person Warning"
+    ],
+    [
+      "「脚边的小毛球，你是认真的吗？」",
+      "\"Little furball at my feet—are you serious?\""
+    ],
+    [
+      "生态学科普 集团内捕食与体型悬殊",
+      "Ecology Note: Intraguild Predation & Extreme Size Disparity"
+    ],
+    [
+      "当体型相差悬殊的肉食动物在同一生境中发生正面冲突时，弱势一方的所谓“竞争”在顶级掠食者眼中往往直接等同于送上门的猎物（集团内捕食，Intraguild Predation）。",
+      "When carnivores of vastly different sizes clash in the same habitat, what the smaller party treats as \"competition\" is often treated by the apex predator as an easy snack (Intraguild Predation)."
+    ],
+    [
+      "霸主震怒 死斗锁定",
+      "Apex Fury · Fight to the Death"
+    ],
+    [
+      "「行，你成功把我看烦了。」",
+      "\"Fine. You've officially annoyed me.\""
+    ],
+    [
+      "一次不够，还敢再来第二次？我本来懒得为了几口塞牙缝的小肉浪费力气，偏偏你要一而再、再而三地往我嘴边撞。\n\n从现在起，这林子里的蜀龙先放一边——不管你躲去哪儿，往后每回合我都会亲自把你翻出来咬碎，直到你彻底化进这片岩层里为止。",
+      "Once wasn't enough—you actually came back for seconds? I had no interest in wasting energy on a morsel barely big enough to stick between my teeth, yet you keep throwing yourself straight into my jaws.\n\nForget the Shunosaurus for now—no matter where you hide, I'm hunting you down and crunching you every single turn until you're pressed flat into the bedrock."
+    ],
+    [
+      "生态学科普 顶级掠食者的领地清场",
+      "Ecology Note: Territorial Clearing by Apex Predators"
+    ],
+    [
+      "大型兽脚类恐龙虽然常规猎物是大中型植食恐龙，但面对持续骚扰领地的竞争者时，会不惜耗费额外能量将其彻底清除，以维护核心领地秩序。",
+      "Although large theropods normally hunt medium-to-large herbivores, they will spend extra energy to eradicate persistent territorial nuisances and maintain control of their core range."
+    ],
+    [
+      "地面穿行的隐形震荡",
+      "Unseen Shockwaves Along the Forest Floor"
+    ],
+    [
+      "季节更替 湿热雨季",
+      "Seasonal Shift · Warm Monsoon Rains"
+    ],
+    [
+      "连绵季风雨笼罩燕辽森林",
+      "Relentless Monsoon Rains Blanket the Yanliao Forest"
+    ],
+    [
+      "生态异变 经口感染",
+      "Ecological Anomaly · Oral Infection"
+    ],
+    [
+      "古生物科普 燕辽生物群的哺乳类分化",
+      "Paleontology Note: Mammalian Diversification in the Yanliao Biota"
+    ],
+    [
+      "终局阶段",
+      "Final Phase"
+    ],
+    [
+      "一亿六千万年前 燕辽晨光",
+      "160 Million Years Ago · Dawn Over Yanliao"
+    ],
+    [
+      "古生物科普 中华侏罗兽与真兽类黎明",
+      "Paleontology Note: Juramaia & the Dawn of Eutherians"
+    ],
+    [
+      "双脊龙",
+      "Dilophosaurus"
+    ],
+    [
+      "异特龙",
+      "Allosaurus"
+    ],
+    [
+      "赫氏近鸟龙",
+      "Anchiornis"
+    ],
+    [
+      "始祖鸟",
+      "Archaeopteryx"
+    ],
+    [
+      "角鼻龙",
+      "Ceratosaurus"
+    ],
+    [
+      "弯龙",
+      "Camptosaurus"
+    ],
+    [
+      "早期剑龙",
+      "Early Stegosaurus"
+    ],
+    [
+      "喙嘴龙",
+      "Rhamphorhynchus"
+    ],
+    [
+      "真蕨",
+      "True Fern"
+    ],
+    [
+      "双轨天际",
+      "Twin Horizons"
+    ],
+    [
+      "两亿零一百万年前 至 一亿五千万年前",
+      "201 to 150 Million Years Ago"
+    ],
+    [
+      "莫里森河谷的序幕",
+      "Prelude to the Morrison Valley"
+    ],
+    [
+      "早中侏罗世敏捷中型兽脚类：头顶双冠嵴，擅长河谷巡猎与同生态位竞争。",
+      "An agile Early-to-Middle Jurassic medium theropod with twin head crests, adept at valley patrols and same-niche competition."
+    ],
+    [
+      "双足垂直支撑躯干，释放前肢抓握潜能。",
+      "Upright bipedal stance supports the torso and frees the forelimbs for grasping."
+    ],
+    [
+      "兼顾肉食与耐饥弹性，平稳度过河谷动荡。",
+      "Balances carnivory with fasting resilience to weather valley upheavals."
+    ],
+    [
+      "高耸常绿针叶乔木，勾勒出侏罗纪河谷与海岸林缘的天际线。",
+      "Towering evergreen conifers that trace the skyline of Jurassic river valleys and coastal forests."
+    ],
+    [
+      "遍布湿润河岸的蕨类草原，支撑着整个侏罗纪河谷的底层生态。",
+      "Lush fern prairies carpeting damp riverbanks, sustaining the foundational tier of the Jurassic valley ecosystem."
+    ],
+    [
+      "早中侏罗世 河谷分叉",
+      "Early–Middle Jurassic · Valley Fork"
+    ],
+    [
+      "体型的十字路口",
+      "Crossroads of Body Size"
+    ],
+    [
+      "背侧密集骨板",
+      "Dense Dorsal Osteoderms"
+    ],
+    [
+      "骨甲加身",
+      "Clad in Bone Armor"
+    ],
+    [
+      "坚硬的皮下骨板沿背脊与侧腹排布开来，为你筑起了一层厚实的物理护盾。面对河谷中大型掠食者的扑咬与碰撞时，你的躯干抗击打能力明显增强。",
+      "Hard dermal bone plates line up along your spine and flanks, forging a thick physical shield. Your torso now absorbs bites and impacts from large valley predators far better."
+    ],
+    [
+      "解剖学科普 主龙类的真皮骨板权衡",
+      "Anatomy Note · Archosaur Dermal Armor Trade-Offs"
+    ],
+    [
+      "强壮颌骨与体型增重",
+      "Powerful Jaws & Increased Body Mass"
+    ],
+    [
+      "重颌崛起",
+      "Rise of the Heavy Jaws"
+    ],
+    [
+      "轻量化长前肢",
+      "Lightweight Long Forelimbs"
+    ],
+    [
+      "轻骨长臂",
+      "Light Bones, Long Arms"
+    ],
+    [
+      "古生物科普 兽脚类的持续小型化",
+      "Paleontology Note · Sustained Miniaturization in Theropods"
+    ],
+    [
+      "古生态科普 莫里森河谷的季节性水系",
+      "Paleoecology Note · Seasonal Waterways of the Morrison Valley"
+    ],
+    [
+      "中侏罗世 林冠初探",
+      "Middle Jurassic · First Venture into the Canopy"
+    ],
+    [
+      "羽片结构的革新",
+      "Revolution in Feather Structure"
+    ],
+    [
+      "轻捷裸肢攀援",
+      "Agile Bare-Limb Climbing"
+    ],
+    [
+      "轻爪攀援",
+      "Bare-Claw Climber"
+    ],
+    [
+      "生物力学科普 树栖攀援与四翼气动面",
+      "Biomechanics Note · Arboreal Climbing vs. Four-Wing Aerodynamics"
+    ],
+    [
+      "背尾硬化羽棘",
+      "Hardened Back-and-Tail Quill Spines"
+    ],
+    [
+      "片状正羽滑翔",
+      "Pennaceous Feather Gliding"
+    ],
+    [
+      "四翼初张",
+      "Four Wings Unfurled"
+    ],
+    [
+      "古生物科普 赫氏近鸟龙的四翼构型",
+      "Paleontology Note · The Four-Winged Architecture of Anchiornis"
+    ],
+    [
+      "宽幅对称羽衣",
+      "Broad Symmetric Plumage"
+    ],
+    [
+      "宽翼滑降",
+      "Broad-Winged Glide"
+    ],
+    [
+      "不对称飞羽与弹性叉骨",
+      "Asymmetric Flight Feathers & Elastic Furcula"
+    ],
+    [
+      "不对称之翼",
+      "Wings of Asymmetry"
+    ],
+    [
+      "极简短尾减重",
+      "Minimalist Short-Tail Weight Reduction"
+    ],
+    [
+      "返回第 4 次抉择（第 19 回合）",
+      "Return to Choice 4 (Turn 19)"
+    ],
+    [
+      "晚侏罗世 空域争霸",
+      "Late Jurassic · Mastery of the Skies"
+    ],
+    [
+      "林冠扑翼的终局跃迁",
+      "Endgame Leap to Canopy Flapping"
+    ],
+    [
+      "单指宽幅皮膜翼",
+      "Single-Finger Broad Membrane Wing"
+    ],
+    [
+      "长指皮翼",
+      "Long-Fingered Membrane Wing"
+    ],
+    [
+      "林冠扑翼机动",
+      "Canopy Flapping Maneuverability"
+    ],
+    [
+      "振翅破云",
+      "Wings Piercing the Clouds"
+    ],
+    [
+      "生态学科普 早期鸟类的林冠机动优势",
+      "Ecology Note · Early Birds' Canopy Agility Advantage"
+    ],
+    [
+      "中侏罗世 河谷称雄",
+      "Middle Jurassic · Reign Over the Valley"
+    ],
+    [
+      "锯齿放血长刃齿",
+      "Serrated Slashing Blade Teeth"
+    ],
+    [
+      "极简双指前肢",
+      "Minimalist Two-Fingered Forelimbs"
+    ],
+    [
+      "陆地威慑与冲刺",
+      "Terrestrial Intimidation & Sprint"
+    ],
+    [
+      "重装背甲护躯",
+      "Heavy Dorsal Armor Plating"
+    ],
+    [
+      "鳞甲披挂",
+      "Armored in Scales"
+    ],
+    [
+      "鼻角威慑与爆发追击",
+      "Nasal Horn Display & Burst Pursuit"
+    ],
+    [
+      "独角争锋",
+      "Horned Contender"
+    ],
+    [
+      "解剖与演化科普 角鼻龙的标志性鼻角",
+      "Anatomy & Evolution Note · Ceratosaurus's Signature Nasal Horn"
+    ],
+    [
+      "晚侏罗世 陆地血战",
+      "Late Jurassic · Bloodbath on Land"
+    ],
+    [
+      "河滩迂回游走",
+      "Riverbank Flanking Skirmish"
+    ],
+    [
+      "边缘游走",
+      "Skirting the Margins"
+    ],
+    [
+      "古病理学 莫里森组的剑龙尾刺伤痕",
+      "Paleopathology · Stegosaurus Thagomizer Wounds in the Morrison Formation"
+    ],
+    [
+      "深裂颌肌与耐力冲撞",
+      "Deep Jaw Muscles & Endurance Charge"
+    ],
+    [
+      "孤勇血战",
+      "Lone Last Stand"
+    ],
+    [
+      "生态学科普 莫里森组的掠食者梯度",
+      "Ecology Note · Predator Hierarchy of the Morrison Formation"
+    ],
+    [
+      "晚侏罗世巨变",
+      "Late Jurassic Upheaval"
+    ],
+    [
+      "古生物科普 异特龙与索伦霍芬空域",
+      "Paleontology Note · Allosaurus & the Solnhofen Skies"
+    ],
+    [
+      "晚侏罗世陆地由异特龙等大型肉食恐龙主宰，而低空与滨海空域则由喙嘴龙等长尾翼龙统治。早期鸟类始祖鸟正是在这两大强者的夹缝间开辟出了全新的林冠飞行生态位。",
+      "In the Late Jurassic, large carnivorous dinosaurs like Allosaurus ruled the land while long-tailed pterosaurs like Rhamphorhynchus commanded the coastal and low-altitude skies. Between these two titans, the early bird Archaeopteryx carved out a brand-new canopy flight niche."
+    ],
+    [
+      "晚侏罗世霸主入场",
+      "Arrival of the Late Jurassic Apex"
+    ],
+    [
+      "生态观察 尾刺反击",
+      "Field Note · Tail Spikes (Thagomizer) Counterstrike"
+    ],
+    [
+      "解剖与演化科普 剑龙类的尾刺防御",
+      "Anatomy & Evolution Note · Stegosaurid Tail Spikes (Thagomizer) Defense"
+    ],
+    [
+      "生态观察 量级悬殊",
+      "Field Note · Weight-Class Mismatch"
+    ],
+    [
+      "轻骨羽翼难撼陆地巨兽",
+      "Light Bones & Feathers Cannot Shake a Ground Titan"
+    ],
+    [
+      "一亿五千万年前 蓝天首航",
+      "150 Million Years Ago · Maiden Flight into Blue Skies"
+    ],
+    [
+      "换道称王，羽翼破云",
+      "Switch Lanes to Rule—Wings Break the Clouds"
+    ],
+    [
+      "生态学科普 始祖鸟与天空生态位开拓",
+      "Ecology Note · Archaeopteryx & the Dawn of the Aerial Niche"
+    ],
+    [
+      "在陆地大型肉食恐龙竞争趋于饱和的晚侏罗世，小型手盗龙类反其道而行之，通过轻量化骨骼、不对称飞羽与扑翼机动成功跃升至空中生态位，最终演化为繁盛至今的鸟类。",
+      "As competition among large terrestrial carnivores reached saturation in the Late Jurassic, small Maniraptora went the opposite way—combining lightweight bones, Asymmetric Flight Feathers, and flapping agility to ascend into the skies and give rise to today's thriving birds."
+    ],
+    [
+      "古生物科普 莫里森组的巨头阴影",
+      "Paleontology Note · Living in the Shadow of Morrison Giants"
+    ],
+    [
+      "生态学科普 竞争排斥与次强者的边缘宿命",
+      "Ecology Note · Competitive Exclusion & the Runner-Up's Fate"
+    ],
+    [
+      "生物力学科普 早期鸟类的长羽尾配平",
+      "Biomechanics Note · Long Feathered Tail Trim in Early Birds"
+    ],
+    [
+      "【口腹双吸盘】",
+      "[Oral & Ventral Suckers]"
+    ],
+    [
+      "【多宿主复杂生活史】",
+      "[Complex Multi-Host Life Cycle]"
+    ],
+    [
+      "【颌部锯齿刀刃】",
+      "[Serrated Jaw Blades]"
+    ],
+    [
+      "【领地巡游步态】",
+      "[Territorial Patrol Gait]"
+    ],
+    [
+      "【三听小骨中耳】",
+      "[Three-Ossicle Middle Ear]"
+    ],
+    [
+      "【夜间恒温代谢】",
+      "[Nocturnal Endothermic Metabolism]"
+    ],
+    [
+      "【树栖对握前肢】",
+      "[Arboreal Grasping Forelimbs]"
+    ],
+    [
+      "【灵巧夜视感官】",
+      "[Acute Night-Vision Senses]"
+    ],
+    [
+      "【尾锤防御骨结】",
+      "[Defensive Tail Club]"
+    ],
+    [
+      "【高冠匙形食叶齿】",
+      "[High-Crowned Spoon-Shaped Browsing Teeth]"
+    ],
+    [
+      "【扁平鳞状泳尾】",
+      "[Flattened Scaly Swimming Tail]"
+    ],
+    [
+      "【防水针毛护层】",
+      "[Waterproof Guard-Hair Coat]"
+    ],
+    [
+      "【刺吸式韧性口器】",
+      "[Tough Piercing-Sucking Mouthparts]"
+    ],
+    [
+      "【季节性若虫蛰伏】",
+      "[Seasonal Nymph Dormancy]"
+    ],
+    [
+      "【扇形二裂叶脉】",
+      "[Fan-Shaped Bilobed Venation]"
+    ],
+    [
+      "【厚肉质种皮球果】",
+      "[Fleshy-Coated Seed Cones]"
+    ],
+    [
+      "【羽状革质硬叶】",
+      "[Leathery Pinnate Fronds]"
+    ],
+    [
+      "【顶生大孢子叶球】",
+      "[Terminal Megasporophyll Cones]"
+    ],
+    [
+      "【针状抗蒸腾叶】",
+      "[Transpiration-Resistant Needle Leaves]"
+    ],
+    [
+      "【木质鳞片球果】",
+      "[Woody Scaled Cones]"
+    ],
+    [
+      "【双冠头嵴】",
+      "[Twin Head Crests]"
+    ],
+    [
+      "【窄长抓握吻部】",
+      "[Slender Grasping Snout]"
+    ],
+    [
+      "【强壮三指猎爪】",
+      "[Powerful Three-Clawed Forelimbs]"
+    ],
+    [
+      "【中空含气骨骼】",
+      "[Hollow Pneumatic Bones]"
+    ],
+    [
+      "【原始丝状体羽】",
+      "[Primitive Filamentous Plumage]"
+    ],
+    [
+      "【黑白带状正羽】",
+      "[Banded Black-and-White Pennaceous Feathers]"
+    ],
+    [
+      "【轻巧四翼滑翔】",
+      "[Light Four-Wing Gliding]"
+    ],
+    [
+      "【不对称飞羽】",
+      "[Asymmetric Flight Feathers]"
+    ],
+    [
+      "【弹性愈合叉骨】",
+      "[Elastic Fused Furcula]"
+    ],
+    [
+      "【骨质刃状鼻角】",
+      "[Bony Blade-Like Nasal Horn]"
+    ],
+    [
+      "【弹性肌腱后肢】",
+      "[Elastic-Tendon Hindlimbs]"
+    ],
+    [
+      "【集群警觉奔跑】",
+      "[Alert Herd Running]"
+    ],
+    [
+      "【背部骨质剑板】",
+      "[Dorsal Bony Plates]"
+    ],
+    [
+      "【四枚尾部骨刺】",
+      "[Four Tail Spikes (Thagomizer)]"
+    ],
+    [
+      "【加长第四指翼膜】",
+      "[Elongated Fourth-Finger Wing Membrane]"
+    ],
+    [
+      "【长尾菱形舵叶】",
+      "[Long-Tail Diamond Vane]"
+    ],
+    [
+      "林间居民",
+      "Forest Dweller"
+    ],
+    [
+      "【侏罗纪演化构型】",
+      "[Jurassic Evolutionary Build]"
+    ],
+    [
+      "【林间生境适应】",
+      "[Forest Habitat Adaptation]"
+    ],
+    [
+      "病从口入",
+      "Infection by Mouth"
+    ],
+    [
+      "第 1 次抉择（第 5 回合）",
+      "Choice 1 (Turn 5)"
+    ],
+    [
+      "第 2 次抉择（第 11 回合）",
+      "Choice 2 (Turn 11)"
+    ],
+    [
+      "第 3 次抉择（第 15 回合）",
+      "Choice 3 (Turn 15)"
+    ],
+    [
+      "第 4 次抉择（第 19 回合）",
+      "Choice 4 (Turn 19)"
+    ],
+    [
+      "第 2 次抉择（第 10 回合）",
+      "Choice 2 (Turn 10)"
+    ],
+    [
+      "已退场",
+      "Exited"
+    ],
+    [
+      "中侏罗世四翼带羽小兽脚类：身轻臂长，退出河谷重装内卷，转向林缘与枝头敏捷捕食。",
+      "Middle Jurassic four-winged feathered small theropod: light-bodied and long-armed, stepping out of the valley's heavy-armor rat race to hunt nimbly along forest edges and branches."
+    ],
+    [
+      "晚侏罗世早期鸟类：身披不对称飞羽与弹性叉骨，已叩开天空生态位的大门。",
+      "Late Jurassic early bird: clad in Asymmetric Flight Feathers and an elastic Furcula, knocking on the gateway to the aerial niche."
+    ],
+    [
+      "湿热雨季",
+      "Hot Rainy Season"
+    ],
+    [
+      "双霸主时代",
+      "Age of Twin Apex Rulers"
+    ],
+    [
+      "侏罗纪河谷与林缘",
+      "Jurassic River Valley & Forest Edge"
+    ],
+    [
+      "演化中断",
+      "Evolution Halted"
+    ],
+    [
+      "你在侏罗纪的演化之路戛然而止。",
+      "Your evolutionary journey in the Jurassic came to an abrupt end."
+    ],
+    [
+      "演化中断 · 侏罗纪",
+      "Evolution Halted · Jurassic"
+    ],
+    [
+      "终宿主转换",
+      "Definitive Host Switched"
+    ],
+    [
+      "大型掠食者",
+      "Large Predator"
+    ],
+    [
+      "免疫清除",
+      "Immune Purge"
+    ],
+    [
+      "吸虫轻咬-0.5",
+      "Fluke Nibble -0.5"
+    ],
+    [
+      "震怒追咬-2",
+      "Furious Pursuit Bite -2"
+    ],
+    [
+      "林下震荡-0.5",
+      "Understory Tremor -0.5"
+    ],
+    [
+      "繁殖（下回合 +2 血）",
+      "Reproduce (+2 HP next turn)"
+    ],
+    [
+      "进入本回合行动",
+      "Proceed to Turn Actions"
+    ],
+    [
+      "迁徙避虫",
+      "Migrated to Evade Fluke"
+    ],
+    [
+      "当前为干季，古蝉潜藏地下无法捕食。",
+      "It is currently the dry season—Jurassic Cicadas have burrowed underground and cannot be hunted."
+    ],
+    [
+      "啃食洁净球果（磨楔齿）",
+      "Eat Clean Cones (Tribosphenic Molars)"
+    ],
+    [
+      "松柏树冠捕虫",
+      "Canopy Insect-Hunting"
+    ],
+    [
+      "种间竞争 / 空域驱逐",
+      "Interspecific Competition / Airspace Expulsion"
+    ],
+    [
+      "尾刺反击-1.5",
+      "Thagomizer Counterstrike -1.5"
+    ],
+    [
+      "🦕 早期剑龙猛甩尾端四枚尖刺，不仅化解捕食还反伤你 -1.5 血！",
+      "🦕 Early Stegosaurus whips its four Tail Spikes (Thagomizer) around, deflecting your attack and dealing -1.5 HP counter-damage!"
+    ],
+    [
+      "不可防御捕食-2",
+      "Unblockable Predation -2"
+    ],
+    [
+      "已驱逐",
+      "Expelled"
+    ],
+    [
+      "一亿五千万年前 晚侏罗世",
+      "150 Million Years Ago · Late Jurassic"
+    ],
+    [
+      "异特龙降临河谷",
+      "Allosaurus Enters the Valley"
+    ],
+    [
+      "新霸主入场",
+      "New Apex Arrives"
+    ],
+    [
+      "空域对手入场",
+      "Aerial Rival Arrives"
+    ],
+    [
+      "一亿五千万年前 晚侏罗世 · 新物种定型",
+      "150 Million Years Ago · Late Jurassic · New Species Established"
+    ],
+    [
+      "演进为：始祖鸟",
+      "Evolved into: Archaeopteryx"
+    ],
+    [
+      "不对称飞羽与弹性叉骨已成，动力飞行新形态正式定型",
+      "Asymmetric Flight Feathers and elastic Furcula complete—a new powered-flight form is formally established"
+    ],
+    [
+      "迁徙状态 生态层转移",
+      "Migrating · Ecological Layer Shift"
+    ],
+    [
+      "迁徙状态 栖息地转移",
+      "Migrating · Habitat Shift"
+    ],
+    [
+      "侏罗纪哺乳线演化观察笔记",
+      "Jurassic Mammal Line · Evolutionary Field Notes"
+    ],
+    [
+      "侏罗纪恐龙线演化观察笔记",
+      "Jurassic Dinosaur Line · Evolutionary Field Notes"
+    ],
+    [
+      "侏罗纪分支尚未解锁",
+      "Jurassic Branch Not Yet Unlocked"
+    ],
+    [
+      "这里收录了本关全部观察笔记与隐藏彩蛋的触发条件。亲自试错、探索不同演化分支也是乐趣之一，请确认是否继续查看。",
+      "This archive lists the trigger conditions for every field note and hidden Easter egg in this stage. Discovering branches through trial and error is part of the fun—confirm if you wish to view spoilers."
+    ],
+    [
+      "返回对局",
+      "Return to Match"
+    ],
+    [
+      "返回战役大厅",
+      "Return to Campaign Lobby"
+    ],
+    [
+      "异特龙发动【羊膜卵】休整回血",
+      "Allosaurus Hatches Its Amniotic Egg"
+    ],
+    [
+      "古生物科普 异特龙的族群补充优势",
+      "Paleontology: Allosaurus Population Dominance"
+    ],
+    [
+      "第 1 次抉择（第 4 回合末）",
+      "Choice 1 (End of Round 4)"
+    ],
+    [
+      "第 2 次抉择（第 8 回合末）",
+      "Choice 2 (End of Round 8)"
+    ],
+    [
+      "第 4 次抉择（第 15 回合末）",
+      "Choice 4 (End of Round 15)"
+    ],
+    [
+      "差一点就能喊老板让座",
+      "One Inch Short of the Throne"
+    ],
+    [
+      "客气到把王座让给前辈",
+      "Too Polite to Evict the Landlord"
+    ],
+    [
+      "非酋的尊严之战",
+      "Defeated by the Dice Gods"
+    ],
+    [
+      "辟谷练到走火入魔",
+      "Fasting Taken Way Too Seriously"
+    ],
+    [
+      "把自助餐厅吃倒闭了",
+      "Ate the Buffet Out of Business"
+    ],
+    [
+      "发令枪响了还在系鞋带",
+      "Still Tying Shoelaces After the Gun"
+    ],
+    [
+      "别人洗桑拿，我差点泡发",
+      "Waterlogged in the Monsoon"
+    ],
+    [
+      "主动下锅给房客加餐",
+      "Walked Straight Into the Parasite Soup"
+    ],
+    [
+      "保安集体请了年假",
+      "All Security Guards Took PTO"
+    ],
+    [
+      "对着满桌硬菜下不去嘴",
+      "Staring at a Feast With No Opener"
+    ],
+    [
+      "走着走着天黑了",
+      "Why Did the Sky Just Turn Into a Foot?"
+    ],
+    [
+      "移动无偿献血车",
+      "Walking Blood Bank"
+    ],
+    [
+      "路边摊吃出了永久房客",
+      "Street Food With a Permanent Roommate"
+    ],
+    [
+      "光顾着躲猫猫，忘了干饭",
+      "Too Busy Hiding to Remember Lunch"
+    ],
+    [
+      "明明考了98分，同桌考了100",
+      "Scored 98, Desk Mate Scored 100"
+    ],
+    [
+      "熬成了河谷钉子户，但地契归别人",
+      "Survived the Lease, Lost the Deed"
+    ],
+    [
+      "退潮了才发现没穿泳裤",
+      "The Tide Went Out Way Too Early"
+    ],
+    [
+      "cosplay 豪猪失败",
+      "Failed Porcupine Cosplay"
+    ],
+    [
+      "起飞挺帅，就是忘了装方向盘",
+      "Great Takeoff, Forgot the Steering Wheel"
+    ],
+    [
+      "铅球试图参加跳高比赛",
+      "A Bowling Ball Entering the High Jump"
+    ],
+    [
+      "抄暴龙作业抄早了八千万年",
+      "Copied T. rex's Homework 80 Million Years Early"
+    ],
+    [
+      "自带移动桑拿房",
+      "Brought a Portable Sauna to a Sprint"
+    ],
+    [
+      "主动搬去郊区喝西北风",
+      "Self-Exiled to the Empty Suburbs"
+    ],
+    [
+      "非要和带刺仙人掌碰一碰",
+      "Insisted on Headbutting a Giant Cactus"
+    ],
+    [
+      "羽量级选手硬闯重量级擂台",
+      "Featherweight Crashed the Heavyweight Ring"
+    ],
+    [
+      "拿了飞行驾照，全程没敢上高速",
+      "Got a Pilot's License, Never Left the Driveway"
+    ],
+    [
+      "摸了一下不该摸的尾巴",
+      "Touched the One Tail You Shouldn't Touch"
+    ],
+    [
+      "还没进正片就领了盒饭",
+      "Eliminated During the Opening Credits"
+    ],
+    [
+      "忙着仰望星空，忘了低头找饭",
+      "Too Busy Stargazing to Eat Dinner"
+    ],
+    [
+      "在早三叠世河谷累计捕食 3 次，站稳脚跟",
+      "Hunt successfully 3 times in the Early Triassic valley to establish a foothold"
+    ],
+    [
+      "早中三叠世体格强健的肉食犬齿兽，领地意识鲜明，血量充裕时会主动发起种间竞争",
+      "A robustly built carnivorous cynodont of the Early to Middle Triassic, fiercely territorial and quick to initiate Interspecific Competition when healthy"
+    ],
+    [
+      "中晚三叠世陆地大型伪鳄类掠食者，白昼会发起种间竞争或捕食，入夜后则陷入低温迟滞",
+      "A large terrestrial pseudosuchian apex predator of the Middle to Late Triassic that initiates Interspecific Competition or predation by day, then turns sluggish in the nighttime chill"
+    ],
+    [
+      "晚三叠世轻盈矫健的双足恐龙，白昼可能发起捕食或种间竞争，黑夜则保持静息",
+      "A lithe, fleet-footed bipedal dinosaur of the Late Triassic that may hunt or initiate Interspecific Competition by day while resting through the night"
+    ],
+    [
+      "你亲手褪去了昔日称霸二叠纪的背帆、长犬齿与厚重骨盾，以不起眼的原犬鳄龙之躯熬过了西伯利亚火山与全球低氧的漫长黑夜，在焦土上为合弓纲留住了火种。\n\n数百万年光阴流转，蔽日烟尘终于散开。你的后代沿着干涸复涌的河道走出地下深穴，以三尖叉齿兽之姿踏入了苏醒中的早三叠世河谷。",
+      "You shed the dorsal sails, saber-like canines, and heavy cranial shields that once ruled the Permian, enduring the Siberian Traps eruptions and the long, oxygen-starved night in the unassuming body of Procynosuchus—keeping the synapsid spark alive across the scorched earth.\n\nMillions of years pass, and the sun-blotting ash finally clears. Following reviving riverbeds out of deep underground burrows, your descendants step into an awakening Early Triassic valley in the form of Thrinaxodon."
+    ],
+    [
+      "劫后余生的河谷寂静而空旷，水龙兽成群沿着泥滩繁衍生息，体格强健的犬颌兽正试图为合弓纲重夺陆地权柄；而在红岩河岸的另一侧，来自蜥形纲的主龙血脉也在悄然蛰伏。\n\n先在这片新生的河谷里稳稳立足吧——趁着早三叠世的短暂空窗，累计成功捕食 3 次，守住你来之不易的生机。",
+      "The post-extinction valley lies hushed and wide open. Herds of Lystrosaurus multiply along the mudflats while sturdy Cynognathus seek to reclaim terrestrial dominion for Synapsida; yet across the red-rock riverbank, an archosaur lineage of Sauropsida is already biding its time.\n\nFirst, secure your footing in this reborn valley—make use of the brief Early Triassic window to hunt successfully 3 times and safeguard your hard-won survival."
+    ],
+    [
+      "暮风骤冷：体表与体温策略",
+      "Sudden Evening Chill: Integument & Thermoregulation"
+    ],
+    [
+      "刚才那阵穿谷而过的暮风像冰雪一样刮在鳞片上，让你真切尝到了盘古内陆骤冷的滋味。午后红岩滚烫、入夜寒意刺骨，你决定如何调整体表与体温策略？",
+      "That dusk wind sweeping down the valley cut across your scales like ice, giving you a sharp taste of Pangaea's inland temperature plunges. With red sandstone baking by afternoon and freezing by night, how will you reshape your integument and thermoregulation?"
+    ],
+    [
+      "增大躯体与肌肉体积，借助庞大质量的热惯性减缓体温升降，同时增强正面体格分量。",
+      "Expand your torso and muscle mass so sheer thermal inertia buffers temperature swings while adding physical weight to head-on clashes."
+    ],
+    [
+      "正面种间竞争更耐打且反击更有力，普通寒夜失温减缓",
+      "Tougher and harder-hitting in head-on Competition; slows routine cold-night heat loss"
+    ],
+    [
+      "身躯变大失去【触须与穴居】，白昼难再钻洞且寒夜仍有损耗",
+      "Larger bulk loses [Whiskers & Burrowing]; no daytime burrowing and cold nights still drain you"
+    ],
+    [
+      "体格倍增，以厚重身板硬扛河谷风霜",
+      "Doubled bulk to weather the valley's harsh winds head-on"
+    ],
+    [
+      "你的躯干与肌肉成倍增厚，庞大的体格不仅借由热惯性放缓了寒夜里的体温流失，也让昔日居高临下的掠食者不敢轻易拿你当猎物；即便正面爆发领地摩擦，厚实的身板也能替你分担不少冲击，并在反扑中给对手留下更深的创伤。\n\n只是这副块头再也钻不进狭小的岩缝，你随之告别了【触须与穴居】，从此白昼只能直面河谷上的日照与强邻，寒夜里依然会缓慢消耗体力。",
+      "Your trunk and musculature double in thickness. This heavy frame uses thermal inertia to slow heat loss through cold nights and makes predators that once looked down on you think twice before treating you as prey; even in head-on territorial clashes, your solid bulk absorbs part of the blow and lets your counterstrike cut deeper.\n\nYet a body this size can no longer slip into narrow rock crevices. You part ways with [Whiskers & Burrowing], leaving you exposed to daytime glare and formidable neighbors, while freezing nights still slowly sap your strength."
+    ],
+    [
+      "依靠庞大体格减缓常规寒夜失温，正面种间竞争抗击打与反击更有分量；但失去【触须与穴居】，白昼无法钻洞避战，持续严寒中仍会失温。",
+      "Rely on massive bulk to slow routine cold-night heat loss and boost durability and counterstrikes in head-on Competition; loses [Whiskers & Burrowing], preventing daytime burrow evasion, and prolonged freezes still cause heat loss."
+    ],
+    [
+      "三叠纪早中期的犬颌兽与许多大型爬行动物依靠庞大的体格减缓散热速度，这种策略被称为惯性恒温。它在温和气候下省能有效，但庞大的身躯也意味着失去地下微环境庇护与更高的食物开销。",
+      "Early-to-Middle Triassic Cynognathus and many large reptiles slowed heat loss through sheer body size, a strategy known as inertial homeothermy. Efficient in mild climates, such bulk comes at the cost of losing subterranean shelter and demanding far more food."
+    ],
+    [
+      "迁去火山温泉边躺平过冬",
+      "Move beside a volcanic hot spring and lounge through winter"
+    ],
+    [
+      "既然盘古内陆一入夜就冷得发抖，不如干脆找一汪冒热气的地热温泉眼，整晚泡在暖水里取暖。",
+      "If the Pangaean interior turns bone-chilling every night, why not claim a steaming geothermal spring and soak in warm water until dawn?"
+    ],
+    [
+      "无需改造体表或代谢，随时享用大自然的天然暖气",
+      "Enjoy nature's built-in heating without remodeling skin or metabolism"
+    ],
+    [
+      "火山温泉富含硫磺与重金属，且水温随时可能骤升沸腾",
+      "Volcanic springs are laced with sulfur and heavy metals—and can surge to a boil without warning"
+    ],
+    [
+      "你心满意足地找了一汪白雾缭绕的地热暖泉趴了进去，正感慨演化原来还能如此安逸，脚底板忽然传来一阵咕嘟咕嘟的沸腾声。\n\n滚烫泉水与高浓度硫化氢很快替你完成了低温慢煮，成了早三叠世河谷里香气扑鼻的一道硬菜。",
+      "You settle contentedly into a mist-wreathed geothermal pool, marveling at how effortless evolution can be—until an ominous bubbling rumbles right beneath your paws.\n\nScalding water and concentrated hydrogen sulfide promptly finish slow-cooking you, turning you into the Early Triassic valley's most aromatic delicacy."
+    ],
+    [
+      "生理学科普 陆生四足动物为何不能靠温泉恒温？",
+      "Physiology Note: Why Can't Land Tetrapods Thermoregulate in Hot Springs?"
+    ],
+    [
+      "绝大多数脊椎动物体内的蛋白质与酶在 45 摄氏度以上便会迅速变性失活，而火山温泉不仅水温剧烈波动，还富含硫化氢与强酸矿物质，仅有少数嗜热微生物能够长期耐受。",
+      "In almost all vertebrates, proteins and enzymes rapidly denature above 45 degrees Celsius. Volcanic hot springs not only fluctuate violently in temperature but also teem with hydrogen sulfide and acidic minerals that only a handful of thermophilic microbes can tolerate long-term."
+    ],
+    [
+      "原有角质鳞片逐步转化为覆满体表的细密毛发，同时提高基础代谢率，依靠体内氧化产热维持体温。",
+      "Gradually convert your keratinized scales into a dense coat of fine fur while raising your basal metabolic rate to generate heat from within."
+    ],
+    [
+      "抵御黑夜与寒潮低温损耗，能在夜色中保持敏捷行动",
+      "Resists nighttime and cold-snap heat loss; stays agile after dark"
+    ],
+    [
+      "褪去【角质鳞片】且基础能耗升高，连续断粮时饥饿更重",
+      "Sheds [Keratinized Scales] and raises energy demand; consecutive missed meals hurt more"
+    ],
+    [
+      "你褪去了旧日的【角质鳞片】，披上柔软保温的细密绒毛，体内的氧化炉火就此点燃。从此寒夜与霜风再也冻不僵你的四肢，你得以在万籁俱寂的夜色里保持充沛体温、自如穿梭觅食。\n\n只是体内这座时刻运转的小火炉颇为耗粮——一旦连续断顿，高代谢躯体承受的饥饿消耗也会比从前更加沉重。",
+      "You shed your old [Keratinized Scales] for a soft, insulating coat of fine fur, igniting an internal metabolic furnace. Frosty winds and bitter nights can no longer stiffen your limbs, letting you stay warm and roam freely through the hushed darkness.\n\nStill, an ever-burning inner stove is hungry work—go without food for consecutive turns, and your high-metabolism body pays a steeper starvation toll than before."
+    ],
+    [
+      "褪去【角质鳞片】，免疫黑夜与寒潮低温损耗；但高代谢使连续断粮时的饥饿消耗加重。",
+      "Sheds [Keratinized Scales] and grants immunity to nighttime and cold-snap heat loss, but high metabolism worsens starvation penalties during consecutive missed meals."
+    ],
+    [
+      "晚三叠世的犬齿兽与早期哺乳形类逐步演化出覆体毛发与内温代谢，使它们能够脱离阳光束缚，在夜间低温环境中保持敏捷行动，代价则是日常食物需求高于变温爬行类。",
+      "Late Triassic cynodonts and early mammaliaforms gradually evolved insulating fur and endothermy, freeing them from reliance on sunlight so they could stay agile in cold nocturnal environments—at the price of higher daily food needs than ectothermic reptiles."
+    ],
+    [
+      "强邻压境：暗夜感官改造",
+      "Formidable Neighbors: Nocturnal Sensory Overhaul"
+    ],
+    [
+      "刚踏入河谷的波斯特鳄气势逼人，白昼的红岩河岸已不再安宁，你越来越多地在幽暗林下与夜幕中活动。面对光线微弱的新环境，你决定如何改造自己的夜间感官？",
+      "With Postosuchus striding into the valley, the sunlit red-rock banks are no longer safe, pushing more of your activity into deep undergrowth and darkness. Facing a dim new world, how will you upgrade your nocturnal senses?"
+    ],
+    [
+      "吻部粘满发光苔藓夜间照明",
+      "Coat your snout in glowing moss as a nighttime headlamp"
+    ],
+    [
+      "既然暗处看不清猎物又怕撞上强敌，干脆在吻部与额头敷满荧光菌丝，走到哪儿照亮到哪儿。",
+      "If darkness hides prey and predators alike, simply plaster luminescent fungal filaments across your snout and brow to light up wherever you go."
+    ],
+    [
+      "黑夜视野清晰敞亮，省去改造听觉与视觉的发育开销",
+      "Bright night vision with zero developmental cost to ears or eyes"
+    ],
+    [
+      "化身河谷里最醒目的移动灯塔，容易引来所有掠食者注视",
+      "Turns you into the valley's most conspicuous beacon, drawing every predator's gaze"
+    ],
+    [
+      "顶着一脑门幽幽绿光出门觅食确实拉风，三叠纪古蟋蟀还没来得及被你照晕，方圆几百米内半梦半醒的掠食者先被这盏移动夜灯晃醒了。\n\n你以过高的辨识度结束了自己短暂而耀眼的夜行生涯。",
+      "Strutting out to forage with an eerie green glow on your forehead certainly makes a statement. Before a single Triassic Cricket can be dazzled, half-asleep predators for hundreds of meters around snap awake at the sight of a strolling nightlight.\n\nYour brief, luminous nocturnal career ends thanks to sheer over-visibility."
+    ],
+    [
+      "生态学科普 陆地夜行动物为何少见生物发光？",
+      "Ecology Note: Why Is Bioluminescence Rare Among Nocturnal Land Animals?"
+    ],
+    [
+      "生物发光在漆黑的深海十分常见，但在陆地生态系统中，主动发光的脊椎动物几乎绝迹——醒目的光源会直接暴露行踪，反而让小型动物成为掠食者的活靶子。",
+      "Bioluminescence thrives in the pitch-black deep sea, yet actively glowing terrestrial vertebrates are virtually nonexistent—an eye-catching light source gives away your position immediately, turning small animals into easy targets for predators."
+    ],
+    [
+      "夜视大眼与热感颊窝",
+      "Night-Vision Eyes & Heat-Sensing Pits"
+    ],
+    [
+      "扩大眼眶并密集排布夜视视杆细胞，同时在吻部两侧演化出感知微弱红外热辐射的颊窝，借微光与温差锁定四周动静。",
+      "Enlarge your eye sockets packed with light-sensitive rod cells and evolve infrared-sensing facial pits along your snout, tracking movement through starlight and thermal contrast."
+    ],
+    [
+      "暗夜扑击准头与杀伤更犀利，光线充足时也有机会提前察觉强敌",
+      "Sharper, deadlier nocturnal strikes; a chance to spot daytime threats early"
+    ],
+    [
+      "高度依赖微光与明显温差，遭遇浓雾遮蔽或冷血小虫时易现盲区",
+      "Relies on dim light and clear thermal contrast; blind spots in thick fog or against cold-blooded bugs"
+    ],
+    [
+      "热瞳凝视，在微光与余温间锁定猎物",
+      "Thermal gaze locking onto prey between starlight and body heat"
+    ],
+    [
+      "扩大的双瞳像两枚微光透镜，吻部两侧的热感颊窝则能隐约勾勒出活物散发的余温。在星月尚可辨物的夜色里，你的扑击更加精准凌厉，猎物往往要承受更深的伤势；白昼遭遇强敌逼近时，敏锐的视觉偶尔也能帮你抢先半步避开要害。\n\n不过视觉与红外探测终究受限于光线与温差——面对体温几乎与岩石融为一体的冷血古蟋蟀，或是浓重灰雾笼罩的暗夜，这套感官便容易显露出盲区。",
+      "Your enlarged eyes act like twin low-light lenses while heat-sensing pits along your snout trace the faint warmth of living creatures. On starlit nights, your pounces strike truer and inflict deeper wounds; in daylight, keen eyesight occasionally buys you half a step to dodge a lethal blow from an approaching titan.\n\nYet vision and infrared sensing remain bound by light and temperature contrast—against cold-blooded Triassic Crickets whose body temperature matches the stone, or on nights blanketed in thick ash fog, your senses develop glaring blind spots."
+    ],
+    [
+      "黑夜捕食命中造成额外创伤，白昼遇袭时有一定机会凭敏锐视力减轻损伤；但在灰雾暗夜与面对冷血小虫时存在感官盲区。",
+      "Nocturnal hunts inflict extra damage on hit, and sharp daytime eyesight grants a chance to reduce incoming damage; suffers sensory blind spots in ash-choked nights and against cold-blooded insects."
+    ],
+    [
+      "生理学科普 视觉、热感与听觉的暗夜权衡",
+      "Physiology Note: Vision, Heat Sensing, and Hearing in the Dark"
+    ],
+    [
+      "许多夜行爬行动物与蛇类演化出了大眼眶夜视或红外热感颊窝，但在遮蔽严密的林下枯叶层、漫天灰雾以及面对冷血昆虫时，依赖光线与温差的探测远不如全向高频听觉可靠。",
+      "Many nocturnal reptiles and snakes evolved enlarged night-vision eyes or infrared-sensing facial pits, yet beneath dense leaf litter, amid choking ash fog, or when hunting ectothermic insects, light- and heat-dependent senses prove far less reliable than omnidirectional high-frequency hearing."
+    ],
+    [
+      "下颌后部原本承担关节支撑的多余骨骼退化并迁入中耳，与镫骨共同组成精密的听骨链，配合嗅觉黏膜全向监听暗处动静。",
+      "Detach the spare jaw-joint bones at the rear of your lower jaw and migrate them into the middle ear alongside the stapes to form a precision ossicular chain, paired with olfactory mucosa for omnidirectional listening in the dark."
+    ],
+    [
+      "暗夜追猎小虫更稳，也能提前听见暗处动静、趁敌人尚未锁定前抽身",
+      "Steadier nocturnal insect hunting; hears unseen dangers early to slip away"
+    ],
+    [
+      "下颌轻量化削弱正面硬咬，白昼开阔地面对大型强敌时提前听见也难脱身",
+      "Lighter jaw weakens head-on biting; early warning cannot outrun giants in open daylight"
+    ],
+    [
+      "颌骨迁耳，三听小骨唤醒暗夜听觉",
+      "Jawbones to ear bones—three ossicles awaken nocturnal hearing"
+    ],
+    [
+      "下颌后方原本承担关节支撑的几块小骨悄然退离咀嚼岗位，迁入耳腔化作精密的听骨链，令中耳获得了捕捉高频细碎声响的能力。在伸手不见五指的黑夜里，这双耳朵不仅能听清古蟋蟀在石缝间的振翅与爬行、失手后迅速重新锁定，还能在暗处危险尚未发现你之前提早察觉动静、从容抽身避险。\n\n不过到了烈日当空的白昼河谷，波斯特鳄与腔骨龙靠的是敏锐视力与大步幅冲刺——在开阔地上就算提前听见脚步声，娇小的你也很难抢在对方锁定前逃脱；再加上轻巧下颌削弱了正面硬咬的威慑，白昼贸然出洞依旧凶险万分。",
+      "Several small bones that once braced the back of your jaw quietly retire from chewing and migrate into the ear cavity, forming a delicate ossicular chain tuned to faint, high-frequency sounds. In pitch-black darkness, your ears catch every rustle and wingbeat of a Triassic Cricket among stone crevices—re-locking swiftly after a miss—and alert you to lurking danger in time to slip away unseen.\n\nUnder the blazing midday sun, however, Postosuchus and Coelophysis hunt with keen eyes and long-striding speed. Out in the open, even hearing their footsteps early will not save a small body from being run down—and with a lighter jaw sapping your head-on bite, venturing out by day remains deadly."
+    ],
+    [
+      "黑夜追踪小型猎物更稳妥，可在暗夜提前察觉危险抽身避险；但白昼开阔地面对大型主龙无法靠听觉减伤，且轻量化下颌削弱主动竞争爆发。",
+      "More reliable nocturnal tracking of small prey and early threat detection to evade danger at night; cannot reduce damage from large archosaurs in open daylight, and a lighter jaw weakens proactive Competition bursts."
+    ],
+    [
+      "爬行类下颌后方的关节骨与方骨在哺乳动物祖先体内逐渐脱离咀嚼功能，迁入中耳演化为锤骨与砧骨，与镫骨构成三听小骨，赋予了哺乳动物敏锐的高频听觉。",
+      "In mammalian ancestors, the articular and quadrate bones at the rear of the reptilian jaw gradually divorced from chewing and migrated into the middle ear as the malleus and incus, joining the stapes to form the three-ossicle middle ear and unlocking keen high-frequency hearing."
+    ],
+    [
+      "泥泞重塑：运动与呼吸效率升级",
+      "Reshaped by Mud: Locomotion & Respiratory Upgrade"
+    ],
+    [
+      "连绵暴雨刚在河谷留下深深的泥泞与积水，奔波寻食时你明显感到胸腔发紧、气喘吁吁。面对重塑后的河谷地貌，你决定如何升级运动与呼吸系统？",
+      "Relentless downpours have churned the valley into deep mud and standing pools, leaving your chest tight and breathless as you scramble for food. Facing this sodden new terrain, how will you upgrade your locomotion and breathing?"
+    ],
+    [
+      "胸腔与腹腔间演化出肌肉质横膈膜，腰椎转为上下灵活屈伸并保持轻巧体态，使奔跑与深呼吸可以同步进行。",
+      "Evolve a muscular diaphragm between chest and abdomen with a vertically flexing lumbar spine and lightweight frame, allowing running and deep breathing simultaneously."
+    ],
+    [
+      "白昼蛰伏休整后，紧接着的夜间成功捕食回复更充沛",
+      "Richer recovery on your first nocturnal hunt after resting safely in a burrow by day"
+    ],
+    [
+      "轻量化骨架在正面硬扛重击时更显脆弱，需要谨慎避锋",
+      "Lighter skeleton is more fragile against heavy head-on blows; avoid direct clashes"
+    ],
+    [
+      "胸腹之间的肌肉膈膜开始有节律地拉动肺叶，让你的呼吸摆脱了四肢摆动的掣肘。每当你在白昼安稳蛰伏养足精神，入夜后首次成功捕食时，顺畅高效的换气与代谢会为你带来更加充沛的体力恢复。\n\n同时，为换取轻盈灵便的身躯，你的躯干骨壁也随之变薄——若在白昼直面强敌时不幸落败挨重击，承受的震荡也会更加吃重。",
+      "A muscular diaphragm now draws air rhythmically into your lungs, freeing your breathing from the side-to-side sway of your stride. Whenever you rest safely in a burrow through the day, your smooth ventilation and brisk metabolism reward your first successful nocturnal hunt with fuller recovery.\n\nYet the price of a nimble, lightweight frame is thinner bone walls—should you lose a daytime clash and take a direct hit from a giant, the shock lands far harder."
+    ],
+    [
+      "白昼蛰伏后紧接的夜间首次成功捕食回复更充沛；但轻量化骨架在白昼正面对抗落败时抗冲击较弱。",
+      "Grants richer recovery on your first successful nocturnal hunt after daytime burrowing, but a lighter skeleton absorbs less impact if defeated in a daytime head-on clash."
+    ],
+    [
+      "传统爬行动物奔跑时躯干左右扭动会轮流挤压肺部，难以边跑边深呼吸。哺乳动物祖先演化出肌肉质横膈膜与上下屈伸的腰椎，打破了这一力学束缚。",
+      "When traditional reptiles run, lateral flexing of the trunk alternately compresses each lung, making it difficult to sprint and breathe deeply at once. Mammalian ancestors broke this mechanical constraint by evolving a muscular diaphragm and a vertically flexing lumbar spine."
+    ],
+    [
+      "四肢趾间生出柔软皮蹼，尾部向两侧压扁呈桨状，借助雨后浅溪与沼泽的浮力游动并搜寻水生无脊椎动物。",
+      "Grow supple webbing between your toes and flatten your tail into a lateral paddle, riding the buoyancy of rain-fed streams and marshes to forage for aquatic invertebrates."
+    ],
+    [
+      "拓展浅水溪流觅食途径，随时稳定寻食并缓解饥饿",
+      "Opens steady shallow-stream foraging anytime to ease hunger"
+    ],
+    [
+      "半水栖体态依赖温暖浅水，气候骤冷时易受寒湿侵蚀",
+      "Semi-aquatic build depends on warm shallows and suffers chill when climates turn frigid"
+    ],
+    [
+      "趾间生出的柔软皮蹼与桨状扁尾为你打开了河谷浅溪的觅食新天地——不必总是看陆地猎物的脸色，你可以随时潜入水草间捞取水生小虫，稳稳垫垫肚子、恢复些许元气。\n\n只是半水栖体态没有横膈膜带来的夜间爆发续航；一旦河谷气温骤降、浅溪变得冰冷酸化，常年沾水的蹼足反而会让你屡屡受寒湿消耗。",
+      "Supple webbing between your toes and a paddle-like tail open a fresh foraging ground in the valley's shallow streams. No longer wholly at the mercy of terrestrial prey, you can slip into the weeds at will to scoop up aquatic invertebrates, keeping hunger at bay and restoring a measure of vitality.\n\nStill, a semi-aquatic build lacks the diaphragm's nocturnal recovery surge—and when valley temperatures plunge and the streams turn icy and acidic, constantly wet webbed feet expose you to recurring cold-damp drain."
+    ],
+    [
+      "可潜入浅水溪流稳定觅食回血并解饥；但无蛰伏夜间额外恢复，后期冰冷酸化溪水会带来间歇寒湿消耗。",
+      "Allows steady shallow-stream foraging to restore HP and stave off hunger; lacks post-burrow nocturnal recovery bonuses, and frigid, acidified late-stage streams inflict intermittent cold-damp drain."
+    ],
+    [
+      "合弓纲与早期哺乳形类历史上曾多次尝试重返淡水，但在三叠纪末水体剧烈酸化与结冰的冲击下，高度依赖浅水栖息地的支系往往首当其冲。",
+      "Synapsids and early mammaliaforms repeatedly tested a return to freshwater, yet when end-Triassic waters turned sharply acidic and icy, lineages tightly bound to shallow aquatic habitats were often the first to suffer."
+    ],
+    [
+      "全身充气浮空随风漂流",
+      "Inflate your whole body and drift above the mud on the wind"
+    ],
+    [
+      "既然雨后泥滩又滑又费腿，不如把肺部与皮下气囊吹成圆球，顺着河谷季风贴地飘移寻找猎物。",
+      "If rain-slick mudflats tire out your legs, why not puff your lungs and subcutaneous air sacs into a buoyant sphere and skim across the valley on the monsoon breeze?"
+    ],
+    [
+      "绕开泥泞地面阻力，顺风赶路几乎不费腿力",
+      "Bypasses muddy ground drag; downwind travel takes almost no legwork"
+    ],
+    [
+      "缺乏翼面与方向控制，一阵山谷横风就会把你吹向未知高空",
+      "With no wings or steering, a single crosswind will sweep you into the unknown sky"
+    ],
+    [
+      "你深吸一口气把自己鼓成了毛茸茸的圆球，刚离地半米便赶上一阵强劲的卡尼期山谷横风。\n\n在河谷众邻困惑的目光中，你一路旋转着飞越了松柏树冠，最终精准降落在了隔壁河谷波斯特鳄张开的嘴边。",
+      "You draw a deep breath and swell into a fuzzy sphere—only for a fierce Carnian valley crosswind to catch you half a meter off the ground.\n\nUnder the baffled stares of your valley neighbors, you spin right over the conifer canopy and touch down squarely inside the open jaws of a Postosuchus in the next valley over."
+    ],
+    [
+      "生物力学科普 陆生动物的漂移与飞行门槛",
+      "Biomechanics Note: Thresholds for Drifting and Flight in Land Animals"
+    ],
+    [
+      "自然界中只有体型微小的蜘蛛幼体或植物孢子能借气流被动漂移；脊椎动物质量太大，缺乏主动翼面与推进肌群的浮空只会导致失控。",
+      "In nature, only tiny spiderlings or plant spores are light enough to disperse passively on air currents. Vertebrates carry far too much mass—taking to the air without active wings and propulsion muscles only invites an uncontrolled crash."
+    ],
+    [
+      "寒霜初现：繁衍与幼体存续革新",
+      "First Frost: Reproductive & Offspring Survival Innovation"
+    ],
+    [
+      "刚才那阵夹着灰尘的寒风冻裂了河谷边不少孤零零的羊膜卵，夜晚正变得越来越漫长清冷。为了守住下一代血脉，你决定如何革新繁衍方式？",
+      "That ash-laden cold gust just cracked several unattended amniotic eggs along the valley edge, and the nights are growing longer and sharper. To preserve the next generation, how will you innovate your reproductive strategy?"
+    ],
+    [
+      "收集湿润落叶与腐殖土筑成厚实巢堆，借助微生物发酵产生的热量维持卵内温度，亲代无需整夜伏巢。",
+      "Gather damp leaf litter and humus into a thick nesting mound, letting microbial fermentation warm the eggs so parents need not brood all night."
+    ],
+    [
+      "缩短繁殖间隔并借暖巢余温即刻舒缓体况，可借持续繁殖累积后代",
+      "Shortens breeding cooldown and offers modest immediate relief via nest warmth for steady generational buildup"
+    ],
+    [
+      "霜冻会压低发酵温度，强敌惊扰或寒潮都可能令窝卵夭折",
+      "Frost dampens fermentation heat; predator raids or cold snaps can doom the clutch"
+    ],
+    [
+      "湿润落叶与腐殖土在微生物分解下缓缓散发出暖意，常规繁殖由此升级为休整间隔更短的【暖巢繁殖】，筑巢当回合就能借发酵余温舒缓些许体况。在接下来直到第 30 回合的晚三叠世寒潮里，你的目标是借助【暖巢繁殖】累计成功育成 3 代后代，守住合弓纲血脉。\n\n只是腐叶暖巢终究要看天意——若孵卵期间遭遇强敌惊扰受伤，或是骤降的严寒霜冻浇灭了腐殖土的发酵余温，本窝幼卵便会半途夭折；天明破晓时尽量退回地穴蛰伏避开强敌，并抓紧每次休整间隙多筑几窝，才更稳妥。",
+      "Microbial decay in your damp leaf-and-humus mound radiates a gentle glow, upgrading routine breeding into faster-cycling [Warm-Nest Breeding] whose lingering warmth soothes your condition on the very turn you build it. Through the Late Triassic cold snaps leading up to Turn 30, your goal is to raise 3 generations via [Warm-Nest Breeding] to keep the synapsid line alive.\n\nYet a compost nest remains at the mercy of the elements—if a predator wounds you during incubation, or a sudden freeze snuffs out the humus fermentation, the clutch fails midway. Retreat into your burrow at dawn to dodge daytime hunters, and build new mounds at every opportunity to play it safe."
+    ],
+    [
+      "常规繁殖间隔缩短且发动时即刻略微恢复体况，后期可借暖巢繁殖累积三代后代；但强敌惊扰或严寒霜冻都可能导致窝卵孵化失败。",
+      "Shortens breeding cooldown with slight immediate recovery upon nesting, allowing 3 generations to be raised via warm-nest breeding; however, predator disturbance or severe frost can cause a clutch to fail."
+    ],
+    [
+      "鳄类与部分古鸟类采用腐殖土发酵孵卵，这种策略在温暖湿润时期省心省力，但在连续霜冻与酸雨冲击下，微生物产热很容易中断。",
+      "Crocodilians and certain birds incubate eggs using heat from decaying humus—an effortless strategy in warm, humid eras, yet prolonged frost and acid rain can easily stall microbial heat production."
+    ],
+    [
+      "腹部皮肤腺体特化为分泌富含水分与养分乳汁的乳腺，破壳幼体留在温暖洞穴中由母体贴身保温并持续哺育。",
+      "Specialize abdominal skin glands into mammary glands secreting moisture- and nutrient-rich milk, sheltering hatchlings inside a warm burrow for close-contact warmth and sustained nursing."
+    ],
+    [
+      "可在黑夜地穴中贴身哺育幼体，次日白昼平安即可稳步育成后代并恢复元气",
+      "Nurse young closely in your nocturnal burrow; survive the next day safely to raise a generation and restore vitality"
+    ],
+    [
+      "育幼期亲代投入沉重，若次日白昼遭强敌惊扰受伤则当胎夭折",
+      "Heavy parental investment during brooding; taking damage from predators the next day forfeits the litter"
+    ],
+    [
+      "腹部腺体泌出的温热乳汁，让你得以在每个黑夜回合的开局抉择中发动【夜间育幼】，在温暖地穴里贴身哺育新生幼崽（守巢当晚转入低耗静养，不必为觅食奔波）。只要紧接着的白昼没有遭到其他动物的惊扰与伤害，这一胎便能顺利长大并为你恢复元气；可一旦白昼受了伤，脆弱的幼崽就会中途夭折。\n\n在接下来直到第 30 回合的晚三叠世里，你的目标是熬过严寒并成功护住 3 代幼体长大。天明破晓时记得及时退回地穴蛰伏、屏息避开白昼强敌，才能给下一代最安稳的庇护。",
+      "Warm milk secreted by your abdominal glands unlocks [Nocturnal Brood Care] at the start of each night turn, letting you nurse newborn young inside a cozy burrow (entering low-energy rest for the night without having to forage). If you make it through the following day unharmed by other animals, the litter matures and restores your vitality; take a wound by day, however, and the fragile young perish.\n\nThrough the Late Triassic up to Turn 30, your goal is to endure the freeze and raise 3 generations to maturity. Remember to slip back into your burrow at dawn and keep clear of daytime predators to give your young the safest shelter."
+    ],
+    [
+      "黑夜可发动贴身育幼（守巢当晚免计饥饿），次日白昼未受动物伤害则育成一代并回复元气；若次日受惊扰受伤则当胎夭折。",
+      "Enables close-contact nocturnal nursing (no hunger penalty on the brooding night); staying unharmed by animals the next day raises one generation and restores vitality, while taking damage forfeits the litter."
+    ],
+    [
+      "生殖生物学科普 生殖力与泌乳",
+      "Reproductive Biology Note: Reproductive Success and Lactation"
+    ],
+    [
+      "在演化生物学中，生殖力不仅取决于产下多少枚卵，更取决于有多少后代能活到成年。晚三叠世的摩尔根兽虽仍保留产卵习性，但已通过乳腺分泌与亲代守巢显著抬高了幼崽成活率。",
+      "In evolutionary biology, reproductive fitness is measured not by how many eggs are laid, but by how many offspring survive to adulthood. Though Late Triassic Morganucodon still laid eggs, mammary secretions and parental nest guarding dramatically boosted juvenile survival."
+    ],
+    [
+      "把卵塞进波斯特鳄巢里蹭暖气",
+      "Slip your eggs into a Postosuchus nest for free heating"
+    ],
+    [
+      "既然大型伪鳄筑的巢堆既厚实又安全，不如趁夜色悄悄把自家羊膜卵塞进波斯特鳄窝里请对方顺手代孵。",
+      "If a giant pseudosuchian's nest mound is thick and heavily guarded, why not sneak your amniotic eggs into a Postosuchus nest after dark for free babysitting?"
+    ],
+    [
+      "零成本享受顶级掠食者的全天候巢穴安保与保温服务",
+      "Zero-cost round-the-clock security and insulation from an apex predator"
+    ],
+    [
+      "幼崽破壳第一眼看见的是刚睡醒且饥肠辘辘的四米巨鳄",
+      "The first sight greeting your hatchlings is a freshly awakened, ravenous four-meter giant"
+    ],
+    [
+      "你连夜把一窝圆滚滚的小蛋塞进了波斯特鳄的巢堆，还贴心地替对方盖好了枯叶。\n\n天亮后波斯特鳄低头清点家产，惊喜地发现今天早饭居然自己送货上门了，顺着脚印把躲在洞口的你也一并打包带走。",
+      "Under cover of darkness, you tuck a tidy clutch of little eggs into the Postosuchus mound and even pat the leaf litter neatly back on top.\n\nAt daybreak, Postosuchus takes stock of its nest, delighted to find breakfast delivering itself straight to the door—then follows your tracks to pack you up as a side dish from your burrow entrance."
+    ],
+    [
+      "行为生态科普 巢寄生为什么需要严格门槛？",
+      "Behavioral Ecology Note: Why Brood Parasitism Demands Strict Conditions"
+    ],
+    [
+      "现代杜鹃之所以能成功巢寄生，依赖与宿主高度相似的卵色、更短的孵化期以及宿主本能的育雏喂食行为；把卵塞进肉食巨鳄巢里只会变成加餐。",
+      "Modern cuckoos pull off brood parasitism only through close egg mimicry, shorter incubation times, and hosts hardwired to feed gaping chicks; slipping eggs into a carnivorous giant's nest merely provides a snack."
+    ],
+    [
+      "从第 7 回合起，河谷将按白昼与黑夜交替运转。阳光洒满红岩时，犬颌兽及随后主宰河谷的大型掠食者最为活跃，随时可能向你发起领地压迫甚至直接捕食；若你还保留着【触须与穴居】，每逢破晓天明，你都可以选择退入地穴深处静静蛰伏，让白昼强敌的脚步从洞口擦肩而过。\n\n待夜幕垂落，变温的大型对手会在低温中陷入迟滞不再外出巡猎；但缺乏保温与产热能力的躯体，同样会在寒夜里不断流失元气。",
+      "Starting on Turn 7, the valley shifts into an alternating day-and-night cycle. When sunlight floods the red rocks, Cynognathus—and the larger predators that soon claim the valley—are at their most active, ready to press you in territorial Competition or hunt you outright. As long as you keep [Whiskers & Burrowing], you may retreat deep underground at dawn to wait out the day while heavy footsteps pass right over your burrow.\n\nWhen night falls, ectothermic giants grow sluggish in the chill and cease their patrols—yet an uninsulated body without internal heat will also bleed vitality into the freezing dark."
+    ],
+    [
+      "三叠纪全球陆地拼接为庞大的盘古超大陆，广阔内陆远离海洋调节，形成了悬殊的昼夜与季节温差，也由此塑造了截然不同的白昼与黑夜生态位。",
+      "During the Triassic, Earth's landmasses merged into the vast supercontinent Pangaea. Far from oceanic moderation, its sprawling interior experienced extreme day-night and seasonal temperature swings, carving out starkly different diurnal and nocturnal niches."
+    ],
+    [
+      "巢穴惊扰，这一胎未能平安熬过风波",
+      "Nest disturbed—this brood did not survive the turmoil"
+    ],
+    [
+      "你刚刚为下一代费心护巢育幼，却在紧接着的河谷风波里遭到了强敌惊扰与伤害，脆弱的幼崽与窝卵终究没能平安留存下来。\n\n这正是三叠纪哺乳动物祖先最真实的生存处境：在庞大主龙统御白昼的阴影下，下一代能否平安长大本就几分看天意。若想稳住下一胎的生机，记得在破晓天明时退回地穴蛰伏、避开强敌的巡猎锋芒。",
+      "No sooner had you poured your energy into guarding and nursing your young than a predator's strike shattered the peace, costing you the fragile litter or clutch.\n\nThis was the harsh reality of Triassic mammalian ancestors: beneath the daytime shadow of towering archosaurs, raising young always walked a razor's edge. To protect the next brood, slip back into your burrow at dawn and stay clear of patrolling giants."
+    ],
+    [
+      "晚三叠世的小型哺乳形类体型微弱，无论贴身哺乳还是筑巢护卵，亲代一旦在育幼期遭遇捕食者惊扰或受伤，整窝幼体往往随之夭折。",
+      "Late Triassic mammaliaforms were tiny and vulnerable; whether nursing closely or guarding a nest, any injury or disturbance to the parent during brooding often doomed the entire litter."
+    ],
+    [
+      "巢温骤降 发酵中断",
+      "Nest Chill · Fermentation Stalled"
+    ],
+    [
+      "霜雪压低了腐叶余温，这窝卵没能孵出来",
+      "Frost snuffed out the leaf-litter warmth—this clutch failed to hatch"
+    ],
+    [
+      "你细心堆起的腐殖土暖巢被连夜降下的火山霜冻透了表层，原本靠微生物分解维持的暖意悄然熄灭，巢里的羊膜卵在冰冷泥土中停止了发育。\n\n依靠外界发酵产热在温暖河谷里或许省心，可面对反复无常的晚三叠世寒潮，暖巢的孵化成败难免多添了几分听天由命的变数——唯有抓紧机会多筑几窝，才能赌出延续血脉的生机。",
+      "Overnight volcanic frost froze the crust of your carefully piled humus nest, extinguishing the gentle heat of microbial decay and halting the embryos inside the chilled soil.\n\nRelying on external fermentation may save effort in a balmy valley, but amid the fickle Late Triassic freezes, incubation becomes a gamble against the weather—only building mound after mound at every chance can beat the odds."
+    ],
+    [
+      "生殖生物学科普 堆温孵卵的低温瓶颈",
+      "Reproductive Biology Note: The Cold Bottleneck of Mound Incubation"
+    ],
+    [
+      "腐殖土发酵产热依赖活跃的分解微生物，一旦地表气温跌破阈值或遭遇酸雨浸透，发酵链条便会中断，胚胎极易因失温停育。",
+      "Heat generation in decaying humus depends on active decomposer microbes; once surface temperatures drop below a critical threshold or acid rain saturates the mound, fermentation stalls and embryos quickly fail from chilling."
+    ],
+    [
+      "重整巢堆",
+      "Rebuild the Nest"
+    ],
+    [
+      "随着中三叠世河谷日趋干热，同属合弓纲的犬颌兽退出了这片领地。取而代之的是来自蜥形纲的顶级掠食者——身披双排背甲、四肢直立的波斯特鳄。\n\n体形悬殊之下，它在白昼不仅会用种间竞争压迫你，还可能直接把小型合弓纲视作猎物；唯有夜色降临时，它才会在寒风中陷入迟滞。请在昼夜交替的新节奏下，于黑夜中累计捕食 3 次。",
+      "As the Middle Triassic valley turns hotter and drier, fellow synapsid Cynognathus withdraws from these grounds. Stepping into its place is a sauropsid apex predator: Postosuchus, armored with twin rows of dorsal osteoderms and striding on upright limbs.\n\nTowering over you, it will not only bully you in daytime Competition but may treat a small synapsid as prey—only nighttime cold slows its stride. Under this new day-night rhythm, hunt successfully 3 times under cover of darkness."
+    ],
+    [
+      "气候异象预警 第 12 回合",
+      "Climate Anomaly Alert · Turn 12"
+    ],
+    [
+      "黑云压谷，干热红岩迎来异样闷湿",
+      "Dark clouds press down as dry red rock turns eerily muggy"
+    ],
+    [
+      "一连两日，盘古大陆深处的天际堆起了铅灰色的厚重积雨云，原本干爽的河谷空气变得闷热粘稠。远山传来低沉的闷雷，零星热雨拍打在干裂的红砂岩上，激起阵阵土腥味。\n\n泥滩边的水龙兽显得躁动不安，河谷水位正在悄然上涨——一场改变河谷面貌的漫长雨季似乎就在眼前。",
+      "For two days straight, lead-gray storm clouds have stacked across the Pangaean horizon, turning the once-parched valley air thick and clammy. Low thunder rumbles off distant peaks while warm raindrops slap against cracked red sandstone, raising the sharp tang of wet dust.\n\nLystrosaurus along the mudflats grow restless as river levels quietly climb—a prolonged deluge poised to remake the valley seems moments away."
+    ],
+    [
+      "留意天色变化",
+      "Watch the Skies"
+    ],
+    [
+      "地质异象预警 第 21 回合",
+      "Geological Anomaly Alert · Turn 21"
+    ],
+    [
+      "地脉震颤，铅灰火山霾遮蔽天际",
+      "Tremors roll underfoot as leaden volcanic haze blots the sky"
+    ],
+    [
+      "远方的盘古大陆腹地传来沉闷的撕裂声，一道暗红霞光在地平线尽头闪烁。空气中弥漫开呛鼻的硫磺味，细密的灰烬随北风飘落，正午的阳光也蒙上了一层浑浊的昏黄。\n\n气温正以惊人的速度向下滑落，连平日里威风凛凛的波斯特鳄都缩起了肩颈——一场波及整片大陆的严酷寒潮即将降临，请提前稳住体况。",
+      "A muffled tearing roar echoes from deep within Pangaea as a dull crimson glow flickers along the horizon. Choking sulfur taints the air, fine ash drifts in on the north wind, and even the midday sun fades to a murky amber.\n\nTemperatures are plummeting at an alarming clip—even imperious Postosuchus hunches its shoulders against the bite. A continent-wide freeze is bearing down; steady your condition while you can."
+    ],
+    [
+      "做好迎寒准备",
+      "Brace for the Freeze"
+    ],
+    [
+      "经过四轮严酷的演化抉择，你褪去了白昼巨兽的野望，化身为身披细密绒毛、听觉敏锐、能以乳汁抚育幼体的早期哺乳形类摩尔根兽。\n\n白昼你在温暖地穴中静静守候，黑夜你凭借【致密毛发与内温】、【三听小骨中耳】与【肌肉膈膜与直立轻躯】在月光下从容猎食，并借【泌乳育幼与亲代守巢】稳步养育下一代。",
+      "Through four unforgiving evolutionary crossroads, you let go of daytime giant ambitions and emerged as Morganucodon—a fur-clad, keen-eared early mammaliaform able to nourish its young with milk.\n\nBy day you wait quietly inside a warm burrow; by night you hunt calmly under the moon with [Dense Fur & Endothermy], [Three-Ossicle Middle Ear], and [Muscular Diaphragm & Agile Upright Frame], steadily raising the next generation through [Lactation & Parental Nest Guarding]."
+    ],
+    [
+      "盘古大陆深处裂开绵延数千公里的岩浆裂谷，中大西洋岩浆省剧烈喷发。巨量含硫气溶胶冲上平流层遮蔽阳光，先降下刺骨的火山寒潮与霜冻，紧接着又引发剧烈的冷热震荡。\n\n失去保温结构的波斯特鳄在严寒中步履维艰，最终退出了河谷。而在清晨的薄雾里，一道轻盈的双足身影接管了白昼王座——来自蜥形纲的早期恐龙腔骨龙登场了。",
+      "Magma rifts thousands of kilometers long tear open across Pangaea as the Central Atlantic Magmatic Province erupts in fury. Vast plumes of sulfur aerosols surge into the stratosphere to blot out sunlight, unleashing biting volcanic winters and frost before plunging the globe into violent thermal whiplash.\n\nLacking insulation, Postosuchus falters in the bitter cold and finally exits the valley. Out of the morning mist steps a lithe bipedal figure to claim the daytime throne: the early sauropsid dinosaur Coelophysis has arrived."
+    ],
+    [
+      "约两亿零一百万年前，盘古大陆分裂前夕爆发了中大西洋岩浆省大规模火山喷发，引发火山冬天严寒与后续温室效应的交替冲击，陆地大型伪鳄类与多数犬齿兽在此次劫难中退场。",
+      "Around 201 million years ago, massive volcanic eruptions of the Central Atlantic Magmatic Province heralded the breakup of Pangaea, triggering alternating volcanic winters and intense greenhouse warming that drove large terrestrial pseudosuchians and most cynodonts from the stage."
+    ],
+    [
+      "披着细密丝状原始羽毛的腔骨龙熬过了严寒，接管了白昼的盘古大陆。白昼属于敏捷的恐龙，而黑夜属于暗影中的合弓纲血脉。\n\n终局目标：在严寒与新王巡猎并存的晚三叠世坚持至第 30 回合，并成功育成 3 代幼体，在白昼归龙、黑夜归兽的格局中留住血脉火种。",
+      "Clad in fine filamentous protofeathers, Coelophysis weathers the freeze and claims sunlit Pangaea. The day belongs to fleet-footed dinosaurs; the night belongs to the synapsid line moving in the shadows.\n\nFinal Goal: Survive the bitter cold and the new daytime ruler through Turn 30 while raising 3 generations of young, keeping your lineage's flame alive in a world divided between dinosaurs by day and mammals by night."
+    ],
+    [
+      "你没有在正午的河谷上与主龙霸主争抢王座，而是主动退入清冷而寂静的黑夜。凭借【致密毛发与内温】、【三听小骨中耳】、【肌肉膈膜与直立轻躯】与【泌乳育幼与亲代守巢】，你在中大西洋岩浆省引发的寒潮中稳稳护住了三代幼体。\n\n清晨，腔骨龙在阳光下巡猎河谷；日落后，摩尔根兽从地穴探出触须。两支古老的羊膜动物血脉，在时间维度上达成了跨越亿年的错峰共存。",
+      "Rather than contesting the sunlit valley with archosaur titans, you stepped willingly into the cool hush of night. Armed with [Dense Fur & Endothermy], [Three-Ossicle Middle Ear], [Muscular Diaphragm & Agile Upright Frame], and [Lactation & Parental Nest Guarding], you sheltered three generations safely through the Central Atlantic Magmatic Province freeze.\n\nAt dawn, Coelophysis patrols the sunlit valley; after dusk, Morganucodon pokes its whiskers from the burrow. Two ancient amniote lineages have struck a time-sharing truce that will span a hundred million years."
+    ],
+    [
+      "早中三叠世盛极一时的犬颌兽与大型犬齿兽，为何没能跨过两亿年前的门槛？那些追求庞大体格、依赖光线温差或缺少亲代恒温守巢的支系，既在白昼竞争中不敌气囊高效的伪鳄与早期恐龙，又在晚三叠世反复无常的火山寒潮中因能耗过高或失温而衰退。\n\n真正走通未来的，反而是身材不足一掌长、懂得在黑夜中点燃体温并守护幼崽的微小生命。",
+      "Why did Cynognathus and the giant cynodonts that thrived in the Early and Middle Triassic fail to cross the 200-million-year threshold? Lineages that chased sheer bulk, relied on light and thermal contrast, or lacked warm parental nest care were outmatched by air-sac-powered pseudosuchians and early dinosaurs by day—then undone by high energy costs or hypothermia in the fickle Late Triassic volcanic freezes.\n\nIn the end, the future belonged to tiny creatures shorter than a handspan, able to kindle their own warmth in the dark and guard their young."
+    ],
+    [
+      "三叠纪的寒雾终于散去，盘古大陆正在缓慢撕裂，恐龙的黄金时代即将席卷整个地球。在接下来长达一亿多年的中生代里，你的后代将在巨龙的阴影与月光之下，继续打磨更精密的大脑、更灵敏的感官与更完善的繁衍方式。\n\n下一站，侏罗纪——真正的哺乳动物时代，已在暗夜中埋下伏笔。",
+      "The Triassic frost haze finally lifts, Pangaea slowly splits apart, and the golden age of dinosaurs is about to sweep the globe. Across the next hundred million years and more of the Mesozoic, your descendants will keep refining sharper brains, keener senses, and fuller care for their young beneath the shadow of giants and the light of the moon.\n\nNext stop, the Jurassic—the true age of mammals has already been seeded in the dark."
+    ],
+    [
+      "巨躯寒兽",
+      "Frost-Braving Colossus"
+    ],
+    [
+      "拒钻地洞、靠厚重体格硬扛寒潮的末代巨犬齿兽",
+      "A holdout giant cynodont that spurned burrows and weathered the freeze on sheer bulk"
+    ],
+    [
+      "核心偏离特征：第 1 次抉择演化【大型惯性恒温】（未演化致密毛发与内温）",
+      "Key Divergence: Chose [Large-Bodied Inertial Homeothermy] at Crossroads 1 (instead of Dense Fur & Endothermy)"
+    ],
+    [
+      "没有缩小身躯披上绒毛，却凭厚重体格硬扛白昼霸主与霜雪，奇迹般在晚三叠世延续了大型犬齿兽血脉。",
+      "Without shrinking down or growing fur, you stood up to daytime giants and frost on sheer heavy-bodied grit, miraculously carrying a giant cynodont lineage through the Late Triassic."
+    ],
+    [
+      "面对盘古内陆的骤冷暮风，你没有选择缩小体型披上绒毛，而是把身板撑成了厚重的惯性恒温巨兽。虽然失去了钻入地穴避战的退路，夜风也在一寸寸抽走体温，你却靠着过硬的正面抗衡与后三轮演化补强，在腔骨龙环伺的火山冬天里硬生生护住了三代幼体！",
+      "Facing Pangaea's icy evening winds, you refused to shrink into a fur-coated burrower, bulking up instead into a massive inertial homeotherm. Though you gave up subterranean refuge and felt the night wind bleed away your warmth inch by inch, stout head-on resilience and your next three adaptations let you raise three generations right through a volcanic winter haunted by Coelophysis!"
+    ],
+    [
+      "真实历史中，依靠庞大质量维持热惯性的大型犬齿兽在遮天蔽日的火山冬天里一旦失温便难以自行回暖，同时庞大的食量与缺乏地穴庇护使其在三叠纪末大灭绝中全线衰落。\n本局你能通关，是因为你充分利用厚重体格在正面冲突中减少战损，并配合精准的繁殖与回血节奏熬过了寒潮；但要解锁侏罗纪哺乳线，仍需走通致密毛发与内温的夜行正史。",
+      "In real history, large cynodonts relying on mass-driven thermal inertia struggled to rewarm once chilled in sun-blotted volcanic winters, and their heavy food needs and lack of burrows doomed them in the end-Triassic extinction.\nYou cleared this run by using your heavy frame to curb combat losses and timing breeding and healing with precision—yet unlocking the Jurassic mammal branch still requires walking the true nocturnal path of Dense Fur & Endothermy."
+    ],
+    [
+      "热瞳夜猎兽",
+      "Heat-Eyed Night Stalker"
+    ],
+    [
+      "没走听骨迁耳、凭夜视大眼与热感颊窝杀穿暗夜的奇行者",
+      "An unconventional night hunter that skipped middle-ear ossicles for oversized eyes and heat-sensing pits"
+    ],
+    [
+      "核心偏离特征：第 2 次抉择演化【夜视大眼与热感颊窝】（未演化三听小骨中耳）",
+      "Key Divergence: Chose [Night-Vision Eyes & Heat-Sensing Pits] at Crossroads 2 (instead of Three-Ossicle Middle Ear)"
+    ],
+    [
+      "没有把下颌骨改造成三听小骨中耳，却凭微光夜视与热感颊窝在火山灰雾的缝隙里硬撑过晚三叠世。",
+      "Without converting jawbones into a three-ossicle middle ear, you muscled through the Late Triassic on low-light vision and heat-sensing pits between rifts in the volcanic haze."
+    ],
+    [
+      "面对幽暗河谷，你没有舍弃下颌后骨去换取高频听觉，而是把双眼与吻部打磨成了捕捉微光与余温的夜行猎具。尽管火山灰雾与冷血小虫屡屡让你的红外视野陷入盲区，你却凭着凌厉的夜间扑击与破晓入穴的谨慎节拍，在寒潮里硬生生护住了三代幼崽！",
+      "Facing the shadowed valley, you kept your rear jawbones intact instead of trading them for high-frequency hearing, honing your eyes and snout into low-light, heat-seeking hunting tools. Though volcanic ash fog and cold-blooded insects repeatedly clouded your thermal vision, fierce nocturnal pounces and disciplined dawn burrowing carried three generations safely through the freeze!"
+    ],
+    [
+      "视觉与热感颊窝高度依赖微光与目标温差，在浓密枯叶层、火山灰雾以及面对体温贴近环境的冷血昆虫时极易失效；真实演化中，不受遮挡与温度影响的三听小骨高频听觉才是早期哺乳形类立足暗夜的关键。\n本局你能逆势通关，是因为你善用夜视热感的额外夜间杀伤与破晓蛰伏规避白昼强敌，稳稳撑过了灰雾寒潮。",
+      "Vision and heat-sensing pits rely heavily on ambient light and thermal contrast, faltering amid dense leaf litter, volcanic ash fog, or cold-blooded insect prey; in real evolution, unobstructed high-frequency hearing from three middle-ear ossicles anchored early mammaliaforms in the dark.\nYou defied the odds here by leveraging extra nocturnal strike power and dawn burrowing to dodge daytime giants through the ash-choked freeze."
+    ],
+    [
+      "冰溪蹼兽",
+      "Ice-Stream Webfoot"
+    ],
+    [
+      "顶着寒湿冰溪、凭蹼足觅食熬过霜雪的水岸奇兵",
+      "A riverbank maverick that braved icy creeks and frost through webbed-foot foraging"
+    ],
+    [
+      "核心偏离特征：第 3 次抉择演化【扁尾蹼足与水陆两栖】（未演化肌肉膈膜与直立轻躯）",
+      "Key Divergence: Chose [Paddle Tail & Amphibious Webbed Feet] at Crossroads 3 (instead of Muscular Diaphragm & Agile Upright Frame)"
+    ],
+    [
+      "没有演化出解耦奔跑与呼吸的横膈膜，却凭扁尾蹼足在冰冷溪流里稳步觅食，跨过了晚三叠世寒潮。",
+      "Without evolving a diaphragm to decouple running and breathing, you foraged steadily through freezing streams on webbed feet and crossed the Late Triassic cold snap."
+    ],
+    [
+      "卡尼期暴雨退去后，你没有转向轻巧陆跑与肌肉膈膜，而是生出蹼足扁尾扎进了河谷浅溪。当晚三叠世寒潮让溪水变得冰冷刺骨时，寒湿消耗一次次拉低你的体况；可你偏偏靠着浅水稳定补给与精妙的育幼节奏，在冰封河岸间守住了三代薪火！",
+      "After the Carnian rains subsided, you passed up a light terrestrial stride and muscular diaphragm to dive into the valley's shallow creeks with webbed feet and a paddle tail. When Late Triassic freezes chilled the water to the bone, cold-damp drain dragged down your strength turn after turn—yet steady aquatic meals and sharp brooding rhythm kept three generations alive along the icy banks!"
+    ],
+    [
+      "三叠纪末中大西洋岩浆省喷发伴随强烈酸雨与降温，浅水溪流生态系统最先遭受重创，缺乏横膈膜高效换气的半水栖犬齿兽难以在陆水两头同时立足。\n本局你能通关，是因为你善用浅水觅食的稳定补给避免断粮，并配合毛发内温与夜间育幼稳住了大局。",
+      "End-Triassic Central Atlantic Magmatic Province eruptions brought intense acid rain and cooling that hit shallow freshwater ecosystems first, leaving semi-aquatic cynodonts without diaphragm-powered ventilation hard-pressed on both land and water.\nYou pulled through by using reliable stream foraging to avoid starvation, pairing it with fur-insulated endothermy and nocturnal brooding to hold the line."
+    ],
+    [
+      "暖巢掘兽",
+      "Warm-Mound Nestbuilder"
+    ],
+    [
+      "不用哺乳、靠腐叶发酵暖巢扛过火山冬的筑巢大师",
+      "A master mound-builder that skipped lactation and outlasted volcanic winter on decaying-leaf warmth"
+    ],
+    [
+      "核心偏离特征：第 4 次抉择演化【腐殖土堆温暖巢】（未演化泌乳育幼与亲代守巢）",
+      "Key Divergence: Chose [Compost-Mound Warm Nest] at Crossroads 4 (instead of Lactation & Parental Nest Guarding)"
+    ],
+    [
+      "没有演化出泌乳育幼，却在火山寒潮里不停翻筑腐殖土暖巢，硬靠发酵余温孵出了三代后代。",
+      "Without evolving lactation, you kept piling up humus warm nests through the volcanic freeze, coaxing three generations to hatch on sheer fermentation heat."
+    ],
+    [
+      "寒夜降临时，你没有把腹部腺体改造为乳腺，而是执着地收集落叶与腐殖土，在背风岩脚堆起了一座座冒着微热气息的发酵暖巢。尽管霜雪几次冻熄了表层腐叶的余温，你却凭着短间隔高频筑巢与出色的生存韧性，硬生生在严寒里凑齐了三代新生命！",
+      "When bitter nights closed in, you left your abdominal glands unchanged and doggedly gathered damp leaves and humus, heaping steaming compost mounds beneath sheltered rock ledges. Though frost snuffed out the surface warmth more than once, rapid repeat nesting and sheer staying power saw three new generations into the freezing world!"
+    ],
+    [
+      "腐殖土发酵产热高度依赖稳定的温暖湿润微生物环境，在跨越数年的火山冬天与酸雨冲刷中易失效；早期哺乳形类必须靠母体恒温贴身守巢与乳汁供能，才能把脆弱幼体的成活率提上新台阶。\n本局你能逆势通关，是因为你顶住了暖巢受冻失败的风险，借高频繁殖和前三轮正史打底硬把血脉续到了第 30 回合。",
+      "Compost fermentation relies on stable, warm, humid microbial activity that easily collapses during multi-year volcanic winters and acid rain; early mammaliaforms needed warm maternal nest guarding and milk to lift juvenile survival to a new level.\nYou beat the odds by absorbing frozen-clutch setbacks with frequent nesting, backed by three canonical traits to carry your line all the way to Turn 30."
+    ],
+    [
+      "热目巨步兽",
+      "Heat-Eyed Strider"
+    ],
+    [
+      "偏离暗夜听觉与轻躯正轨、凭强韧操作硬闯中生代的孤勇支系",
+      "A bold offshoot that strayed from nocturnal hearing and a light frame, muscling toward the Mesozoic on pure grit"
+    ],
+    [
+      "核心偏离特征：两项核心构造偏离夜行轻躯主线，走出另类对抗之路",
+      "Key Divergence: Two core traits diverged from the light nocturnal main line onto an unorthodox path"
+    ],
+    [
+      "同时偏离了两项哺乳形类核心革新，却硬靠强健体格、夜视捕猎或暖巢高产熬过了晚三叠世洗牌。",
+      "Diverging from two core mammaliaform innovations at once, you still weathered the Late Triassic shake-up through sturdy bulk, thermal hunting, or rapid mound-nesting."
+    ],
+    [
+      "你没有循规蹈矩地走上标准夜行小兽之路。顶着两项偏离正史的异构装备，你在白昼强敌的夹缝、寒夜的霜风与火山灰雾里一路见招拆招，竟然在第 30 回合钟声敲响时依然稳稳守住三代血脉，为合弓纲写下了一段截然不同的狂想。",
+      "You never walked the textbook path of a small nocturnal beast. Carrying two unorthodox adaptations, you parried daytime giants, bitter frost winds, and volcanic haze step for step—still guarding three generations when the Turn 30 bell tolled, penning a wild alternate chapter for Synapsida."
+    ],
+    [
+      "真实演化中，晚三叠世合弓纲同时承受了主龙类白昼竞争与火山寒潮的双重夹击，多项偏科构型叠加会让能量与感官短板迅速放大。\n本局你能奇迹通关，靠的是你在每一次危机节点精准把控进食、蛰伏、繁殖与羊膜卵孵化时机，用出色操作弥补了构造短板。",
+      "In real evolution, Late Triassic synapsids faced a vice of diurnal archosaur competition and volcanic freezes, where multiple mismatched traits quickly magnified energy and sensory flaws.\nYou pulled off this miraculous clear by timing every meal, burrow rest, breeding cycle, and amniotic-egg fallback with razor precision, making up for anatomical gaps through sheer skill."
+    ],
+    [
+      "逆流混元兽",
+      "Against-the-Tide Chimera"
+    ],
+    [
+      "几乎每一步都反着教科书走，却偏偏活到侏罗纪门前的演化奇观",
+      "An evolutionary marvel that defied the textbook at nearly every turn yet reached the Jurassic doorstep"
+    ],
+    [
+      "舍弃了绝大多数早期哺乳形类的经典装备，却靠着精妙的实战算计把一副冷门拼装躯体带过了大灭绝。",
+      "Casting aside most classic early mammaliaform gear, you guided an unlikely patchwork body past mass extinction through sharp tactical play."
+    ],
+    [
+      "翻开古生物图鉴，几乎没人能认出你此刻的模样——体格、感官、运动与繁衍几乎每一项都走在了真实历史的岔路上。可演化场从不按剧本发牌，你硬是凭着冷静的血线经营与绝境里的几分好运，带着这具不可思议的拼装之躯熬到了三叠纪终章！",
+      "Flip through any paleontology field guide and scarcely anyone would recognize what you have become—frame, senses, locomotion, and reproduction all branched off real history's track. Yet evolution never deals strictly from a script: with cool-headed HP management and a dash of desperate luck, you hauled this improbable patchwork build to the Triassic finale!"
+    ],
+    [
+      "多重非协同演化特征在真实自然界中往往彼此掣肘——高能耗与感官盲区叠加、寒湿损耗与脆弱暖巢并存，难以熬过百万年尺度的气候洗牌。\n本局你能创下这一演化奇迹，说明你在短周期对局中将每一项冷门增益与应急手段都发挥到了高水平；若想解锁侏罗纪哺乳线，还请重整路线走通真正的夜行薪火。",
+      "Multiple uncoordinated adaptations usually work against one another in nature—compounding high energy costs, sensory blind spots, cold-damp drain, and fragile nests that rarely survive million-year climate upheavals.\nPulling off this Evolutionary Miracle proves you squeezed peak value out of every offbeat perk and emergency tool; to unlock the Jurassic mammal line, however, chart a fresh run down the true nocturnal path."
+    ],
+    [
+      "想靠地热暖泉白嫖恒温，正惬意地把肚皮泡进白雾缭绕的暖水里，脚底板忽然传来一阵咕嘟咕嘟的沸腾声。\n\n滚烫泉水与高浓度硫化氢替你完成了精准的低温慢煮，让你提前成为了早三叠世河谷里香气扑鼻的一道硬菜。",
+      "Hoping to freeload free thermoregulation from a geothermal pool, you settled your belly blissfully into the mist-wreathed warm water—right before an ominous bubbling rumbled beneath your paws.\n\nScalding water and concentrated hydrogen sulfide delivered a textbook slow-cook, turning you prematurely into the Early Triassic valley's most fragrant dish."
+    ],
+    [
+      "顶着一脑门发光苔藓高调夜行，确实照亮了脚下的红砂岩，顺便也给方圆几百米内半梦半醒的掠食者发去了精准夜宵定位。\n\n三叠纪古蟋蟀还没来得及被你晃晕，你先凭着过高的辨识度结束了短暂而耀眼的夜行生涯。",
+      "Strutting through the dark with glowing moss plastered across your brow certainly lit up the red sandstone—and simultaneously broadcast a pinpoint midnight-snack beacon to half-asleep predators for hundreds of meters around.\n\nBefore a single Triassic Cricket could be dazzled, sheer over-visibility cut short your brief, dazzling nocturnal career."
+    ],
+    [
+      "深吸一口气把自己吹成圆球，本打算顺风优雅飘过雨后泥滩，偏偏刚离地半米便撞上一阵强劲的卡尼期山谷横风。\n\n在河谷众邻困惑的注视下，你一路旋转着飞越松柏树冠，最终精准空投进了隔壁波斯特鳄张开的嘴里。",
+      "Drawing a deep breath to puff yourself into a buoyant ball, you meant to glide gracefully across the rain-slick mudflats—only to catch a fierce Carnian valley crosswind half a meter off the ground.\n\nUnder the baffled gaze of your valley neighbors, you cartwheeled above the conifer canopy and parachuted straight into the waiting jaws of a Postosuchus next door."
+    ],
+    [
+      "趁着夜色连夜把自家羊膜卵塞进波斯特鳄的巢堆蹭暖气，临走前还贴心地替对方盖好了枯叶。\n\n天亮后波斯特鳄低头清点家产，惊喜地发现早饭居然学会了送货上门，顺着脚印把躲在洞口的你也一并打包带走。",
+      "Under cover of darkness, you tucked your amniotic eggs into a Postosuchus nest mound for free heat and even smoothed the dead leaves neatly back over them.\n\nAt daybreak, Postosuchus inspected its nest, thrilled to discover breakfast now came with doorstep delivery—and followed your tracks straight to your burrow to grab you to go."
+    ],
+    [
+      "整天忙着提防天上的火山灰霾与地上的大型主龙，却偏偏忘了给背上那只三叠纪硬蜱做一次自我清洁。\n\n这位沉默而执着的房客一回合接一回合地稳步进账，终于在你最虚弱的瞬间礼貌地吸干了最后一滴血。",
+      "So busy watching the skies for volcanic ash and the valley for towering archosaurs, you completely forgot to groom away that Triassic Hard Tick clinging to your back.\n\nTurn after turn, your quiet, persistent tenant steadily collected rent—until, at your weakest moment, it politely drained your final drop of blood."
+    ],
+    [
+      "盘古超大陆腹地的夜晚从不讲客气，太阳刚一落山，白昼滚烫的红砂岩便迅速冷成了冰砖。\n\n缺少自主产热与细密绒毛的你，在夜复一夜的刺骨暮风中动作越来越僵硬，终究在天亮前化作了石滩边一道冰凉的剪影。",
+      "Nights deep inside supercontinent Pangaea show no mercy: the moment the sun dips below the rim, red sandstone that baked all afternoon turns cold as an ice slab.\n\nLacking internal heat and insulating fur, your limbs grew stiffer under night after night of biting dusk wind, until dawn found only a frozen silhouette along the rocky shore."
+    ],
+    [
+      "面对昼夜悬殊的温差，靠体内恒温与体表保温或许比单纯撑大体格更稳妥。",
+      "Against extreme day-night temperature swings, internal endothermy and insulating fur often prove far safer than relying on sheer bulk alone."
+    ],
+    [
+      "中大西洋岩浆省扬起的厚重灰霾遮蔽了日光，刺骨霜雪、冰冷溪水与暗夜迷雾接连向你压来。\n\n构型里的生理短板在连绵严寒中被一点点放大，你的体温与体力在风雪交加的晚三叠世里耗尽了最后一丝余温。",
+      "Thick haze thrown up by the Central Atlantic Magmatic Province blotted out the sun, hurling bitter frost, icy streams, and choking nocturnal fog your way in relentless waves.\n\nEach physiological weak point in your build widened under the prolonged freeze, until the wind-lashed Late Triassic drained away your last trace of warmth."
+    ],
+    [
+      "面对席卷大陆的严寒与灰雾，轻盈内温、全向听觉与陆地洞穴的协同构型往往更抗冻。",
+      "Against continent-wide freezes and ash fog, a coordinated build of nimble endothermy, omnidirectional hearing, and terrestrial burrowing weathers the cold best."
+    ],
+    [
+      "明明破晓时分可以安稳退回温暖地穴，你偏偏迎着正午烈日大摇大摆走上了主龙巡猎的河岸。\n\n就算耳朵再灵、提前听见了沉重的脚步声，在毫无遮挡的白昼河谷里也根本跑不过四肢直立的波斯特鳄或腔骨龙，直接成了对方眼皮底下一顿走动的午饭。",
+      "When you could have retreated safely into a warm burrow at dawn, you instead strolled boldly out onto the archosaur-patrolled riverbank beneath the midday sun.\n\nNo matter how sharp your ears or how early you heard the heavy footsteps, nothing on an open sunlit flat lets you outrun an upright Postosuchus or Coelophysis—you became a walking lunch right under their noses."
+    ],
+    [
+      "白昼属于大型主龙，保留地穴蛰伏习惯并在破晓时避其锋芒，才能守住夜行优势。",
+      "Daylight belongs to giant archosaurs; keep your burrowing habit and retreat at dawn to preserve your nocturnal edge."
+    ],
+    [
+      "手里明明攥着昼伏夜出、错峰求生的好牌，你却偏要在太阳最毒的钟点凑到大型掠食者面前摇骰子切磋。\n\n这份直面巨兽的勇气确实令人肃然起敬，可惜河谷上的血条并不吃热血这一套。",
+      "Holding a winning hand built for lying low by day and hunting by night, you still marched right up to an apex predator at high noon to roll the dice in a brawl.\n\nSuch fearless bravado is genuinely admirable—pity the valley's HP bar has no appreciation for heroic spirit."
+    ],
+    [
+      "凭着一身过硬本领，你稳稳熬过了卡尼期暴雨，也扛住了中大西洋岩浆省的刺骨寒潮，昂首站到了第 30 回合的晨光里。\n\n只是回头清点家谱时才猛然发现，自己一路光顾着独自求生，竟没能凑齐三代幼体，血脉火种终究断在了黎明前。",
+      "Through sheer grit, you weathered the Carnian rains and outlasted the biting freeze of the Central Atlantic Magmatic Province, standing tall in the morning light of Turn 30.\n\nOnly when glancing back at your family tree did it sink in: so absorbed in solo survival, you failed to raise three generations of young—and your bloodline's spark went out just before dawn."
+    ],
+    [
+      "为了在三叠纪河谷里保持敏捷与体温，你的身体就像一台昼夜不歇的小型引擎，跑起来带风，唯一的硬伤是太费油。\n\n一连两回合没能按时吃上热乎饭，引擎很快烧穿了最后的储备，把你饿晕在了满是虫鸣的河岸边。",
+      "To stay warm and nimble in the Triassic valley, your body runs like a tiny engine that never idles—fleet as the wind, with the lone drawback of burning fuel fast.\n\nTwo turns in a row without a proper meal burned straight through your last reserves, leaving you collapsed from hunger beside a cricket-filled riverbank."
+    ],
+    [
+      "你勤勤恳恳、兢兢业业地把河谷上最后一只会动的食草邻居也清理得干干净净。\n\n整个三叠纪河谷终于彻底安静了下来——安静得连你明天的晚饭都没了着落，生态链崩溃很快将你一并带走。",
+      "With admirable diligence and thoroughness, you cleared out the very last moving herbivorous neighbor in the entire valley.\n\nAt last, total silence settled over the Triassic valley—so quiet that tomorrow's dinner had vanished too, and ecosystem collapse swiftly took you with it."
+    ],
+    [
+      "早三叠世劫后余生的河谷里遍地都是重新铺开的机会，水龙兽与古蟋蟀就在脚边晃悠。\n\n可直到第 6 回合落幕，你依然没能凑齐三顿扎实饱饭，只能作为一名匆匆路过的无名过客消失在红岩沙尘里。",
+      "Fresh opportunities lay scattered across the recovering Early Triassic valley, with Lystrosaurus and Triassic Crickets meandering right past your paws.\n\nYet when Turn 6 closed, you still hadn't managed three solid meals, fading into the red-rock dust as just another unnamed passerby."
+    ],
+    [
+      "昼夜交替已经轮转了十余个回合，白昼与黑夜的分工早已写在了河谷的风声里。\n\n可你迟迟没能在黑夜中凑齐三次成功捕食，在风雨欲来的晚三叠世大幕拉开之前，遗憾地掉出了演化的第一梯队。",
+      "Day and night had cycled past for over a dozen turns, etching the division between sunlit giants and nocturnal hunters into the valley wind.\n\nYet you failed to complete three successful nocturnal hunts in time, slipping out of evolution's front ranks before the gathering storms of the Late Triassic broke."
+    ],
+    [
+      "三叠纪温泉煮兽",
+      "Triassic Hot-Spring Stew"
+    ],
+    [
+      "第 1 次演化抉择（第 5 回合）选择即死彩蛋【B. 迁去火山温泉边躺平过冬】。",
+      "In Evolution Choice 1 (Turn 5), picked the instant-death Easter egg [B. Lounge by a Volcanic Hot Spring for the Winter]."
+    ],
+    [
+      "暗夜里的移动灯牌",
+      "Neon Sign in the Dark"
+    ],
+    [
+      "第 2 次演化抉择（第 11 回合）选择即死彩蛋【A. 吻部粘满发光苔藓夜间照明】。",
+      "In Evolution Choice 2 (Turn 11), picked the instant-death Easter egg [A. Coat the Snout in Glowing Moss for Night Lighting]."
+    ],
+    [
+      "三叠纪热气球",
+      "Triassic Hot-Air Balloon"
+    ],
+    [
+      "第 3 次演化抉择（第 16 回合）选择即死彩蛋【C. 全身充气浮空随风漂流】。",
+      "In Evolution Choice 3 (Turn 16), picked the instant-death Easter egg [C. Inflate the Body and Drift on the Wind]."
+    ],
+    [
+      "三叠纪杜鹃的惨痛教训",
+      "The Triassic Cuckoo's Bitter Lesson"
+    ],
+    [
+      "第 4 次演化抉择（第 20 回合）选择即死彩蛋【C. 把卵塞进波斯特鳄巢里蹭暖气】。",
+      "In Evolution Choice 4 (Turn 20), picked the instant-death Easter egg [C. Slip Eggs into a Postosuchus Nest for Free Heat]."
+    ],
+    [
+      "硬蜱的长期移动血包",
+      "Walking Blood Bank for Ticks"
+    ],
+    [
+      "被三叠纪硬蜱锁定吸血后未及时执行「自我清洁」，最终被吸血拿走最后一击。",
+      "Latched onto by a Triassic Hard Tick without using Self-Grooming in time, and bled out to the final drop."
+    ],
+    [
+      "寒夜里的冰凉剪影",
+      "A Cold Silhouette in the Night"
+    ],
+    [
+      "第 1 次抉择选择【A. 大型惯性恒温】后，在常规黑夜低温损耗中血量归零。",
+      "After choosing [A. Large-Bodied Inertial Homeothermy] in Choice 1, HP dropped to 0 from routine nighttime cold drain."
+    ],
+    [
+      "火山寒潮下的失温标本",
+      "Frozen Specimen of the Volcanic Cold Snap"
+    ],
+    [
+      "在第 22 回合及以后的中大西洋岩浆省寒潮或冰冷溪水损耗中血量归零。",
+      "HP dropped to 0 on Turn 22 or later from the Central Atlantic Magmatic Province cold snap or icy stream drain."
+    ],
+    [
+      "正午阴影下的猎物",
+      "Prey Under the Midday Shadow"
+    ],
+    [
+      "白昼回合未处于地穴蛰伏状态，遭波斯特鳄或腔骨龙直接捕食致死。",
+      "Caught outside burrow torpor during a daytime turn and killed directly by Postosuchus or Coelophysis."
+    ],
+    [
+      "在白昼回合与犬颌兽、波斯特鳄或腔骨龙的种间竞争中血量归零。",
+      "HP dropped to 0 in daytime Interspecific Competition against Cynognathus, Postosuchus, or Coelophysis."
+    ],
+    [
+      "存活至第 30 回合结束，但未能完成 3 次夜间育幼（或暖巢繁殖未凑齐 3 代）。",
+      "Survived to the end of Turn 30, but failed to complete 3 nighttime brooding cycles (or raise 3 generations via Warm-Nest Breeding)."
+    ],
+    [
+      "截至第 19 回合结束，黑夜累计捕食次数不足 3 次。",
+      "By the end of Turn 19, failed to reach 3 cumulative nighttime hunts."
+    ],
+    [
+      "滚烫红岩上的铁板烧",
+      "Sizzling on the Red Sandstone"
+    ],
+    [
+      "第 1 次演化抉择（第 7 回合）选择即死彩蛋【C. 彻底退化四肢改走蛇形贴地滑行】。",
+      "In Evolution Choice 1 (Turn 7), picked the instant-death Easter egg [C. Shed All Four Limbs for Serpentine Slithering]."
+    ],
+    [
+      "硬核吃土选手",
+      "Hardcore Rock Eater"
+    ],
+    [
+      "第 2 次演化抉择（第 10 回合）选择即死彩蛋【A. 大口吞咽河滩鹅卵石充饥】。",
+      "In Evolution Choice 2 (Turn 10), picked the instant-death Easter egg [A. Gulp Down River Pebbles to Fill the Stomach]."
+    ],
+    [
+      "自带化石属性的活体雕像",
+      "Living Statue, Pre-Fossilized"
+    ],
+    [
+      "第 3 次演化抉择（第 15 回合）选择即死彩蛋【B. 全身骨骼彻底钙化为实心石柱】。",
+      "In Evolution Choice 3 (Turn 15), picked the instant-death Easter egg [B. Calcify the Entire Skeleton into Solid Stone Pillars]."
+    ],
+    [
+      "三叠纪烤肉派对",
+      "Triassic Barbecue Party"
+    ],
+    [
+      "第 4 次演化抉择（血线反超后）选择即死彩蛋【B. 迁去火山裂谷边缘烤火取暖】。",
+      "In Evolution Choice 4 (after overtaking HP), picked the instant-death Easter egg [B. Move to a Volcanic Rift Edge to Warm Up by the Lava]."
+    ],
+    [
+      "古螨的移动血站",
+      "Mobile Blood Station for Mites"
+    ],
+    [
+      "被三叠纪古螨锁定吸血后未及时执行「自我清洁」，最终被吸血拿走最后一击。",
+      "Latched onto by a Triassic Mite without using Self-Grooming in time, and bled out to the final drop."
+    ],
+    [
+      "没穿羽衣硬扛火山冬",
+      "Braving the Volcanic Winter Without Feathers"
+    ],
+    [
+      "在晚三叠世火山寒潮或重型构型寒凉消耗中血量归零。",
+      "HP dropped to 0 during the Late Triassic volcanic cold snap or from cold-weather exhaustion in a heavy build."
+    ],
+    [
+      "截至第 21 回合结束，未能达成连续 3 回合血量严格高于波斯特鳄的目标。",
+      "By the end of Turn 21, failed to maintain strictly higher HP than Postosuchus for 3 consecutive turns."
+    ],
+    [
+      "存活至第 28 回合结束，但未能迫使波斯特鳄耗尽羊膜卵并将其压至 3 血及以下。",
+      "Survived to the end of Turn 28, but failed to force Postosuchus to expend its Amniotic Egg and drive it to 3 HP or below."
+    ],
+    [
+      "第 6 回合及以后在与波斯特鳄的种间竞争交锋中血量归零。",
+      "HP dropped to 0 in Interspecific Competition against Postosuchus on Turn 6 or later."
+    ],
+    [
+      "截至第 8 回合结束，既未击败犬颌兽，累计捕食次数又不足 4 次。",
+      "By the end of Turn 8, neither defeated Cynognathus nor reached 4 cumulative hunts."
+    ],
+    [
+      "开局就找前辈单挑",
+      "Picking a Fight with a Veteran at Turn One"
+    ],
+    [
+      "第 1 至 5 回合与犬颌兽种间竞争并因此血量归零。",
+      "HP dropped to 0 in Interspecific Competition against Cynognathus during Turns 1 to 5."
+    ],
+    [
+      "大型变温掠食者进入低温迟滞；未具内温保温者回合末受寒损",
+      "Large ectothermic predators grow sluggish in the cold; species without endothermic insulation take cold damage at turn end"
+    ],
+    [
+      "第七关：三叠纪河谷 · 合弓纲线",
+      "Stage 7: Triassic River Valley · Synapsida Line"
+    ],
+    [
+      "第 1 次抉择（第 5 回合）· 体表与体温策略",
+      "Choice 1 (Turn 5) · Coat & Thermoregulation Strategy"
+    ],
+    [
+      "正史选【C. 致密毛发与内温】（B 为即死彩蛋）。",
+      "Historical choice: [C. Dense Fur & Endothermy] (B is an instant-death Easter egg)."
+    ],
+    [
+      "第 2 次抉择（第 11 回合）· 感官与颌骨改造",
+      "Choice 2 (Turn 11) · Sensory & Jaw Remodeling"
+    ],
+    [
+      "正史选【C. 三听小骨中耳】（A 为即死彩蛋）。",
+      "Historical choice: [C. Three-Ossicle Middle Ear] (A is an instant-death Easter egg)."
+    ],
+    [
+      "第 3 次抉择（第 16 回合）· 运动与呼吸升级",
+      "Choice 3 (Turn 16) · Locomotion & Respiration Upgrade"
+    ],
+    [
+      "正史选【A. 肌肉膈膜与直立轻躯】（C 为即死彩蛋）。",
+      "Historical choice: [A. Muscular Diaphragm & Light Erect Frame] (C is an instant-death Easter egg)."
+    ],
+    [
+      "第 4 次抉择（第 20 回合）· 繁衍与幼体革新",
+      "Choice 4 (Turn 20) · Reproduction & Offspring Innovation"
+    ],
+    [
+      "正史选【B. 泌乳育幼与亲代守巢】（C 为即死彩蛋）。",
+      "Historical choice: [B. Lactation & Parental Nest Guarding] (C is an instant-death Easter egg)."
+    ],
+    [
+      "前期（R1–R6）：稳步捕食 3 次立足河谷，注意及时自我清洁避开硬蜱持续吸血。\n中期（R7–R19）：开启昼夜交替后，每逢破晓天明可选择地穴蛰伏直接避开今日波斯特鳄的白昼巡猎，黑夜捕食三叠纪古蟋蟀累计 3 次并适时繁殖。\n后期（R20–R30）：在黑夜窗口中完成 3 次夜间育幼（次日破晓选择地穴蛰伏即可护住幼体），熬过中大西洋岩浆省寒潮至第 30 回合即可与腔骨龙达成错峰共存并解锁第八关哺乳线。",
+      "Early Game (R1–R6): Steadily complete 3 hunts to establish a foothold in the valley, and use Self-Grooming promptly to stop Triassic Hard Ticks from draining your blood.\nMid Game (R7–R19): Once the day-night cycle begins, choose Burrow Torpor at each dawn to sidestep Postosuchus's daytime patrols, hunt Triassic Crickets at night until you reach 3 cumulative nighttime hunts, and breed when safe.\nLate Game (R20–R30): Complete 3 nighttime brooding cycles during night windows (choosing Burrow Torpor the following dawn protects the young), endure the Central Atlantic Magmatic Province cold snap through Turn 30 to achieve niche-partitioned coexistence with Coelophysis, and unlock Stage 8's Mammal Line."
+    ],
+    [
+      "正史路线（C内温 + C三听小骨 + A膈膜 + B泌乳）配合破晓入穴蛰伏与夜间育幼护航，1,000 局模拟胜率约 92.4%（全程不用羊膜卵约 79.3%）；白昼不蛰伏将遭 100% 巡猎锁定，任意即死彩蛋选项胜率为 0%。",
+      "Historical path (C Endothermy + C Three-Ossicle Ear + A Diaphragm + B Lactation) paired with dawn burrow torpor and protected nighttime brooding yields ~92.4% win rate across 1,000 simulations (~79.3% without using Amniotic Egg); skipping daytime torpor triggers 100% patrol lock-on, and any instant-death Easter egg has a 0% win rate."
+    ],
+    [
+      "单错路线：Q1=A【巨躯寒兽】约 23.6%、Q2=B【热瞳夜猎兽】约 30.7%、Q3=B【冰溪蹼兽】约 30.8%、Q4=A【暖巢掘兽】约 37.3%；多错路线：双错【热目巨步兽】约 22.6%–25.4%、三错及全错【逆流混元兽】约 27.1%–33.1%（均触发演化奇迹并收录日志，不解锁侏罗纪）。",
+      "Single-deviation paths: Q1=A [Giant Frostbeast] ~23.6%, Q2=B [Heat-Eyed Nightstalker] ~30.7%, Q3=B [Ice-Stream Webfoot] ~30.8%, Q4=A [Warm-Nest Burrower] ~37.3%; Multi-deviation paths: 2 deviations [Heat-Eyed Strider] ~22.6%–25.4%, 3+ deviations [Countercurrent Chimera] ~27.1%–33.1% (all trigger an Evolutionary Miracle and are recorded in the Evo Ledger, but do not unlock the Jurassic)."
+    ],
+    [
+      "第七关：三叠纪河谷 · 蜥形纲线",
+      "Stage 7: Triassic River Valley · Sauropsida Line"
+    ],
+    [
+      "第 1 次抉择（第 7 回合）· 步态与骨盆重塑",
+      "Choice 1 (Turn 7) · Gait & Pelvic Remodeling"
+    ],
+    [
+      "正史选【B. 穿孔髋臼与双足直立】（C 为即死彩蛋）。",
+      "Historical choice: [B. Perforate Acetabulum & Upright Bipedalism] (C is an instant-death Easter egg)."
+    ],
+    [
+      "第 2 次抉择（第 10 回合）· 齿列与摄食策略",
+      "Choice 2 (Turn 10) · Dentition & Feeding Strategy"
+    ],
+    [
+      "正史选【C. 杂食齿列与弹性食谱】（A 为即死彩蛋）。",
+      "Historical choice: [C. Omnivorous Dentition & Flexible Diet] (A is an instant-death Easter egg)."
+    ],
+    [
+      "第 3 次抉择（第 15 回合）· 骨骼与耐力进阶",
+      "Choice 3 (Turn 15) · Skeletal & Endurance Advancement"
+    ],
+    [
+      "正史选【A. 中空含气骨骼】（B 为即死彩蛋）。",
+      "Historical choice: [A. Hollow Pneumatic Bones] (B is an instant-death Easter egg)."
+    ],
+    [
+      "第 4 次抉择（血线反超后）· 体表与机动定型",
+      "Choice 4 (After HP Overtake) · Integument & Mobility Specialization"
+    ],
+    [
+      "正史选【C. 原始丝状羽与高速奔袭】（B 为即死彩蛋）。",
+      "Historical choice: [C. Filamentous Protofeathers & High-Speed Pursuit] (B is an instant-death Easter egg)."
+    ],
+    [
+      "前期（R1–R8）：稳步捕食 4 次站稳脚跟，避免过早与犬颌兽或刚登场的波斯特鳄硬拼。\n中期（R9–R20）：卡尼期暴雨期间活用始盗龙的啃食植物功能，在第 13 回合雨歇时保持血量 ≥ 4 点；进入干凉季风后波斯特鳄每隔 2 回合会主动竞争压制你的血线，单靠被动回血较难反超，需趁血量充裕时主动竞争压血以达成连续 3 回合反超。\n后期（R20–R28）：演化为腔骨龙抵御寒潮并借进食高代谢续航，以标准六面骰主动向波斯特鳄发起种间竞争，逼迫其耗尽全局唯一一次羊膜卵并将其压至 3 血及以下，即可逼退波斯特鳄通关并解锁第八关恐龙线。",
+      "Early Game (R1–R8): Steadily complete 4 hunts to secure your footing, avoiding premature brawls with Cynognathus or the newly arrived Postosuchus.\nMid Game (R9–R20): During the Carnian rains, make good use of Eoraptor's plant-browsing ability so your HP stays ≥ 4 when the rains subside on Turn 13; once the dry, cool monsoon returns, Postosuchus initiates competition every 2 turns to suppress your HP—passive healing alone rarely overtakes it, so initiate competition yourself when healthy to chip it down and stay ahead for 3 consecutive turns.\nLate Game (R20–R28): Evolve into Coelophysis to withstand the cold snap and sustain yourself via high-metabolism feeding, initiate standard d6 Interspecific Competition against Postosuchus to force out its sole Amniotic Egg of the run and push it to 3 HP or below, driving it off to clear the stage and unlock Stage 8's Dinosaur Line."
+    ],
+    [
+      "正史路线（B双足 + C杂食 + A含气骨 + C丝状羽）结合中期主动竞争压血反超与终局逼退，1,000 局模拟胜率约 80.5%（不用羊膜卵约 76.0%；若中期消极无脑回血不竞争则降至约 61.8%）；任意即死彩蛋选项胜率为 0%。",
+      "Historical path (B Bipedalism + C Omnivory + A Pneumatic Bones + C Protofeathers) combined with proactive mid-game competition and endgame pushback yields ~80.5% win rate across 1,000 simulations (~76.0% without Amniotic Egg; dropping to ~61.8% if playing passively with healing only in mid-game); any instant-death Easter egg has a 0% win rate."
+    ],
+    [
+      "单错路线：Q1=A【重步直立龙】约 37.0%、Q2=B【锯齿暴盗龙】约 39.5%、Q3=C【重甲奔袭龙】约 41.0%、Q4=A【铁颅霜龙】约 39.4%；多错路线：双错【铁甲重颌龙】约 27.4%–41.0%、三错及全错【逆潮异骨龙】约 29.6%–31.8%（均触发演化奇迹并收录日志，不解锁侏罗纪）。",
+      "Single-deviation paths: Q1=A [Pillar-Stride Archosaur] ~37.0%, Q2=B [Serrated Ripper] ~39.5%, Q3=C [Armored Sprinter] ~41.0%, Q4=A [Iron-Skull Frostdrake] ~39.4%; Multi-deviation paths: 2 deviations [Ironclad Heavyjaw] ~27.4%–41.0%, 3+ deviations [Tidebreaker Maverick] ~29.6%–31.8% (all trigger an Evolutionary Miracle and are recorded in the Evo Ledger, but do not unlock the Jurassic)."
+    ],
+    [
+      "三叠纪合弓纲线 演化彩蛋",
+      "Triassic Synapsida Line · Evolutionary Easter Egg"
+    ],
+    [
+      "三叠纪蜥形纲线 演化彩蛋",
+      "Triassic Sauropsida Line · Evolutionary Easter Egg"
+    ],
+    [
+      "重温三叠纪（挑战正史）",
+      "Replay the Triassic (Challenge Historical Path)"
+    ],
+    [
+      "☁️ 河谷远方的天际聚拢起厚重积雨云，干燥的空气渐渐变得闷热潮湿。",
+      "☁️ Towering thunderheads gather on the valley's distant horizon as the dry air turns heavy and stiflingly humid."
+    ],
+    [
+      "缺乏保暖绒毛在霜雪中持续失温",
+      "Without insulating fur, body heat keeps bleeding away in the frost and snow"
+    ],
+    [
+      "火山灰雾遮蔽微光与温差，热瞳陷入盲区遭暗处惊扰",
+      "Volcanic ash-mist obscures faint light and thermal contrast, blinding heat-sensing eyes to ambush in the dark"
+    ],
+    [
+      "冰冷酸化溪水带来持续寒湿损耗",
+      "Icy, acidified streams inflict relentless cold-and-damp drain"
+    ],
+    [
+      "裸露鳞片在火山寒潮中流失体温",
+      "Bare scales lose body heat rapidly in the volcanic cold snap"
+    ],
+    [
+      "沉重四足在霜雪拉锯中体能透支",
+      "Heavy quadrupedal limbs burn through stamina in the snowbound war of attrition"
+    ],
+    [
+      "厚重皮内骨甲加重严寒呼吸负担",
+      "Thick dermal armor weighs down your breathing in the bitter cold"
+    ],
+    [
+      "纯肉食在严寒波动期能量补给吃紧",
+      "Strict carnivory strains your energy supply during cold-snap fluctuations"
+    ],
+    [
+      "白昼掠食者",
+      "Daytime Predator"
+    ],
+    [
+      "地穴蛰伏（避开今日白昼巡猎）",
+      "Burrow Torpor (Avoid today's daytime patrol)"
+    ],
+    [
+      "走出洞穴（直面今日白昼）",
+      "Leave the Burrow (Face the daylight)"
+    ],
+    [
+      "破晓入穴",
+      "Dawn Burrow Retreat"
+    ],
+    [
+      "🕳️ 破晓天明，你悄悄退回温暖的地下洞穴蛰伏休整。",
+      "🕳️ As dawn breaks, you slip back into your warm underground burrow to rest in torpor."
+    ],
+    [
+      "冷却1回合·即时+0.5",
+      "1-turn CD · +0.5 now"
+    ],
+    [
+      "依托腐殖土暖巢繁殖：当回合立刻回复 0.5 点血量，下回合再回复 2 点血量，并在后期尝试育成新一代后代。",
+      "Breed in a warm humus mound: immediately recover 0.5 HP this turn, recover another 2 HP next turn, and attempt to raise a new generation in the late game."
+    ],
+    [
+      "🕳️ 你留在温暖的地下洞穴休整，避开了下个白昼的正面冲突。",
+      "🕳️ You remain inside your warm underground burrow to rest, sidestepping tomorrow's daytime confrontation."
+    ],
+    [
+      "暖巢繁殖",
+      "Warm-Nest Breeding"
+    ],
+    [
+      "啃食存活的陆生植物回复 0.5 点血量并重置饥饿计数。",
+      "Browse on living land plants to recover 0.5 HP and reset your hunger counter."
+    ],
+    [
+      "放弃本回合捕食并锁定目标，下回合对其捕食造成 3 点不可防御伤害且自身回血 +2（冷却 1 回合）。",
+      "Forgo hunting this turn to lock onto a target; next turn's strike deals 3 unblockable damage and heals you +2 HP (1-turn cooldown)."
+    ],
+    [
+      "对手",
+      "Rival"
+    ],
+    [
+      "生态观察 体型与咬合力差异",
+      "Ecological Note · Size & Bite-Force Gap"
+    ],
+    [
+      "犬颌兽的颌肌爆发与领地反扑",
+      "Cynognathus's Jaw-Muscle Burst & Territorial Counterstrike"
+    ],
+    [
+      "正午日照下的大型主龙压迫",
+      "Midday Dominance of Large Archosaurs"
+    ],
+    [
+      "在夜间哺乳守巢期间，小型哺乳形类会将活动收缩至温暖的地穴巢室内，心率与非必要肌肉消耗同步下调，转而调动体内储备维持母体与幼崽的基础代谢，从而免去了当晚外出觅食的即时饥饿压力。",
+      "During nighttime nursing and nest-guarding, small mammaliaforms restrict their activity to warm underground burrows, lowering heart rate and non-essential muscle output while drawing on body reserves to sustain mother and young—sparing them the immediate hunger penalty of skipping a night's foraging."
+    ],
+    [
+      "🌟 你已连续 3 回合血量压过波斯特鳄！河谷的掌控权天平已开始倾斜。",
+      "🌟 You have outmatched Postosuchus in HP for 3 consecutive turns! Control of the valley is tipping in your favor."
+    ],
+    [
+      "完成三叠纪合弓纲正史暗夜共存通关可永久记录哺乳形类奠基特征。",
+      "Clear the Triassic Synapsida historical nocturnal-coexistence path to permanently record founding mammaliaform traits."
+    ],
+    [
+      "完成三叠纪蜥形纲正史逼退波斯特鳄通关可永久记录早期恐龙奠基特征。",
+      "Clear the Triassic Sauropsida historical Postosuchus-pushback path to permanently record founding early-dinosaur traits."
+    ],
+    [
+      "警觉的穴居小型犬齿兽，遭遇捕食时容易迅速钻穴避伤",
+      "An alert burrowing small cynodont that darts quickly into holes to evade attacks"
+    ],
+    [
+      "演化出绒毛与穴居习性的夜间小兽，警觉灵活且能稳健熬过暴雨与寒潮",
+      "A nocturnal little beast with fur and burrowing habits—alert, agile, and able to weather both downpours and cold snaps"
+    ],
+    [
+      "回到第一次演化抉择（第 7 回合）",
+      "Return to Evolution Choice 1 (Turn 7)"
+    ],
+    [
+      "第一次演化抉择 第 7 回合",
+      "Evolution Choice 1 · Turn 7"
+    ],
+    [
+      "刚踏入河谷的波斯特鳄已经让你领教了重装步态的压迫力，传统贴地爬行的姿态在抢食与周旋中捉襟见肘。你决定如何改造四肢与骨盆构型？",
+      "The newly arrived Postosuchus has already given you a taste of its heavy-armored stride, and a traditional sprawling posture leaves you outmatched in every scramble for food and turf. How will you reshape your limbs and pelvis?"
+    ],
+    [
+      "髋臼向下偏转覆盖股骨头，将四肢垂直收拢至躯干下方并加粗腿骨，形成厚重稳固的四足支撑架。",
+      "Angle the hip socket downward over the femoral head, pulling all four legs straight beneath the torso and thickening the limb bones into a heavy, stable quadrupedal frame."
+    ],
+    [
+      "下盘稳重，遭遇波斯特鳄领地压迫时战损更轻",
+      "Low, steady stance softens losses when Postosuchus presses for territory"
+    ],
+    [
+      "沉重四足缺少双足追猎的灵巧节奏，后期长途拉锯能耗偏高",
+      "Heavy four-legged gait lacks bipedal agility and burns more stamina in late-game attrition"
+    ],
+    [
+      "垂直收拢于躯干下方的粗壮四足，让你在面对波斯特鳄主动挑起的领地摩擦时站得更稳，能够顺势卸去一部分正面冲击。\n\n但厚重的四足步态终究不如双足轻巧灵动，追猎失手后难以迅速变向补追；一旦后期气候转冷，这套与波斯特鳄趋同的重型构型也会在持续拉锯中显露出体能负担。",
+      "Stout legs tucked vertically beneath your torso let you stand your ground when Postosuchus initiates territorial clashes, absorbing part of the frontal shock.\n\nYet a heavy quadrupedal stride can never match the nimble snap of bipedal pursuit: once a lunge misses, pivoting for a follow-up strike is slow. And when the late-stage chill sets in, this heavyweight build—converging right onto Postosuchus's own design—begins to show its stamina cost."
+    ],
+    [
+      "遭遇强敌主动竞争时可减轻损伤；但缺少双足追猎的连贯补中能力，后期寒凉环境中容易出现体能透支。",
+      "Reduces damage taken when strong rivals initiate competition, but lacks bipedal follow-up accuracy and suffers stamina drain in late-game cold."
+    ],
+    [
+      "以波斯特鳄为代表的劳氏鳄类演化出了独特的柱状直立四足步态，在中晚三叠世占据优势，但与顶级霸主路线完全重叠的支系在晚三叠世面临同一套淘汰压力。",
+      "Rauisuchians such as Postosuchus evolved a distinctive pillar-erect quadrupedal stance that dominated the Middle and Late Triassic, but lineages overlapping head-on with the apex ruler faced the very same extinction pressures at the period's end."
+    ],
+    [
+      "骨盆髋臼演化为贯通孔洞，股骨头向内折曲并垂直嵌入其中，解放前肢并转为以长尾平衡的双足奔跑。",
+      "Open the hip socket into a perforate acetabulum, turn the femoral head inward to lock vertically inside it, free the forelimbs, and shift to tail-balanced bipedal running."
+    ],
+    [
+      "步伐灵活可减轻竞争战损，河谷追猎失手后更易迅速补中",
+      "Nimble footwork softens competition losses and makes follow-up strikes easier after a missed hunt"
+    ],
+    [
+      "双足轻躯重心偏高，中前期主动硬拼若掷骰落败反震更明显",
+      "High-centered bipedal frame takes heavier recoil if an early or mid-game competition roll goes badly"
+    ],
+    [
+      "贯通开放的穿孔髋臼与向内折曲的股骨头彻底解放了你的前肢与步幅。面对波斯特鳄的领地施压，轻捷的闪避步伐能替你化去一部分冲击；在河谷追猎食草动物时，即便一时扑空，顺畅的加速步态也能让你在紧接着的追击里稳稳咬住目标。\n\n作为权衡，重心偏高的双足轻躯在尚未完全成型前并不适合硬碰硬——若你在中前期主动挑起正面冲突却落于下风，承受的反震也会格外吃重。",
+      "An open, perforate acetabulum paired with an in-turned femoral head liberates your forelimbs and opens your stride. When Postosuchus presses its territorial claim, agile sidesteps bleed off part of the blow; when chasing herbivores across the valley, even a missed lunge flows smoothly into a rapid follow-up bite.\n\nAs a trade-off, a light, high-centered bipedal frame is not yet built for slugfests—if you provoke a head-on clash in the early or mid game and lose the roll, the recoil hits noticeably harder."
+    ],
+    [
+      "遭遇竞争时可减轻损伤，追猎失手后更易迅速补中；但中前期主动竞争落败时会承受更重的反震。",
+      "Reduces competition damage and improves follow-up hits after missed hunts, but suffers heavier recoil when losing self-initiated competition in the early and mid game."
+    ],
+    [
+      "彻底退化四肢改走蛇形贴地滑行",
+      "Shed All Four Limbs for Serpentine Slithering"
+    ],
+    [
+      "既然四足太笨重、双足又费关节，不如干脆把四条腿全退化掉，贴着红砂岩地面扭动前行。",
+      "If four legs are too clunky and two legs are hard on the joints, why not ditch all four limbs altogether and wriggle across the red sandstone on your belly?"
+    ],
+    [
+      "省去四肢骨骼与关节发育能耗，身形低矮贴近地表",
+      "Saves energy on limb bones and joints, keeping your profile flat to the ground"
+    ],
+    [
+      "失去四肢后在滚烫开阔的红岩河谷里既追不上猎物又难脱身",
+      "Without legs, you can neither catch prey nor escape across the baking open red-rock valley"
+    ],
+    [
+      "你果断舍弃了辛苦演化上亿年的四肢，像一根细长绳索贴着盘古大陆的红砂岩扭动出发。\n\n正午炙热的砂岩迅速把你的肚皮烫得滋滋作响，还没来得及扭进阴凉灌木丛，路过的波斯特鳄便顺口把你当成了一根会动的辣条。",
+      "You boldly discard limbs a hundred million years in the making and set off wriggling like a slender rope across Pangaea's red sandstone.\n\nThe midday rock sizzles your belly in seconds, and before you can squirm into the shade of a shrub, a passing Postosuchus casually snaps you up like a wriggling spicy noodle."
+    ],
+    [
+      "古生物科普 无肢化演化需要什么前提？",
+      "Paleontology Note · What Does Limblessness Require?"
+    ],
+    [
+      "蛇类与无足蜥蜴之所以能演化出无肢体态，大多起步于长期穴居或茂密草丛中的隐蔽生活，并伴随高度特化的腹鳞抓地与毒液或绞杀机制，而非在开阔炽热的河谷里裸奔。",
+      "Snakes and legless lizards evolved limbless bodies largely through long periods of burrowing or sheltering in dense undergrowth, paired with specialized belly scales for traction and venom or constriction—not by streaking across sun-baked open valleys."
+    ],
+    [
+      "持续暴雨刚冲垮了干热河谷，水龙兽与喙头龙在泥泽里接连衰退，猎物分布急剧洗牌。面对动荡的食物网，你决定如何调整自己的齿列与摄食方式？",
+      "Relentless downpours have swamped the parched valley; Lystrosaurus and Hyperodapedon are faltering in the mire, and prey distribution has been upended. Facing a shaken food web, how will you adapt your teeth and diet?"
+    ],
+    [
+      "大口吞咽河滩鹅卵石充饥",
+      "Gulp Down River Pebbles to Fill the Stomach"
+    ],
+    [
+      "既然暴雨冲走了那么多猎物，干脆趴在河滩上吞一肚子光滑圆润的鹅卵石把胃填满，先骗过饥饿感再说。",
+      "Since the rains washed away so much prey, why not lie on the gravel bar and swallow a bellyful of smooth river pebbles to fool your hunger for now?"
+    ],
+    [
+      "河滩鹅卵石随处可见，能立刻消除胃部空虚感",
+      "River pebbles are everywhere and silence an empty stomach on the spot"
+    ],
+    [
+      "岩石不含任何可消化养分，沉重胃石还会坠垮你的行动能力",
+      "Rock holds zero digestible nutrients, and a gutful of stones anchors you in place"
+    ],
+    [
+      "暴雨里抓不到猎物，你索性趴在河滩上咔哧咔哧吞了一肚子圆润的鹅卵石，摸着沉甸甸的肚皮倍感踏实。\n\n可惜石头不仅一点热量都没有，还把你坠得一步也迈不动，很快便在营养彻底断绝中化作了自带胃石的完整标本。",
+      "Unable to catch prey in the storm, you stretch out on the riverbank and crunch down a bellyful of smooth pebbles, patting your heavy gut with deep satisfaction.\n\nSadly, stones contain not a single calorie—and they weigh you down so badly you can't take another step, starving into a remarkably complete specimen complete with its own gastroliths."
+    ],
+    [
+      "古生物科普 恐龙真的会吞石头吗？",
+      "Paleontology Note · Did Dinosaurs Really Swallow Stones?"
+    ],
+    [
+      "部分植食恐龙和现代鸟类确实会吞咽少量胃石帮助在肌胃中研磨坚硬植物纤维，但胃石只是研磨工具，本身不提供任何能量，绝不能当饭吃。",
+      "Some herbivorous dinosaurs and modern birds do swallow small numbers of gastroliths to grind tough plant fibers in the gizzard, but those stones are strictly grinding tools—they provide zero energy and can never replace food."
+    ],
+    [
+      "将全口牙齿打磨为向后弯曲的扁平锯齿刃，强化单次撕咬切割肌肉的效率，专注猎杀活动脊椎动物。",
+      "Hone every tooth into a recurved, flattened serrated blade, maximizing flesh-shearing power to focus exclusively on active vertebrate prey."
+    ],
+    [
+      "捕食食草动物命中伤害提升，残血搏杀时爆发回复更足",
+      "Higher damage when hunting herbivores, plus stronger burst healing when striking at low HP"
+    ],
+    [
+      "纯肉食特化无法啃食植物，暴雨与猎物波动期缺少食源缓冲",
+      "Strict carnivory cannot browse plants, leaving no dietary buffer during storms and prey shortages"
+    ],
+    [
+      "满口向后弯曲的扁平锯齿刃把你的撕咬打磨得愈发凌厉——每次成功扑住食草动物都能撕开更深的伤口；每当你体况低迷、孤注一掷捕猎得手时，高蛋白肉食带来的元气回补也格外充沛。\n\n只是纯肉食齿列彻底放弃了消化植物的可能，在暴雨冲垮食草族群的荒年里，一旦猎物稀缺便少了退路，必须精打细算守住河谷上的每一份活食。",
+      "A full jaw of recurved, flattened serrated blades sharpens your bite to lethal efficiency—every successful lunge tears deeper into herbivores, and whenever you fight back from low HP and land a kill, the protein-rich meal restores an extra surge of vitality.\n\nYet pure flesh-shearing teeth close the door on plant food. In lean seasons when downpours decimate herbivore herds, you have no fallback and must ration every living target in the valley with care."
+    ],
+    [
+      "捕食命中造成更重创伤，低体况下成功捕食回血更足；但无法采食植物缓冲猎物荒年。",
+      "Hunts deal heavier damage and heal more when at low HP, but you cannot browse plants to buffer prey shortages."
+    ],
+    [
+      "完全依赖肉食的掠食者在猎物充沛时效率出众，但在卡尼期暴雨等生态动荡期，猎物一旦断档便会立刻陷入与大型对手正面抢食的困境。",
+      "Obligate carnivores excel when prey is abundant, but during ecological upheavals like the Carnian rains, any gap in herbivore numbers forces them straight into head-on food fights with larger rivals."
+    ],
+    [
+      "拓展采食植物的弹性食源，猎物稀缺时可随时啃叶解饥",
+      "Unlocks plant browsing as a flexible food source, letting you nip leaves whenever prey runs scarce"
+    ],
+    [
+      "齿列兼顾两头缺少纯肉食额外爆发，采食植物单次回血较温和",
+      "Split-purpose dentition lacks a pure carnivore's burst damage, and plant browsing heals modestly"
+    ],
+    [
+      "你跨出了早期恐龙辐射的关键一步，以始盗龙之姿步入雨后林地。前排锯齿让你依旧能灵活追猎食草动物，后排新生的叶状颊齿则赋予了你啃食松柏、苏铁与真蕨嫩叶的能力——纵使暴雨冲散了猎物，满谷疯长的植被也能随时替你垫肚回气。\n\n作为权衡，兼顾荤素的齿列少了纯裂肉齿那般凌厉的撕咬加成，单靠啃食植物换来的体力回复也相对温和。",
+      "You take a defining step in early dinosaur radiation, stepping into the rain-soaked woodlands as Eoraptor. Serrated front teeth still let you chase down herbivores, while newly evolved leaf-shaped cheek teeth let you browse tender shoots of conifers, cycads, and true ferns—so even when storms scatter your prey, the lush valley canopy keeps you fed.\n\nThe trade-off is gentler bite power than pure flesh-shearing teeth, and a more modest recovery from plant meals alone."
+    ],
+    [
+      "演化为始盗龙，可采食河谷存活植物稳步恢复体况并缓解饥饿；无纯肉食额外杀伤加成。",
+      "Evolve into Eoraptor, able to browse living valley plants to recover steadily and ease hunger; lacks pure-carnivore bonus damage."
+    ],
+    [
+      "卡尼期暴雨退去，干凉季风重回大陆，方才与波斯特鳄的河谷摩擦让你切身感到耐力吃紧。为了在接下来的长期角逐中蓄积优势，你决定如何改造骨骼？",
+      "The Carnian rains retreat and dry, cool monsoons reclaim the continent. Your recent clashes with Postosuchus have exposed how quickly your stamina runs thin. To build an edge for the long contest ahead, how will you remodel your skeleton?"
+    ],
+    [
+      "四肢长骨与脊椎内部演化出蜂窝状中空气腔，直接与肺部气囊系统相连，在减轻骨架重量的同时提升氧气输送与耐力。",
+      "Hollow out honeycomb air chambers inside your long bones and vertebrae, linking them directly to pulmonary air sacs to cut skeletal weight while boosting oxygen delivery and endurance."
+    ],
+    [
+      "进食后体况偏低时有机会借助高效代谢获得额外恢复",
+      "Feeding while low on HP can trigger extra recovery through high-efficiency metabolism"
+    ],
+    [
+      "轻量化中空骨骼在正面冲突惨败挨重击时抗冲击略弱",
+      "Lightweight hollow bones absorb heavy blows poorly if you suffer a lopsided defeat in head-on competition"
+    ],
+    [
+      "连通肺部气囊的蜂窝状中空气腔大幅卸去了骨架自重，让你的每一次呼吸都更加通透高效。每当你体况不算充裕却顺利进食后，旺盛顺畅的有氧代谢常能顺势多补上一口元气。\n\n但轻薄的管状骨壁也意味着你更怕悬殊惨败——若在正面领地冲突中被对手以悬殊气势压倒，撞击留下的暗伤也会更加明显。",
+      "Honeycomb air cavities linked to your lung air sacs shed dead weight from your frame and make every breath cleaner and deeper. Whenever you eat while worn down, your brisk aerobic metabolism often sparks an extra burst of recovery.\n\nThin-walled tubular bones do have one vulnerability: if a rival crushes you by a wide margin in a head-on territorial clash, the blunt trauma cuts deeper."
+    ],
+    [
+      "体况偏低时进食有机会借高效代谢获得额外恢复；但正面竞争悬殊落败时会承受额外撞击伤。",
+      "Feeding at low HP can grant extra metabolic recovery, but lopsided defeats in head-on competition inflict extra impact damage."
+    ],
+    [
+      "全身骨骼彻底钙化为实心石柱",
+      "Calcify the Entire Skeleton into Solid Stone Pillars"
+    ],
+    [
+      "既然正面竞争容易受伤，不如把全身长骨与脊椎全部填成毫无空隙的实心致密岩柱，追求绝对抗压硬度。",
+      "If head-on fights hurt so much, why not pack every long bone and vertebra solid with zero hollow space—pure dense rock for absolute crush resistance?"
+    ],
+    [
+      "骨架硬度大幅提升，仿佛在体内铸造了一副岩石铠甲",
+      "Skeletal hardness skyrockets, like forging a suit of stone armor inside your own body"
+    ],
+    [
+      "体重瞬间暴增数倍，四肢肌肉根本无力抬起这具沉重身躯",
+      "Body weight multiplies overnight; your leg muscles cannot even lift your own bulk"
+    ],
+    [
+      "你一咬牙把全身骨骼长成了实心致密的大理石质感，安全感瞬间拉满——直到你试图迈出第一步，才发现双腿完全被自己的体重钉死在了原地。\n\n你甚至不用等两亿年成岩作用，当场就提前完成了化石化进程。",
+      "Gritting your teeth, you turn every bone in your body into solid, dense marble. You feel invincible—right up until you try to take a single step and discover your own weight has bolted you to the ground.\n\nWhy wait 200 million years for lithification when you can fossilize on the spot?"
+    ],
+    [
+      "生物力学科普 骨骼越重越结实吗？",
+      "Biomechanics Note · Are Heavier Bones Stronger?"
+    ],
+    [
+      "工程力学与动物解剖学都表明，同等质量下中空管状结构比实心柱更能抵抗弯曲与扭转应力；早期兽脚类恐龙与鸟类正是靠中空含气骨实现轻量化与高强度的统一。",
+      "Both structural engineering and animal anatomy show that, for the same mass, a hollow tube resists bending and torsion far better than a solid rod. Early theropods and birds achieved both lightness and strength through hollow pneumatic bones."
+    ],
+    [
+      "受到捕食或种间竞争伤害时有机会减轻战损",
+      "Grants a chance to reduce damage taken from predation or Interspecific Competition"
+    ],
+    [
+      "沉重装甲增加行动与换气负担，缺少轻骨进食续航",
+      "Heavy armor burdens movement and breathing, and lacks hollow-bone feeding sustain"
+    ],
+    [
+      "真皮层沿脊背骨化出连片坚硬鳞甲，替你护住了最易受创的躯干要害——今后每当卷入种间竞争或外敌摩擦，这副硬壳常能替你挡下不少锋芒。\n\n只是披挂重甲也就告别了中空轻骨的高效有氧续航，在后期气候骤冷的长期拉锯里，沉重装甲还会不断加重你的呼吸与体力负担。",
+      "Plates of bone ossify along your back inside the dermis, shielding your most vulnerable vitals—whenever you clash with rivals or fend off attacks, this rigid shell frequently turns aside the worst of the blow.\n\nWearing heavy armor means giving up the aerobic stamina of hollow bones, however, and as the late-game freeze sets in, every breath and stride under all that weight grows more taxing."
+    ],
+    [
+      "受竞争或外敌攻击时有机会减伤；但无轻骨进食额外恢复，后期严寒拉锯中会承受负重消耗。",
+      "Chance to reduce damage from competition or attacks, but lacks hollow-bone bonus recovery and suffers weight-induced drain in the late-game freeze."
+    ],
+    [
+      "三叠纪的坚蜥类与部分伪鳄类通过全身骨甲强化防御，但沉重的装甲拖慢了长距离奔袭速度，也增加了骨骼维护与呼吸能耗。",
+      "Triassic aetosaurs and some pseudosuchians relied on full-body osteoderms for defense, but heavy armor slowed long-range pursuit and raised the metabolic cost of both bone maintenance and breathing."
+    ],
+    [
+      "灰霾初降：定型你的晚三叠世支系",
+      "First Ashfall: Define Your Late Triassic Lineage"
+    ],
+    [
+      "你的血量终于压过了波斯特鳄，河谷的天平开始倾斜；可就在此时，远方飘来的火山灰霾已经带来一阵刺骨寒意。面对即将到来的正面决战，你决定以哪项演化定型支系？",
+      "Your HP has finally overtaken Postosuchus, tilting the balance of the valley—yet volcanic ash-haze drifting from afar already brings a bone-deep chill. With the final showdown looming, which trait will seal your lineage?"
+    ],
+    [
+      "主动发起种间竞争占得上风时，能对对手造成更重创伤",
+      "When you win a self-initiated Interspecific Competition roll, you inflict heavier damage on your rival"
+    ],
+    [
+      "体表缺少保温覆盖物，火山寒潮中会持续承受低温损耗",
+      "With no insulating coat, you suffer steady cold drain throughout the volcanic cold snap"
+    ],
+    [
+      "增厚的颅顶骨壁与鼓胀的颌肌赋予了你凶悍的正面压迫力——今后主动向波斯特鳄发起领地冲击时，只要气势压过对方、打出漂亮攻势，就能把这头旧霸主撞得格外吃痛。\n\n但裸露的角质鳞片挡不住火山冬天的漫天霜雪，刺骨寒潮会持续带走你的体温与生机，逼迫你必须速战速决。",
+      "Thickened skull roofs and bulging jaw muscles give you ferocious frontal presence—whenever you press a territorial charge against Postosuchus and seize the upper hand, your strike leaves the old monarch reeling.\n\nYet bare keratin scales cannot hold back the snows of a volcanic winter. Relentless cold bleeds away your warmth and vigor turn by turn, forcing you to end the fight fast."
+    ],
+    [
+      "主动竞争掷出高点时对对手造成额外伤害；但无体表保温，终局火山寒潮期间持续承受低温损耗。",
+      "Rolling high in self-initiated competition deals extra damage, but with no insulation you take ongoing cold drain throughout the endgame volcanic winter."
+    ],
+    [
+      "缺乏体表隔热层的陆生掠食者在火山寒潮中会持续流失体温，单纯强化颅骨爆发力虽然在短促交锋中凶悍，却在持久严寒拉锯战里步步受制。",
+      "Land predators lacking an insulating coat hemorrhage body heat during a volcanic winter; raw skull power is vicious in brief clashes, yet falters in a drawn-out freezing war of attrition."
+    ],
+    [
+      "迁去火山裂谷边缘烤火取暖",
+      "Move to a Volcanic Rift Edge to Warm Up by the Lava"
+    ],
+    [
+      "既然飘着火山灰的天空越来越冷，不如干脆带着族群迁到正在冒红光的岩浆裂谷边搭窝，靠熔岩余温抵御寒潮。",
+      "If ash-choked skies keep getting colder, why not march the whole pack to the glowing rim of an active magma rift and nest beside the lava for free heat?"
+    ],
+    [
+      "无需改变体表结构，借助天然熔岩热源彻底告别寒冷",
+      "No need to alter your skin—natural molten lava banishes the cold for good"
+    ],
+    [
+      "裂谷边缘随时涌出有毒火山气体与炽热碎屑流",
+      "The rift edge erupts unpredictably with toxic volcanic gas and searing pyroclastic flows"
+    ],
+    [
+      "你带着族群浩浩荡荡迁到了中大西洋裂谷的熔岩岸边，正烤得暖意融融，脚下岩层突然裂开一道新缝。\n\n滚烫的火山碎屑流与高浓度二氧化硫瞬间吞没了整片营地，你以极具仪式感的方式温暖地告别了三叠纪。",
+      "You lead your pack in grand procession to the glowing lava shore of the Central Atlantic rift. Just as everyone settles in to toast nicely, a fresh fissure splits open right beneath your feet.\n\nA roaring pyroclastic surge and choking sulfur dioxide swallow the camp in an instant, giving you a truly ceremonial—and very warm—farewell to the Triassic."
+    ],
+    [
+      "地质学科普 中大西洋岩浆省有多致命？",
+      "Geology Note · How Deadly Was the Central Atlantic Magmatic Province?"
+    ],
+    [
+      "三叠纪末中大西洋岩浆省（CAMP）喷发面积超过一千万平方公里，不仅喷出巨量玄武岩熔岩，更释放了海量二氧化硫与二氧化碳，火山裂谷周边是彻底的生命禁区。",
+      "At the end of the Triassic, the Central Atlantic Magmatic Province (CAMP) erupted across more than 10 million square kilometers, pouring out vast basalt floods alongside colossal volumes of sulfur dioxide and carbon dioxide—making the rift margins an absolute dead zone."
+    ],
+    [
+      "体表角质鳞片分化出细密蓬松的原始丝状羽毛，在体表锁住温暖空气层，使你在严寒中依然维持轻盈双足奔袭。",
+      "Differentiate keratin scales into dense, fluffy filamentous protofeathers that trap a warm layer of air against your skin, keeping your bipedal sprint light even in bitter cold."
+    ],
+    [
+      "褪去【角质鳞片】并抵御寒潮，进食时获得稳定额外续航",
+      "Sheds [Keratin Scales], resists the cold snap, and grants steady bonus sustain when feeding"
+    ],
+    [
+      "高体温代谢开销上升，连续断粮时的饥饿扣血更重",
+      "Higher metabolic upkeep makes consecutive turns without food drain more HP"
+    ],
+    [
+      "你褪去了冰凉的【角质鳞片】，披上一层蓬松锁温的原始丝状羽衣，正式演化为敏捷的腔骨龙。凛冽的火山寒潮再也冻不僵你的脚步；在充沛体温与活跃代谢的支撑下，体况尚未满盈时，每一次进食都能带来更加稳健扎实的体力回复，助你在持久角逐中拖垮旧霸主。\n\n只是温暖活跃的羽衣躯体同样更依赖稳定进食——一旦连续断粮，饥饿带来的体力滑坡也会更加沉重。",
+      "You shed your cold [Keratin Scales] and don a fluffy, heat-trapping coat of filamentous protofeathers, evolving into the agile Coelophysis. The biting volcanic cold can no longer stiffen your stride; backed by warm blood and an active metabolism, every meal eaten below full HP delivers steadier, heartier recovery to outlast the old ruler.\n\nThat warm, feathered engine does demand regular fuel—skip meals back-to-back, and starvation will pull your condition down faster."
+    ],
+    [
+      "演化为腔骨龙，褪去【角质鳞片】并免疫火山寒潮，体况偏低时进食获得稳定额外恢复；但高代谢使连续断粮时饥饿更重。",
+      "Evolve into Coelophysis: sheds [Keratin Scales], ignores the volcanic cold snap, and gains steady bonus healing when eating at low HP, but higher metabolism worsens consecutive hunger."
+    ],
+    [
+      "古生物学研究指出，原始丝状羽毛早在三叠纪恐龙祖先体内便已出现，最初功能并非飞行而是保温。正是这层隔热羽衣，帮助早期恐龙扛过了三叠纪末的火山冬天。",
+      "Paleontological research indicates that filamentous protofeathers first arose in Triassic dinosaur ancestors not for flight, but for insulation—an adaptive down coat that helped early dinosaurs survive the end-Triassic volcanic winter."
+    ],
+    [
+      "早三叠世的犬颌兽已退出河谷，你同属主龙的庞大远亲波斯特鳄迈着稳健的直立四足踏入领地。它身披厚重骨甲，在早中三叠世拥有强盛的正面竞争压迫力。\n\n请先稳住阵脚、不要被它击倒，再决定你的下一步演化方向。",
+      "The Early Triassic's Cynognathus has left the valley, and your massive fellow archosaur Postosuchus now strides into the territory on sturdy pillar-erect legs. Clad in heavy osteoderms, it wields formidable frontal pressure throughout the Early and Middle Triassic.\n\nSteady your footing first—survive its arrival before choosing your next evolutionary step."
+    ],
+    [
+      "直面新霸主",
+      "Face the New Ruler"
+    ],
+    [
+      "气候异象预警 第 8 回合",
+      "Climate Anomaly Warning · Turn 8"
+    ],
+    [
+      "闷雷滚滚，干热河谷酝酿异常暴雨",
+      "Low Thunder Rolls as Freak Rains Brew Over the Dry Valley"
+    ],
+    [
+      "河谷上空聚起低垂的墨色云团，平日干燥滚烫的风忽然变得湿热黏腻。几阵急雨打湿了红砂岩，泥滩上的水龙兽焦躁地四处挪动，河道水位正在悄然攀升。\n\n一场席卷盘古内陆的大雨即将落下，请提前留意体况与周边食草动物的变化。",
+      "Low, ink-dark clouds crowd the valley sky, turning the usual baking wind muggy and clammy. Sudden squalls darken the red sandstone; Lystrosaurus shifts uneasily across the mudflats as river levels quietly climb.\n\nA continent-spanning deluge is about to break over inland Pangaea—keep a close eye on your HP and nearby herbivores."
+    ],
+    [
+      "留意天色",
+      "Watch the Skies"
+    ],
+    [
+      "天幕低垂，倾盆暴雨连绵不绝。干热河谷被迅速淹没，依赖干旱河谷的水龙兽与喙头龙状态急转直下，猎物愈发稀缺；唯有沃尔茨杉、本内苏铁与真蕨在雨幕中拔节疯长。\n\n雨季阶段目标：在猎物骤减的特大暴雨中稳住生机，于第 13 回合暴雨退去时保持充沛体况（血量不低于 4 点）。",
+      "Beneath a lowering sky, torrential rain pours without end. The dry valley floods fast; arid-adapted Lystrosaurus and Hyperodapedon decline sharply, leaving prey scarce, while Walchia, Bennettitales, and true ferns shoot up wildly in the curtain of rain.\n\nRainy-Phase Goal: Hold your ground through the deluge as prey dwindles, and keep strong condition (at least 4 HP) when the rains clear on Turn 13."
+    ],
+    [
+      "卡尼期洪积事件是一次全球性的湿润气候剧变。化石记录显示，正是在这场持续百万年的暴雨之后，早期恐龙的多样性与种群数量迎来了第一次明显跃升。",
+      "The Carnian Pluvial Episode was a global shift to intense humid climates. The fossil record shows that right after this million-year-scale rainy spell, early dinosaurs experienced their first dramatic surge in diversity and abundance."
+    ],
+    [
+      "地质异象预警 第 19 回合",
+      "Geological Anomaly Warning · Turn 19"
+    ],
+    [
+      "裂谷低鸣，火山灰霾染暗天光",
+      "Rifts Rumble as Volcanic Ash-Haze Dims the Sun"
+    ],
+    [
+      "盘古大陆腹地传来隐约的地壳震动，远方天际飘来灰白色的硫磺霾雾，将白昼阳光滤成一层清冷的暗黄。刺骨的北风拂过红砂岩山脊，草叶上凝出了薄霜。\n\n一场改写晚三叠世格局的严酷寒潮正步步逼近，请趁机稳固体况、做好决战准备。",
+      "A faint tremor hums from Pangaea's interior as pale gray sulfur haze drifts across the horizon, filtering daylight into a cold, jaundiced glow. A biting north wind sweeps the red-sandstone ridges, riming grass blades with frost.\n\nA brutal cold snap that will remake the Late Triassic is closing in—shore up your condition and brace for the final contest."
+    ],
+    [
+      "严阵以待",
+      "Brace for Battle"
+    ],
+    [
+      "盘古大陆深处的火山裂谷剧烈喷发，遮天蔽日的气溶胶带来凛冽寒潮。刺骨寒风席卷红砂岩山脊，缺乏保温层的波斯特鳄动作明显迟滞，却仍死守盘古内陆不肯退让。\n\n最终胜利条件：主动向波斯特鳄发起种间竞争，逼迫其耗尽最后的羊膜卵护佑，并将其血量压至 3 点及以下，将其彻底逼退至水岸湿地！",
+      "Deep within Pangaea, volcanic rifts erupt in fury, choking the sky with aerosols and unleashing a bitter freeze. Freezing gales scour the red-sandstone ridges; lacking insulation, Postosuchus grows visibly sluggish yet refuses to surrender inland Pangaea.\n\nFinal Victory Condition: Proactively initiate Interspecific Competition against Postosuchus, force it to exhaust its last Amniotic Egg protection, and drive its HP to 3 or below to push it back to the river wetlands!"
+    ],
+    [
+      "寒风卷过红砂岩山脊，你主动发起的连番种间竞争终于瓦解了波斯特鳄对盘古内陆的统治。负伤的伪鳄霸主不再恋战，缓缓退下山坡、撤向远方雾气弥漫的河岸湿地。\n\n凭借【穿孔髋臼与双足直立】、【杂食齿列与弹性食谱】、【中空含气骨骼】与【原始丝状羽与高速奔袭】，你以腔骨龙之姿站上了三叠纪末的巅峰。",
+      "Freezing winds sweep the red-sandstone ridges as your relentless challenges finally break Postosuchus's grip on inland Pangaea. Wounded and unwilling to risk more, the pseudosuchian monarch turns down the slope and withdraws toward the mist-shrouded wetlands.\n\nArmed with [Perforate Acetabulum & Upright Bipedalism], [Omnivorous Dentition & Flexible Diet], [Hollow Pneumatic Bones], and [Filamentous Protofeathers & High-Speed Pursuit], you stand atop the Late Triassic world as Coelophysis."
+    ],
+    [
+      "腔骨龙是晚三叠世最具代表性的早期兽脚类恐龙之一，体长约三米却仅重约二十公斤，凭借轻盈的中空骨骼与敏捷双足在三叠纪末生态洗牌后迅速辐射全球。",
+      "Coelophysis is one of the Late Triassic's most iconic early theropod dinosaurs: around three meters long yet weighing only about twenty kilograms, its light hollow bones and agile bipedal stride propelled it into a rapid global radiation after the end-Triassic turnover."
+    ],
+    [
+      "三叠纪平行支系",
+      "Triassic Parallel Lineage"
+    ],
+    [
+      "重步直立龙",
+      "Pillar-Stride Archosaur"
+    ],
+    [
+      "四足踏雪、凭同源重步把波斯特鳄请出内陆的硬派亲族",
+      "A hard-nosed cousin that marched through snow on four pillar legs and shoved Postosuchus out of the interior"
+    ],
+    [
+      "核心偏离特征：第 1 次抉择演化【柱状直立四足】（未演化穿孔髋臼与双足直立）",
+      "Core Divergence: Evolved [Pillar-Erect Quadrupedalism] in Choice 1 (instead of Perforate Acetabulum & Upright Bipedalism)"
+    ],
+    [
+      "没有走上双足奔袭之路，却凭稳固的柱状四足配齐弹性食谱、中空骨与羽衣，硬把波斯特鳄逼退水岸。",
+      "Skipped bipedal running altogether, yet paired sturdy pillar legs with a flexible diet, hollow bones, and protofeathers to force Postosuchus back to the wetlands."
+    ],
+    [
+      "面对波斯特鳄的威压，你没有解放前肢转为双足奔跑，而是也踏出了沉稳厚重的柱状直立四足。尽管少了双足追猎的灵巧节奏，后期寒风也令四足躯干屡屡吃力，你却凭着过硬的竞争减伤与后三轮演化补强，硬生生在正面较量中把这位老亲戚请出了盘古内陆！",
+      "Faced with Postosuchus's dominance, you never freed your forelimbs for bipedal running—instead, you planted yourself on matching pillar-erect legs. Even without a biped's nimble chase, and even as late-game gales taxed your heavy frame, your steady competition defense and three later adaptations let you muscle your old cousin right out of inland Pangaea!"
+    ],
+    [
+      "真实历史中，采用柱状直立四足的劳氏鳄类与鸟鳄类在生态位上彼此高度重叠，且缺少鸟颈类双足的高速机动与前肢抓握潜能，在三叠纪末几乎全线退场。\n本局你能通关，是因为你充分利用柱状四足的竞争减伤守住血线，并靠杂食、含气骨与丝状羽在寒潮中撑起续航；但要解锁侏罗纪恐龙线，仍需走通穿孔髋臼与双足直立的正史。",
+      "In real history, pillar-erect rauisuchians and ornithosuchians overlapped heavily in ecological niche and lacked the high-speed agility and grasping forelimbs of bipedal ornithodirans, vanishing almost entirely at the end of the Triassic.\nYou cleared this run by leaning on pillar-erect damage reduction to hold your HP line while omnivory, pneumatic bones, and protofeathers carried you through the freeze; to unlock the Jurassic Dinosaur Line, however, you must still walk the historical path of the perforate acetabulum and upright bipedalism."
+    ],
+    [
+      "锯齿暴盗龙",
+      "Serrated Ripper"
+    ],
+    [
+      "暴雨中寸草不沾、纯靠裂肉锯齿杀穿三叠纪的铁血猎手",
+      "An iron-willed hunter that never touched a single leaf in the deluge and tore through the Triassic on pure serrated blades"
+    ],
+    [
+      "核心偏离特征：第 2 次抉择演化【细密锯齿裂肉齿】（未演化杂食齿列与弹性食谱）",
+      "Core Divergence: Evolved [Fine-Serrated Flesh-Shearing Teeth] in Choice 2 (instead of Omnivorous Dentition & Flexible Diet)"
+    ],
+    [
+      "卡尼期暴雨里坚决不肯吃一口菜，凭凌厉的裂肉锯齿与残血爆发硬生生熬过荒年并逼退霸主。",
+      "Refused to eat a single bite of greens during the Carnian rains, surviving the lean years on razor-sharp teeth and low-HP bursts to drive off the monarch."
+    ],
+    [
+      "卡尼期特大暴雨冲垮泥滩时，你没有转向荤素兼收的弹性食谱，而是把满口尖牙打磨成了纯粹的裂肉锯齿。即便雨季里猎物骤减、险象环生，你依然靠着精准伏击与高额残血回血挺过雨幕，并在披上丝状羽后一举将波斯特鳄赶回了河岸湿地！",
+      "When the Carnian downpours swamped the mudflats, you ignored the flexible omnivorous diet and honed every tooth into a pure flesh-shearing blade. Even as prey vanished in the rain and danger closed in, sharp ambushes and clutch low-HP heals carried you through—and once your protofeathers grew in, you chased Postosuchus straight back to the wetlands!"
+    ],
+    [
+      "化石证据显示，最早期的恐龙如始盗龙大多保留了兼具切肉与采食植物的杂食齿列，正是这种食谱弹性帮助它们在卡尼期暴雨导致的食草动物洗牌中免于断粮。\n本局你能逆势通关，是因为你精打细算守住了有限猎物，借助锯齿裂肉齿的残血回复与后期羽衣续航完成了反杀。",
+      "Fossil evidence shows that the earliest dinosaurs such as Eoraptor retained omnivorous teeth suited to both meat and plants—dietary flexibility that kept them fed when the Carnian rains reshuffled herbivore populations.\nYou won against the odds by carefully rationing scarce prey, pairing flesh-shearing low-HP recovery with late-game feathered sustain to turn the tables."
+    ],
+    [
+      "重甲奔袭龙",
+      "Armored Sprinter"
+    ],
+    [
+      "披着皮内骨甲双足冲锋、硬耗退波斯特鳄的装甲先锋",
+      "An armored vanguard that charged on two legs in bony plates and ground Postosuchus out of the interior"
+    ],
+    [
+      "核心偏离特征：第 3 次抉择演化【厚重皮内骨甲】（未演化中空含气骨骼）",
+      "Core Divergence: Evolved [Heavy Dermal Armor] in Choice 3 (instead of Hollow Pneumatic Bones)"
+    ],
+    [
+      "没有换装中空含气骨骼，却靠连片皮内骨甲在正面骰子对抗中屡屡减伤，硬把霸主磨出了内陆。",
+      "Forewent hollow pneumatic bones, yet relied on interlocking osteoderms to shrug off hits in head-on dice clashes until the monarch gave way."
+    ],
+    [
+      "干凉季风吹回河谷时，你没有选择轻盈透气的中空骨骼，而是沿着背脊骨化出一层厚实的皮内骨甲。尽管沉重铠甲在火山寒潮里平添了不少体能消耗，它却在你与波斯特鳄的正面六面骰交锋中屡屡挡下致命战损，助你奇迹般夺下了陆地王座！",
+      "When dry, cool monsoons returned to the valley, you passed over light hollow bones and grew thick osteoderms down your spine. Though the heavy plating drained extra stamina in the volcanic freeze, it repeatedly blunted lethal blows in your d6 showdowns with Postosuchus—letting you seize the terrestrial throne against all expectations!"
+    ],
+    [
+      "三叠纪身披重甲的坚蜥类与部分伪鳄类在三叠纪末大灭绝中全线消失——沉重的骨甲既推高了低氧环境下的运动耗氧，也妨碍了早期兽脚类向高速轻盈掠食者辐射。\n本局你能通关，是因为你善用骨甲的减伤效果降低了正面竞争风险，并用杂食补给与羽毛保温兜住了血线。",
+      "Heavily armored Triassic aetosaurs and osteoderm-clad pseudosuchians vanished in the end-Triassic extinction—thick bone plates raised oxygen demand in low-oxygen air and held back the light, swift radiation of early theropods.\nYou cleared this run by using dermal armor's damage reduction to curb competition risk while omnivorous feeding and insulating feathers protected your HP."
+    ],
+    [
+      "铁颅霜龙",
+      "Iron-Skull Frostdrake"
+    ],
+    [
+      "没穿羽衣、靠一记记铁颅重击在霜雪里速胜霸主的狠角色",
+      "A bare-scaled bruiser that braved the snow without feathers and blitzed the monarch down with crushing skull blows"
+    ],
+    [
+      "核心偏离特征：第 4 次抉择演化【致密颅骨与强力颌肌】（未演化原始丝状羽与高速奔袭）",
+      "Core Divergence: Evolved [Dense Skull & Heavy Jaw Musculature] in Choice 4 (instead of Filamentous Protofeathers & High-Speed Pursuit)"
+    ],
+    [
+      "放弃了抵御火山冬天的原始丝状羽，顶着寒潮持续失温，硬靠铁颅重击速战速决逼退波斯特鳄。",
+      "Gave up insulating protofeathers for the volcanic winter, enduring steady heat loss while smashing Postosuchus back in a frantic blitz."
+    ],
+    [
+      "火山灰霾遮天蔽日之际，你没有为自己披上保暖的原始丝状羽，而是加厚颅骨与颌肌，选择了最孤注一掷的正面猛攻。寒风一回合接一回合啃噬着你的体况，可你硬是在冻僵之前凭借连续铁颅重击砸破了波斯特鳄的羊膜卵护佑，把它一口气赶下了山坡！",
+      "As volcanic ash blotted out the sky, you skipped warming protofeathers and thickened your skull and jaw muscles for an all-or-nothing frontal assault. Freezing gales chewed at your HP turn after turn, yet before the cold could claim you, back-to-back iron-skull blows cracked Postosuchus's Amniotic Egg shield and drove it down the ridge!"
+    ],
+    [
+      "三叠纪末的火山冬天持续数年乃至更久，缺乏体表隔热羽毛的大型陆生主龙难以在持续低温下维持高强度活动；真实演化中，正是原始丝状羽让早期恐龙赢得了低温窗口期。\n本局你能逆势通关，是因为你凭借前三轮正史积累与精准的爆发节奏在失温前迅速终结了决战。",
+      "The end-Triassic volcanic winter lasted years or longer, leaving large uninsulated terrestrial archosaurs unable to sustain intense activity in prolonged cold; in real evolution, filamentous protofeathers gave early dinosaurs the cold-weather edge.\nYou beat the odds by combining three historical adaptations with pinpoint burst timing to finish the duel before hypothermia set in."
+    ],
+    [
+      "铁甲重颌龙",
+      "Ironclad Heavyjaw"
+    ],
+    [
+      "以重甲硬颌正面对撞、用对手最擅长的方式击败对手的霸主",
+      "A heavyweight monarch that met armor with armor and beat its rival at its own game"
+    ],
+    [
+      "核心偏离特征：多项结构偏向重装与强咬合，走出截然不同的重型主龙路线",
+      "Core Divergence: Multiple heavy-armor and crushing-bite traits forged a radically different heavyweight archosaur path"
+    ],
+    [
+      "同时偏离了轻盈双足、杂食或轻骨中的两项，却凭厚重防线与凶悍撕咬硬把波斯特鳄打退水岸。",
+      "Diverged from two of the nimble bipedal, omnivorous, or hollow-boned pillars, yet outlasted Postosuchus with thick defense and brutal jaws."
+    ],
+    [
+      "你没有走轻盈灵动的鸟颈类常规路线，而是把骨甲、重步或铁颅叠成了一座移动堡垒。面对同样走重装路线的波斯特鳄，你在霜雪与低氧的夹击中硬是打赢了一场惨烈的重量级拉锯战，用对手最引以为傲的方式接管了盘古内陆！",
+      "Leaving the lithe ornithodiran playbook behind, you stacked dermal armor, pillar legs, or an iron skull into a walking fortress. Facing the equally heavy Postosuchus amid snow and thin air, you won a brutal heavyweight slugfest and claimed inland Pangaea using the rival's own proudest weapons!"
+    ],
+    [
+      "在三叠纪末气候剧变与资源紧缩期，重型化与纯肉食叠加会让种群在长期生态洗牌中不堪重负，难以像轻骨带羽的早期兽脚类那样迅速辐射全球。\n本局你能创下奇迹，全凭你在关键回合精准运营血线、把控繁殖与孵化节奏，在消耗战中抢先击垮了对手。",
+      "During the end-Triassic climate upheaval and resource crunch, stacking heavy builds with strict carnivory left populations overtaxed in long ecological turnovers, unable to radiate globally like light-boned, feathered early theropods.\nYour miracle victory came down to razor-sharp HP management, breeding timing, and egg-hatching windows that broke your rival first in a war of attrition."
+    ],
+    [
+      "逆潮异骨龙",
+      "Tidebreaker Maverick"
+    ],
+    [
+      "几乎集齐所有冷门偏科构造，却硬生生抢下内陆王座的奇迹支系",
+      "A miracle lineage that collected nearly every off-meta quirk and still stole the inland throne"
+    ],
+    [
+      "核心偏离特征：三项及以上关键抉择偏离正史，以多重冷门组合逆势逼退波斯特鳄",
+      "Core Divergence: Diverged from the historical path on three or more key choices, yet forced Postosuchus back with an unconventional build"
+    ],
+    [
+      "既缺双足轻骨又缺弹性杂食与保暖羽衣，却在绝境里靠果断操作与几分好手气完成了三叠纪大逆转。",
+      "Lacked bipedal lightness, flexible omnivory, and warming feathers alike, yet pulled off a stunning Triassic upset through decisive play and a streak of luck."
+    ],
+    [
+      "如果把你的骨架放进三叠纪化石馆，古生物学家恐怕要挠破头皮——几乎每一项演化节点你都避开了早期恐龙的标准路线。可正是在这漫天霜雪里，你顶着层层短板一路杀过暴雨、反超血线并正面击退了波斯特鳄，亲手刻下了一段不可思议的平行传奇！",
+      "Put your skeleton in a Triassic fossil hall and paleontologists would scratch their heads raw—you dodged the standard early-dinosaur blueprint at nearly every turn. Yet through blinding snow and every self-inflicted handicap, you survived the deluge, overtook the monarch's HP, and drove Postosuchus off the ridge, carving a wildly improbable parallel legend!"
+    ],
+    [
+      "缺少穿孔髋臼、杂食缓冲、含气轻骨与丝状羽衣中的绝大多数，意味着在真实百万年尺度的三叠纪末大灭绝里几乎没有容错空间。\n本局你能奇迹通关，靠的是短周期实战里对每一点血量、每一次伏击与骰子窗口的精准拿捏；若想解锁侏罗纪恐龙线，还请重整路线走通真正的双足黎明。",
+      "Missing most of the perforate acetabulum, omnivorous buffer, pneumatic bones, and filamentous protofeathers would leave almost zero margin for error across the million-year scale of the end-Triassic extinction.\nYour miracle clear came from crisp short-term tactics—squeezing every point of HP, ambush, and dice window—but to unlock the Jurassic Dinosaur Line, regroup and walk the true bipedal dawn."
+    ],
+    [
+      "一咬牙退化掉辛苦演化上亿年的四条腿，像一根细长绳索贴着盘古大陆的红砂岩扭动出发。\n\n正午炙热的砂岩迅速把肚皮烫得滋滋冒烟，还没来得及扭进灌木丛，路过的波斯特鳄便顺口把你当成了会动的辣条。",
+      "You gritted your teeth and ditched four legs a hundred million years in the making, setting off across Pangaea's red sandstone like a wriggling rope.\n\nMidday rock quickly left your belly sizzling with smoke, and before you could squirm into the scrub, a passing Postosuchus casually gulped you down like a moving spicy noodle."
+    ],
+    [
+      "暴雨里抓不到猎物，你干脆趴在河滩上咔哧咔哧吞了一肚子圆润光滑的鹅卵石，摸着沉甸甸的肚皮倍感踏实。\n\n可惜石头不仅半点热量都没有，还把你坠得一步也迈不动，成功提前在胃里完成了化石化准备。",
+      "Unable to catch a meal in the downpour, you stretched out on the gravel bar and crunched down a bellyful of smooth pebbles, patting your heavy gut with satisfaction.\n\nUnfortunately, stones carry zero calories and weighed you down so completely you couldn't budge—giving your stomach a head start on fossilization."
+    ],
+    [
+      "为了在正面竞争中追求绝对硬度，你把全身骨头长成了毫无空隙的实心大理石柱，安全感瞬间拉满。\n\n直到试图迈出第一步才发现双腿早已被自己的体重钉死在原地，连两亿年成岩作用都省了。",
+      "Chasing absolute hardness for head-on fights, you packed every bone into a solid, poreless marble pillar and felt completely invincible.\n\nThen you tried to take your first step, realized your own weight had bolted you in place, and skipped 200 million years of lithification on the spot."
+    ],
+    [
+      "嫌火山灰霾遮天蔽日太冷，你干脆举族迁到了中大西洋熔岩裂谷岸边烤火取暖。\n\n刚烤得暖意融融，脚下岩层忽然裂开一道新缝，滚烫的火山碎屑流让你以颇具仪式感的方式温暖地告别了三叠纪。",
+      "Fed up with the freezing ash-choked sky, you marched your whole pack to the glowing rim of the Central Atlantic lava rift to warm up.\n\nJust as everyone got toasty, a fresh fissure tore open underfoot, and a roaring pyroclastic flow gave you a warm, ceremonial send-off from the Triassic."
+    ],
+    [
+      "你满脑子都在盘算着怎么抢走波斯特鳄的内陆王座，却偏偏忘了给背上那只三叠纪古螨做一次自我清洁。\n\n这只不起眼的小房客默默吸血积少成多，终究在你最紧要的关头笑纳了最后一点生机。",
+      "So busy scheming to steal Postosuchus's inland throne, you completely forgot to use Self-Grooming on that lone Triassic Mite riding your back.\n\nDrop by quiet drop, your unassuming little tenant drained you down until it happily collected your very last speck of vitality."
+    ],
+    [
+      "刺骨的火山寒风成了三叠纪最严苛的考官，中大西洋岩浆省的霜雪一寸寸带走了裸露鳞片下的温度。\n\n缺少隔热羽衣与轻骨耐力支撑的躯体终究在漫天风雪中耗尽了生机，没能等到侏罗纪的清晨。",
+      "Biting volcanic gales proved the Triassic's harshest examiner, as snows from the Central Atlantic Magmatic Province stripped warmth inch by inch from beneath your bare scales.\n\nWithout insulating protofeathers or light-boned endurance, your body ran out of strength in the blizzard and never saw the Jurassic dawn."
+    ],
+    [
+      "面对火山冬天与终局拉锯战，兼具保温与轻盈耐力的体表及骨骼革新往往更抗冻。",
+      "Against a volcanic winter and an endgame war of attrition, insulating coats and light-boned endurance hold up far better in the freeze."
+    ],
+    [
+      "卡尼期暴雨退去后，波斯特鳄的状态已不再如日中天，你眼看就要把它的血线稳稳比下去。\n\n偏偏在最关键的几个回合里总是差了半口气，没能达成连续三回合反超，遗憾止步于终局决战的门前。",
+      "After the Carnian rains withdrew, Postosuchus was no longer at its peak, and you were within a hair's breadth of pulling steadily ahead in HP.\n\nYet in the decisive turns you always fell half a step short of three straight turns on top, stopping just outside the door of the final showdown."
+    ],
+    [
+      "装备齐全、体况看着也挺稳，偏偏面对盘踞山脊的波斯特鳄始终客客气气，迟迟不肯主动发起决战。\n\n直到第 28 回合钟声敲响，你才眼睁睁目送这位老前辈体面下班，顺手把盘古内陆的钥匙揣回了兜里。",
+      "Fully kitted out and sitting on healthy HP, you somehow stayed endlessly polite to the Postosuchus squatting on the ridge, never pulling the trigger on the final clash.\n\nWhen the Turn 28 bell rang, you could only watch the old veteran clock out in dignity—and pocket the keys to inland Pangaea on its way out."
+    ],
+    [
+      "正面角逐的号角已经吹响，你昂首迈向波斯特鳄，准备用标准六面骰一决雌雄。\n\n偏偏在最关键的几轮对决里接连掷出小点，纵有满腔雄心，也只能含泪把内陆门票再押后一局。",
+      "The horn for the head-on showdown sounded, and you strode proudly toward Postosuchus to settle things with standard six-sided dice.\n\nYet in the crucial rolls your dice came up stubbornly low; for all your ambition, you'll have to book your ticket to the inland throne on the next run."
+    ],
+    [
+      "三叠纪河谷上跑的水龙兽、蹿的叉齿兽、长得比人还高的松柏真蕨应有尽有。\n\n你却愣是一连两回合一口没动，凭惊人的意志力把辟谷练到了走火入魔，活活把自己饿出了局。",
+      "The Triassic valley teemed with darting Lystrosaurus, scurrying Thrinaxodon, and conifers and true ferns taller than a person.\n\nYet you somehow went two straight turns without a single bite, taking fasting to such a transcendent extreme that you starved yourself right out of the game."
+    ],
+    [
+      "你的胃口与追猎效率实在太出色，不知不觉把河谷上最后一只食草动物也吃得干干净净。\n\n成功清场之后才猛然醒悟：连带着自己的长期饭票也一并清零了，生态链崩溃很快将你一同带走。",
+      "Your appetite and hunting prowess were so unstoppable that, before you knew it, you had eaten the very last herbivore in the valley clean off the map.\n\nOnly after sweeping the board did it dawn on you that you'd wiped out your own meal ticket—and ecological collapse quickly swept you away too."
+    ],
+    [
+      "早中三叠世河谷的风云已经翻涌起来，各路主龙亲族都在抢占灾后留下的生态空位。\n\n可直到第 8 回合落幕，你既没放倒犬颌兽，又没凑齐四次捕食，在起跑线上便被甩在了身后。",
+      "The Early to Middle Triassic valley was already stirring as rival archosaur cousins scrambled for post-extinction niches.\n\nYet by the close of Turn 8, you had neither toppled Cynognathus nor logged four hunts, falling behind right at the starting line."
+    ],
+    [
+      "卡尼期特大暴雨席卷河谷的那几个回合里，原本熟悉的水龙兽与喙头龙接连衰退。\n\n雨过天晴时你的体况依然低于安全线，泡得元气大伤，已无力加入晚三叠世的霸主角逐。",
+      "Through the turns when the Carnian deluge lashed the valley, familiar Lystrosaurus and Hyperodapedon faded one after another.\n\nWhen the skies finally cleared, your waterlogged condition still sat below the safety line, leaving you too depleted to join the Late Triassic contest for the crown."
+    ],
+    [
+      "刚踏进三叠纪河谷还没热身，你就盯上了体格强健的犬颌兽，非要在起跑线上分个高低。\n\n这位合弓纲老前辈的粗壮颌肌可不跟你客气，三两回合便把你的一身血线全留在了开局的意气之争上。",
+      "Barely in the Triassic valley and not even warmed up, you locked eyes on the burly Cynognathus and insisted on settling scores at the starting line.\n\nThat veteran synapsid's massive jaw muscles showed zero mercy, leaving your entire HP bar scattered across an impulsive opening brawl."
+    ],
+    [
+      "侏罗纪林海 · 哺乳线",
+      "Jurassic Forest Canopy · Mammal Line"
+    ],
+    [
+      "枝影微光",
+      "Glimmer in the Branches"
+    ],
+    [
+      "在地面巨兽、空中翼龙与体内吸虫的夹缝中站稳脚跟，延续真兽血脉",
+      "Hold your ground between ground giants, skyborne pterosaurs, and internal flukes to carry on the eutherian bloodline"
+    ],
+    [
+      "走出寒夜，步入巨兽阴影下的林海",
+      "Out of the Frozen Night, into the Giants' Forest"
+    ],
+    [
+      "三叠纪末的火山寒潮散去后，摩尔根兽凭借致密毛发与夜间守巢守住了血脉。随着盘古大陆裂解、暖湿气流涌入内陆，昔日干热的红砂岩河谷化作水汽氤氲的燕辽温带森林，高大的银杏、松柏与苏铁撑起了层层叠叠的绿色穹顶。\n\n然而这片郁郁葱葱的林海绝非世外桃源：林下回荡着八米永川龙与蜀龙的沉重脚步，暮色树梢间游弋着长尾翼龙的掠影，而几十克重的你体内那台恒温小锅炉昼夜不停，少吃两顿便会陷入能量亏空。",
+      "After the volcanic cold snap of the end-Triassic subsided, Morganucodon preserved its lineage through dense fur and nocturnal nest-guarding. As Pangaea rifted apart and warm, moist air swept inland, the once-parched red sandstone valleys transformed into the mist-veiled Yanliao temperate forests, where towering ginkgoes, conifers, and cycads raised layered domes of green.\n\nYet this lush sea of trees is no sanctuary. The forest floor trembles beneath the heavy strides of eight-meter Yangchuanosaurus and Shunosaurus, long-tailed pterosaurs glide in silhouette across the twilight treetops, and the tiny warm-blooded furnace inside your few-dozen-gram body burns day and night—skip just two meals, and you face an energy crash."
+    ],
+    [
+      "燕辽生物群 · 生存突围",
+      "Yanliao Biota · Fighting for a Foothold"
+    ],
+    [
+      "地面、长空与体内的三重考验",
+      "Three Fronts: Earth, Sky, and Within"
+    ],
+    [
+      "踏入侏罗纪林海",
+      "Enter the Jurassic Forest"
+    ],
+    [
+      "为了躲开白昼称雄的恐龙，早期哺乳形类被迫挤进幽暗的林下与暮色里讨生活——同门狸尾兽选择了潜入溪流，而潮湿泥土与水洼里还潜伏着专钻脏器的侏罗纪吸虫。\n\n先抓准活跃在灌丛间的侏罗纪古蝉稳住体力，在地面巨兽、高空天敌与体内吸虫的三明治夹击中，替早期真兽类闯出一条活路吧。",
+      "Driven from the sunlit world by ruling dinosaurs, early mammaliaforms were squeezed into the dim understory and twilight hours. Your cousin Castorocauda took to the streams, while damp soil and puddles harbor Jurassic Flukes eager to burrow into internal organs.\n\nStart by hunting Jurassic Cicadas active in the undergrowth to steady your stamina, and carve out a path to survival for early eutherians caught in a vise between ground giants, aerial predators, and internal flukes."
+    ],
+    [
+      "钻入脏器与血液的多宿主寄生虫：在小型中间宿主与大型终宿主之间轮换寄生，持续制造体内消耗。",
+      "A multi-host parasite that invades organs and bloodstreams, cycling between small intermediate hosts and large definitive hosts while inflicting relentless internal drain."
+    ],
+    [
+      "林下巡游的八米大型兽脚类恐龙：专猎蜀龙，沉重步伐常掀起地面震荡，切忌主动挑衅。",
+      "An eight-meter theropod patrolling the forest floor. It hunts Shunosaurus and sends shockwaves through the earth with every stride—never provoke it."
+    ],
+    [
+      "三叠纪暗夜幸存者：携致密毛发与三听小骨踏入侏罗纪林海，直面地面、天空与体内的立体夹击。",
+      "A survivor of the Triassic night, stepping into the Jurassic forest with dense fur and three middle-ear ossicles to face a three-dimensional siege from earth, sky, and within."
+    ],
+    [
+      "眼眶后方的一对下颞颥孔，为咀嚼肌留出空间。",
+      "A pair of lower temporal fenestrae behind the eye sockets makes room for stronger jaw muscles."
+    ],
+    [
+      "前后牙齿分工明确，便于处理小型猎物。",
+      "Specialized front and back teeth make quick work of small prey."
+    ],
+    [
+      "绒毛保温与内温代谢，赋予暗夜持续活动能力。",
+      "Insulating fur and endothermic metabolism sustain continuous activity through the night."
+    ],
+    [
+      "下颌关节骨转入中耳，敏锐捕捉微弱声波。",
+      "Former jaw-joint bones repurposed into the middle ear detect the faintest sound waves."
+    ],
+    [
+      "胸腹膈膜提升肺通气效率，支撑轻盈穿梭。",
+      "A muscular diaphragm boosts lung ventilation, fueling nimble dashes through the foliage."
+    ],
+    [
+      "夜间守巢泌乳哺育幼崽，守护脆弱后代。",
+      "Guarding the nest by night and nursing the young protects fragile offspring."
+    ],
+    [
+      "挥舞骨质尾锤的蜥脚类恐龙，永川龙的主要猎物，步伐沉重。",
+      "A heavy-footed sauropod armed with a bony tail club and the primary prey of Yangchuanosaurus."
+    ],
+    [
+      "半水生哺乳形类同门：尝试潜入溪流躲避陆地恐龙，却常年承受水媒吸虫与水位波动压力。",
+      "A semi-aquatic mammaliaform cousin that dived into streams to evade land dinosaurs, only to face relentless waterborne flukes and shifting water levels."
+    ],
+    [
+      "栖息于树冠与枝叶间的古老直翅目近亲，随干湿季气候节律起伏。",
+      "An ancient orthopteran relative dwelling among the canopy and foliage, rising and falling with the wet-dry seasonal cycle."
+    ],
+    [
+      "高大乔木，枝头结有富含油脂的裸露种子与球果，远离地面水洼。",
+      "A towering tree bearing oil-rich naked seeds and cones high above the ground puddles."
+    ],
+    [
+      "高耸常绿针叶乔木，浓密松针既结球果，也是躲避高空掠食者的遮蔽层。",
+      "A tall evergreen conifer whose dense needles bear cones and offer cover from aerial predators."
+    ],
+    [
+      "早中侏罗世 湿润林海",
+      "Early–Middle Jurassic · Humid Forest Sea"
+    ],
+    [
+      "永川龙与蜀龙奔袭掀起的地面震荡还在耳边回响，体内的吸虫又刚把你锁成了中间宿主。开阔林地步步惊心、泥水处处藏险，你决定向哪个方向改造四肢与栖息空间？",
+      "Tremors from charging Yangchuanosaurus and Shunosaurus still ring in your ears, and flukes inside your body have just locked onto you as their intermediate host. With open ground perilous at every step and puddles hiding danger everywhere, how will you reshape your limbs and claim a new niche?"
+    ],
+    [
+      "抱紧永川龙脚趾蹭电梯",
+      "Hitch a Ride on a Yangchuanosaurus Toe"
+    ],
+    [
+      "既然林下既积水又怕被踩，不如直接爬上永川龙的脚踝搭顺风车，顺便借霸主的威风吓跑林间小麻烦。",
+      "If the forest floor is flooded and full of stomping feet, why not climb onto a Yangchuanosaurus ankle for a free ride—and borrow the apex predator's aura to scare off lesser nuisances?"
+    ],
+    [
+      "省去自行迁徙的体力开销，还能随时离地俯瞰森林",
+      "Saves energy on travel and grants an elevated view of the forest"
+    ],
+    [
+      "八米巨兽抬脚落步毫无预兆，脚趾缝里的容错空间堪忧",
+      "An eight-meter giant lifts and drops its feet without warning; toe-gap safety margins are grim"
+    ],
+    [
+      "你顺着鳞片敏捷地攀上了永川龙的脚踝，正为自己的搭便车创意暗自得意，头顶那尊庞然大物忽然加速追向了前方的蜀龙。\n\n随着一阵地动山摇的冲刺，这趟免费电梯在半秒内把你甩进了泥坑，顺脚又替你盖好了松软的侏罗纪原生泥膜。",
+      "You scamper nimbly up the scales of a Yangchuanosaurus ankle, quietly admiring your hitchhiking genius, when the colossus overhead suddenly sprints after a Shunosaurus ahead.\n\nIn half a second of earth-shaking acceleration, your free elevator flings you straight into a mud pit—and the next footfall helpfully tucks you under a plush mask of authentic Jurassic mud."
+    ],
+    [
+      "生态学科普 体型悬殊为何难以形成搭便车共生？",
+      "Ecology Note: Why Extreme Size Gaps Prevent Hitchhiking Commensalism"
+    ],
+    [
+      "自然界中的共栖关系建立在双方活动节律与冲击承受力相容的基础上。体重仅数十克的小型哺乳动物与数吨重的陆地兽脚类之间存在十万倍量级差，连步态震动与泥土飞溅都足以构成物理威胁。",
+      "Commensalism in nature relies on compatible activity rhythms and impact tolerances. Between a small mammal weighing a few dozen grams and a multi-ton terrestrial theropod lies a hundred-thousand-fold mass gap—even footsteps and flying mud become lethal physical hazards."
+    ],
+    [
+      "像同门狸尾兽那样在趾间生出连蹼、压扁尾骨成桨，披上防水针毛转入林间溪流与浅滩活动。",
+      "Grow webbed toes, flatten your tail into a paddle, and don waterproof guard hairs like your cousin Castorocauda to slip into forest streams and shallows."
+    ],
+    [
+      "借助溪水避开地面踩踏与高空视野，且干季也能在浅溪捕捞水生小虫不易断粮",
+      "Use stream cover to evade trampling and aerial eyes, with aquatic insects keeping you fed even in the dry season"
+    ],
+    [
+      "淡水水体是吸虫尾蚴密集区，迁徙避虫窗口较短且雨季涉水容易再次染虫",
+      "Freshwater teems with fluke cercariae, shortening parasite-evasion windows and raising reinfection risk in the wet season"
+    ],
+    [
+      "你演化出密实防水的针毛与带蹼四肢，像隔壁狸尾兽一样灵活潜入了林间溪流。从此水路穿行既远离了地面巨兽的沉重步伐，连树冠上空的掠食者也难把你从水草阴影里揪出来，浅滩石缝里的水生小虫更让你多了一份稳定口粮。\n\n不过林间静水里飘荡着密集的吸虫尾蚴，泡在水里讨生活，意味着体内寄生支线的拉锯会格外吃紧。",
+      "You evolve dense, waterproof guard hairs and webbed limbs, slipping nimbly into the forest streams just like Castorocauda. Traveling by water keeps you clear of heavy dinosaur strides, shadows beneath the waterweeds hide you from skyborne hunters, and aquatic insects tucked between streambed stones offer a steady fallback meal.\n\nYet still forest waters teem with fluke cercariae—making a living in the creek means a grueling tug-of-war against internal parasites."
+    ],
+    [
+      "解锁水路迁徙（免疫地面踩踏，1 回合防新寄生，被寄生时喘息 +1 血）与浅溪捕虫（干季稳回 +1 血，雨季有 50% 水媒染虫风险），并降低高空翼龙锁定率；但水中吸虫尾蚴密集更易复染。",
+      "Unlocks Waterway Migration (immune to trampling, 1-turn shield against new infection, +1 HP respite while infected) and Creek Foraging (+1 HP reliably in dry season, 50% waterborne infection risk in wet season), while lowering pterosaur lock-on; however, dense cercariae raise reinfection risk."
+    ],
+    [
+      "古生物科普 燕辽生物群的半水生尝试",
+      "Paleontology Note: Semi-Aquatic Experiments of the Yanliao Biota"
+    ],
+    [
+      "距今约 1.64 亿年的狸尾兽演化出了宽扁鳞状泳尾与蹼爪，是已知最早探索半水生生态位的哺乳形类之一；但淡水水体同时也是水媒寄生虫扩散的核心媒介，并深受季节水位波动影响。",
+      "Dating back roughly 164 million years, Castorocauda evolved a broad, scaly swimming tail and webbed paws, making it one of the earliest mammaliaforms to probe a semi-aquatic niche. Yet freshwater habitats are also prime vectors for waterborne parasites and are highly vulnerable to seasonal water-level swings."
+    ],
+    [
+      "拉长掌骨与指节形成对握结构，配以细长平衡尾，离开潮湿地面转向银杏与松柏树冠。",
+      "Elongate your metacarpals and phalanges into grasping hands, add a slender balancing tail, and leave the damp floor for the ginkgo and conifer canopy."
+    ],
+    [
+      "迁徙沿浓密树冠穿行可避开地面踩踏，脱离水洼后避虫喘息更从容",
+      "Canopy travel avoids ground trampling, and leaving puddles behind gives longer relief from flukes"
+    ],
+    [
+      "告别林下溪流后缺乏水生备选食源，且高枝之上仍要面对来自天空的新威胁",
+      "Leaving the streams cuts off aquatic fallback food, and high branches bring new threats from the sky"
+    ],
+    [
+      "修长灵活的五指稳稳扣住银杏与松柏的粗枝，细长尾巴在跳跃间精准配重。从此你发动迁徙将沿高空树冠穿行，地面巨兽的沉重脚步再也震不到你，脱离林下积水洼后避虫喘息也更从容。\n\n只是高枝之上视野开阔，躲开了脚底的八米恐龙，并不意味着头顶的暮色天际一片安宁。",
+      "Slender, nimble digits wrap securely around thick ginkgo and conifer boughs while your long tail counterbalances every leap. From now on, migration carries you across the high canopy—far from earth-shaking dinosaur feet—and leaving the forest puddles behind grants calmer breathing room from flukes.\n\nYet the upper branches are exposed. Escaping the eight-meter dinosaurs below does not mean the twilight sky overhead is safe."
+    ],
+    [
+      "解锁树冠迁徙（免疫地面踩踏，2 回合防新寄生，被寄生时下回合免啃食并喘息 +1.5 血）；高枝虽离地避水，但须应对树冠上空的暮色翼龙与虫群季节波动。",
+      "Unlocks Canopy Migration (immune to trampling, 2-turn shield against new infection, skips fluke drain next turn and restores +1.5 HP while infected). High branches keep you off the wet floor, but you must still contend with dusk-hunting pterosaurs and seasonal insect swings."
+    ],
+    [
+      "古生物科普 中华侏罗兽的树栖抓握适应",
+      "Paleontology Note: Arboreal Grasping Adaptations of Juramaia"
+    ],
+    [
+      "产自中国辽宁燕辽生物群的早期真兽类化石保存了修长的掌骨与指骨比例，显示它们已能熟练攀爬乔木枝干。向立体树冠层拓展，既避开了地面大型恐龙，也降低了与林下积水寄生媒介的接触频率。",
+      "Early eutherian fossils from the Yanliao Biota of Liaoning, China preserve elongated metacarpal and phalangeal proportions, showing skilled climbing along tree trunks and branches. Expanding into the three-dimensional canopy avoided large ground dinosaurs while reducing contact with waterborne parasite vectors below."
+    ],
+    [
+      "中侏罗世 立体夹击",
+      "Middle Jurassic · Three-Dimensional Siege"
+    ],
+    [
+      "高体温警备与体内防线",
+      "High-Temperature Vigilance and Internal Defense"
+    ],
+    [
+      "上树后才发现头顶盘旋着暮色俯冲的喙嘴龙，血管里又有吸虫趁着迁徙空档反复啃食。在“上防翼龙、内抗吸虫”的双重消耗下，你决定如何调整内部体温与应激机能？",
+      "No sooner have you reached the treetops than dusk-diving Rhamphorhynchus wheel overhead, while flukes inside your bloodstream gnaw away whenever migration lapses. Under the twin drain of aerial pterosaurs and internal parasites, how will you tune your body temperature and stress response?"
+    ],
+    [
+      "在间隙主动压低心率与基础体温，以节律蛰伏省下宝贵热量并提高休整效率。",
+      "Deliberately lower heart rate and basal temperature during lulls, using rhythmic torpor to save precious calories and boost recovery."
+    ],
+    [
+      "耐饥门槛放宽，且休整繁殖时的体力恢复幅度更可观",
+      "Extends fasting tolerance and yields stronger HP recovery when resting and breeding"
+    ],
+    [
+      "低体温会同时拖慢免疫清虫速度与夜间听觉闪避反应，面对翼龙俯冲更吃亏",
+      "Lower body temperature slows both immune clearance and nocturnal auditory reflexes against diving pterosaurs"
+    ],
+    [
+      "节能蛰伏",
+      "Energy-Saving Torpor"
+    ],
+    [
+      "你学会了在枝头缝隙里放缓心跳、压低体温，把高耗能的小身板调成细水长流的省电模式。从此即便接连断顿也能多扛一阵子，休整繁殖时的体力恢复也更扎实。\n\n代价则是体温偏低让神经反射与免疫哨兵一同慢了半拍——无论是体内赖着不走的吸虫，还是头顶突然掠下的喙嘴龙，躲起来都更费周折。",
+      "Tucked into bark crevices, you learn to slow your pulse and drop your core temperature, shifting your high-burn body into a frugal power-saving mode. Now you can weather consecutive missed meals longer and bounce back more solidly when resting to breed.\n\nThe trade-off is a half-beat lag in both nerve reflexes and immune sentinels—whether shaking off stubborn flukes inside or dodging a sudden Rhamphorhynchus swoop overhead, everything takes a little more effort."
+    ],
+    [
+      "耐饥放宽至连续 3 回合不进食才扣血，繁殖回复提升至 +2.5 血；但低温放缓免疫清除（40%）且夜间闪避喙嘴龙俯冲反应偏慢。",
+      "Fasting tolerance expands to 3 consecutive turns without food before HP loss, and breeding recovery rises to +2.5 HP; however, lower temperature slows immune clearance (40%) and dulls nocturnal evasion against Rhamphorhynchus dives."
+    ],
+    [
+      "生理学科普 体温节律与夜行敏捷的权衡",
+      "Physiology Note: Thermoregulation vs. Nocturnal Agility"
+    ],
+    [
+      "小型哺乳动物进入低温蛰伏虽能显著节约能量，但肌肉收缩速度、听觉神经传导与淋巴细胞免疫应答都会随体温下降而变慢，在天敌与寄生虫并存的森林里存在明显窗口风险。",
+      "Entering low-temperature torpor saves small mammals substantial energy, but muscle contraction speed, auditory nerve conduction, and lymphocyte immune responses all slow as temperature drops—creating dangerous windows of vulnerability in forests stalked by predators and parasites alike."
+    ],
+    [
+      "维持稳定高体温驱动淋巴免疫记忆应答，同时让三听小骨与肌肉在暗夜保持全时警觉。",
+      "Maintain a steady high body temperature to drive lymphocyte immune memory while keeping your three middle-ear ossicles and muscles on full alert through the night."
+    ],
+    [
+      "免疫清虫效率显著提升，且敏锐的高温听觉反射能更从容地闪避喙嘴龙暮色俯冲",
+      "Sharpens fluke-clearing immunity and fuels quick nocturnal auditory reflexes to dodge Rhamphorhynchus dives"
+    ],
+    [
+      "全天候维持高体温与免疫警备消耗不菲，断粮耐受与休整回血没有额外宽余",
+      "Running a constant high-temperature defense burns steep calories, leaving no extra cushion for fasting or recovery"
+    ],
+    [
+      "恒温警备",
+      "Endothermic Vigilance"
+    ],
+    [
+      "稳定运转的高体温同时点燃了体内两道防线：血管里的免疫哨兵迅速记住了吸虫的特征，清虫效率大增；而全时警觉的肌肉配合三听小骨中耳，让你在暮色里一听见翼膜破风声就能抢先钻进浓密松针，大幅化解喙嘴龙的俯冲威胁。\n\n只是这台全天候高功率引擎并不省粮，一旦断顿，高代谢账单依旧会准时敲门。",
+      "A steady high core temperature ignites two defenses at once: immune sentinels in your bloodstream quickly memorize the fluke's signature and clear infections far more effectively, while hair-trigger muscles paired with three middle-ear ossicles let you hear wing membranes slicing the dusk air and dive into dense conifer needles before Rhamphorhynchus strikes.\n\nStill, an around-the-clock high-output engine is never cheap to fuel—miss your meals, and the metabolic bill comes due right on schedule."
+    ],
+    [
+      "立即习得并强化【免疫抗性】（清除吸虫概率 75%），且凭借高体温敏捷听觉反射大幅提高闪避喙嘴龙俯冲的概率；无额外耐饥或繁殖加成。",
+      "Immediately gains and upgrades [Immune Resistance] (75% fluke clearance chance) and sharply boosts evasion against Rhamphorhynchus dives via rapid warm-bodied auditory reflexes; no extra fasting or breeding bonus."
+    ],
+    [
+      "生理与免疫科普 恒温引擎的双重红利",
+      "Physiology & Immunity Note: The Dual Dividend of Endothermy"
+    ],
+    [
+      "稳定的高体温既是哺乳动物适应性免疫高效运转的热力学前提，也是在“夜行瓶颈”中保持高灵敏听觉反射与瞬间逃逸爆发力的基础，代价则是必须维持高频稳定的能量摄入。",
+      "A steady high body temperature is both the thermodynamic foundation for efficient mammalian adaptive immunity and the key to acute auditory reflexes and explosive escape bursts during the \"nocturnal bottleneck\"—at the cost of frequent, reliable calorie intake."
+    ],
+    [
+      "猛吞松脂给内脏刷漆",
+      "Gulp Conifer Resin to Varnish Your Guts"
+    ],
+    [
+      "既然吸虫爱钻肠壁与血管，干脆大口咽下黏稠的松柏树脂，给内脏涂上一层纯天然防虫保护漆。",
+      "Since flukes love burrowing into gut walls and blood vessels, why not swallow mouthfuls of sticky conifer resin to give your organs an all-natural anti-parasite clear coat?"
+    ],
+    [
+      "原料遍布松柏树干随手可得，听起来滴水不漏",
+      "Free material oozes from every conifer trunk—sounds completely airtight"
+    ],
+    [
+      "树脂遇冷迅速凝固成硬块，对消化道来说颇具挑战",
+      "Resin hardens rapidly into solid clumps, posing a stiff challenge to the digestive tract"
+    ],
+    [
+      "你抱着松柏树干痛饮了一顿金黄黏稠的新鲜树脂，确实成功把体内的吸虫粘得动弹不得——顺便也把自己的胃肠和食道粘成了无缝整体。\n\n一亿六千万年后，古生物学家敲开一块燕辽地层的琥珀标本，面对里面表情安详的你与一只同步定格的吸虫，陷入了长久的学术沉思。",
+      "Hugging a conifer trunk, you chug a hearty draft of golden, syrupy resin. It does indeed glue the flukes inside you completely motionless—along with sealing your esophagus, stomach, and intestines into a seamless solid cast.\n\nOne hundred and sixty million years later, paleontologists crack open a piece of Yanliao amber, gaze at your serene expression alongside a simultaneously frozen fluke, and fall into deep scholarly contemplation."
+    ],
+    [
+      "地质与古生物科普 树脂如何形成琥珀？",
+      "Geology & Paleontology Note: How Does Resin Become Amber?"
+    ],
+    [
+      "松柏等裸子植物分泌的树脂富含萜类化合物，暴露在空气中会迅速氧化聚合硬化，既无法被脊椎动物消化酶分解，也会堵塞消化道，在漫长地质埋藏后才会石化为琥珀。",
+      "Resin secreted by conifers and other gymnosperms is rich in terpenoid compounds that rapidly oxidize, polymerize, and harden in air. Indigestible by vertebrate enzymes and prone to blocking the gut, it fossilizes into amber only after millions of years of geological burial."
+    ],
+    [
+      "返回第 3 次抉择（第 13 回合）",
+      "Return to Choice 3 (Turn 13)"
+    ],
+    [
+      "中晚侏罗世 季风交替",
+      "Middle–Late Jurassic · Shifting Monsoons"
+    ],
+    [
+      "连绵不绝的湿热季风雨把林间古蝉泡得满身囊蚴，高代谢的小身板却禁不起一味挨饿。面对潮湿雨季与变幻莫测的林间食源，你决定如何改造自己的颊齿？",
+      "Relentless, muggy monsoon rains have soaked the forest's cicadas in fluke metacercariae, yet your high-metabolism body cannot afford to simply starve. Facing wet-season hazards and fickle forest food supplies, how will you reshape your cheek teeth?"
+    ],
+    [
+      "将颊齿进一步特化为纤长锋利的刺状尖齿，专精精准咬穿并剔食硬壳昆虫。",
+      "Specialize your cheek teeth into slender, razor-sharp piercing cusps built to puncture and pick clean hard-shelled insects."
+    ],
+    [
+      "捕食古蝉时必中且回血格外丰厚，精细剔食也能避开相当一部分雨季囊蚴",
+      "Guaranteed hits on cicadas with generous HP recovery, plus delicate picking that avoids many wet-season metacercariae"
+    ],
+    [
+      "咬不开银杏与松柏的坚硬球果，遇到虫群潜藏时缺乏树冠替代口粮",
+      "Cannot crack hard ginkgo or conifer cones, leaving no canopy backup when insects burrow underground"
+    ],
+    [
+      "纤长锋利的食虫尖齿让你咬穿古蝉几丁质外壳干脆利落，每一次出击不仅稳稳得手，还能挑拣出最富营养的肌群大快朵颐，甚至在雨季也能剔开不少藏着囊蚴的内脏部位。\n\n只是面对枝头沉甸甸的银杏与松柏球果，这口尖牙依然无从下口——要是林间虫群哪天钻土潜藏，你就得另想办法扛过去了。",
+      "Slender, needle-sharp insectivorous cusps punch cleanly through cicada chitin. Every strike lands true, letting you strip out the richest muscle tissue and even pick around many metacercaria-laden innards during the monsoon.\n\nYet those delicate spikes are useless against the heavy ginkgo and conifer cones hanging from the branches—if the forest insects ever burrow away, you will need another way to pull through."
+    ],
+    [
+      "捕食古蝉 100% 命中且回复 +2 血，雨季捕食古蝉有 55% 概率精细剔食避开囊蚴；但无法啃食银杏与松柏球果，干季古蝉蛰伏时缺少树冠替代食源。",
+      "100% hit rate and +2 HP when hunting Jurassic Cicadas, with a 55% chance in the wet season to pick clean and avoid metacercariae; cannot eat ginkgo or conifer cones, leaving no canopy fallback when cicadas go dormant in the dry season."
+    ],
+    [
+      "生态学科普 食性特化的收益与季节风险",
+      "Ecology Note: Rewards and Seasonal Risks of Dietary Specialization"
+    ],
+    [
+      "高度特化的食虫齿列在昆虫繁盛期能带来更高的捕食与处理效率，但一旦遭遇季节性干旱或虫群蛰伏，缺乏杂食弹性的物种就容易陷入能量缺口。",
+      "Highly specialized insectivorous dentition delivers superior capture and processing efficiency during insect booms, but when seasonal drought or insect dormancy hits, species lacking omnivorous flexibility quickly plunge into an energy deficit."
+    ],
+    [
+      "无齿角质吸管嘴",
+      "Toothless Keratin Straw Snout"
+    ],
+    [
+      "嫌嚼虫壳和松果太费牙，干脆把上下颌牙齿全退化成细长吸管，专门去吸永川龙打盹时流出的口水。",
+      "Tired of wearing your teeth down on bug shells and pinecones? Ditch every tooth for a slender keratin straw and sip drool from napping Yangchuanosaurus."
+    ],
+    [
+      "彻底省去长牙与换牙的钙质开销，进食姿势轻盈优雅",
+      "Eliminates all calcium costs of growing and replacing teeth, with an effortless dining posture"
+    ],
+    [
+      "从八米肉食恐龙牙缝里取材，对对方睡眠质量要求偏高",
+      "Harvesting from an eight-meter carnivore's teeth demands heavy, uninterrupted sleep on its part"
+    ],
+    [
+      "你踮着脚尖凑到打盹的永川龙嘴角，刚刚把崭新的角质吸管探进去吸了一口，那尊大块头恰好翻身打了个哈欠。\n\n下一秒上下颌自然合拢，你甚至来不及评价一下这口侏罗纪原味饮品的咸淡，就被当成餐后剔牙小零食打包带走了。",
+      "You tiptoe up to the corner of a dozing Yangchuanosaurus's mouth and dip your brand-new keratin straw inside for a sip—just as the giant rolls over with a big yawn.\n\nA split second later its jaws snap naturally shut. Before you can even judge the salinity of that vintage Jurassic refreshment, you are packed away as a post-meal toothpick snack."
+    ],
+    [
+      "解剖学科普 哺乳动物异型齿的能量价值",
+      "Anatomy Note: The Energetic Payoff of Mammalian Heterodonty"
+    ],
+    [
+      "小型恒温哺乳动物单位体重的代谢率远高于冷血爬行动物，精密咬合的分化颊齿能够快速切碎并研磨高能量食物，是维持高代谢引擎的关键解剖基础。",
+      "Small warm-blooded mammals burn far more energy per gram than cold-blooded reptiles. Precisely occluding, differentiated cheek teeth rapidly slice and grind calorie-dense food, forming a crucial anatomical pillar for their high-metabolism engines."
+    ],
+    [
+      "演化出兼具剪切齿尖与研磨盆状面的复合颊齿，可同时咬碎虫壳与磨碎裸子植物种子。",
+      "Evolve multi-purpose cheek teeth combining shearing cusps with grinding basins to both slice insect shells and crush gymnosperm seeds."
+    ],
+    [
+      "可直接啃食银杏与松柏的高能洁净球果，彻底摆脱虫群蛰伏与雨季病蝉困扰",
+      "Unlocks clean, energy-rich ginkgo and conifer cones, freeing you from insect dormancy and infected wet-season cicadas"
+    ],
+    [
+      "齿冠结构复杂且磨碎硬壳球果耗费时间，捕食活虫时没有特化尖齿的高额爆发回血",
+      "Complex crowns and seed-grinding take time, lacking the burst HP recovery of specialized insectivore spikes"
+    ],
+    [
+      "一套上下精准咬合的复合颊齿为你推开了树冠粮仓的大门。从此你既能在晴朗时节猎食古蝉，也能随时啃食银杏与松柏枝头富含油脂的洁净球果，既不断粮也不沾雨季囊蚴。\n\n当然，全能颊齿在生擒活虫时少了特化尖齿那份凌厉回血，稳扎稳打才是你的立身之本。",
+      "A set of finely occluding compound cheek teeth unlocks the pantry of the canopy. Now you can hunt cicadas in fair weather and gnaw oil-rich, clean cones from ginkgo and conifer boughs whenever you please—never starving, never swallowing wet-season metacercariae.\n\nTrue, these all-rounder molars lack the surgical burst recovery of pure insectivore cusps, but steady resilience is your greatest strength."
+    ],
+    [
+      "解锁啃食 6 号银杏与 8 号松柏洁净球果（稳回 +1 血且不染吸虫），无惧干季潜藏与雨季囊蚴；捕食活虫维持常规命中与回血。",
+      "Unlocks eating clean cones from Ginkgo #6 and Conifer #8 (steady +1 HP with zero fluke risk), neutralizing dry-season dormancy and wet-season metacercariae; hunting live insects keeps standard hit rate and recovery."
+    ],
+    [
+      "古生物科普 磨楔齿与早期真兽类食性跨越",
+      "Paleontology Note: Tribosphenic Molars and the Early Eutherian Dietary Leap"
+    ],
+    [
+      "磨楔齿将剪切三角座与研磨跟座整合在同一颗臼齿上，使早期真兽类既能剪碎昆虫几丁质外壳，又能磨开高能量的植物种子，大幅增强了应对气候与食物波动的韧性。",
+      "Tribosphenic molars unite a shearing trigonid and a grinding talonid basin on a single tooth, enabling early eutherians to slice chitinous insect exoskeletons and crush energy-rich plant seeds alike—dramatically boosting resilience against shifting climates and food supplies."
+    ],
+    [
+      "晚侏罗世 破巢之抉",
+      "Late Jurassic · Breaking Free of the Nest"
+    ],
+    [
+      "随行摇篮与固定树巢",
+      "Portable Cradle or Fixed Tree Nest"
+    ],
+    [
+      "下水讨生活的同门狸尾兽已撤离林海，你正式演进为中华侏罗兽。可眼下固定在树洞里的旧卵窝既会散发气味引来空中喙嘴龙与地面掠食者盯梢，又容易在潮湿天气滋生吸虫。为了把血脉稳稳传下去，你决定如何革新繁衍方式？",
+      "Your water-dwelling cousin Castorocauda has abandoned the forest, and you have evolved into Juramaia. Yet your old egg nest fixed inside a tree hollow leaks scent that draws circling Rhamphorhynchus and ground predators, while damp weather breeds flukes inside it. To carry your bloodline safely forward, how will you reinvent reproduction?"
+    ],
+    [
+      "把卵藏进永川龙的午睡窝",
+      "Hide Your Eggs in Yangchuanosaurus's Nap Pit"
+    ],
+    [
+      "与其在树洞里提心吊胆防翼龙和吸虫，不如趁永川龙外出时把卵塞进它温暖干燥的沙坑巢里蹭体温兼蹭安保。",
+      "Why fret over pterosaurs and flukes in a tree hollow when you can slip your eggs into a Yangchuanosaurus's warm, dry sand pit while it is out—scoring free heating and top-tier security?"
+    ],
+    [
+      "既省下筑巢工夫，又能借顶级掠食者震慑一切宵小",
+      "Saves nest-building labor and borrows an apex predator to deter every prowler"
+    ],
+    [
+      "安保大哥本人偶尔也会在醒来后顺手清点窝里的零嘴",
+      "Your head of security occasionally wakes up and snacks on anything left in the pit"
+    ],
+    [
+      "你挑了个风和日丽的午后把一窝蛋悄悄埋进永川龙的沙坑暖窝，还贴心地替对方铺平了沙土。傍晚巡林归来的永川龙一屁股坐下，听见身下传来几声清脆的咔嚓声。\n\n它好奇地低头嗅了嗅，很快顺着气味摸到树根下，把正在暗中观察育儿效果的你也一并请进了晚餐菜单。",
+      "On a sunny afternoon, you quietly tuck your clutch into Yangchuanosaurus's warm sand pit and thoughtfully smooth over the sand. Returning from patrol at dusk, the giant plops down—and hears several crisp crunches beneath its backside.\n\nCurious, it sniffs the ground, follows the fresh mammal scent straight to the tree roots, and adds you—peeking out to inspect your parenting scheme—right onto the dinner menu."
+    ],
+    [
+      "生态学科普 巢寄生为何要求体型与习性相近？",
+      "Ecology Note: Why Brood Parasitism Requires Matched Size and Habits"
+    ],
+    [
+      "自然界中的巢寄生（如杜鹃）通常发生在体型相近、食性与孵化条件兼容的物种之间。把小型哺乳形类的卵托付给大型肉食恐龙，既无法匹配孵化方式，也会直接暴露在顶级掠食者面前。",
+      "Brood parasitism in nature—such as in cuckoos—typically succeeds only between species of comparable size, diet, and incubation needs. Entrusting small mammaliaform eggs to a giant carnivorous dinosaur matches none of those conditions and hands your lineage straight to an apex predator."
+    ],
+    [
+      "延长受精卵在母体内的发育周期，借早期胎盘向胚胎输送养分与免疫屏障，把摇篮随身携带。",
+      "Extend embryonic development inside the mother's body, using an early placenta to deliver nutrients and immune protection—turning yourself into a portable cradle."
+    ],
+    [
+      "解锁【体内孕育】稳步育成后代，告别固定卵窝不怕喙嘴龙掏巢与潮湿生虫",
+      "Unlocks [Internal Gestation] to raise offspring steadily without a fixed nest for Rhamphorhynchus to raid or dampness to foul"
+    ],
+    [
+      "正式褪去【羊膜卵】濒危孵化自救底牌，母体随行孕育期间必须亲自守住血线",
+      "Sheds the [Amniotic Egg] emergency last-stand safety net; the mother must guard her own HP while carrying her young"
+    ],
+    [
+      "你正式褪去了爬行时代遗留的【羊膜卵】，告别了困守固定树洞提心吊胆的旧时代！新生命在母体恒温与免疫屏障的庇护下随行成长，无论喙嘴龙在头顶如何盘旋、林下如何湿滑，都再也找不到一处供它们偷袭的固定卵窝。\n\n失去【羊膜卵】的最后保命底牌后，你必须靠稳健的血线经营，在终局破晓前稳稳护住两代新生真兽！",
+      "You shed the reptilian [Amniotic Egg] for good, leaving behind the anxious age of guarding a stationary tree hollow! New life now grows safely on the move, shielded by maternal warmth and immune defenses—no matter how Rhamphorhynchus circles above or how damp the forest turns below, there is no fixed nest left to raid.\n\nWithout [Amniotic Egg] as a last-ditch failsafe, steady HP management is everything as you shepherd two new eutherian generations to dawn!"
+    ],
+    [
+      "褪去【羊膜卵】，解锁【体内孕育】（回复 +1 血并稳稳育成 1 代后代，1 回合冷却，免疫翼龙掏巢与巢穴霉变）；终局须育成 2 代幼体并存活至第 24 回合。",
+      "Loses [Amniotic Egg] and unlocks [Internal Gestation] (+1 HP and reliably raises 1 generation, 1-turn cooldown, immune to pterosaur nest raids and nest mold). Raise 2 generations and survive through Turn 24."
+    ],
+    [
+      "生殖生物学科普 真兽类胎生与“随行摇篮”",
+      "Reproductive Biology Note: Eutherian Viviparity and the \"Portable Cradle\""
+    ],
+    [
+      "中华侏罗兽代表了已知最早的真兽类祖先谱系。延长体内孕育并借助早期胎盘传递养分与免疫因子，让亲代不再被锁死在气味外泄、易遭天敌掏窝与寄生虫滋生的固定卵巢旁，为有胎盘哺乳动物的崛起奠定了根基。",
+      "Juramaia represents the earliest known ancestral lineage of eutherians. Extending internal gestation and passing nutrients and immune factors through an early placenta freed parents from scent-leaking fixed nests vulnerable to predators and parasites—laying the foundation for the rise of placental mammals."
+    ],
+    [
+      "保留【羊膜卵】并在高枝树洞编织厚实干草保温巢，借巢穴屏障守卵并加快繁殖休整。",
+      "Retain [Amniotic Egg] and weave a thick, insulated dry-grass nest in a high tree hollow to guard eggs and speed up breeding recovery."
+    ],
+    [
+      "完整保留【羊膜卵】濒危自救底牌，且树洞繁殖回血快、冷却更短",
+      "Keeps the [Amniotic Egg] emergency safety net intact, with faster hollow-nest recovery and shorter cooldown"
+    ],
+    [
+      "固定草巢在守巢育幼时容易招来喙嘴龙突袭掏窝或潮湿吸虫回潮，育幼存在失手风险",
+      "A stationary grass nest invites Rhamphorhynchus raids and damp fluke flare-ups during brood care, risking failed rearing"
+    ],
+    [
+      "你在高枝树洞里编织出厚实蓬松的干草暖窝，既守住了【羊膜卵】这张危急自救的底牌，也让繁殖休整的周转快了一拍。\n\n不过固守树洞难免暴露行踪与沾染湿气——每次守巢育幼时，都得提防头顶盘旋的喙嘴龙突袭掏窝，以及顺着潮湿草垫钻回来的吸虫。",
+      "High inside a tree hollow, you weave a plush, insulated nest of dry grass, preserving your [Amniotic Egg] failsafe while speeding up recovery between broods.\n\nYet staying anchored to a hollow leaks your whereabouts and traps moisture—every stint of nest care carries the risk of a swooping Rhamphorhynchus raid or flukes creeping back through the damp bedding."
+    ],
+    [
+      "保留【羊膜卵】，繁殖冷却缩短至 2 回合且可顺带尝试育幼；但固定草巢易招喙嘴龙俯冲袭扰与吸虫回潮，每次树洞育幼有失手风险。须育成 2 代幼体并存活至第 24 回合。",
+      "Retains [Amniotic Egg], cuts breeding cooldown to 2 turns, and allows rearing attempts; however, a fixed grass nest attracts Rhamphorhynchus raids and fluke flare-ups, risking failed broods. Raise 2 generations and survive through Turn 24."
+    ],
+    [
+      "生殖生物学科普 固定卵巢在立体天敌下的两难",
+      "Reproductive Biology Note: The Dilemma of Fixed Nests Under Multi-Layered Predation"
+    ],
+    [
+      "厚实的干草树洞巢能保温防风，也有利于亲代短暂休整；但在空中翼龙、地面恐龙与潮湿寄生虫立体夹击的中生代森林中，固定不动的卵窝往往成为最容易暴露的软肋。",
+      "A thick dry-grass hollow nest insulates against wind and cold and gives parents brief respite, but in Mesozoic forests squeezed from all sides by skyborne pterosaurs, ground dinosaurs, and damp-loving parasites, an immobile egg nest often became an animal's most exposed weak spot."
+    ],
+    [
+      "底层威胁 巨兽足迹",
+      "Ground-Level Threat · Footprints of Giants"
+    ],
+    [
+      "数吨重的永川龙与蜀龙从灌丛间大步穿行而过。这些庞然大物甚至没往草缝里瞧上一眼，可沉重脚掌砸落泥地掀起的泥块与剧烈震荡，还是结结实实波及到了林下活动的小小身躯。\n\n只要还贴在开阔地面上奔走，类似的巨兽脚步与泥泞积水就随时可能把你卷入无妄之灾。",
+      "Multi-ton Yangchuanosaurus and Shunosaurus stride straight through the brush. The giants do not spare a glance for the grass blades, yet the flying clods of mud and bone-rattling tremors from their footfalls still wallop your tiny frame in the understory.\n\nAs long as you scurry across open ground, giant footsteps and muddy puddles can sweep you into collateral disaster at any moment."
+    ],
+    [
+      "生态学科普 侏罗纪森林里的体型悬殊",
+      "Ecology Note: Extreme Size Disparities in the Jurassic Forest"
+    ],
+    [
+      "燕辽森林中早期哺乳形动物体重多在数十克级别，与数吨重的兽脚类、蜥脚类恐龙相差十万倍以上。即便大型恐龙并不以它们为食，林下活动依然充满被踩踏与泥水扰动的风险。",
+      "Early mammaliaforms in the Yanliao forests typically weighed only a few dozen grams—over a hundred thousand times lighter than multi-ton theropods and sauropods. Even when giant dinosaurs never hunted them, life on the forest floor meant constant danger from trampling and churning mud."
+    ],
+    [
+      "体内暗流 宿主转换",
+      "Internal Undertow · Host Switching"
+    ],
+    [
+      "林间水汽把吸虫幼虫带进了更广阔的食物网。侏罗纪吸虫已将八米长的永川龙锁定为终宿主，而你则沦为了供养其幼虫发育的中间宿主，体内失血骤然加剧。\n\n寻常皮毛梳理够不到血管与脏器深处，脚下有巨兽震荡、体内有吸虫放血，看来很快得在栖息空间上寻找出路了。",
+      "Forest humidity has carried fluke larvae deep into the food web. Jurassic Flukes have locked onto the eight-meter Yangchuanosaurus as their definitive host, demoting you to an intermediate host nursing their larvae—and internal blood loss spikes sharply.\n\nNo amount of fur-grooming reaches deep inside blood vessels and organs. With giants shaking the earth below and flukes draining you within, you will soon need a new place to live."
+    ],
+    [
+      "寄生生物学科普 为什么中间宿主往往受损更重？",
+      "Parasitology Note: Why Intermediate Hosts Often Suffer Worse Damage"
+    ],
+    [
+      "许多复殖吸虫需要先后经历小型中间宿主与大型终宿主才能完成繁殖。在中间宿主体内，寄生虫往往更积极地消耗宿主精力，以便终宿主更容易捕食并延续寄生循环。",
+      "Many digenean flukes must pass through a small intermediate host before reaching a large definitive host to reproduce. Inside the intermediate host, parasites often drain vitality more aggressively—making the host easier for the definitive host to catch and completing the transmission cycle."
+    ],
+    [
+      "高空预警 暮色翼影",
+      "Aerial Warning · Wings at Dusk"
+    ],
+    [
+      "树梢之上的长尾黑影",
+      "Long-Tailed Shadows Above the Treetops"
+    ],
+    [
+      "刚离开危机四伏的开阔地面稍作喘息，暮色笼罩的银杏树冠上空却忽然掠过几道修长的黑影——展开皮膜翼、尾端带着菱形舵叶的长尾翼龙正在林梢间低空盘旋，尖锐的鸣叫惊散了枝头的虫群。\n\n躲开了脚下的八米巨兽，并不意味着高枝就是世外桃源：很快，头顶这群暮色猎手就要把树冠划入它们的猎场了。",
+      "No sooner have you caught your breath away from the perilous forest floor than slender dark silhouettes skim over the twilight ginkgo canopy—long-tailed pterosaurs with stretched wing membranes and diamond-shaped tail vanes circling low across the treetops, their shrill cries scattering insects from the boughs.\n\nEscaping the eight-meter giants below does not make the high branches a haven. Soon, these twilight hunters will claim the canopy as their hunting ground."
+    ],
+    [
+      "古生物科普 侏罗纪林冠层的天空掠食者",
+      "Paleontology Note: Aerial Predators of the Jurassic Canopy"
+    ],
+    [
+      "中晚侏罗世的燕辽与索伦霍芬森林上空活跃着喙嘴龙、蛙嘴龙等长尾与短尾翼龙。它们在黄昏与黎明间沿林冠边缘低空巡航，对在枝头活动的小型脊椎动物与大型昆虫构成直接威胁。",
+      "Above the Middle–Late Jurassic forests of Yanliao and Solnhofen flew both long-tailed and short-tailed pterosaurs such as Rhamphorhynchus and Anurognathus. Cruising low along the canopy edge at dusk and dawn, they posed a direct threat to small vertebrates and large insects foraging in the branches."
+    ],
+    [
+      "顶层夹击 翼龙巡空",
+      "Overhead Siege · Pterosaurs on Patrol"
+    ],
+    [
+      "喙嘴龙接管暮色树冠，立体夹击成形",
+      "Rhamphorhynchus Claims the Dusk Canopy—The Siege Closes In"
+    ],
+    [
+      "翼展宽阔的喙嘴龙正式把这片银杏与松柏林冠划入了暮色猎场！它居高临下俯冲掠过树梢，尖利长喙险些擦过你的背脊——脚下有永川龙巡林，头顶有喙嘴龙俯冲，血管里还有吸虫伺机放血，真正的“三明治立体夹击”已经全面合拢。\n\n在这片暗影重重的林海里，单靠躲避远远不够，你必须同时打磨体内的防线与暗夜里的敏锐反应。",
+      "Broad-winged Rhamphorhynchus has officially claimed this ginkgo and conifer canopy as its twilight hunting ground! Diving from above, its needle-sharp beak nearly grazes your spine. With Yangchuanosaurus patrolling below, Rhamphorhynchus swooping above, and flukes waiting to bleed you from within, the three-way siege has snapped shut.\n\nIn this shadow-drenched forest, hiding alone will no longer suffice—you must sharpen both your internal defenses and your nocturnal reflexes."
+    ],
+    [
+      "古生物科普 哺乳动物的“夜行瓶颈”",
+      "Paleontology Note: The Mammalian \"Nocturnal Bottleneck\""
+    ],
+    [
+      "古生物学将中生代哺乳动物在恐龙与翼龙双重压迫下被迫全面转向夜行与隐蔽生态位的漫长时期称为“夜行瓶颈”。正是这种高压夹击，倒逼出了早期哺乳类高度发达的听觉、嗅觉、高体温与灵敏应激能力。",
+      "Paleontologists call the long era when Mesozoic mammals were forced into nocturnal, secretive niches under pressure from dinosaurs and pterosaurs the \"nocturnal bottleneck.\" That relentless squeeze forged early mammals' acute hearing, keen smell, high body temperature, and rapid stress responses."
+    ],
+    [
+      "你迅速迁往另一处微生境，暂时甩开了周围环境中不断补给的新尾蚴，也打乱了体内吸虫的摄食节律，让它暂失啃食的力气。\n\n不过已经钻入脏器深处的成虫依然跟着你一起移动，迁徙窗口一过，林间湿气里的吸虫仍会伺机卷土重来。",
+      "You dart to a fresh microhabitat, briefly shaking off the steady stream of new cercariae outside and disrupting the feeding rhythm of the flukes inside so they momentarily lose their grip.\n\nYet adult worms already buried deep in your organs travel right along with you—once the migration window closes, parasites thriving in the forest damp will be back for more."
+    ],
+    [
+      "与附着在体表的体外寄生虫不同，钻入脏器与循环系统的体内吸虫不会随宿主迁徙而脱落；空间转移能争取宝贵的喘息与免疫窗口，但彻底清除仍需依靠宿主自身的免疫应答。",
+      "Unlike ectoparasites clinging to fur or skin, endoparasitic flukes buried in organs and bloodstreams do not drop off when a host relocates. Shifting habitats buys precious breathing room and an immune window, but true clearance still depends on the host's own immune response."
+    ],
+    [
+      "气候预警 季风将至",
+      "Climate Warning · Monsoon Approaching"
+    ],
+    [
+      "低沉云层压向燕辽林海",
+      "Heavy Clouds Bear Down on the Yanliao Forest"
+    ],
+    [
+      "远方海面吹来的暖湿气流在银杏林冠上空聚成铅灰色厚云，空气闷热潮湿得几乎能拧出水来，林下水洼开始泛起细密的水泡与虫鸣。\n\n看这架势，一场连绵数日的湿热季风雨很快就要倾盆而下，林间水体与古蝉多半会随之起变化。",
+      "Warm, moisture-laden air off the distant sea gathers into lead-gray clouds over the ginkgo canopy. The air turns thick enough to wring out, and puddles below ripple with tiny bubbles and insect calls.\n\nBy the look of it, days of steamy monsoon rain are about to pour down—and both forest waters and cicadas are bound to change with it."
+    ],
+    [
+      "地质与气候科普 侏罗纪季风的前兆",
+      "Geology & Climate Note: Harbingers of the Jurassic Monsoon"
+    ],
+    [
+      "盘古大陆裂解使中侏罗世东亚沿海呈现出鲜明的季风节律。暖湿水汽登陆前常伴随持续高湿与低气压，加速地表水膜形成与水媒寄生虫幼虫的活跃。",
+      "The breakup of Pangaea gave Middle Jurassic coastal East Asia a pronounced monsoon cycle. Before warm, wet marine air makes landfall, persistent humidity and low pressure accelerate surface water films and stir waterborne parasite larvae into activity."
+    ],
+    [
+      "温暖湿润的季风雨终于倾盆而下，树冠滴水不止，林下积水洼连成一片。湿气弥漫的雨林里，附着在水膜上的吸虫尾蚴随雨水四处扩散，连活跃在枝叶间的古蝉也难免沾染囊蚴。\n\n雨季里觅食得留个心眼，大口吞食湿润林间的古蝉很可能会惹来不小的腹痛与体内麻烦。",
+      "Warm monsoon rain finally pours down, dripping endlessly from the canopy and merging forest puddles into sheets of water. Through the mist-soaked woods, fluke cercariae ride surface films everywhere, infecting even the cicadas active among the leaves with metacercariae.\n\nForage with caution during the wet season—gulping down damp-forest cicadas now can bring sharp gut pain and serious internal trouble."
+    ],
+    [
+      "寄生生物学科普 湿度与虫媒囊蚴传播",
+      "Parasitology Note: Humidity and Insect-Borne Metacercariae"
+    ],
+    [
+      "许多复殖吸虫会在昆虫体内形成耐受性强的囊蚴。雨季高湿度环境下，自由游动的尾蚴更容易侵入昆虫体内，使捕食者在经口进食时面临更高的再感染风险。",
+      "Many digenean flukes encyst inside insects as hardy metacercariae. In the high humidity of the wet season, free-swimming cercariae penetrate insect hosts far more easily, exposing insect-eating predators to much higher risk of oral reinfection."
+    ],
+    [
+      "病从口入：囊蚴破壳扎根脏腑",
+      "Swallowed Trouble: Metacercariae Hatch Inside Your Organs"
+    ],
+    [
+      "你刚咽下这只雨季古蝉，腹腔深处便猛地一阵绞痛——潮湿雨林里的古蝉体内早已藏满吸虫囊蚴，它们顺着食道滑入胃肠后立刻破囊钻壁，不仅当场让你受创失血，还把体内吸虫的吸血势头推高了一截。\n\n这些钻进脏器深处的成虫既甩不掉也难一口气清干净，看来雨季里单靠吃古蝉风险不小，得尽快寻一条更洁净的觅食出路。",
+      "The moment you swallow that wet-season cicada, a violent cramp twists deep inside your belly. Soaked-forest cicadas are packed with fluke metacercariae; sliding down into your gut, they burst from their cysts and burrow straight through the intestinal wall—dealing immediate blood loss and ramping up the internal drain.\n\nOnce buried deep in your organs, these worms can neither be shaken off nor cleared in a single sweep. Relying on cicadas alone in the rains is a gamble—you need a cleaner way to eat."
+    ],
+    [
+      "寄生生物学科普 经口囊蚴感染为何更难缠？",
+      "Parasitology Note: Why Oral Metacercarial Infections Hit Harder"
+    ],
+    [
+      "复殖吸虫在昆虫体内形成的囊蚴拥有耐胃酸的厚壁，一旦被捕食者吞下便在肠道脱囊并经门静脉迁入肝胆深处，不仅造成急性黏膜损伤，在免疫系统完成记忆清理前还会持续加重宿主消耗。",
+      "Digenean metacercariae encysted inside insects have thick, acid-resistant walls. Once swallowed by a predator, they excyst in the intestine and migrate via the portal vein deep into the liver and bile ducts—causing acute mucosal injury and compounding host drain until adaptive immunity clears them."
+    ],
+    [
+      "气候预警 雨歇转干",
+      "Climate Warning · Rains Retreat, Dryness Looms"
+    ],
+    [
+      "季风雨散尽，内陆干风悄然逼近",
+      "Monsoon Skies Clear as Dry Inland Winds Creep Closer"
+    ],
+    [
+      "连绵数日的季风雨终于停歇，阳光重新穿透银杏与松柏枝叶，新生羽化的洁净古蝉再次爬上枝头鸣叫，此刻捕食古蝉已不再有雨季囊蚴之忧。\n\n不过西面山谷吹来的风已带上几分干凉气息，树梢叶片开始微微卷曲——看这势头，一场干燥少雨的旱季很快就要来临，林间虫群怕是要钻土躲藏了。",
+      "Days of monsoon rain finally break, sunlight filters once more through ginkgo and conifer needles, and freshly emerged, clean cicadas climb back onto the branches to sing—safe to hunt without fear of wet-season metacercariae.\n\nYet the breeze from the western valleys already carries a dry, cool edge, curling the topmost leaves. A parched dry season is closing in fast, and the forest insects will soon retreat underground."
+    ],
+    [
+      "古气候科普 中晚侏罗世的干湿季交替",
+      "Paleoclimate Note: Wet-Dry Cycles of the Middle–Late Jurassic"
+    ],
+    [
+      "中晚侏罗世燕辽地区虽整体温润，但仍存在明显的季节性干湿波动。季风退去后内陆干凉气流南下，往往会触发林间节肢动物的周期性蛰伏与溪流水位回落。",
+      "Although the Middle–Late Jurassic Yanliao region was broadly temperate and moist, it still experienced marked wet-dry swings. When the monsoon retreated and cool, dry inland air pushed south, forest arthropods routinely entered dormancy while stream levels fell."
+    ],
+    [
+      "季节更替 干季虫荒",
+      "Seasonal Shift · Dry-Season Insect Dearth"
+    ],
+    [
+      "干季来临，古蝉连续潜藏地下",
+      "Dry Season Arrives—Cicadas Vanish Underground"
+    ],
+    [
+      "干凉气流掠过整片森林，侏罗纪古蝉成片钻入树根与深层腐殖土蛰伏，枝头骤然安静下来；下方溪流水位也随之骤降，同门狸尾兽的身影愈发焦躁。\n\n恒温小兽若接连断粮很快就会面临能量亏空，此刻正是检验食谱弹性或耐饥储备的关头。",
+      "Cool, dry air sweeps across the forest. Jurassic Cicadas burrow en masse into tree roots and deep humus to wait out the drought, plunging the canopy into silence, while stream levels drop below and your cousin Castorocauda grows visibly restless.\n\nA warm-blooded miniature mammal faces an energy crash after just a few missed meals—now is the true test of your dietary flexibility or fasting reserves."
+    ],
+    [
+      "生态学科普 昆虫蛰伏对食虫哺乳类的考验",
+      "Ecology Note: How Insect Dormancy Tests Insectivorous Mammals"
+    ],
+    [
+      "当季节性干旱导致昆虫丰度骤降时，早期哺乳动物要么依靠啃食植物种子、水生小虫等替代食源渡过难关，要么通过降低代谢与休整来熬过断粮窗口。",
+      "When seasonal drought causes insect abundance to plummet, early mammals had to either pivot to fallback foods like plant seeds and aquatic insects, or lower their metabolism and rest through the lean stretch."
+    ],
+    [
+      "同门落幕 生态分流",
+      "A Cousin's Exit · Ecological Divergence"
+    ],
+    [
+      "狸尾兽撤离水岸，燕辽同门的岔口",
+      "Castorocauda Leaves the Creek—A Fork in the Yanliao Lineage"
+    ],
+    [
+      "干季退去，健康的古蝉重新爬上枝头鸣叫。可下方溪畔的半水生同门狸尾兽，终究没能扛过水媒吸虫反复消耗与干季枯水期的双重夹击，拖着疲惫身躯悄然撤离了这片森林。\n\n同样是在恐龙与翼龙的阴影下求生，下水避险的支系已经掉队；而挺过雨季与虫荒的你，即将迎来最后一次蜕变。",
+      "The dry season lifts, and healthy cicadas climb back onto the branches to sing. Yet down by the creek, your semi-aquatic cousin Castorocauda could not withstand the twin grind of waterborne flukes and dry-season low water, dragging its weary frame quietly out of the forest.\n\nBoth lineages fought to survive beneath dinosaurs and pterosaurs, yet the waterbound branch has fallen behind—while you, having weathered rains and famine, stand on the brink of one final transformation."
+    ],
+    [
+      "燕辽生物群同时保存了半水生的狸尾兽、滑翔的远古翔兽与树栖真兽类中华侏罗兽。面对中生代恐龙与翼龙的立体压迫，不同哺乳形类尝试了截然不同的突围路径，最终树栖杂食真兽类走通了演化主干。",
+      "The Yanliao Biota preserves semi-aquatic Castorocauda, gliding Volaticotherium, and arboreal eutherian Juramaia side by side. Under the three-dimensional pressure of Mesozoic dinosaurs and pterosaurs, different mammaliaforms tried starkly different escape routes—and it was the arboreal, omnivorous eutherians who broke through onto the main evolutionary highway."
+    ],
+    [
+      "物种演进 终局前夜",
+      "Evolutionary Milestone · Eve of the Endgame"
+    ],
+    [
+      "演进为中华侏罗兽：固定树巢的隐患",
+      "Evolving into Juramaia: The Peril of a Fixed Nest"
+    ],
+    [
+      "历经林下震荡、暮色翼龙与干湿季交替的洗礼，你正式演进为早期真兽类代表——中华侏罗兽。可眼看育幼季节临近，留在树洞里的旧卵窝却成了最大的破绽：卵窝散发的温热气味既引来了高空喙嘴龙反复低飞盯梢，潮湿苔藓又在暗中滋生吸虫。\n\n在地面恐龙、空中翼龙与体内吸虫的三重夹击下，如何把新一代幼崽稳稳护到黎明，就在眼前的最后一次抉择。",
+      "Forged by ground tremors, twilight pterosaurs, and swinging seasons, you officially evolve into an early eutherian pioneer—Juramaia. Yet as breeding season approaches, your old egg nest inside the tree hollow becomes your glaring weak point: its warm scent draws Rhamphorhynchus into repeated low passes, while damp moss quietly breeds flukes.\n\nCaught between ground dinosaurs, skyborne pterosaurs, and internal flukes, how you carry a new generation safely to dawn hinges on the final choice before you."
+    ],
+    [
+      "古生物科普 中华侏罗兽的化石发现",
+      "Paleontology Note: The Fossil Discovery of Juramaia"
+    ],
+    [
+      "2011 年命名的中华侏罗兽发现于中国辽宁建昌髫髻山组，距今约 1.6 亿年，是目前已知最早的真兽类（有胎盘哺乳动物祖先）化石之一。",
+      "Named in 2011 from the Tiaojishan Formation in Jianchang, Liaoning, China, Juramaia dates to roughly 160 million years ago and ranks among the earliest known fossils of Eutheria—the ancestral lineage of placental mammals."
+    ],
+    [
+      "终局阶段 薪火延续",
+      "Final Stage · Carrying the Torch"
+    ],
+    [
+      "三明治夹缝中的黎明守望",
+      "Vigil for Dawn Inside the Three-Way Vise"
+    ],
+    [
+      "终局的生存大考正式打响！永川龙仍在林下巡游，暮色里的喙嘴龙虎视眈眈盘旋树冠，体内的侏罗纪吸虫也随时准备趁虚而入。\n\n稳住血线、妥善应付体内吸虫与空中俯冲，并在林海破晓前成功育成两代新生幼体，为早期真兽类点燃跨越亿年的生命火种吧！",
+      "The final survival exam begins! Yangchuanosaurus still patrols the forest floor, Rhamphorhynchus circles the dusk canopy with predatory focus, and Jurassic Flukes wait inside to exploit any lapse.\n\nHold your HP steady, weather both internal parasites and aerial dives, and raise two new generations before dawn breaks over the forest—lighting an eutherian flame that will burn across hundreds of millions of years!"
+    ],
+    [
+      "演化科普 为什么繁衍革新比单打独斗更关键？",
+      "Evolution Note: Why Reproductive Innovation Matters More Than Brute Strength"
+    ],
+    [
+      "在中生代巨兽林立的森林中，体长仅十余厘米的早期真兽类不可能靠蛮力击败恐龙或翼龙。真正让它们笑到最后的，是更高的幼体成活率、杂食韧性与在夹缝中稳定延续种群的能力。",
+      "In Mesozoic forests crowded with giants, early eutherians measuring barely a dozen centimeters could never overpower dinosaurs or pterosaurs by force. What let them outlast the giants was higher juvenile survival, omnivorous flexibility, and the ability to keep their populations thriving in the margins."
+    ],
+    [
+      "我是永川龙——这片燕辽森林八米长的绝对主宰。平时林下巡游，连正眼我都懒得往草缝里瞧上一眼。可刚才你这几十克重的小东西，居然敢迈着小短腿冲我龇牙谈地盘？\n\n这算不上什么竞争，我不过是低头顺嘴咬了你一口。权当给你个记性：滚回你的灌丛或高枝去，别再拿这种可笑的挑衅来消磨我的耐心。",
+      "I am Yangchuanosaurus—eight meters of undisputed ruler over this Yanliao forest. On patrol I barely bother glancing down into the grass. Yet just now, a few-dozen-gram morsel like you actually scurried up on stubby legs and bared its teeth to talk territory?\n\nHardly a contest—I simply dipped my snout and gave you a casual nip. Consider it a lesson: scuttle back to your bushes or high branches, and stop testing my patience with comical theatrics."
+    ],
+    [
+      "枝影微光，真兽黎明",
+      "Glimmer in the Branches, Dawn of Eutheria"
+    ],
+    [
+      "破晓的金色晨光穿透银杏与松柏的层层针叶，洒在林海之上。脚下依旧回荡着永川龙与蜀龙低沉的脚步，高空仍有喙嘴龙掠过云际，潮湿苔藓里的吸虫也未曾从地球消失——但身怀树栖抓握、高体温免疫、磨楔齿与早期胎盘的中华侏罗兽，已在这片立体夹缝中稳稳护住了两代新生幼体。\n\n无需与巨兽争锋，亦不向天空低头。借由“随行摇篮”走出固定卵巢的早期真兽类，就此掀开了有胎盘哺乳动物漫长史诗的第一页。",
+      "Golden morning light pierces layered ginkgo and conifer needles, washing over the forest sea. Below, the heavy footsteps of Yangchuanosaurus and Shunosaurus still boom; overhead, Rhamphorhynchus still slices across the clouds; in the damp moss, flukes have hardly vanished from Earth—yet armed with grasping hands, warm-blooded immunity, tribosphenic molars, and an early placenta, Juramaia has safely carried two new generations through the three-dimensional vise.\n\nNever matching giants in strength, never bowing to the sky, early eutherians stepped free of the fixed nest with their \"portable cradle\"—and turned the opening page of the grand epic of placental mammals."
+    ],
+    [
+      "距今约 1.6 亿年的中华侏罗兽代表了有胎盘哺乳动物（真兽类）的演化起点。它在恐龙与翼龙立体统治的侏罗纪森林里，依靠树栖攀爬、磨楔齿杂食与体内孕育优势站稳脚跟，最终成为包括人类在内绝大多数现生哺乳动物的远古先驱。",
+      "Living roughly 160 million years ago, Juramaia marks the evolutionary starting point of placental mammals (Eutheria). In Jurassic forests ruled from floor to sky by dinosaurs and pterosaurs, its arboreal climbing, tribosphenic omnivory, and internal gestation secured a foothold—making it an ancient forerunner to the vast majority of living mammals, humans included."
+    ],
+    [
+      "溪影水兽",
+      "Creek-Shadow Swimmer"
+    ],
+    [
+      "顶着满溪吸虫尾蚴，硬把两代幼崽拉扯大的水岸奇兵",
+      "A waterside maverick that braved cercaria-packed streams to raise two generations"
+    ],
+    [
+      "核心偏离特征：第 1 次抉择演化【半水生蹼爪泳尾】（未上树冠）",
+      "Key Divergence: Evolved [Semi-Aquatic Webbed Paws & Paddle Tail] at Choice 1 (never took to the canopy)"
+    ],
+    [
+      "没有爬上银杏与松柏高枝，却凭蹼爪泳尾借水影避开喙嘴龙，硬靠浅溪捕虫与胎生护住了两代幼体。",
+      "Skipped the ginkgo and conifer canopy, using webbed paws, stream shadows, creek foraging, and live gestation to evade Rhamphorhynchus and raise two generations."
+    ],
+    [
+      "面对地面恐龙与高空翼龙，你没有往树冠上爬，而是像同门狸尾兽一样长出蹼爪扁尾扎进了林间溪流。尽管溪水里密集的吸虫尾蚴一次次把你拉回寄生泥潭，你却凭着水影隐蔽躲开喙嘴龙俯冲、浅溪不断粮稳住体能，硬是在破晓前把两代幼崽带出了水岸！",
+      "Faced with ground dinosaurs and aerial pterosaurs, you skipped the canopy and plunged into the forest streams with webbed paws and a flat tail like Castorocauda. Even as dense cercariae dragged you back into parasitic mire time and again, stream-shadow cover dodged Rhamphorhynchus dives and steady creek foraging kept your strength up—guiding two generations safely past dawn!"
+    ],
+    [
+      "真实历史中，以狸尾兽为代表的半水生哺乳形类虽能借水体躲开部分陆地与空中天敌，却长期暴露在水媒寄生虫与季节枯水的双重压力下，最终未能成为真兽类的主干。\n本局你能逆势通关，是因为你善用浅溪捕虫化解干季虫荒，并配合高效免疫与体内孕育扛住了水媒寄生消耗；但要解锁下一纪元，仍需走通树栖真兽正史。",
+      "In real history, semi-aquatic mammaliaforms like Castorocauda used water to evade some terrestrial and aerial predators, but chronic exposure to waterborne parasites and seasonal low water kept them off the main eutherian trunk.\nYou pulled off this upset by leveraging creek foraging through the dry-season dearth and pairing strong immunity with internal gestation to survive waterborne drain; to unlock the next era, however, you must still complete the canonical arboreal eutherian path."
+    ],
+    [
+      "蛰寒小兽",
+      "Chill-Torpor Survivor"
+    ],
+    [
+      "靠节能休眠和好胃口扛过翼龙与吸虫的佛系真兽",
+      "A laid-back eutherian that outlasted pterosaurs and flukes on power-saving naps and hearty recovery"
+    ],
+    [
+      "核心偏离特征：第 2 次抉择演化【低温低耗休眠】（未强化高体温警备免疫）",
+      "Key Divergence: Evolved [Low-Temp Energy-Saving Torpor] at Choice 2 (did not upgrade high-temp vigilance and immunity)"
+    ],
+    [
+      "没有把高体温免疫与警觉拉满，却靠压低代谢、延长耐饥与高效率繁殖休整，在立体夹击下护住两代幼崽。",
+      "Passed on peak warm-blooded immunity and vigilance, yet protected two generations through the three-way siege via lowered metabolism, extended fasting, and potent recovery."
+    ],
+    [
+      "面对头顶俯冲的喙嘴龙与体内的吸虫，你没有硬烧热量去堆高体温警备，而是干脆压低心率当起了一只精打细算的节能小兽。尽管慢半拍的神经反射与免疫应答让你挨了不少惊险擦伤，你却凭着更宽裕的耐饥底线与扎实的繁殖回血，硬撑到黎明护住了两代血脉！",
+      "Facing diving Rhamphorhynchus overhead and flukes within, you refused to burn calories on high-temperature vigilance, dialing down your pulse instead to live as a thrifty, energy-saving survivor. Though sluggish reflexes and slower immunity cost you plenty of close scrapes, wider fasting margins and hearty breeding recovery carried two generations all the way to dawn!"
+    ],
+    [
+      "真实演化中，频繁压低体温进入蛰伏会同步削弱淋巴免疫与夜间逃逸反应，在翼龙俯冲与体内寄生虫夹击的侏罗纪树冠里容易陷入慢性失血。\n本局你能通关，是因为你借助树冠迁徙的喘息窗口、磨楔齿洁净球果与早期胎盘稳住了血线，把省电续航的优势发挥到了充分。",
+      "In real evolution, frequent low-temperature torpor dampens lymphocyte immunity and nocturnal escape reflexes alike, leaving canopy dwellers prone to chronic blood loss under pterosaur dives and internal parasites.\nYou cleared this run by pairing canopy migration respites, clean cones via tribosphenic molars, and an early placenta to stabilize HP—squeezing every ounce of endurance out of power-saving mode."
+    ],
+    [
+      "裂甲尖齿兽",
+      "Chitin-Cracker Fang"
+    ],
+    [
+      "拒啃松果、凭一口尖牙硬闯干湿季的纯食虫传奇",
+      "A pure-insectivore legend that refused pinecones and pierced its way through wet and dry seasons on razor cusps alone"
+    ],
+    [
+      "核心偏离特征：第 3 次抉择演化【单一尖锐食虫齿】（未演化磨楔齿）",
+      "Key Divergence: Evolved [Pure Piercing Insectivore Cusps] at Choice 3 (never evolved tribosphenic molars)"
+    ],
+    [
+      "坚持纯食虫路线不碰球果，却靠着精准破甲高额回血与干季休整节拍，奇迹般护住了两代幼体。",
+      "Stuck to pure insectivory without touching a single cone, yet miraculously raised two generations on high-recovery armor-piercing strikes and sharp dry-season pacing."
+    ],
+    [
+      "银杏与松柏的球果挂满枝头，你却看都不看一眼，把满口牙齿磨成了专克古蝉硬壳的锋利尖锥。雨季里你挑拣洁净虫肉小心避险，干季古蝉钻土后你又靠提前攒满血线与繁殖喘息硬扛虫荒，竟然一口素食没吃就顶着翼龙与吸虫走到了黎明！",
+      "Ginkgo and conifer cones hung heavy on every bough, yet you never spared them a glance—honing your teeth into piercing spikes built solely to crack cicada shells. You picked clean meat through the wet season and rode out the dry-season insect dearth on banked HP and timed breeding breaks, reaching dawn under pterosaurs and flukes without taking a single vegetarian bite!"
+    ],
+    [
+      "纯食虫齿列在虫群繁盛期捕猎效率亮眼，但在中晚侏罗世显著的季节性干旱与虫媒寄生高峰面前缺乏备选食源，容易因周期性断粮而种群锐减；磨楔齿带来的杂食弹性才是真兽类脱颖而出的核心。\n本局你能逆势通关，靠的是你在干季前把控好血线与繁殖节奏，并用破甲尖齿的高额回血扛住了立体消耗。",
+      "Pure insectivore dentition shines during insect booms, but facing Middle–Late Jurassic seasonal droughts and insect-borne parasite spikes without fallback foods leaves populations vulnerable to periodic crashes; the omnivorous versatility of tribosphenic molars was what set eutherians apart.\nYou beat the odds by banking HP and timing breeding ahead of the dry season, using your piercing cusps' heavy recovery to soak up the three-way drain."
+    ],
+    [
+      "高巢卵兽",
+      "High-Nest Egg-Keeper"
+    ],
+    [
+      "守着羊膜卵与厚草树洞扛住翼龙掏窝的守旧大师",
+      "A traditionalist master who clung to amniotic eggs and a thick grass hollow, defying pterosaur raids"
+    ],
+    [
+      "核心偏离特征：第 4 次抉择演化【厚草树洞守巢】（未演化早期胎盘）",
+      "Key Divergence: Evolved [Thick Grass Hollow Nesting] at Choice 4 (never evolved an early placenta)"
+    ],
+    [
+      "没有褪去羊膜卵走上胎生之路，却凭高枝干草巢的快节奏休整与濒危孵化，硬是在翼龙眼皮底下孵出了两代后代。",
+      "Never shed amniotic eggs for live birth, yet hatched two generations right under pterosaurs' noses through brisk hollow-nest recovery and emergency hatching."
+    ],
+    [
+      "直到晚侏罗世终局前夜，你依然舍不得告别祖传的【羊膜卵】，在高枝树洞里织起了一座厚实暖和的干草巢。尽管头顶的喙嘴龙几次俯冲骚扰、潮湿草垫也招来了吸虫回潮，你却借着快节奏繁殖与手里捏紧的羊膜卵底牌，硬是在破晓前把两代幼崽拉扯成人！",
+      "Right up to the Late Jurassic finale, you refused to part with your ancestral [Amniotic Egg], weaving a thick, warm dry-grass nest high inside a tree hollow. Even as Rhamphorhynchus swooped in to harass you and damp bedding invited fluke flare-ups, brisk breeding cycles and your tightly held [Amniotic Egg] failsafe saw two generations grown before dawn!"
+    ],
+    [
+      "在空中翼龙巡猎、潮湿寄生虫活跃的中生代森林里，固定树洞草巢既容易暴露气味招来掏窝，又易吸潮生虫；早期真兽类正是通过胎生与胎盘“随行摇篮”才彻底甩开了这份束缚。\n本局你能奇迹通关，是因为前三轮树栖、免疫与磨楔齿构筑了扎实底盘，加上你顶住掏窝风险靠快节奏繁殖凑齐了两代血脉。",
+      "In Mesozoic forests patrolled by pterosaurs and plagued by damp-loving parasites, a fixed grass hollow both leaked scent to nest raiders and bred parasites; only viviparity and the placental \"portable cradle\" broke early eutherians free of that bind.\nYou pulled off this miracle because arboreal climbing, strong immunity, and tribosphenic molars built a rock-solid foundation—letting you brave raid risks and fast-cycle two generations to safety."
+    ],
+    [
+      "潜溪奇齿兽",
+      "Creek-Bound Oddfang"
+    ],
+    [
+      "两项核心构造偏离正轨，却靠实战算计打穿三明治夹击的奇行支系",
+      "An offbeat lineage that broke from canon on two core traits yet outsmarted the three-way siege"
+    ],
+    [
+      "核心偏离特征：两项关键抉择偏离树冠真兽正轨，走出另类生存组合",
+      "Key Divergence: Departed from the canonical arboreal eutherian path on two key choices, forging an unconventional survival combo"
+    ],
+    [
+      "同时偏离了两项早期真兽类核心革新，却凭着水岸觅食、休眠续航或高巢保底的互补配合护住了两代血脉。",
+      "Strayed from two core early-eutherian innovations at once, yet protected two generations by balancing waterside foraging, torpor endurance, or hollow-nest insurance."
+    ],
+    [
+      "你没有按教科书上的标准蓝图拼装自己。顶着两项偏离正史的冷门特征，你在地面恐龙、高空喙嘴龙、干湿交替与体内吸虫的多重夹击里见招拆招，愣是把看似互相掣肘的构型打出了奇效，在林海晨光里护住了两代新生！",
+      "You never followed the textbook blueprint. Carrying two off-meta traits against the historical grain, you parried ground dinosaurs, diving Rhamphorhynchus, swinging seasons, and internal flukes turn by turn—coaxing surprising synergy from a seemingly mismatched build to guide two new generations into the morning light!"
+    ],
+    [
+      "真实演化中，两项非协同特征叠加往往会放大代谢、躲避与寄生短板——例如水栖高染虫叠加低体温弱免疫，或纯食虫叠加脆弱固定草巢，在百万年尺度上很难维持稳定种群。\n本局你能创下这一奇迹，靠的是你在每一次危机节点精准调度迁徙、繁殖与觅食节奏，用出色的临场博弈弥补了构造短板。",
+      "In real evolution, stacking two uncoordinated traits tends to compound metabolic, evasion, and parasite weaknesses—such as aquatic infection risk paired with sluggish torpor immunity, or pure insectivory paired with a vulnerable fixed nest—making populations unsustainable over millions of years.\nYou achieved this miracle through razor-sharp tactical timing of migration, breeding, and foraging at every crisis, compensating for anatomical flaws with deft improvisation."
+    ],
+    [
+      "逆林混元兽",
+      "Canopy-Defying Chimera"
+    ],
+    [
+      "一路反着演化史走，偏偏在巨兽与翼龙夹缝里活到黎明的燕辽奇观",
+      "A Yanliao marvel that ran opposite to evolutionary history at every turn—yet survived between giants and pterosaurs until dawn"
+    ],
+    [
+      "核心偏离特征：三项及以上关键抉择偏离正史，以多重异构组合逆势通关",
+      "Key Divergence: Departed from canon on three or more key choices, winning against the odds with an unorthodox hybrid build"
+    ],
+    [
+      "几乎舍弃了早期真兽类的全部经典装备，却靠滴水不漏的血线经营把一副冷门拼装躯体带到了黎明。",
+      "Abandoned nearly every classic early-eutherian adaptation, yet steered an improvised off-meta body to dawn through airtight HP management."
+    ],
+    [
+      "翻遍整个燕辽生物群的化石图录，也找不到与你此刻模样相仿的标本——栖息地、体温、齿列与繁衍几乎步步走在了真实历史的岔路上。可自然选择从不只认一份标准答案，你硬是靠着冷静的节奏把控与几分绝境好运，把两代血脉带过了三明治立体夹击！",
+      "Flip through the entire fossil atlas of the Yanliao Biota and you will not find a single specimen resembling what you have become—habitat, thermoregulation, dentition, and reproduction nearly all diverged from history. Yet natural selection never grades on a single answer key; through cool-headed pacing and a dash of desperate luck, you carried two generations straight through the three-way siege!"
+    ],
+    [
+      "多重冷门特征叠加在真实自然界中往往彼此拆台：水媒高感染、低体温慢反应、窄食谱与脆弱固定巢同时存在时，族群几乎不可能挺过漫长的生态洗牌。\n本局你能触发这一演化奇迹，证明你在短周期对局里把每一项冷门增益与应急手段都榨出了最大价值；若想解锁下一纪元，还请重整路线走通真正的树冠真兽之路。",
+      "In nature, stacking multiple off-beat traits usually sabotages itself: high waterborne infection, sluggish low-temp reflexes, a narrow diet, and a fragile fixed nest would almost certainly doom a lineage across long ecological turnovers.\nTriggering this Evolutionary Miracle proves you wrung every drop of value from niche bonuses and emergency tactics over a tight run; to unlock the next era, chart a fresh course down the true arboreal eutherian path."
+    ],
+    [
+      "你突发奇想，打算顺着鳞片爬上永川龙的脚踝蹭一趟免费的离地电梯——既不沾林下泥水，又能借八米霸主的威风吓退一切宵小。刚在人家脚趾缝里找好舒服的坐姿，头顶那尊庞然大物忽然锁定了前方的蜀龙，猛地迈步加速冲刺。\n\n随着一阵堪比小型地震的颠簸，你像一颗脱手的松果般被甩进泥坑，还顺脚被后续跟上的大脚掌替你压实了一层松软的侏罗纪原生泥膜，提前完成了化石封存工序。",
+      "On a sudden whim, you decide to scale a Yangchuanosaurus ankle for a free elevated ride—staying clear of forest mud while borrowing an eight-meter tyrant's aura to intimidate lesser foes. Just as you settle cozily between its toes, the colossus overhead locks onto a Shunosaurus ahead and bolts into a sprint.\n\nA mini-earthquake later, you are flung into a mud pit like a dropped pinecone, where the trailing foot kindly tamps you beneath a soft mask of authentic Jurassic mud—completing your fossilization well ahead of schedule."
+    ],
+    [
+      "为了彻底治一治爱钻内脏的侏罗纪吸虫，你抱着松柏树干痛饮了一顿金黄黏稠的新鲜树脂，盘算着给肠胃和血管里里外外刷上一层纯天然防虫漆。效果立竿见影——不到半分钟，体内的吸虫确实被粘得动弹不得，顺便把你的食道、胃袋和肺叶也浇筑成了无缝一体成型件。\n\n一亿六千万年后，古生物学家敲开燕辽地层里一块罕见的双生物琥珀，对着里面表情安详的你与一只同步定格的吸虫陷入了长久沉思：这大概是古生物学史上最硬核的同归于尽。",
+      "Determined to cure your organ-burrowing Jurassic Flukes once and for all, you hug a conifer trunk and guzzle golden, syrupy fresh resin, planning an all-natural anti-parasite lacquer for your gut and vessels. Results arrive immediately: within thirty seconds, every fluke inside is glued dead in its tracks—right along with your esophagus, stomach, and lungs cast into a single seamless sculpture.\n\nOne hundred and sixty million years later, paleontologists split open a rare double-inclusion Yanliao amber, gaze at your peaceful expression beside a synchronized frozen fluke, and ponder what may be the most hardcore mutual takedown in fossil history."
+    ],
+    [
+      "嫌啃虫壳和咬松果太费牙，你干脆把祖传的异型颊齿全退化成一根细长角质吸管，踮着脚尖溜到午睡的永川龙嘴边，打算品尝一口森林霸主现产的免费电解质饮品。\n\n吸管刚探进牙缝吸了第一口，永川龙恰好翻身打了个舒坦的哈欠，上下颌顺势轻轻一合——你连给这口侏罗纪原味冷饮打个五星差评的机会都没捞着，就被当成餐后剔牙小零食打包带走了。",
+      "Deciding that crunching bug shells and pinecones is too hard on enamel, you trade your ancestral heterodont cheek teeth for a slender keratin straw and tiptoe up to a napping Yangchuanosaurus, eager to sample the forest tyrant's complimentary electrolyte beverage.\n\nThe instant your straw dips between its teeth for a first sip, the giant rolls over with a contented yawn and lets its jaws close gently shut—packing you away as an after-dinner toothpick snack before you can even leave a one-star review on that vintage Jurassic drink."
+    ],
+    [
+      "眼看树洞旧巢既招翼龙又易发霉，你灵机一动，趁着永川龙外出巡林的空当，把自家一窝羊膜卵悄悄埋进了人家温暖干燥的沙坑暖窝里，临走前还贴心地替霸主抹平了脚印，心想这下既有恒温暖气又有八米免费保安。\n\n傍晚归来的永川龙一屁股坐下，听见身下传来几声清脆的咔嚓响。它好奇地低头嗅了嗅，很快顺着熟悉的哺乳类气味摸到树根下，把正在暗中观察育儿效果的你也一并请进了今日份加餐。",
+      "Seeing your old tree-hollow nest plagued by pterosaurs and mold, you hatch a bright idea: while Yangchuanosaurus is out patrolling, you quietly bury your clutch of amniotic eggs in its warm, dry sand pit and even sweep away your tracks—picturing free central heating and an eight-meter bodyguard.\n\nReturning at dusk, Yangchuanosaurus plops down and hears several crisp crunches beneath it. Curious, it sniffs the sand, follows the familiar mammal scent straight to the tree roots, and invites you—peeking out to monitor your childcare scheme—right into tonight's extra course."
+    ],
+    [
+      "体重数吨、身长八米的永川龙平时林下巡游，连正眼都懒得往草缝里几十克重的你身上扫一下。偏偏你鼓足勇气迈着小短腿冲到人家脚边龇牙谈领地，第一回被对方顺嘴咬了一口当作善意提醒，你居然还敢迎难而上再踹人家脚面。\n\n森林霸主终于放下了嘴边的蜀龙，专心致志地把你从灌丛翻到了树根，用一连串毫不留情的追咬教会了你中生代森林的第一条物业公约：别找八米房东催租。",
+      "On routine patrol, a multi-ton, eight-meter Yangchuanosaurus scarcely spares a glance for a few-dozen-gram speck hidden in the grass. Yet you march right up to its toes on stubby legs and bare your teeth over territory; after taking a casual nip as a polite warning, you actually double down and kick its foot.\n\nAt last, the forest tyrant sets aside its Shunosaurus, flushes you from brush to tree roots, and delivers a relentless string of snaps to teach you Rule One of Mesozoic forest tenancy: never pick a fight with an eight-meter landlord."
+    ],
+    [
+      "在燕辽森林的泥泞林下，永川龙与蜀龙动辄数吨重的步伐就是行走的地质灾害。这些庞然大物压根没打算与你为敌，甚至到最后都不知道脚底下的落叶层里曾经住过一只勤恳觅食的小兽。\n\n偏偏你在地面奔走时一头撞进了巨兽追猎掀起的沉重步点里，飞溅的泥块与剧烈地动结结实实带走了你的最后一丝生机——还没来得及抬头看清天空，头顶的光亮就先一步被巨足遮了个严实。",
+      "Across the muddy floor of the Yanliao forest, the multi-ton strides of Yangchuanosaurus and Shunosaurus are walking geological hazards. The giants never meant you harm—in fact, they never even knew an earnest little forager lived in the leaf litter beneath their soles.\n\nDarting across open ground, you blundered straight into the pounding trail of a dinosaur chase. Flying clods and violent tremors snuffed out your last spark of life, a colossal foot blotting out the light overhead before you could even look up."
+    ],
+    [
+      "你好不容易躲开了地面八米长的永川龙，却低估了头顶暮色里悄无声息滑翔而来的喙嘴龙。宽阔皮膜翼卷起的乱流瞬间吹散了松针遮蔽，一对尖利长喙精准锁定了枝头反应慢半拍的你。\n\n在“地面恐龙+空中翼龙”的三明治夹击里，你被老牌天空猎手当成了傍晚加餐顺手拎上了云端。",
+      "You managed to escape the eight-meter Yangchuanosaurus below, only to underestimate the Rhamphorhynchus gliding silently through the dusk overhead. Wash from its broad wing membranes parted your conifer-needle cover in an instant, and a needle-sharp beak locked onto you a half-beat too slow on the branch.\n\nCaught in the vise of ground dinosaurs and aerial pterosaurs, you were hoisted into the clouds as an evening snack by a seasoned hunter of the sky."
+    ],
+    [
+      "高枝树洞里的厚草暖窝既能挡风又能保住祖传的【羊膜卵】底牌，怎么看都是居家过日子的稳妥之选。偏偏固定不动的卵窝气味四散，很快引来了暮色里盘旋的喙嘴龙与顺着湿草钻回来的吸虫。\n\n在你守巢护卵进退两难的瞬间，头顶一声尖啸扑面而来，终究把你和那座精心编织的草窝一并留在了晚侏罗世的夜色里。",
+      "A thick grass nest tucked in a high tree hollow blocked the wind and preserved your ancestral [Amniotic Egg] failsafe—it looked like the sensible homebody's choice. Yet an immobile nest leaked scent far and wide, drawing circling dusk Rhamphorhynchus and flukes creeping back through damp straw.\n\nTrapped between guarding your eggs and fleeing, you heard a shriek tear down from above—leaving both you and your carefully woven nest behind in the Late Jurassic night."
+    ],
+    [
+      "湿热季风雨把整片森林泡成了水雾桑拿，挂在湿树干上的古蝉看着肥美多汁，你实在没忍住大口吞了下去。谁料这些雨季古蝉肚子里早已装满了耐胃酸的吸虫囊蚴，刚进胃肠就纷纷破壳钻入脏器深处安家落户。\n\n急性腹痛叠加成倍增长的体内吸血很快击穿了你的防线，让你在湿漉漉的雨林夜色里深刻领悟到：雨季林间的路边摊，真不是随便就能炫的。",
+      "Steamy monsoon rains turned the entire forest into a misty sauna. Clinging to a wet trunk, a plump, juicy cicada proved too tempting to resist—you gulped it straight down. Too late, you learned wet-season cicadas are packed with acid-proof fluke metacercariae, which burst open in your gut and burrowed deep into your organs to set up house.\n\nSharp belly cramps paired with multiplied internal blood loss quickly shattered your defenses, leaving you with one sobering lesson in the drenched rainforest night: never gorge blindly on wet-season street food."
+    ],
+    [
+      "长出一身漂亮防水针毛与宽扁泳蹼潜入林间溪流后，你确实彻底甩开了林下巨兽的沉重脚步，水影掩护也让头顶的喙嘴龙少了大半兴致。\n\n唯一的硬伤在于，淡水溪流恰好是侏罗纪吸虫尾蚴密度最高的天然游乐场——你每次下水扑腾都等于主动给房客敞开大门，终究在溪畔持续不断的寄生消耗里耗干了最后一滴血。",
+      "Growing sleek waterproof guard hairs and broad webbed paddles to dive into forest streams truly freed you from stomping giants, and dappled water shadows took most of the sting out of overhead Rhamphorhynchus.\n\nThe fatal catch was that freshwater creeks are also the densest natural playground for Jurassic Fluke cercariae—every splash invited fresh tenants right through the front door, until relentless creekside parasitism drained your very last drop of blood."
+    ],
+    [
+      "主动压低心率与体温确实把高耗能的小身板调成了省电模式，接连断顿也能多扛一阵子，休整回血更是扎实得令人安心。\n\n可惜你忘了给体内的免疫哨兵留一笔加班费——体温一降，淋巴细胞与听觉反射全跟着一起进入了慢动作休眠，血管深处的吸虫趁机大快朵颐，终于在你还没来得及重新升温前把血槽吸了个见底。",
+      "Dialing down your pulse and body temperature truly shifted your high-burn frame into power-saving mode, stretching fasting margins and delivering reassuringly solid recovery.\n\nUnfortunately, you forgot to budget overtime pay for your internal immune sentinels—the moment your temperature fell, lymphocytes and auditory reflexes slipped into slow-motion standby, letting deep-vessel flukes feast unchecked until they drained your HP dry before you could warm back up."
+    ],
+    [
+      "内陆干凉风一吹，林间古蝉齐刷刷钻进深层腐殖土里闭门谢客。银杏与松柏枝头明明挂满了富含油脂的洁净球果，香气飘得满树冠都是，可你那口专精刺穿虫壳的纤细尖齿啃上去只崩得牙根发酸。\n\n守着满树高能硬菜却硬是找不到下嘴的法子，连熬两夜之后，恒温小兽全速空转的高代谢引擎先一步烧穿了你的最后一格体力。",
+      "As cool, dry inland winds swept through, the forest's cicadas burrowed into deep humus and hung up the closed sign. Oil-rich, clean ginkgo and conifer cones dangled from every branch, filling the canopy with their scent, yet your slender insect-piercing cusps only ached and skidded off the hard shells.\n\nSurrounded by a treetop feast you could not crack, you endured two hungry nights before your miniature warm-blooded engine—idling at full throttle—burned through your final bar of HP."
+    ],
+    [
+      "面对钻入血管与脏器深处的复杂生活史吸虫，你一路既没抓准迁徙喘息的空档，又没能及时靠免疫应答把这位不速之客清出门外。\n\n日复一日的放血消耗下，你硬生生把自己养成了燕辽森林里最讲信用的移动献血车，直到最后一滴体力被吸虫礼貌签收，才轰然倒在湿润的苔藓丛中。",
+      "Against complex-life-cycle flukes buried deep in your vessels and organs, you neither caught the right migration respites nor marshaled an immune response in time to evict your uninvited guests.\n\nDay after day of steady bloodletting turned you into the most reliable mobile blood bank in the Yanliao forest—until the flukes politely signed for your very last drop of HP and you collapsed into the damp moss."
+    ],
+    [
+      "体重仅有数十克的恒温哺乳形类就像一台全天候高速运转的迷你发动机，保温绒毛和灵敏听觉固然让你在林间来去自如，代价则是油箱见底的速度同样惊人。\n\n一连几夜光顾着盘算避虫与躲翼龙却忘了按时进食，还没等外头的天敌动手，高代谢账单已经先一步把你的血条烧了个干净。",
+      "A warm-blooded mammaliaform weighing only a few dozen grams runs like a miniature high-rev engine around the clock. Insulating fur and acute hearing let you weave deftly through the forest, yet they drain the fuel tank at an astonishing clip.\n\nSpend a few nights preoccupied with dodging flukes and pterosaurs while forgetting to eat, and your metabolic bill burns your HP bar to ash before any outside predator ever lays a claw on you."
+    ],
+    [
+      "从林下震荡到暮色喙嘴龙，从雨季病蝉到干季虫荒，你一路见招拆招稳稳活到了林海破晓的金色晨光里，连溪畔的狸尾兽都没你熬得久。\n\n可回头清点家谱时才猛然发现，自己一路光顾着独自保命，终局前竟没能成功育成两代新生幼体——个体活到了天亮，早期真兽类的血脉薪火却遗憾断在了黎明前。",
+      "From ground-shaking footsteps to twilight Rhamphorhynchus, from infected wet-season cicadas to dry-season insect dearths, you parried every peril and survived into the golden dawn over the forest—outlasting even creekside Castorocauda.\n\nYet glancing back at your family tree, realization strikes: so focused were you on staying alive alone that you failed to raise two new generations before the finale. You made it to sunrise, but the flame of early eutherian life went out just before dawn."
+    ],
+    [
+      "侏罗纪河谷 · 恐龙线",
+      "Jurassic Valley · Dinosaur Line"
+    ],
+    [
+      "在群龙竞逐的河谷中立稳脚跟，闯出属于自己的赛道",
+      "Hold your ground in a valley ruled by rival dinosaurs and carve out a lane of your own"
+    ],
+    [
+      "三叠纪新锐步入恐龙盛世",
+      "A Triassic Upstart Enters the Age of Dinosaurs"
+    ],
+    [
+      "披覆丝状羽的腔骨龙在三叠纪末逼退了波斯特鳄，率先踏入气候湿润、植被繁茂的侏罗纪河谷。昔日的干热河床扩成辽阔的莫里森泛滥平原，松柏、本内苏铁与真蕨连绵不绝，恐龙家族的军备竞赛正全面升温。\n\n河谷里既有头顶双冠的双脊龙与你争夺猎物，也有奔跑迅捷的弯龙、尾端带四枚尖刺的早期剑龙，以及活跃于林缘枝头的中华侏罗兽。",
+      "Clad in filamentous feathers, Coelophysis drove back Postosuchus at the close of the Triassic and was first to step into the lush, humid Jurassic valley. The parched riverbeds of old have widened into the sweeping Morrison floodplain, blanketed by conifers, Bennettitales, and true ferns, while the dinosaur arms race shifts into high gear.\n\nIn this valley, the double-crested Dilophosaurus vies with you for prey, swift-footed Camptosaurus darts across the flats, Early Stegosaurus brandishes four tail spikes, and agile Juramaia flits through the forest-edge canopy."
+    ],
+    [
+      "先在河谷站稳，再看风云去向",
+      "Gain a foothold in the valley first, then see which way the wind blows"
+    ],
+    [
+      "踏入侏罗纪河谷",
+      "Enter the Jurassic Valley"
+    ],
+    [
+      "在大型肉食恐龙与武装植食恐龙共存的河谷里，盲目硬拼只会白白耗损体力。敏锐的猎手懂得挑准好啃的猎物稳住血线，对挥舞尾刺的家伙也得多留一分心眼。\n\n先在河谷中捕猎蓄力，摸清这片新天地的脾气吧。",
+      "In a valley shared by giant carnivores and heavily armed herbivores, reckless brawling only bleeds your stamina dry. A sharp hunter picks manageable prey to keep HP steady—and thinks twice before tangling with anything swinging tail spikes.\n\nHunt to build your strength first, and take the measure of this new world."
+    ],
+    [
+      "隐蔽摄取体液的多宿主寄生虫，盘踞大型恐龙体内时克制索取，持续削弱地面小体型猎物。",
+      "A stealthy multi-host parasite that siphons bodily fluids—exercising restraint inside large dinosaurs while steadily draining small ground-dwelling prey."
+    ],
+    [
+      "三叠纪双足新锐：携中空含气骨骼与原始丝状羽步入侏罗纪，正站在体型演化的十字路口。",
+      "A bipedal Triassic upstart stepping into the Jurassic with hollow pneumatic bones and protofeathers, now standing at an evolutionary crossroads of body size."
+    ],
+    [
+      "包裹神经的绝缘层，提升反应速度。",
+      "An insulating sheath around nerves that sharpens reaction speed."
+    ],
+    [
+      "辨别气味与猎物方位。",
+      "Detects scents and pinpoints the direction of prey."
+    ],
+    [
+      "过滤水分与盐分，维持体液平衡。",
+      "Filters water and salts to maintain fluid balance."
+    ],
+    [
+      "迈入陆地生态系统的新篇章。",
+      "Opens a new chapter in terrestrial ecosystems."
+    ],
+    [
+      "体肺分流，维持陆地供血。",
+      "Separates systemic and pulmonary circuits to sustain blood flow on land."
+    ],
+    [
+      "血量降至低谷时可发动一次孵化自救，迅速恢复生机。",
+      "When HP drops to a critical low, triggers a one-time emergency hatching to rapidly restore vitality."
+    ],
+    [
+      "以半固态尿酸排出含氮废物，节约体内水分。",
+      "Excretes nitrogenous waste as semi-solid uric acid, conserving precious body water."
+    ],
+    [
+      "肺部末端分化出辅助气囊，实现单向换气。",
+      "Auxiliary air sacs branch from the ends of the lungs, enabling unidirectional airflow."
+    ],
+    [
+      "气囊侵入骨骼减重，提升高速奔袭续航。",
+      "Air sacs invade the skeleton to shed weight, boosting stamina during high-speed pursuits."
+    ],
+    [
+      "体表披覆原始丝状羽保温，保持敏捷身手。",
+      "Primitive filamentous feathers insulate the body while preserving agility."
+    ],
+    [
+      "河谷主流植食恐龙：奔跑迅捷，是陆地肉食恐龙最常争夺的猎物。",
+      "The valley's staple herbivorous dinosaur: fleet-footed and the most hotly contested prey among terrestrial carnivores."
+    ],
+    [
+      "背生骨板、尾端长有四枚尖刺：防御厚实，强攻容易遭到尾刺反击。",
+      "Armed with dorsal plates and four tail spikes: heavily defended, and reckless frontal assaults invite a spiked counterstrike."
+    ],
+    [
+      "林缘与树冠间的敏捷小兽，身姿灵巧，是中小型掠食者眼中的优质口粮。",
+      "A nimble little mammal of the forest edge and canopy—quick on its feet, and prime fare for small-to-medium predators."
+    ],
+    [
+      "中生代标志性裸子植物，簇生羽叶为弯龙与早期剑龙提供草料。",
+      "An iconic Mesozoic gymnosperm whose clustered pinnate fronds feed Camptosaurus and Early Stegosaurus."
+    ],
+    [
+      "刚才双脊龙在河谷里公然向你示威逼近，而植食恐龙也在越长越大、越披越厚。面对愈发激烈的河谷角逐，你决定向哪个方向重塑体型与骨骼？",
+      "Dilophosaurus just strutted into the valley to challenge you openly, while the local herbivores grow larger and more heavily armored by the generation. As competition heats up, which way will you reshape your frame and skeleton?"
+    ],
+    [
+      "在背部与体侧生出密集真皮骨板，以增强躯干抗击打能力换取近身容错。",
+      "Grow dense dermal osteoderms along your back and flanks, trading speed for torso durability and close-quarters resilience."
+    ],
+    [
+      "正面竞争与遭袭时能显著缓冲所受创伤，陆地抗压底盘更稳",
+      "Significantly cushions damage in head-on competition and ambushes, giving you a sturdier terrestrial frame"
+    ],
+    [
+      "骨板自重拖累起步与爆发冲刺，捕猎更容易被敏捷弯龙闪避",
+      "The dead weight of armor plates slows acceleration and burst sprints, making agile Camptosaurus harder to catch"
+    ],
+    [
+      "坚硬的皮下骨板沿背脊与侧腹排布开来，为你筑起了一层厚实的物理护盾。面对河谷中大型掠食者的扑咬与碰撞时，你的躯干抗击打能力明显增强。\n\n只是焊在骨骼外侧的一排骨板也让你沉重了不少，起步追猎弯龙时得多费一份力气，往后仍须留在陆地河谷直面更庞大的对手。",
+      "Hard subcutaneous osteoderms tile across your spine and flanks, forging a thick physical shield. When large valley predators lunge and collide with you, your torso absorbs the punishment far better.\n\nYet those bony plates welded to your sides come with serious heft. Launching after Camptosaurus takes extra effort, and you remain bound to the valley floor to face even larger rivals ahead."
+    ],
+    [
+      "陆地重甲分支：遭遇种间竞争或敌方扑击时受伤减少 0.5 血（最低 0.5）；但自重增加使捕食更容易被猎物闪避，须在陆地直面晚侏罗世霸主。",
+      "Heavy terrestrial armor branch: reduces damage taken in Interspecific Competition or enemy lunges by 0.5 HP (min 0.5); however, added weight makes prey more likely to evade you, and you must face the Late Jurassic apex predator on land."
+    ],
+    [
+      "真皮成骨作用常用来构筑背部骨板以抵御侧后方咬合；但成排骨板显著增加了躯干转动惯量与体表散热负荷，对依赖轻盈冲刺的小型兽脚类而言是一笔不轻的负重交易。",
+      "Dermal ossification is often co-opted to build dorsal armor against flank and rear bites; however, rows of bony plates sharply increase rotational inertia and heat-dissipation load—a steep weight penalty for a small theropod built for nimble sprints."
+    ],
+    [
+      "深水桨尾潜艇梦",
+      "Deep-Water Paddle-Tail Submarine Dream"
+    ],
+    [
+      "听说河水里没有陆地大恐龙抢地盘，干脆把尾巴压扁成船桨，一头扎进河谷浅滩当全职伏击潜艇。",
+      "Rumor has it no giant land dinosaurs fight over riverbeds—so flatten your tail into an oar, dive into the valley shallows, and become a full-time aquatic ambush submarine."
+    ],
+    [
+      "躲开陆地正面内卷，听起来清凉又惬意",
+      "Sidestepping the cutthroat land race sounds cool, refreshing, and stress-free"
+    ],
+    [
+      "莫里森河谷的季节性浅滩水位并不稳定，退潮后陆地行动不便",
+      "The Morrison valley's seasonal shallows fluctuate wildly, leaving you clumsy on dry ground once the water recedes"
+    ],
+    [
+      "你兴冲冲地甩着崭新的宽大桨尾潜进了河谷浅滩，还没等来一条肥鱼，旱季的热风先一步把半米深的河道晒成了龟裂泥巴地。\n\n顶着一条又沉又长的肉桨在干岸上艰难挪步时，路过的双脊龙满脸困惑地停下脚步，把你当成了河谷特供的陆地大闸蟹。",
+      "Eagerly swishing your brand-new paddle tail, you slip into the valley shallows—only for dry-season hot winds to bake the half-meter stream into cracked mud before a single plump fish swims by.\n\nAs you haul your heavy, meaty oar clumsily across the parched bank, a passing Dilophosaurus halts in utter bewilderment, sizing you up as the valley's own special-edition land crab."
+    ],
+    [
+      "晚侏罗世莫里森组沉积记录显示，当时内陆泛滥平原存在鲜明的干湿季交替。棘龙类等半水生兽脚类依赖常年深水大河；在容易干涸的季节性河滩上，侧扁重尾反而会成为致命累赘。",
+      "Sedimentary records from the Late Jurassic Morrison Formation reveal stark wet-dry seasonality across its inland floodplains. Semi-aquatic theropods like spinosaurids depended on deep, perennial rivers; on seasonal flats prone to drying out, a heavy laterally flattened tail becomes a fatal liability."
+    ],
+    [
+      "整体增大体型与肌肉横截面积，加厚颅骨并同步演化出长刃锯齿，正面夺取河谷陆地霸权。",
+      "Scale up your overall bulk and muscle cross-section, thicken your skull, and evolve long serrated blade-teeth to seize terrestrial dominance head-on."
+    ],
+    [
+      "演进为角鼻龙并直接具备【锯齿放血长刃齿】，捕猎弯龙与压制双脊龙威力大增",
+      "Evolve into Ceratosaurus and gain [Serrated Bleeding Blade-Teeth], dramatically boosting hunts against Camptosaurus and dominance over Dilophosaurus"
+    ],
+    [
+      "厚重身躯彻底告别林冠与高空，未来必须在地面直面更大体型的陆地竞争者",
+      "A heavy frame closes the door on canopy and sky forever—you must face even larger terrestrial rivals on the ground"
+    ],
+    [
+      "重颌崛起，刃齿出鞘",
+      "Heavy Jaws Rise, Blade-Teeth Drawn"
+    ],
+    [
+      "你的体格迅速膨胀，厚实颅骨配以如匕首般修长的锯齿上颌齿，正式演进为六米级陆地悍将——角鼻龙！随着【锯齿放血长刃齿】同步成型，河谷里的弯龙在你口中如探囊取物，昔日耀武扬威的双脊龙正面撞上你也要吃大亏。\n\n尽情享受作为大型肉食恐龙纵横河谷的痛快吧——只是沉重的身躯已把你牢牢拴在地面，往后河谷里的一切风浪，都得靠硬碰硬去扛。",
+      "Your frame surges in size, crowned by a deep, sturdy skull lined with dagger-long serrated maxillary teeth—you have evolved into a six-meter terrestrial bruiser: Ceratosaurus! With [Serrated Bleeding Blade-Teeth] online, Camptosaurus falls easily to your jaws, and even the once-swaggering Dilophosaurus pays dearly for crossing your path.\n\nSavor the thrill of striding across the valley as a large carnivore—just remember that your bulk anchors you to the earth. Whatever storms roll into the valley next, you will have to meet them head-on."
+    ],
+    [
+      "演进为角鼻龙并直接获得【锯齿放血长刃齿】：捕食弯龙与小兽命中大增且回复 +1.5 血，与双脊龙竞争时伤害 +0.5 且受伤 -0.5；但无法上树或升空。",
+      "Evolve into Ceratosaurus and immediately gain [Serrated Bleeding Blade-Teeth]: greatly increases hit rate on Camptosaurus and small mammals with +1.5 HP recovery, and grants +0.5 damage dealt / -0.5 damage taken vs. Dilophosaurus; cannot climb trees or take flight."
+    ],
+    [
+      "古生物科普 角鼻龙的陆地锋芒",
+      "Paleontology Note: The Terrestrial Edge of Ceratosaurus"
+    ],
+    [
+      "角鼻龙是中晚侏罗世体长可达六米的中大型兽脚类，宽深颅骨配以相对于头长格外修长的锯齿上颌齿，令它在面对中型植食恐龙与同级肉食竞争者时具备十足的威慑力。",
+      "Ceratosaurus was a medium-to-large Middle-to-Late Jurassic theropod reaching six meters in length. Its deep, robust skull and remarkably long, serrated maxillary teeth relative to skull size gave it formidable deterrence against mid-sized herbivores and rival carnivores alike."
+    ],
+    [
+      "反其道而行之，进一步缩减体型并轻量化骨骼，同时显著拉长前肢与手指比例，转向林缘与枝头。",
+      "Go the opposite way: shrink your body further, lighten your bones, and dramatically elongate your forelimbs and digits to claim the forest edge and treetops."
+    ],
+    [
+      "演进为赫氏近鸟龙，避开地面重装内卷并可掠过松柏树冠捕虫续航",
+      "Evolve into Anchiornis, escaping the ground-level armor race and skimming conifer canopies to forage insects for steady recovery"
+    ],
+    [
+      "骨骼薄化后正面抗击打能力骤降，落地硬拼大型肉食恐龙将承受重创",
+      "Thin-walled bones drastically lower blunt-force resilience—dropping to the ground to brawl with giant carnivores invites devastating injury"
+    ],
+    [
+      "你主动退出地面巨兽的体型军备竞赛，缩减体格、拉长双臂，演进为轻巧敏捷的赫氏近鸟龙！松柏高枝为你敞开了林冠捕虫的新天地，地面大型肉食恐龙也少了大半盯上你的兴趣。\n\n只是薄如蛋壳的中空轻骨再也经不起陆地巨兽的一巴掌，切记不要轻易落回地面与庞然大物硬碰硬。",
+      "You opt out of the ground-level size arms race altogether, trimming your frame and lengthening your arms to evolve into the nimble Anchiornis! High conifer boughs open a fresh realm of canopy insect hunting, and the hulking carnivores below lose most of their interest in chasing you.\n\nJust keep in mind that hollow, eggshell-thin bones can no longer survive a swat from a terrestrial giant—do not drop back down to trade blows with titans."
+    ],
+    [
+      "演进为赫氏近鸟龙：解锁 6 号松柏树冠捕虫（稳回 +1 血），避开地面常规抢食摩擦；但骨骼轻脆，落地主动挑衅大型霸主会承受重创。",
+      "Evolve into Anchiornis: unlocks conifer canopy insect foraging at Zone 6 (reliable +1 HP recovery) and avoids routine ground-level feeding clashes; however, fragile bones mean provoking large apex predators on land inflicts heavy damage."
+    ],
+    [
+      "通往鸟类的手盗龙类经历了一条在恐龙中罕见的持续小型化演化路径。中空轻骨与拉长前肢牺牲了陆地硬拼能力，却为树栖滑翔与动力飞行铺平了道路。",
+      "The maniraptoran lineage leading to birds underwent a sustained miniaturization rare among dinosaurs. Hollow lightweight bones and elongated forelimbs sacrificed terrestrial brawling power, but paved the way for arboreal gliding and powered flight."
+    ],
+    [
+      "返回第 2 次抉择（第 8 回合）",
+      "Return to Choice 2 (Turn 8)"
+    ],
+    [
+      "原本蓬松保暖的丝状绒羽兜不住林间气流，地面双脊龙在树下的游弋又时刻提醒着你离地逃生的重要性。你决定如何改造体表羽毛？",
+      "Your fluffy insulating protofeathers cannot catch forest airflow, and Dilophosaurus prowling beneath the trees is a constant reminder of why escaping the ground matters. How will you remodel your plumage?"
+    ],
+    [
+      "脱去四肢上的羽毛仅留躯干保温绒层，强化指爪以便沿松柏树干快速垂直攀爬。",
+      "Shed feathers from your limbs while keeping a warm downy torso, reinforcing your claws for rapid vertical climbs up conifer trunks."
+    ],
+    [
+      "树干攀爬与树皮缝隙捕虫更利索，松柏树冠觅食的体力恢复更丰厚",
+      "Faster trunk climbing and bark-crevice foraging yield richer stamina recovery in the conifer canopy"
+    ],
+    [
+      "缺少四肢气动翼面，跨树跃出时难借气流缓冲，空域缠斗机动偏弱",
+      "Without aerodynamic limb surfaces, leaping between trees lacks air cushioning and aerial dogfighting agility stays weak"
+    ],
+    [
+      "脱去多余绒毛的四肢指爪抓握树皮干脆利落，你在松柏粗干上上下穿梭如履平地，从树皮缝隙里掏虫子的效率也高了一截。\n\n不过光秃的四肢兜不住气流，一旦需要脱离树干跃向远方或在枝头空域急转周旋，就会显得有些力不从心。",
+      "Stripped of excess fluff, your clawed digits grip rough conifer bark cleanly. You dart up and down massive trunks as if on flat ground, prying insects from bark crevices with newfound efficiency.\n\nBare limbs cannot hold the air, however. Whenever you must leap away from a trunk or twist sharply in the canopy airspace, you find yourself short on control."
+    ],
+    [
+      "松柏树冠捕虫回复提升至 +1.5 血；但缺少四肢滑翔翼面，地面袭扰防护较弱且后续空域竞争受损略增。",
+      "Conifer canopy insect foraging recovery increases to +1.5 HP; however, lacking four-winged gliding surfaces weakens defense against ground harassment and slightly increases damage taken in later aerial competition."
+    ],
+    [
+      "现生树栖动物多以裸露指爪垂直攀爬，但在脱离树干跃向邻近枝桠时，缺少前肢与后肢延伸翼面会导致下坠偏快，难以借林间气流扩大机动半径。",
+      "Most modern arboreal animals climb vertically with bare claws, yet when leaping from a trunk toward neighboring branches, the absence of aerodynamic surfaces on the forelimbs and hindlimbs causes rapid descent and limits gliding reach."
+    ],
+    [
+      "把一身轻飘飘的丝状羽全硬化成豪猪般的角质长刺，指望靠浑身扎人把地面肉食恐龙劝退。",
+      "Harden your light filamentous feathers into porcupine-like keratin quills, hoping a prickly silhouette will deter ground-dwelling carnivores."
+    ],
+    [
+      "造型威武霸气，看着就不好下嘴",
+      "Looks fierce and intimidating—hardly an appetizing mouthful"
+    ],
+    [
+      "羽毛彻底失去柔韧与升力，且几根角质细刺挡不住大型兽脚类巨口",
+      "Feathers lose all flexibility and lift, and a handful of slender keratin spikes will not stop a large theropod's jaws"
+    ],
+    [
+      "你顶着一背梆硬的角质羽刺在林缘昂首阔步，满心以为自己已是莫里森河谷最扎嘴的硬茬。迎面走来的双脊龙打量了你两秒，一脚把你按在地上从肚皮方向下了口。\n\n事实证明，在没有装甲底盘的小身板上硬装豪猪皮肤，既飞不起来，也防不住真懂解剖学的同行。",
+      "Sporting a back full of rigid keratin quills, you strut along the forest edge convinced you are the spikiest customer in Morrison Valley. An approaching Dilophosaurus sizes you up for two seconds, pins you down with one foot, and bites straight into your unprotected belly.\n\nAs it turns out, slapping a porcupine skin onto a tiny, unarmored frame neither gets you airborne nor fools a colleague who knows basic anatomy."
+    ],
+    [
+      "演化生物学科普 角蛋白的两种特化方向",
+      "Evolutionary Biology Note: Two Specializations of Keratin"
+    ],
+    [
+      "表皮角蛋白既能硬化成棘刺，也能分化为轻韧羽枝。但对体型娇小的手盗龙类而言，硬刺难以阻挡体型大出数倍的掠食者，反而断送了借羽片升空的机会。",
+      "Epidermal keratin can harden into defensive spines or differentiate into light, resilient feather barbs. For a small maniraptoran, however, stiff quills cannot deter predators many times its size—and they throw away the chance to take wing."
+    ],
+    [
+      "演化出带中央羽轴与紧密钩连羽小枝的片状正羽，整齐排布于前肢与后肢外侧。",
+      "Evolve flat pennaceous feathers with a central rachis and interlocking barbules, arrayed neatly along the outer edges of both forelimbs and hindlimbs."
+    ],
+    [
+      "可在松柏林冠间平稳滑翔，大幅避开地面肉食恐龙的扑击与压制",
+      "Glide smoothly between conifer crowns, largely escaping lunges and pressure from terrestrial carnivores"
+    ],
+    [
+      "宽大羽片需要频繁理羽维护，树干缝隙窄处捕虫没有裸爪那般额外收益",
+      "Broad feather vanes require frequent preening and lack the extra bark-crevice foraging yield of bare claws"
+    ],
+    [
+      "整齐排列的黑白片状正羽在枝头骤然舒展！从此你可以在松柏林冠间平稳滑翔，地面掠食者的扑击与游弋很难再对你构成直接威胁。\n\n当然，四翼羽衣在树皮缝隙里略显宽大，日常觅食得靠稳健节拍一步步积攒体力。",
+      "Crisp black-and-white pennaceous feathers snap open along the branches! Now you glide effortlessly from conifer to conifer, placing yourself well beyond the direct lunges and patrols of ground-bound predators.\n\nThat four-winged plumage is a bit bulky in tight bark crevices, of course, so day-to-day foraging calls for a steady, patient rhythm."
+    ],
+    [
+      "四翼片状正羽成型：可滑翔避开地面双脊龙压制，并为空中转向打下气动基础；树冠捕虫维持常规 +1 血。",
+      "Four-winged pennaceous plumage complete: glide clear of ground-level Dilophosaurus pressure and lay the aerodynamic foundation for aerial turning; canopy insect foraging remains at the standard +1 HP."
+    ],
+    [
+      "产自中国燕辽生物群的赫氏近鸟龙保存了清晰的黑白带状正羽，其前肢与后肢均具宽大羽片，展示了从树栖滑翔迈向主动飞行的关键过渡形态。",
+      "Anchiornis from China's Yanliao Biota preserves distinct black-and-white banded pennaceous feathers along both forelimbs and hindlimbs, capturing a pivotal transitional stage from arboreal gliding toward active flight."
+    ],
+    [
+      "晚侏罗世 升力之门",
+      "Late Jurassic: The Gate of Lift"
+    ],
+    [
+      "侧风中的羽翼抉择",
+      "Wing Choices in a Crosswind"
+    ],
+    [
+      "九米长的异特龙已经接管了地面，而喙嘴龙正盘踞在林冠上空频频俯冲掠过。短距滑翔在河谷侧风里屡屡晃动失速，你决定如何进一步改造双翼与胸骨？",
+      "Nine-meter Allosaurus has taken over the valley floor, while Rhamphorhynchus patrols above the canopy in relentless swoops. Short-range glides wobble and stall in the valley crosswinds—how will you further refine your wings and sternum?"
+    ],
+    [
+      "嫌二十多节长骨尾太占分量，干脆把尾羽全退化成一根光秃细鞭，追求零配重轻装起飞。",
+      "Decide that a twenty-plus-vertebra bony tail is dead weight and strip every tail feather down to a bare whip for zero-ballast liftoff."
+    ],
+    [
+      "起跳瞬间身轻如燕，尾部几乎没有迎风阻力",
+      "Feather-light at takeoff with virtually zero tail drag"
+    ],
+    [
+      "尚未演化出短尾综骨便提前拆掉尾舵，空中一转弯就容易失控打转",
+      "Ditching your tail rudder before evolving a short pygostyle sends you spinning out of control on the first turn"
+    ],
+    [
+      "你甩掉沉重尾羽纵身跃出松柏枝头，起飞姿态堪称晚侏罗世教科书级别——直到一阵河谷侧风迎面吹来。\n\n没有尾羽配平的你在半空中表演了三圈半自由落体螺旋，稳稳降落在了正抬头看热闹的异特龙脚边。",
+      "Shedding your heavy tail feathers, you launch off a high conifer bough in textbook Late Jurassic style—right up until a valley crosswind hits you head-on.\n\nWith no tail plumage to trim your pitch, you perform three and a half free-fall barrel rolls and touch down squarely at the feet of an amused Allosaurus."
+    ],
+    [
+      "在演化出类似现生鸟类的短尾综骨与高速神经反射之前，早期鸟类必须依靠长骨尾两侧成对排列的宽大尾羽充当水平尾舵与俯仰配平器，才能在林冠气流中稳住航向。",
+      "Before evolving the short pygostyle and split-second flight reflexes of modern birds, early birds relied on broad paired tail feathers along their long bony tails as horizontal rudders and pitch stabilizers to hold course in canopy airflow."
+    ],
+    [
+      "将前肢羽片继续对称加宽，依靠宽大翼面在林间顺风长距滑降以节省体力。",
+      "Widen your symmetrical forelimb feather vanes further, riding broad wings for effortless downwind glides to conserve energy."
+    ],
+    [
+      "静风滑降省力持久，休整繁殖的冷却缩短且续航更轻松",
+      "Effortless glides in calm air shorten rest-and-reproduction cooldowns and ease long-term stamina management"
+    ],
+    [
+      "对称羽片在逆风振翅与急转时前缘易翻折，空域竞争落败时受损更重",
+      "Symmetrical vanes buckle along the leading edge during upwind flaps and tight turns, worsening damage when losing aerial clashes"
+    ],
+    [
+      "宽阔对称的羽衣铺展开来，让你在松柏枝头间顺风滑降时格外省力，日常休整繁殖的节奏也轻快了一拍。\n\n不过面对河谷强侧风与喙嘴龙的空中逼迫，缺少不对称抗扭结构的羽片偶尔会在急转时微微打颤，空战交锋得多留几分后手。",
+      "Broad, symmetrical plumage unfurls, letting you coast downwind between conifer crowns with minimal effort and quickening your rest-and-reproduction cycle.\n\nYet against fierce valley crosswinds and Rhamphorhynchus's aerial pressure, vanes lacking torsion-resistant asymmetry flutter on tight turns—keep a backup plan ready for dogfights."
+    ],
+    [
+      "繁殖冷却缩短至 2 回合，可升空与喙嘴龙周旋；但对称羽片抗扭较弱，空域竞争落败时多受 0.5 血伤害。",
+      "Reproduction cooldown drops to 2 turns and you can rise to contest Rhamphorhynchus; however, weaker torsional stability in symmetrical vanes causes +0.5 extra HP damage when losing aerial competition."
+    ],
+    [
+      "空气动力学 对称羽片与不对称飞羽的差异",
+      "Aerodynamics: Symmetrical vs. Asymmetrical Flight Feathers"
+    ],
+    [
+      "对称飞羽的羽轴位于正中，下扑时前后缘承受的气动扭矩接近，强气流下容易向上翻折失速；现代飞行鸟类的初级飞羽普遍前窄后宽，能在振翅中稳稳切开气流。",
+      "With a centered rachis, symmetrical feathers experience nearly equal aerodynamic torque across leading and trailing edges on the downstroke, causing them to flip upward and stall in strong airflow. Modern flying birds have narrow leading vanes and wider trailing vanes on their primaries to slice cleanly through the air."
+    ],
+    [
+      "让飞羽外侧羽片窄而挺括、内侧宽而柔韧，同时强化锁骨愈合而成的弹性叉骨。",
+      "Shape your flight feathers with narrow, stiff outer vanes and broad, flexible inner vanes, while reinforcing the fused clavicles into an elastic furcula."
+    ],
+    [
+      "掌握主动气动升力与空中转向，不再受地面巨兽被动袭扰",
+      "Master active aerodynamic lift and aerial turning, freeing yourself from passive harassment by terrestrial giants"
+    ],
+    [
+      "胸肌与叉骨重塑耗能大，日常休整繁殖的间隔比宽翼滑降更长",
+      "Remodeling flight muscles and the furcula demands heavy energy, making rest-and-reproduction intervals longer than with broad-wing gliding"
+    ],
+    [
+      "窄挺的外羽片如刀锋般破开气流，弹性叉骨在每次振翅间蓄力回弹——你正式演进为始祖鸟！双翼终于能主动切开侧风、在林冠上空灵活拉升转向，彻底告别了地面异特龙的被动袭扰。\n\n只是主动拍翼耗能不菲，接下来与喙嘴龙争夺天际时，别忘了抽空在松柏枝头补足体力。",
+      "Stiff outer vanes slice the wind like blades as your elastic furcula stores and snaps back energy with every beat—you have evolved into Archaeopteryx! Your wings now cut actively through crosswinds, banking and climbing above the canopy to leave ground-bound Allosaurus's passive harassment behind for good.\n\nPowered flapping burns real fuel, though—as you contest the skies with Rhamphorhynchus, remember to refuel among the conifer boughs."
+    ],
+    [
+      "演进为始祖鸟：彻底脱离地面异特龙被动袭扰，空中转向稳健，为终局空域争霸奠定动力飞行基础。",
+      "Evolve into Archaeopteryx: completely escape passive harassment from ground-bound Allosaurus, gain crisp aerial turning, and establish the powered-flight foundation for the final sky showdown."
+    ],
+    [
+      "古生物科普 始祖鸟的过渡形态",
+      "Paleontology Note: The Transitional Form of Archaeopteryx"
+    ],
+    [
+      "距今约 1.5 亿年的始祖鸟既保留了牙齿、翼爪与长骨尾等恐龙特征，又具备不对称飞羽与愈合叉骨，是恐龙迈向动力飞行与现代鸟类的关键里程碑。",
+      "Dating to roughly 150 million years ago, Archaeopteryx retained dinosaurian teeth, wing claws, and a long bony tail alongside asymmetrical flight feathers and a fused furcula—marking a watershed milestone on the road from dinosaurs to powered flight and modern birds."
+    ],
+    [
+      "返回第 4 次抉择（第 15 回合）",
+      "Return to Choice 4 (Turn 15)"
+    ],
+    [
+      "几次高空试探下来，翼展宽阔的喙嘴龙仗着开阔空域的滑翔老本丝毫不肯退让。为了在松柏枝桠与潟湖上空压制这位老牌守门员，你决定如何打磨最后的飞行构造？",
+      "After several high-altitude probes, wide-winged Rhamphorhynchus refuses to yield an inch of its open-sky gliding domain. To outmaneuver this veteran gatekeeper over conifer boughs and lagoons, how will you hone your final flight anatomy?"
+    ],
+    [
+      "拉长单根指骨撑起大面积皮质翼膜，以宽阔迎风面在开阔空域与翼龙硬碰俯冲。",
+      "Elongate a single finger to stretch a broad leathery wing membrane, trading dive-for-dive with pterosaurs in open air."
+    ],
+    [
+      "开阔气流中俯冲冲撞力道强劲，空域竞争掷骰胜出时可造成更高创伤",
+      "Open-air dives pack tremendous impact, dealing heavier damage when winning aerial competition rolls"
+    ],
+    [
+      "连片皮膜在密林松针间容错偏低，竞争平局或落败时更容易被划伤失血",
+      "A continuous skin membrane has poor tear tolerance among dense conifer needles, bleeding heavier damage on ties or losses"
+    ],
+    [
+      "延长的指骨撑开了一张宽阔光滑的皮膜翼，顺风俯冲时的冲击力让喙嘴龙也不得不暂避锋芒——只要抢占先手，单次冲撞就能把对方压得节节后退。\n\n只是连片皮膜最怕松柏尖锐的枝桠与对手利喙的刮擦，一旦缠斗落入下风，修补翼膜的代价可不小。",
+      "Your elongated digit stretches a sleek, broad membrane wing whose downwind dive forces even Rhamphorhynchus to give way—seize the initiative, and a single strike drives your rival reeling back.\n\nYet a continuous skin sheet dreads sharp conifer twigs and a pterosaur's pointed beak. Fall behind in a tangle, and mending torn membrane exacts a steep price."
+    ],
+    [
+      "空域竞争胜出时对喙嘴龙造成 2 血重创（己方 -0.5）；但平局（己方 -1.5 / 对方 -1）与落败（己方 -2 / 对方 -0.5）时承受额外撕裂伤。",
+      "Winning aerial competition deals 2 HP heavy damage to Rhamphorhynchus (self -0.5); however, ties (self -1.5 / foe -1) and losses (self -2 / foe -0.5) inflict extra tearing damage."
+    ],
+    [
+      "古生物科普 奇翼龙的膜翼演化实验",
+      "Paleontology Note: The Membrane-Wing Experiment of Yi qi"
+    ],
+    [
+      "产自中国河北侏罗纪地层的奇翼龙曾尝试用腕部棒状骨撑起类似蝙蝠的皮膜翼。膜翼在开阔气流中升阻比颇佳，但整张皮膜一旦在密林穿行中被划破，容错率低于由数十枚独立飞羽拼合的羽翼。",
+      "Yi qi, discovered in Jurassic strata of Hebei, China, experimented with a rod-like wrist bone supporting a bat-like skin membrane. Membrane wings offer solid lift-to-drag ratios in open air, but a single rip among dense branches is far less forgiving than a wing assembled from dozens of independent flight feathers."
+    ],
+    [
+      "强化轻质胸骨附着面与尾羽扇面协调，使独立飞羽可在密林枝桠间高频扑动、急停转向。",
+      "Reinforce the lightweight sternal attachment surface and tail-fan coordination so independent flight feathers can beat rapidly and snap-turn through dense boughs."
+    ],
+    [
+      "林冠急转容错高，与喙嘴龙空域竞争时攻守更稳、战损更低",
+      "High turning resilience in the canopy delivers steadier offense, sturdier defense, and lower attrition against Rhamphorhynchus"
+    ],
+    [
+      "高频扑翼持续消耗胸肌体力，若连续断粮或血线偏低仍易陷入被动",
+      "High-frequency flapping drains flight-muscle stamina—running hungry or low on HP still leaves you vulnerable"
+    ],
+    [
+      "轻质胸骨牵动双翼高频振翅，尾羽扇面在松柏枝桠间画出凌厉的急转弧线！凭借独立飞羽的高容错与灵巧转向，你在林冠空域的缠斗中终于占得上风。\n\n主动向喙嘴龙发起空域竞争，把这位老牌长尾翼龙请出这片林海天际吧。",
+      "A lightweight sternum drives rapid wingbeats while your tail fan carves razor-sharp turns between conifer branches! Backed by the fault tolerance and agility of independent flight feathers, you finally gain the upper hand in canopy dogfights.\n\nTake the fight to Rhamphorhynchus and escort this veteran long-tailed pterosaur out of your forest skies."
+    ],
+    [
+      "林冠空域机动成型：与喙嘴龙竞争胜出（己 -0.5 / 对 -2）、平局（己 -0.5 / 对 -1.5）、落败（己 -1 / 对 -1），攻守占优。",
+      "Canopy aerial agility complete: vs. Rhamphorhynchus, win (self -0.5 / foe -2), tie (self -0.5 / foe -1.5), and loss (self -1 / foe -1)—dominating both offense and defense."
+    ],
+    [
+      "凭借可独立微调的叠瓦状飞羽与灵活尾扇，早期鸟类在密林与林缘复杂空域中展现出了优于早期长尾翼龙的急停转向与起降能力，逐步接管了中小型空中生态位。",
+      "With overlapping, individually adjustable flight feathers and a nimble tail fan, early birds outperformed early long-tailed pterosaurs at rapid braking, tight turns, and takeoffs in cluttered forest airspace—gradually taking over small-to-medium aerial niches."
+    ],
+    [
+      "灌铅重骨俯冲撞击",
+      "Lead-Filled Heavy-Bone Dive-Bomb"
+    ],
+    [
+      "为了在空战里一头撞晕喙嘴龙，干脆把中空含气骨骼重新填实加厚，化身晚侏罗世人肉炮弹。",
+      "To knock Rhamphorhynchus out cold in midair, pack your hollow pneumatic bones solid and thick again, transforming into a Late Jurassic living cannonball."
+    ],
+    [
+      "单次自由落体冲击力惊人，骨头硬得像块实心鹅卵石",
+      "Astonishing free-fall impact—bones dense as solid river cobbles"
+    ],
+    [
+      "翼载瞬间超标，从树梢跳下去后可能再也爬不回半空",
+      "Wing loading skyrockets past the redline; once you jump from the treetops, you may never climb back into the air"
+    ],
+    [
+      "你满怀豪情地给全身骨骼做了一次实心加厚升级，展开双翼从三十米高的松柏树冠纵身跃下，准备给喙嘴龙来一记从天而降的掌法。\n\n喙嘴龙只是优雅地侧身让开半米，顺便欣赏了一块标准抛物线轨迹的晚侏罗世铅球精准砸进红砂岩坑。",
+      "Brimming with confidence after refilling your entire skeleton with solid bone, you spread your wings atop a thirty-meter conifer and leap out to deliver a sky-splitting slam onto Rhamphorhynchus.\n\nRhamphorhynchus merely banks half a meter aside with effortless grace, watching a textbook parabolic Late Jurassic shot-put crater straight into the red sandstone."
+    ],
+    [
+      "生物力学科普 翼载红线与中空骨骼",
+      "Biomechanics Note: Wing-Loading Limits and Hollow Bones"
+    ],
+    [
+      "飞行器的翼载等于总体重除以翼面积。鸟类之所以演化出薄壁中空的含气骨骼，正是为了把翼载压到最低——骨骼过重会让持续爬升所需的功率呈指数上升，直接丧失飞行能力。",
+      "Wing loading equals total body mass divided by wing area. Birds evolved thin-walled, hollow pneumatic bones specifically to keep wing loading minimal—excess skeletal weight drives the power needed for sustained climbing up exponentially, grounding a flyer outright."
+    ],
+    [
+      "陆地威慑与冲刺升级",
+      "Terrestrial Deterrence & Sprint Upgrade"
+    ],
+    [
+      "凭着厚重颌骨与【锯齿放血长刃齿】，你在早中侏罗世的河谷里打得双脊龙节节避让、弯龙闻风丧胆。可河谷远方隐约传来更沉重的动静，为了进一步打磨陆地战力，你决定如何强化自己？",
+      "Armed with heavy jaws and [Serrated Bleeding Blade-Teeth], you have kept Dilophosaurus on the back foot and Camptosaurus terrified across the Early-to-Middle Jurassic valley. Yet heavier tremors rumble on the horizon—how will you sharpen your ground game next?"
+    ],
+    [
+      "沿颈背与躯干大幅增厚真皮骨质鳞甲，以沉重护盾硬扛强敌撕咬与猎物反击。",
+      "Massively thicken dermal bony armor along your neck, back, and torso to soak up rival bites and prey counterstrikes with a heavy shield."
+    ],
+    [
+      "正面硬碰硬时更能扛揍，种间竞争所受创伤有所缓冲",
+      "Far tougher in head-on brawls, softening wounds taken during Interspecific Competition"
+    ],
+    [
+      "数百公斤死重拖慢起跑并阻断散热，追击猎物的成功率与续航下降",
+      "Hundreds of kilograms of dead weight sluggishly slow acceleration and trap heat, cutting hunt success and stamina"
+    ],
+    [
+      "厚重的真皮骨甲沿背脊铺展，让你在河谷近身碰撞里底气十足，寻常爪击撕咬很难再伤及筋骨。\n\n不过在湿热河谷里披挂重甲就像背着一口移动蒸笼，冲刺起步慢了半拍，往后捕猎可得更精打细算。",
+      "Thick dermal armor spreads across your spine, filling you with steel-plated confidence in close-quarters clashes—ordinary claws and teeth struggle to bite deep.\n\nWearing heavy plate in a steamy valley, though, feels like hauling a portable sauna. Your burst start slows half a beat, forcing you to ration every hunt with care."
+    ],
+    [
+      "与肉食恐龙竞争时受伤减少 0.5 血（最低 0.5）；但负重散热受阻，捕食猎物更容易被闪避且回血降回 +1 血。",
+      "Reduces damage taken when competing against carnivores by 0.5 HP (min 0.5); however, excess weight and poor heat dissipation make prey easier to miss and drop hunting recovery back to +1 HP."
+    ],
+    [
+      "生态生理学 大型活跃掠食者的负重红线",
+      "Ecophysiology: The Weight Redline of Active Apex Predators"
+    ],
+    [
+      "角鼻龙背部中线虽生有一排小巧皮内骨结节，但活跃追击型兽脚类对起跑加速度与散热效率要求颇高；若全身过度披挂厚重骨甲，往往会陷入追不上猎物的代谢困局。",
+      "While Ceratosaurus did carry a modest midline row of small osteoderms along its back, active pursuit theropods demand sharp acceleration and efficient cooling. Over-armoring the entire body traps a predator in a metabolic bind where it can no longer catch its meals."
+    ],
+    [
+      "听说八千万年后的陆地王者只有两根迷你小短手，不如现在就提前把四指前肢缩成装饰挂件。",
+      "Heard that the terrestrial king eighty million years from now gets by with two tiny stubby arms—why not shrink your four-fingered forelimbs into decorative charms right now?"
+    ],
+    [
+      "省下前肢发育开销，造型颇具未来巨兽范儿",
+      "Saves forelimb development costs and nails that futuristic mega-predator aesthetic"
+    ],
+    [
+      "颅骨尚未进化成一米五碎骨机，近身扑猎失去按压支点",
+      "Your skull is no 1.5-meter bone-crusher yet—losing your forelimbs strips away your grip in close-quarters hunts"
+    ],
+    [
+      "你果断把原本好用的四指前肢缩成了两根小巧挂件，信心满满地扑向河谷里的弯龙。可你的长刃齿擅长切割而非碎骨，没了前肢利爪按住挣扎的猎物，弯龙一蹬后腿把你踹了个仰面朝天。\n\n连着三次扑空又在泥地里翻不了身后，你深刻领悟到：别人家的满分作业，真不能跳着抄。",
+      "You promptly shrink your perfectly serviceable four-fingered arms into a dainty pair of chest ornaments and charge eagerly at a valley Camptosaurus. Trouble is, your blade-teeth are built for slicing, not crushing bone—without clawed forelimbs to pin struggling prey, Camptosaurus kicks you flat onto your back.\n\nAfter three straight whiffs and failing to roll upright in the mud, a hard truth sinks in: you cannot skip steps when copying someone else's top-scoring exam."
+    ],
+    [
+      "古生物科普 兽脚类前肢缩减的前提",
+      "Paleontology Note: Prerequisites for Theropod Forelimb Reduction"
+    ],
+    [
+      "晚白垩世暴龙科能将前肢缩减至仅剩两指，是因为它们演化出了长达一点五米、足以独立制伏猎物的巨型碎骨颅骨；而莫里森组的角鼻龙仍保留着四指前肢，捕猎时依然依赖前爪辅助控制。",
+      "Late Cretaceous tyrannosaurids could reduce their forelimbs to two tiny digits only because they evolved massive 1.5-meter bone-crushing skulls capable of subduing prey unaided. Morrison Formation Ceratosaurus still retained four-fingered forelimbs and relied on them to grapple prey."
+    ],
+    [
+      "鼻骨上方隆起刃状骨质鼻角，同时强化后肢胫骨肌群以提升短距爆发冲刺。",
+      "Raise a blade-like bony nasal horn atop your snout while supercharging your hindlimb tibial muscles for explosive short-range sprints."
+    ],
+    [
+      "短距追猎更加凶猛利落，种间竞争胜出时对强敌的杀伤更上一层",
+      "Fiercer, cleaner short-range pursuits and even deadlier damage when winning Interspecific Competition"
+    ],
+    [
+      "高爆发肌群代谢开销偏大，连续断粮时的饥饿消耗不可掉以轻心",
+      "High-burst musculature burns extra fuel—do not take consecutive fasting turns lightly"
+    ],
+    [
+      "吻部高耸的刃状骨角在河谷阳光下寒光凛凛，强健后肢让你短距冲刺如风！此刻你已是这片中侏罗世河谷当之无愧的陆地强豪，连双脊龙见了你都得绕道三步。\n\n河谷的掌声与猎物都已在脚下，且看晚侏罗世还会迎来怎样的对手。",
+      "A tall, blade-shaped nasal horn gleams in the valley sun, while powerful hindlimbs rocket you through short bursts like a gale! You are now the undisputed terrestrial powerhouse of this Middle Jurassic valley—even Dilophosaurus gives you a wide berth.\n\nThe valley's applause and prey are yours for now; let us see what challengers the Late Jurassic brings."
+    ],
+    [
+      "短距冲刺与正面威慑强化：捕食弯龙与小兽近乎稳中，竞争胜出时额外多造成 0.5 血伤害。",
+      "Short-range sprint and frontal deterrence enhanced: hunts on Camptosaurus and small mammals almost never miss, and winning competition deals +0.5 extra HP damage."
+    ],
+    [
+      "角鼻龙最醒目的标志是吻部上方单枚侧扁骨质鼻角，可能用于同类展示与领地威慑，配合修长锯齿与灵活后肢，构成了中晚侏罗世独树一帜的捕猎风格。",
+      "Ceratosaurus's most unmistakable hallmark was the single laterally compressed bony horn atop its snout—likely used for display and territorial deterrence—paired with long serrated teeth and agile hindlimbs for a signature Middle-to-Late Jurassic hunting style."
+    ],
+    [
+      "返回第 3 次抉择（第 14 回合）",
+      "Return to Choice 3 (Turn 14)"
+    ],
+    [
+      "巨兽阴影下的最后博弈",
+      "Final Gambit in the Shadow of a Titan"
+    ],
+    [
+      "九米长的异特龙已经踏入河谷，几次正面交锋让你真切尝到了体型量级差带来的沉重压迫。无法飞离地面的你，面对这尊陆地天花板决定如何破局？",
+      "Nine-meter Allosaurus has entered the valley, and a few head-on clashes have taught you the crushing reality of a size-class gap. Grounded with no escape to the sky, how will you break this terrestrial ceiling?"
+    ],
+    [
+      "破甲重颚硬啃剑龙",
+      "Armor-Cracking Jaws: Bite Down on Stegosaurus"
+    ],
+    [
+      "既然异特龙盯着弯龙不放，干脆改行专啃背长骨板、尾挂四根大骨刺的早期剑龙，展示一下什么叫头铁。",
+      "Since Allosaurus has its eyes glued to Camptosaurus, switch targets to plate-backed, four-spiked Early Stegosaurus and show everyone what sheer stubbornness looks like."
+    ],
+    [
+      "避开与异特龙抢同一批弯龙，肉量看着十分丰厚",
+      "Avoids fighting Allosaurus over the same Camptosaurus herds, and promises a mountain of meat"
+    ],
+    [
+      "早期剑龙的实心尾刺连九米巨兽都吃过暗亏",
+      "Early Stegosaurus's solid tail spikes have taught even nine-meter giants a painful lesson"
+    ],
+    [
+      "你绕开异特龙，昂首扑向了河岸边悠闲吃蕨的早期剑龙。那头植食巨兽连头都懒得回，只是肌肉紧绷地甩出长尾——四枚半米长的实心骨刺呼啸扫过，精准给你做了一次免费胸腔穿刺。\n\n倒地前你忽然想起，河谷里凡是能站着吃草不跑的家伙，多少都有点真功夫。",
+      "Skirting past Allosaurus, you stride boldly toward an Early Stegosaurus browsing peacefully on ferns by the riverbank. The armored herbivore does not even bother turning its head—it simply snaps its muscular tail sideways. Four half-meter solid bone spikes whistle through the air and deliver a complimentary thoracic puncture.\n\nAs you hit the dirt, one last realization flickers through your mind: anything in this valley that eats grass standing still without running has serious tricks up its tail."
+    ],
+    [
+      "古生物学家在莫里森组发掘的一件异特龙尾椎标本上，发现了与剑龙尾刺截面吻合的圆锥形穿孔及严重感染痕迹。连九米霸主招惹剑龙都会付出血的代价，体型更小的掠食者硬啃更是凶多吉少。",
+      "Paleontologists uncovered an Allosaurus tail vertebra from the Morrison Formation bearing a conical puncture matching a Stegosaurus tail spike, complete with signs of severe infection. When even a nine-meter apex predator pays in blood for provoking Stegosaurus, a smaller carnivore stands little chance."
+    ],
+    [
+      "进一步强化颞颥咬肌与躯干耐力，在近身缠斗中咬紧牙关与霸主正面硬拼到底。",
+      "Reinforce your temporal jaw muscles and torso stamina even further, clenching down to slug it out toe-to-toe with the apex titan."
+    ],
+    [
+      "正面与异特龙交锋时反扑杀伤更深，有一搏掀翻霸主的锋芒",
+      "Deeper counterstrike damage in head-on clashes with Allosaurus—giving you a real shot at toppling the throne"
+    ],
+    [
+      "寸土不让的贴身肉搏战损沉重，一旦骰运欠佳血线便会迅速告急",
+      "Unforgiving, inch-for-inch brawling inflicts brutal attrition; one cold streak on the dice can send your HP plummeting"
+    ],
+    [
+      "你把角鼻龙的陆地战力推到了充分，深裂的颌肌绷如铁索，迎着九米长的异特龙丝毫不退！接下来的每一回合都是拳拳到肉的领地血战。\n\n体型差距摆在眼前，但只要咬准空隙、抓牢每一次喘息与孵化时机，陆地次强者未必没有掀翻王座的一线生机。",
+      "You push Ceratosaurus's terrestrial combat prowess to its absolute peak, jaw muscles taut as iron cables, refusing to yield an inch before nine-meter Allosaurus! Every turn from here on is a bone-rattling territorial bloodbath.\n\nThe size gap is undeniable—yet if you seize every opening, every breather, and every hatching window, the valley's runner-up might just pull off an upset for the ages."
+    ],
+    [
+      "陆地决战强化：与异特龙正面竞争时，己方造成的伤害额外 +0.5 血；但无法回避异特龙主动发起的领地冲突。",
+      "Terrestrial showdown upgrade: deals +0.5 extra HP damage in head-on competition against Allosaurus; however, you cannot avoid territorial clashes initiated by Allosaurus."
+    ],
+    [
+      "在北美晚侏罗世莫里森组地层中，角鼻龙与异特龙化石共生，但异特龙在体型与种群数量上占据明显优势，角鼻龙长期处于激烈的同生态位竞争压力下。",
+      "In North America's Late Jurassic Morrison Formation, Ceratosaurus and Allosaurus fossils co-occur, yet Allosaurus held a decisive edge in body size and population numbers, keeping Ceratosaurus under relentless same-niche competitive pressure."
+    ],
+    [
+      "边缘河滩迂回游走",
+      "Skirt the Marginal River Flats"
+    ],
+    [
+      "主动让出河谷中心地带，退守外围河滩与林缘迂回游走，减少与霸主迎头撞上的频率。",
+      "Yield the rich valley core and fall back to outer sandbars and forest margins, cutting down head-on collisions with the apex titan."
+    ],
+    [
+      "避开核心锋芒，异特龙主动找上门来竞争的概率明显降低",
+      "Staying clear of the core sharply reduces the chance of Allosaurus hunting you down for competition"
+    ],
+    [
+      "外围河滩猎物稀疏，捕食命中与休整回血节奏变慢，且仍需设法打破僵局",
+      "Prey is sparse on the outer flats—hunting accuracy and recovery slow down, and you still must find a way to break the stalemate"
+    ],
+    [
+      "你暂时收起锋芒，沿着宽阔的河滩外缘隐蔽游走，确实避开了不少与异特龙正面对撞的硬仗。\n\n只是贫瘠河滩上的猎物远不如河谷中心丰沛，想要靠游走把这尊九米巨兽熬走或反杀，注定是一场步步惊心的消耗战。",
+      "Sheathing your pride for now, you patrol stealthily along the wide outer riverbanks, dodging many bloody head-on collisions with Allosaurus.\n\nYet game is far scarcer on these lean sandbars than in the lush valley heart. Trying to outlast or ambush a nine-meter titan from the margins is guaranteed to be a nerve-racking war of attrition."
+    ],
+    [
+      "异特龙主动向你发起竞争的概率大幅降低；但外围猎物稀疏，捕食回血降回 +1 血且更容易扑空。",
+      "Greatly reduces the probability of Allosaurus initiating competition against you; however, sparse marginal prey lowers hunting recovery back to +1 HP and increases miss rates."
+    ],
+    [
+      "生态学科普 竞争排斥与边缘生境",
+      "Ecology Note: Competitive Exclusion and Marginal Habitats"
+    ],
+    [
+      "当次级掠食者被挤压出核心富饶栖息地后，退守边缘生境虽能降低正面冲突死亡率，但较低的猎物密度往往难以支撑大型肉食动物的长期高代谢需求。",
+      "When a subordinate predator is pushed out of prime, resource-rich territory, retreating to marginal habitats lowers direct combat mortality—but low prey density rarely sustains the high metabolic demands of a large carnivore over the long term."
+    ],
+    [
+      "河谷交锋 领地摩擦",
+      "Valley Clash: Territorial Friction"
+    ],
+    [
+      "双脊龙的示威与河谷升温",
+      "Dilophosaurus's Challenge and a Heating Valley"
+    ],
+    [
+      "头顶双冠的双脊龙迈着大步截住了河岸猎道，冲着你发出低沉嘶吼。它比早三叠世的对手更加高大敏捷，稍一擦肩就让你切身感受到了侏罗纪河谷的竞争烈度。\n\n河谷里的植食恐龙越来越厚重，同场肉食竞争者也越来越凶悍——继续守着三叠纪的旧身板，很快就会在这场军备竞赛里落伍。",
+      "Double-crested Dilophosaurus strides onto the riverbank trail, cutting off your path with a low, rumbling hiss. Taller and faster than any Early Triassic rival, a single brush with it drives home the ferocity of Jurassic competition.\n\nThe valley's herbivores are growing heavier and rival carnivores fiercer—clinging to your old Triassic build will soon leave you behind in this arms race."
+    ],
+    [
+      "古生物科普 早侏罗世兽脚类的体型分化",
+      "Paleontology Note: Early Jurassic Theropod Size Diversification"
+    ],
+    [
+      "三叠纪末大灭绝空出大量陆地生态位后，以双脊龙为代表的早侏罗世兽脚类迅速向大型化扩张，拉开了中生代恐龙体型军备竞赛的序幕。",
+      "After the end-Triassic mass extinction emptied vast terrestrial niches, Early Jurassic theropods such as Dilophosaurus rapidly expanded toward larger body sizes, kicking off the Mesozoic dinosaur size arms race."
+    ],
+    [
+      "生态预警 巨兽逼近",
+      "Ecological Alert: A Titan Approaches"
+    ],
+    [
+      "泛滥平原的沉重足印",
+      "Heavy Footprints on the Floodplain"
+    ],
+    [
+      "河谷上游的泥滩上，忽然多出一串大得惊人的三趾深印，连往日嚣张的双脊龙闻到风里的气味后都夹着尾巴悄然远遁。\n\n远方红砂岩高坡后传来低沉如闷雷的咆哮，一尊体格远超以往的晚侏罗世陆地霸主正在逼近——下回合起，这片河谷的陆地王座将迎来真正的大考。",
+      "On the mudflats upriver, a trail of staggeringly huge three-toed footprints suddenly appears. Catching the scent on the wind, even the usually swaggering Dilophosaurus tucks its tail and slips quietly away.\n\nBeyond the red sandstone bluffs rolls a thunderous roar—a Late Jurassic terrestrial titan far larger than anything before is closing in. Starting next turn, the valley's land throne faces its true reckoning."
+    ],
+    [
+      "古生物科普 晚侏罗世莫里森河谷的掠食者更替",
+      "Paleontology Note: Predator Turnover in the Late Jurassic Morrison Valley"
+    ],
+    [
+      "随着早中侏罗世的双脊龙等中型兽脚类逐渐退出核心河谷，晚侏罗世北美莫里森组迎来了体长九米级的大型肉食恐龙异特龙，陆地顶级生态位的竞争烈度随之跃升。",
+      "As Early-to-Middle Jurassic medium theropods like Dilophosaurus gave way across core valleys, North America's Late Jurassic Morrison Formation ushered in nine-meter apex carnivores like Allosaurus, ratcheting terrestrial top-niche competition to a new extreme."
+    ],
+    [
+      "生态预警 巨影与翼影",
+      "Ecological Alert: Giant Shadows and Winged Silhouettes"
+    ],
+    [
+      "泛滥平原的沉重足印与长空掠影",
+      "Heavy Footprints Below, Sweeping Wings Above"
+    ],
+    [
+      "河谷上游的泥滩上，忽然多出一串大得惊人的三趾深印，双脊龙闻风远遁，一尊体格庞大的陆地新霸主正踏入平原。\n\n与此同时，几道修长带菱形尾舵的翼影掠过松柏树梢，在潟湖上空盘旋鸣叫——下回合起，地面与林冠上空都将迎来全新的主宰。",
+      "On the mudflats upriver, a trail of staggeringly huge three-toed footprints appears—Dilophosaurus flees at the first whiff, and a colossal new terrestrial sovereign strides onto the floodplain.\n\nAt the same moment, sleek winged silhouettes tipped with diamond-shaped tail vanes skim the conifer crowns, shrieking over the lagoon. Starting next turn, both ground and canopy skies answer to new masters."
+    ],
+    [
+      "古生物科普 晚侏罗世的立体生态格局",
+      "Paleontology Note: The Multi-Layered Late Jurassic Ecosystem"
+    ],
+    [
+      "晚侏罗世陆地由异特龙等大型肉食恐龙主导，而滨海与林冠上空则由喙嘴龙等长尾翼龙把持。两套截然不同的强权体系同时成形，重塑了整个中生代的食物网。",
+      "Late Jurassic land belonged to giant carnivores like Allosaurus, while coastal and canopy skies were ruled by long-tailed pterosaurs like Rhamphorhynchus. Two distinct power hierarchies took shape side by side, reshaping the entire Mesozoic food web."
+    ],
+    [
+      "异特龙接管地面，喙嘴龙盘踞长空",
+      "Allosaurus Claims the Ground, Rhamphorhynchus Rules the Sky"
+    ],
+    [
+      "双脊龙在更激烈的洗牌中撤离河谷，九米长的晚侏罗世陆地霸主异特龙轰然踏入平原！凭借庞大体格，它在地面近身冲突中具备明显的【九米体型压制】，同时手握一次濒危【羊膜卵】补员底牌。\n\n而在松柏树冠之上，长尾翼龙喙嘴龙正式接管了林冠空域。切勿轻率落地与地面巨兽硬拼，设法在天空站稳脚跟、将喙嘴龙逐出这片空域吧。",
+      "Driven out by the escalating shake-up, Dilophosaurus abandons the valley as the nine-meter Late Jurassic apex predator Allosaurus thunders onto the floodplain! Its massive bulk grants unmistakable [Nine-Meter Size Dominance] in close-quarters ground clashes, backed by a one-time emergency [Amniotic Egg] clutch recovery.\n\nAbove the conifer crowns, the long-tailed pterosaur Rhamphorhynchus seizes control of the canopy airspace. Do not foolishly drop to trade blows with the terrestrial titan—claim your footing in the sky and drive Rhamphorhynchus from these airwaves."
+    ],
+    [
+      "异特龙踏入河谷，陆地王座之战打响",
+      "Allosaurus Enters the Valley: Battle for the Land Throne"
+    ],
+    [
+      "双脊龙闻风退场，九米长的晚侏罗世顶级霸主异特龙正式踏入莫里森河谷！与你相比，它不仅体格大上一圈、在陆地竞争中带有显性的【九米体型压制】（每轮正面交锋都会给你带来额外冲撞创伤），而且同样手握一次濒危【羊膜卵】休整回血。\n\n两代陆地肉食悍将狭路相逢——守住血线、在正面竞争中设法击倒异特龙，看看六米角鼻龙究竟能否撼动九米霸主！",
+      "Dilophosaurus bows out at the first hint of trouble as the nine-meter Late Jurassic apex titan Allosaurus strides into Morrison Valley! Outsizing you by a full class, it brings overt [Nine-Meter Size Dominance] to terrestrial competition (inflicting extra collision damage every head-on round) alongside a one-time emergency [Amniotic Egg] recovery.\n\nTwo generations of terrestrial carnivores meet on a narrow road—guard your HP, bring Allosaurus down in head-on competition, and see whether a six-meter Ceratosaurus can truly shake a nine-meter sovereign!"
+    ],
+    [
+      "古生物科普 莫里森组的巨头相遇",
+      "Paleontology Note: Clash of Titans in the Morrison Formation"
+    ],
+    [
+      "北美晚侏罗世莫里森组保存了大量异特龙与少量角鼻龙的共生化石。异特龙凭更大的体型与庞大的族群数量主宰核心泛滥平原，角鼻龙则不得不在强邻环伺下谋求生机。",
+      "North America's Late Jurassic Morrison Formation preserves abundant Allosaurus fossils alongside far rarer Ceratosaurus remains. Backed by superior size and sheer numbers, Allosaurus dominated the prime floodplains while Ceratosaurus fought to survive under a towering neighbor's shadow."
+    ],
+    [
+      "剑龙尾端四枚骨刺的威慑",
+      "Deterrence of Four Stegosaurus Tail Spikes"
+    ],
+    [
+      "当你扑向这头看似行动迟缓的早期剑龙时，它猛然甩动肌肉发达的长尾，尾端四枚尖锐的实心骨刺呼啸扫过，不仅瞬间化解了你的扑击，还结结实实反伤了你。\n\n盲目硬啃武装到尾尖的剑龙代价惨重，河谷里还有更容易得手的猎物。",
+      "As you lunge at the seemingly sluggish Early Stegosaurus, it whips its heavily muscled tail in a blur—four razor-sharp solid bone spikes slash across your path, shattering your attack and gashing you in return.\n\nBiting recklessly at a herbivore armed to the tail tip carries a brutal toll; easier prey roams the valley."
+    ],
+    [
+      "剑龙类尾部末端生长着两对长达数十厘米的实心骨质长刺，配合强健尾肌可进行高速横向挥击，是晚侏罗世最令肉食恐龙忌惮的被动防御武器之一。",
+      "Stegosaurs bore two pairs of solid bony spikes tens of centimeters long at the tip of the tail. Driven by powerful caudal muscles in high-speed lateral sweeps, this thagomizer ranked among the Late Jurassic's most dreaded passive-defense weapons."
+    ],
+    [
+      "体态轻盈、骨骼中空的你收起双翼落回地面，竟向九米长的顶级掠食者异特龙正面叫阵。在数吨重的体格与三指利爪面前，单次正面碰撞便让你承受了沉重创伤。\n\n你的优势在枝头与长空，而不是替陆地霸主检验牙口。",
+      "Light-framed and hollow-boned, you fold your wings, drop to the valley floor, and challenge nine-meter apex predator Allosaurus face-to-face. Against multi-ton bulk and three-clawed forelimbs, a single head-on collision leaves you reeling in agony.\n\nYour edge lies in the treetops and open sky—not in testing a terrestrial sovereign's bite force."
+    ],
+    [
+      "生物力学科普 轻量化骨骼的抗冲击权衡",
+      "Biomechanics Note: The Impact Trade-Off of Lightweight Bones"
+    ],
+    [
+      "通往飞行的手盗龙类为了减重大幅薄化了骨壁并拉长前肢，换来空中机动性的同时，也彻底放弃了与大型陆地兽脚类正面硬碰硬的物理抗冲击强度。",
+      "Flight-bound maniraptorans drastically thinned their bone walls and elongated their forelimbs to shed mass—buying aerial agility at the permanent cost of blunt-force durability against large terrestrial theropods."
+    ],
+    [
+      "生态观察 羊膜卵续命",
+      "Ecological Observation: Amniotic Egg Lifeline"
+    ],
+    [
+      "眼看异特龙血线落入低谷，这尊同属羊膜动物的顶级恐龙同样触发了一次【羊膜卵】族群补员与休整，迅速恢复了充沛战力。\n\n想要真正击败晚侏罗世陆地霸主，绝非一两回合的侥幸就能做到。",
+      "Just as Allosaurus's HP plunges into the red, this fellow amniote apex predator triggers its own [Amniotic Egg] clutch replenishment and recovery, surging back to peak fighting trim.\n\nToppling a Late Jurassic terrestrial sovereign will never come down to a lucky turn or two."
+    ],
+    [
+      "在莫里森组地层中，异特龙化石数量占据大型肉食恐龙的绝大多数。庞大的族群基数让异特龙即便遭遇局部损耗，也能迅速恢复巅峰统治力。",
+      "In Morrison Formation strata, Allosaurus accounts for the overwhelming majority of large carnivore fossils. Such a massive population base meant that even after local setbacks, Allosaurus swiftly bounced back to peak dominance."
+    ],
+    [
+      "空域交锋 翼龙俯冲",
+      "Aerial Clash: Pterosaur Dive"
+    ],
+    [
+      "喙嘴龙的林冠威慑",
+      "Rhamphorhynchus's Canopy Deterrence"
+    ],
+    [
+      "长尾翼龙喙嘴龙展开宽阔的皮膜翼掠过松柏枝头，尖锐的鸣叫与俯冲掀起的乱流瞬间打乱了你的落脚节奏。\n\n这片林冠上空并非无主之地，想要在晚侏罗世天际立足，必须进一步打磨飞行与空中机动构造。",
+      "Spreading broad leathery wings, the long-tailed pterosaur Rhamphorhynchus skims the conifer crowns—its shrill cries and the turbulent wake of its dive knock your landing completely off balance.\n\nThe canopy skies are no unclaimed frontier. To stake your place in the Late Jurassic air, you must refine your flight and aerial-maneuvering anatomy even further."
+    ],
+    [
+      "生态学科普 晚侏罗世的空中原住民",
+      "Ecology Note: Native Rulers of the Late Jurassic Sky"
+    ],
+    [
+      "在早期鸟类出现之前，以喙嘴龙为代表的翼龙已经统治天空数千万年。后来者要在林冠与滨海上空撕开生态位缺口，必须在机动性与容错率上拿出真本事。",
+      "Long before early birds appeared, pterosaurs like Rhamphorhynchus had ruled the skies for tens of millions of years. Any newcomer hoping to carve an ecological foothold above the canopy and coast had to earn it through superior maneuverability and fault tolerance."
+    ],
+    [
+      "随着喙嘴龙在林冠急转角逐中节节败退、黯然撤离，始祖鸟迎着金色晨光振翅高飞，掠过连绵的松柏林海与闪亮潟湖。\n\n遥远的地平线下，异特龙依旧统治着陆地河谷，但那场永无止境的体型内卷已与你无关——你亲手为恐龙谱系推开了天空之门，鸟类的漫长纪元就此启航。",
+      "As Rhamphorhynchus yields turn after turn in the canopy dogfights and retreats in defeat, Archaeopteryx beats its wings into the golden dawn, soaring above endless conifer forests and gleaming lagoons.\n\nFar below on the distant horizon, Allosaurus still rules the valley floor, yet that endless terrestrial size race no longer concerns you—by your own wings, you have pushed open the gates of the sky for the dinosaur lineage, launching the long age of birds."
+    ],
+    [
+      "侏罗纪平行支系 · 陆地逆袭",
+      "Jurassic Parallel Branch · Terrestrial Upset"
+    ],
+    [
+      "霸谷巨角龙",
+      "Valley-Tyrant Megaceratosaur"
+    ],
+    [
+      "六米次强者掀翻九米霸主，硬生生改写莫里森河谷王座",
+      "A six-meter runner-up topples a nine-meter titan, rewriting the throne of Morrison Valley by sheer force"
+    ],
+    [
+      "核心偏离特征：第 1 次抉择坚守陆地重颌路线（演进为角鼻龙并正面击倒异特龙）",
+      "Key Divergence: Stuck to the heavy-jawed terrestrial path at Choice 1 (evolved into Ceratosaurus and defeated Allosaurus head-on)"
+    ],
+    [
+      "顶着九米体型压制与羊膜卵补员，你硬靠刃齿、鼻角与过人骰运正面击倒了异特龙，创下陆地逆袭奇迹！",
+      "Defying Nine-Meter Size Dominance and an Amniotic Egg recovery, you brought Allosaurus down with blade-teeth, nasal horn, and uncanny dice—forging a terrestrial upset miracle!"
+    ],
+    [
+      "整个莫里森河谷都不敢相信眼前的一幕——九米长的异特龙轰然倒在了泛滥平原上，而昂首立于红砂岩高坡的，竟是原本注定沦为次强者的六米角鼻龙！\n\n你以惊人的搏杀节奏与几分天命骰运硬生生掀翻了陆地天花板，为角鼻龙家族写下了一段荡气回肠的平行史诗。不过真正的演化破局还在另一片维度——点击下方按钮，即可直接开启全新的始祖鸟天空之路！",
+      "All of Morrison Valley freezes in disbelief—nine-meter Allosaurus crashes to the floodplain, while atop the red sandstone bluff stands the six-meter Ceratosaurus once fated to live as runner-up!\n\nThrough relentless combat rhythm and a dash of fated dice, you shattered the terrestrial ceiling and penned a stirring alternate epic for the ceratosaur clan. Yet the true evolutionary breakthrough lies in another dimension—click the button below to launch straight onto the brand-new Archaeopteryx sky path!"
+    ],
+    [
+      "真实历史中，晚侏罗世莫里森组的异特龙在体型、咬力与种群密度上均远胜角鼻龙，角鼻龙化石数量不足异特龙的十分之一，长期被压制在次级与边缘生态位，也未能推开通往鸟类的天空大门。\n本局你能奇迹般击倒异特龙，靠的是你在中盘建立起充沛血线、精准把握捕猎回血与羊膜卵时机，并在公平的六面骰对决里接连打出漂亮压制！第 1 次抉择的全新选项【D. 轻量化长前肢】现已永久解锁，欢迎直达始祖鸟线完成真正通关。",
+      "In real history, Late Jurassic Morrison Formation Allosaurus outmatched Ceratosaurus in body size, bite force, and population density—Ceratosaurus fossils number less than a tenth of Allosaurus's, keeping it pinned in subordinate and marginal niches and never opening the avian gateway to the sky.\nYou pulled off this miraculous upset by building a deep HP cushion mid-game, timing hunts and Amniotic Egg recoveries to perfection, and stringing together decisive rolls on fair six-sided dice! The new Choice 1 option [D. Lightweight Long Forelimbs] is now permanently unlocked—jump straight into the Archaeopteryx line for the true clear."
+    ],
+    [
+      "重甲霸谷龙",
+      "Ironclad Valley-Tyrant"
+    ],
+    [
+      "披着满背真皮骨板硬生生耗倒九米异特龙的铁甲奇兵",
+      "An armored wildcard clad in dermal osteoderms that ground down nine-meter Allosaurus through sheer grit"
+    ],
+    [
+      "核心偏离特征：第 1 次抉择演化【背侧密集骨板】并在陆地正面击倒异特龙",
+      "Key Divergence: Evolved [Dense Dorsal Osteoderms] at Choice 1 and defeated Allosaurus head-on on land"
+    ],
+    [
+      "没有走重颌长牙路线，也没跃上枝头，却凭满背骨板硬吃异特龙重扑，奇迹般在陆地耗倒了霸主。",
+      "Neither heavy-jawed nor tree-bound, you tanked Allosaurus's crushing lunges with a back of bony plates and miraculously ground the titan down on land."
+    ],
+    [
+      "所有人都以为焊满真皮骨板的中小型肉食恐龙只会在莫里森河谷里沦为笨重活靶子。可你硬是顶着九米异特龙一波又一波的沉重冲撞，靠着骨甲减伤与精准反扑把这位陆地霸主生生磨进了红砂岩！\n\n不过真正的演化破局还在天空维度——第 1 次抉择【D. 轻量化长前肢】现已永久解锁，点击下方按钮即可直达始祖鸟线！",
+      "Everyone assumed a medium carnivore welded into dermal osteoderms would end up a lumbering target in Morrison Valley. Instead, you weathered wave after wave of nine-meter Allosaurus slams, riding armor mitigation and crisp counterstrikes to wear the land sovereign down into the red sandstone!\n\nStill, the true evolutionary breakthrough awaits in the sky—[D. Lightweight Long Forelimbs] is now permanently unlocked at Choice 1. Click below to head straight for the Archaeopteryx line!"
+    ],
+    [
+      "真实演化中，中大型活跃掠食者对冲刺加速度与散热效率要求很高，过度披挂真皮骨板会拖垮追猎效率，因此陆地顶级肉食恐龙普遍放弃重甲而转向高速追袭。\n本局你能奇迹般耗倒异特龙，靠的是骨板在高频碰撞中的稳定减伤与精准的捕猎回血节奏；点击下方按钮即可直达始祖鸟线完成真正通关。",
+      "In real evolution, active medium-to-large predators depend heavily on sprint acceleration and heat dissipation; excessive dermal armor ruins hunting efficiency, which is why apex land carnivores abandoned heavy plating in favor of speed.\nYou achieved this miracle by pairing reliable armor reduction across frequent collisions with disciplined hunting recovery; click the button below to enter the Archaeopteryx line for the true clear."
+    ],
+    [
+      "侏罗纪平行支系",
+      "Jurassic Parallel Branch"
+    ],
+    [
+      "攀冠爪鸟",
+      "Canopy-Claw Climber"
+    ],
+    [
+      "跳过四翼滑翔、靠裸爪爬树直冲空战的硬核先驱",
+      "A hardcore pioneer that skipped four-winged gliding and leaped straight from bare-clawed tree climbing into aerial dogfights"
+    ],
+    [
+      "核心偏离特征：第 2 次抉择演化【轻捷裸肢攀援】（未演化片状正羽滑翔）",
+      "Key Divergence: Evolved [Agile Bare-Limb Climbing] at Choice 2 (without four-winged pennaceous gliding)"
+    ],
+    [
+      "脱去了四肢羽毛专攻树干攀爬，却凭树冠高效捕虫续航与后期飞羽跃迁，硬是在空域击败了喙嘴龙。",
+      "Shedding limb feathers to specialize in trunk climbing, you rode superior canopy insect recovery and late-stage flight feathers to defeat Rhamphorhynchus in the air."
+    ],
+    [
+      "你在中侏罗世没有铺开四翼滑翔羽，而是留着一双利索的裸爪在松柏树干上飞檐走壁。尽管少了四翼过渡让中后期空战多了几分颠簸，你却靠着树皮缝隙里源源不断的高效捕虫稳住血线，凭始祖鸟双翼把喙嘴龙逐出了林冠！",
+      "You skipped four-winged gliding plumage in the Middle Jurassic, keeping bare, nimble claws to dart up and down conifer trunks. Though missing that four-winged bridge made mid-to-late aerial clashes choppier, endless high-yield insect foraging from bark crevices kept your HP full until Archaeopteryx's wings drove Rhamphorhynchus from the canopy!"
+    ],
+    [
+      "缺乏前肢与后肢延伸翼面的纯攀援小兽脚类，在跨树跃出与躲避掠食者时容错率远不如四翼滑翔型，难以平稳过渡到成熟动力飞行。\n本局你能奇迹通关，是因为你善用裸爪攀援在松柏树冠的高额捕虫回血优势，用充沛血量硬撑过了空战磨合期。",
+      "Purely climbing small theropods lacking extended wing surfaces on forelimbs and hindlimbs suffer far lower safety margins when leaping between trees or evading predators, making a smooth transition to mature powered flight unlikely.\nYou pulled off this miraculous clear by leveraging bare-claw climbing's high canopy recovery to soak up the rough aerial learning curve."
+    ],
+    [
+      "宽翼滑降鸟",
+      "Broadwing Glider"
+    ],
+    [
+      "顶着对称羽片在侧风里硬刚喙嘴龙的滑翔大师",
+      "A gliding virtuoso who stared down Rhamphorhynchus in stiff crosswinds on symmetrical feather vanes"
+    ],
+    [
+      "核心偏离特征：第 3 次抉择演化【宽幅对称羽衣】（未演化不对称飞羽与叉骨）",
+      "Key Divergence: Evolved [Broad Symmetrical Plumage] at Choice 3 (without asymmetrical flight feathers and furcula)"
+    ],
+    [
+      "没有演化出不对称抗扭飞羽，却借着省力宽翼的高频休整与林冠机动，把喙嘴龙熬出了天空。",
+      "Without torsion-resistant asymmetrical feathers, you leaned on low-effort gliding's rapid recovery and canopy agility to outlast Rhamphorhynchus in the sky."
+    ],
+    [
+      "河谷侧风一次次把你对称的宽大羽片吹得微微翻卷，可你偏偏靠着滑降省力换来的快节奏休整，加上终局打磨出的林冠扑翼协调，硬是顶着失速风险跟喙嘴龙打完了空域拉锯，亲手夺下了林冠天际！",
+      "Valley crosswinds curled the leading edges of your broad symmetrical vanes again and again—yet you paired the brisk rest cycle of low-effort gliding with finely honed late-game canopy flapping, riding out every stall risk to outlast Rhamphorhynchus and claim the treetop sky!"
+    ],
+    [
+      "对称羽片在主动下扑和强侧风下容易发生气动扭转失速，无法支撑长距离主动爬升；现生飞行鸟类的不对称飞羽才是跨越动力飞行门槛的关键。\n本局你能逆势通关，靠的是宽幅羽衣缩短繁殖冷却带来的持久续航，加上精准抓准林冠反击节奏稳住了血线。",
+      "Symmetrical feather vanes are prone to aerodynamic torsion and stalling during active downstrokes and strong crosswinds, unable to sustain long-distance climbing; the asymmetrical flight feathers of modern birds were the true key past the powered-flight threshold.\nYou overcame the odds by exploiting broad plumage's shortened reproduction cooldown for relentless sustain, paired with razor-sharp canopy counterstrikes."
+    ],
+    [
+      "奇翼膜龙",
+      "Strangewing Membrane-Dragon"
+    ],
+    [
+      "以长指皮膜翼正面掀翻翼龙的另类天空之主",
+      "An unorthodox sky sovereign that unseated pterosaurs with elongated-finger membrane wings"
+    ],
+    [
+      "核心偏离特征：第 4 次抉择演化【单指宽幅皮膜翼】（未演化林冠扑翼机动）",
+      "Key Divergence: Evolved [Single-Finger Membrane Wing] at Choice 4 (without canopy flapping agility)"
+    ],
+    [
+      "效仿奇翼龙撑起皮质膜翼，虽在密林枝桠间屡遭刮伤，却凭凶猛的俯冲爆发正面击退了喙嘴龙。",
+      "Emulating Yi qi with leathery membrane wings, you endured repeated branch tears in the woods yet drove Rhamphorhynchus back through ferocious diving bursts."
+    ],
+    [
+      "你没有选择用独立飞羽在密林里精雕细琢，而是像燕辽地层里神秘的奇翼龙一样，拉长指骨撑起一张宽阔皮膜直冲高空！尽管几次缠斗失手差点把翼膜划开大口子，你还是凭着几记凌厉的顺风俯冲把喙嘴龙彻底撞出了领空！",
+      "Instead of fine-tuning independent flight feathers for tight woodland turns, you took a page from the Yanliao beds' enigmatic Yi qi—stretching an elongated finger into a broad skin membrane and charging skyward! Though several close tangles nearly shredded your wing sheet, a string of blistering downwind dives slammed Rhamphorhynchus clean out of the airspace!"
+    ],
+    [
+      "真实演化中，奇翼龙、长臂浑元龙等皮膜翼恐龙只在中晚侏罗世短暂闪耀便悄然退场——整张皮膜在密林环境中一旦撕裂便难以维持升力，容错率远逊于叠瓦状飞羽。\n本局你能创下奇翼膜龙奇迹，是因为你用前三轮扎实底盘撑住了撕裂伤，并借膜翼俯冲的高爆发接连打出决定性重创。",
+      "In real evolution, membrane-winged dinosaurs such as Yi qi and Ambopteryx longibrachium flashed briefly in the Middle-to-Late Jurassic before vanishing—once a continuous skin wing tears in dense forest, maintaining lift becomes nearly impossible compared to overlapping flight feathers.\nYou forged this Strangewing Membrane-Dragon miracle by leaning on a rock-solid foundation from the first three choices to absorb tearing damage while landing decisive high-burst dives."
+    ],
+    [
+      "逆风异羽龙",
+      "Headwind Odd-Plume"
+    ],
+    [
+      "拼装一身冷门羽骨配置，却偏偏把喙嘴龙逐出长空的奇观",
+      "A mismatched patchwork of off-meta bones and feathers that somehow chased Rhamphorhynchus out of the sky"
+    ],
+    [
+      "核心偏离特征：两项及以上关键抉择偏离始祖鸟正史，以异构组合逆势制空",
+      "Key Divergence: Diverged from canonical Archaeopteryx on two or more key choices, claiming air superiority with a hybrid build"
+    ],
+    [
+      "带着多重偏科的骨骼与羽翼构造闯进晚侏罗世空域，靠滴水不漏的血线经营创下了天空奇迹。",
+      "Venturing into Late Jurassic skies with an eccentric mix of skeletal and wing traits, you achieved an aerial miracle through airtight HP management."
+    ],
+    [
+      "如果索伦霍芬的古生物学家挖出你这副骨架，大概会怀疑自己是不是把三块不同物种的化石拼到了一起——骨甲、裸爪、对称羽或皮膜翼层层叠叠。可你偏偏靠着过硬的实战节拍，把这副冷门拼装躯体送上了晚侏罗世的天空王座！",
+      "If paleontologists at Solnhofen ever unearthed your skeleton, they would swear someone had glued three different species together—osteoderms, bare claws, symmetrical vanes, or membrane wings piled atop one another. Yet through ironclad tactical rhythm, you flew this offbeat patchwork straight onto the Late Jurassic aerial throne!"
+    ],
+    [
+      "多重非协同特征叠加会同时推高翼载、削弱抗扭稳定性并增加空战容错风险，在真实演化的漫长筛选中很难与高度特化的翼龙长期抗衡。\n本局你能触发这一演化奇迹，全赖你把每一项冷门增益、树冠补血与羊膜卵时机用到了充分；若想解锁下一纪元，还请重整路线走通真正的始祖鸟正史。",
+      "Stacking multiple non-synergistic traits simultaneously drives up wing loading, undermines torsional stability, and heightens aerial combat risk—a combination unlikely to withstand specialized pterosaurs over deep evolutionary time.\nYou triggered this Evolutionary Miracle by squeezing every last drop from off-meta bonuses, canopy recovery, and Amniotic Egg timing; to unlock the next era, chart a fresh run along the canonical Archaeopteryx path."
+    ],
+    [
+      "听说河水里没有大型肉食恐龙抢地盘，你兴冲冲地把尾巴拍扁成一把宽大船桨，一头扎进莫里森河谷的清凉浅滩，准备改行当一条优雅的水下伏击潜艇。\n\n还没等来一条肥鱼，晚侏罗世旱季的热风先一步把半米深的河道晒成了龟裂泥巴地。顶着一条又沉又长的肉桨在干岸上艰难挪步时，路过的双脊龙满脸困惑地停下脚步，把你当成了河谷特供的陆地大闸蟹。",
+      "Hearing no big land carnivores patrol the river, you cheerfully flatten your tail into a broad paddle and plunge into the cool Morrison Valley shallows, ready to reinvent yourself as a sleek underwater ambush submarine.\n\nBefore a single plump fish swims past, Late Jurassic dry-season winds bake the half-meter stream into cracked mud. Hauling a heavy, meaty oar clumsily across the dry bank, you earn a baffled stare from a passing Dilophosaurus—which promptly treats you as the valley's own special-edition land crab."
+    ],
+    [
+      "为了在林缘吓退所有打你主意的肉食邻居，你把原本轻飘飘的丝状羽全硬化成了一背梆硬的角质长刺，昂首阔步地走出灌丛，满心以为自己已是莫里森河谷最扎嘴的硬茬。\n\n迎面走来的双脊龙围着你绕了两圈，礼貌地一脚按住你的背脊，顺手从毫无防护的柔软肚皮方向下了口——用生动实践证明了没装甲底盘就别硬装豪猪。",
+      "Determined to scare off every carnivorous neighbor along the forest edge, you harden your airy protofeathers into a back bristling with rigid keratin quills and swagger out of the brush, convinced you are Morrison Valley's toughest mouthful.\n\nAn approaching Dilophosaurus circles you twice, politely pins your back under one foot, and bites straight into your completely unarmored belly—delivering a lively demonstration of why you never play porcupine without an armored chassis."
+    ],
+    [
+      "嫌二十多节长骨尾太占分量，你果断甩掉全部尾羽、把尾巴缩成一根光秃细鞭，迎着晚侏罗世的晨风从松柏高枝纵身跃出——起跳瞬间的轻盈姿态堪称早期鸟类教科书级别。\n\n直到一阵河谷侧风迎面吹来，没有尾舵配平的你在半空中连着表演了三圈半自由落体大回环，精准降落在了正抬头看热闹的异特龙脚边，赢得了地面霸主的掌声与胃口。",
+      "Deciding your twenty-plus-vertebra bony tail is needless baggage, you strip away every tail feather to leave a bare whip and leap from a high conifer into the Late Jurassic breeze—your takeoff form pure early-bird textbook perfection.\n\nThen a valley crosswind hits. With no tail rudder to hold pitch, you execute three and a half free-fall loops and land squarely at the feet of an upturned Allosaurus, winning both the ground sovereign's applause and its appetite."
+    ],
+    [
+      "为了在林冠空战里一头把喙嘴龙撞晕，你一咬牙把祖传的中空含气骨骼重新填实加厚，怀揣着化身晚侏罗世人肉炮弹的豪情，从三十米高的松柏树冠振翅跃下。\n\n翼展宽阔的喙嘴龙甚至懒得跟你对撞，只是优雅地侧身让开半米，顺便在半空中静静欣赏了一块标准抛物线轨迹的实心铅球精准砸进红砂岩坑。",
+      "Resolved to knock Rhamphorhynchus senseless in a canopy dogfight, you grit your teeth and pack your ancestral hollow pneumatic bones solid again, leaping from a thirty-meter conifer crown with dreams of becoming a Late Jurassic living cannonball.\n\nWide-winged Rhamphorhynchus does not even bother colliding with you—it simply banks half a meter aside in graceful silence, admiring a textbook parabolic solid shot-put slamming straight into a red sandstone crater."
+    ],
+    [
+      "听说八千万年后的白垩纪陆地王者只有两根迷你小短手，你立刻照葫芦画瓢把原本好用的四指前肢缩成了胸前一对精致挂件，昂首阔步地扑向河谷里肥美的弯龙。\n\n可惜你的颅骨还没长成暴龙科那副一米五长的碎骨机器，没了前爪按压固定，挣扎的弯龙一蹬后腿就把你踹了个仰面朝天。连着扑空三次后，你终于深刻领悟到：别人家的满分作业，真不能跳着抄。",
+      "Hearing that the Cretaceous land king eighty million years ahead makes do with two tiny stubby arms, you immediately copy the look—shrinking your handy four-fingered forelimbs into dainty chest ornaments before striding out to tackle a plump valley Camptosaurus.\n\nSadly, your skull is nowhere near a 1.5-meter tyrannosaurid bone-crusher. Without front claws to pin struggling prey, Camptosaurus delivers a hindleg kick that flips you flat on your back. After three whiffs in a row, the lesson hits home: never skip steps when copying someone else's top-scoring exam."
+    ],
+    [
+      "眼看异特龙死盯着河谷里的弯龙不放，你干脆调转方向，昂首扑向河岸边悠闲吃蕨的早期剑龙，心想这么笨重的肉山怎么着也能啃下几大口。\n\n那头背生骨板的植食巨兽连头都懒得回，只是肌肉紧绷地甩出长尾——四枚半米长的实心骨刺呼啸扫过，当场给你做了一次免费的晚侏罗世胸腔穿刺，让你提前躺进了莫里森岩层。",
+      "With Allosaurus locked onto the valley's Camptosaurus herds, you pivot boldly toward an Early Stegosaurus munching ferns by the river, figuring a lumbering mountain of meat has to offer a few easy bites.\n\nThe plate-backed herbivore does not even glance over its shoulder—it simply whips its muscular tail sideways. Four half-meter solid bone spikes whistle home, handing you a complimentary Late Jurassic chest puncture and an early booking into the Morrison strata."
+    ],
+    [
+      "从长出厚实颌骨与匕首般的锯齿长刃，到顶起寒光凛凛的骨质鼻角，你一路把六米级陆地掠食者的威风做到了十足，连早中侏罗世不可一世的双脊龙都曾被你压得抬不起头。\n\n然而当九米长的异特龙踏入莫里森河谷，一切瞬间改写——在绝对的体型压制与深厚族群底蕴面前，你终究没能扛过这场硬碰硬的陆地血战。不是你不够凶猛，而是陆地顶级赛道早已卷到了天花板。",
+      "From thick jaws and dagger-like serrated blade-teeth to a gleaming bony nasal horn, you embodied everything formidable about a six-meter terrestrial predator—even forcing once-arrogant Early-to-Middle Jurassic Dilophosaurus to bow its head.\n\nYet the moment nine-meter Allosaurus stepped into Morrison Valley, everything changed. Against sheer size dominance and deep population reserves, you could not weather the brutal terrestrial slugfest. You were never weak—the top land lane was simply pushed past its ceiling."
+    ],
+    [
+      "陆地巨兽赛道已卷到极限，不妨回到第 1 次抉择，试试刚刚解锁的【D. 轻量化长前肢】开启天空之路。",
+      "The giant-carnivore land lane has hit its ceiling—head back to Choice 1 and try the newly unlocked [D. Lightweight Long Forelimbs] to open the path to the sky."
+    ],
+    [
+      "在北美晚侏罗世莫里森组的岩层里，角鼻龙化石的数量还不到异特龙的十分之一。体长六米、手握匕首长牙与威风鼻角的角鼻龙并非不够强，而是隔壁九米长的异特龙把同一条陆地赛道卷成了地狱难度。",
+      "In North America's Late Jurassic Morrison Formation, Ceratosaurus fossils account for less than a tenth of Allosaurus's count. Six meters long with dagger teeth and a proud nasal horn, Ceratosaurus was hardly weak—its nine-meter Allosaurus neighbor simply turned the same terrestrial lane into nightmare difficulty."
+    ],
+    [
+      "凭着惊人的韧性与一次次险象环生的周旋，你硬生生在九米长的异特龙眼皮底下熬到了第 22 回合终局落幕，连河谷里的弯龙都对你佩服得五体投地。\n\n可你始终没能掀翻这位陆地霸主的王座，水草丰美的河谷中心早已被异特龙族群牢牢把持，伤痕累累的你最终只能退守猎物稀少的河滩边缘，眼睁睁看着时代的主角光环从头顶移开。",
+      "Through grit and hair-raising brinkmanship, you survived right under nine-meter Allosaurus's nose all the way to the final curtain of Turn 22—earning grudging awe from every Camptosaurus in the valley.\n\nYet you never toppled the terrestrial sovereign's throne. Allosaurus packs remain firmly entrenched in the lush valley heart, leaving you battered on the lean outer flats to watch the spotlight of the era pass overhead."
+    ],
+    [
+      "想要真正破局称雄，不妨回到第 1 次抉择，尝试刚刚解锁的【D. 轻量化长前肢】。",
+      "To truly break the deadlock and claim supremacy, return to Choice 1 and try the newly unlocked [D. Lightweight Long Forelimbs]."
+    ],
+    [
+      "竞争排斥原理指出，两个生态位高度重叠的物种在资源有限的环境中很难平分秋色。晚侏罗世莫里森河谷的化石分布显示，每当异特龙占据核心泛滥平原时，次级掠食者往往被挤压到边缘生境。",
+      "The competitive exclusion principle holds that two species with heavily overlapping niches rarely share limited resources equally. Morrison Formation fossil distributions show that wherever Allosaurus held the prime floodplains, subordinate predators were squeezed into marginal habitats."
+    ],
+    [
+      "沿颈背披上一身厚重真皮骨甲后，你在河谷正面碰撞里确实更耐揍了，连异特龙的利爪都要多费几分力气才能划开你的皮肉。\n\n可数百公斤死重不仅拖慢了追猎弯龙的起跑加速度，还把湿热河谷里的体表散热堵了个严实。在追不上猎物、又像背着一口移动蒸笼般持续透支体力的拉锯里，你的血线终究一步步滑向了谷底。",
+      "Draped in heavy dermal osteoderms down your neck and back, you certainly soaked up valley blows better—even Allosaurus's claws had to work harder to draw blood.\n\nYet hundreds of kilograms of dead weight dulled your sprint acceleration after Camptosaurus and choked off cooling in the steamy valley. Caught in a draining grind where you could neither catch prey nor shed heat inside your walking sauna, your HP ebbed steadily to zero."
+    ],
+    [
+      "面对九米长异特龙步步紧逼的威压，你识时务地让出河谷中心，退守外围干涸贫瘠的砂岩河滩迂回游走，确实避开了不少正面见血的硬碰硬。\n\n可惜边缘河滩的猎物密度远不如核心泛滥平原，六米肉食恐龙的高代谢胃口却一点没打折。在屡屡扑空与霸主偶尔巡边驱赶的双重消耗下，你终究饿着肚子倒在了晚侏罗世的河滩上。",
+      "Faced with the relentless pressure of nine-meter Allosaurus, you prudently yielded the valley core and retreated to patrol the parched, barren outer sandstone flats—sparing yourself many bloody head-on brawls.\n\nUnfortunately, marginal sandbars hold a fraction of the floodplain's game, while a six-meter carnivore's high-metabolism appetite refuses any discount. Ground down by missed hunts and the sovereign's occasional border patrols, you finally collapsed hungry on the Late Jurassic flats."
+    ],
+    [
+      "你明明已经演化出轻盈的中空骨骼与满身飞羽，本该在松柏枝头与金色长空之间自在穿梭，却偏偏收起双翼落回地面，径直走到九米长的顶级掠食者异特龙面前叫阵。\n\n数吨重的巨口与三指利爪压根没把这副轻飘飘的小身板当成同级别对手，短短一记重击便让你彻底明白了什么叫跨量级对决的残酷。",
+      "Already blessed with hollow lightweight bones and a full suit of flight feathers meant for conifer crowns and golden skies, you chose instead to fold your wings, drop to the dirt, and challenge nine-meter apex predator Allosaurus head-on.\n\nMulti-ton jaws and three-clawed hands never treated your featherweight frame as a peer—a single crushing blow delivered a stark lesson in the brutality of fighting out of your weight class."
+    ],
+    [
+      "河谷里奔跑的弯龙与林缘小兽明明触手可及，你却偏偏盯上了那头背脊立着双排骨板、尾巴末端挂着四枚森森骨刺的早期剑龙反复硬啃。\n\n看似行动慢悠悠的植食巨兽猛地一记甩尾横扫，锋利骨刺结结实实抽在了你的肋侧，直接把你送进了晚侏罗世的化石博物馆，顺便给后世古病理学添了一件经典教材。",
+      "Fleet Camptosaurus and forest-edge mammals were right within reach, yet you kept lunging back at the Early Stegosaurus bristling with twin rows of dorsal plates and four lethal tail spikes.\n\nWith one sudden sideways lash, the seemingly unhurried herbivore drove its razor-sharp spikes straight into your ribs—punching your ticket to a Late Jurassic fossil bed and gifting future paleopathologists a textbook specimen."
+    ],
+    [
+      "折翼索伦霍芬上空",
+      "Broken Wings Over Solnhofen"
+    ],
+    [
+      "在松柏树冠与闪亮潟湖上空的激烈争夺里，统治天空数千万年的老牌长尾翼龙喙嘴龙抓住你的飞行破绽接连俯冲反压。无论是重甲拖累、对称羽片失速还是膜翼被枝桠划伤，都在一次次高空交锋里被迅速放大。\n\n伴随几枚缓缓飘落的飞羽，你终究没能顶住这位天空守门员的最后一次俯冲，遗憾跌落回危机四伏的林下。",
+      "In fierce clashes above the conifer canopy and glittering lagoons, veteran long-tailed pterosaur Rhamphorhynchus—ruler of the skies for tens of millions of years—exploited every flaw in your flight with punishing dive counters. Whether weighed down by armor, stalled by symmetrical vanes, or slowed by branch-torn membranes, every weakness magnified with each high-altitude pass.\n\nTrailing a few drifting flight feathers, you finally gave way to the sky gatekeeper's last dive and plunged back into the perilous forest floor."
+    ],
+    [
+      "没来得及起飞的地面留级生",
+      "Grounded Before Takeoff"
+    ],
+    [
+      "晚侏罗世的河谷地面已经彻底沦为九米长异特龙的绝对猎场，偏偏你的双翼还没能练出彻底脱离地面、扶摇直上的真本领。\n\n在林缘低枝间反复躲闪周旋数回合后，异特龙还是精准抓住了你落回地面的空档，一记沉重扑击终结了这场本就不在同一个维度的较量。",
+      "The Late Jurassic valley floor had become nine-meter Allosaurus's undisputed hunting ground, yet your wings still lacked the power to break cleanly free of the earth and climb skyward.\n\nAfter turns of dodging through low forest-edge boughs, Allosaurus finally timed your descent to the ground—ending an uneven duel with one crushing lunge."
+    ],
+    [
+      "河谷中盘折戟",
+      "Cut Short in the Mid-Valley"
+    ],
+    [
+      "早中侏罗世的莫里森河谷从来不是温柔乡，头顶双冠、身手敏捷的双脊龙一直虎视眈眈盯着河岸边的每一寸猎场。\n\n在几次高烈度的领地摩擦与追猎消耗后，没能及时稳住血线的你先一步倒在了双脊龙的利齿之下，没能亲眼见识晚侏罗世更加波澜壮阔的天地。",
+      "The Early-to-Middle Jurassic Morrison Valley was never forgiving ground, and double-crested, nimble Dilophosaurus kept hungry eyes locked on every stretch of riverbank.\n\nAfter a string of fierce territorial clashes and exhausting chases, you failed to stabilize your HP in time and fell beneath Dilophosaurus's fangs—never living to see the grander stage of the Late Jurassic."
+    ],
+    [
+      "羽翼丰满、体能充沛，你一路稳稳当当地活到了第 22 回合终局落幕，连地面九米长的异特龙都拿你毫无办法。\n\n可从头到尾你都只顾着躲在松柏树冠缝隙里抓虫自保，始终没能把盘踞上空的喙嘴龙彻底驱逐出局。历史的窗口悄然合上，长尾翼龙依旧稳坐天空之主，你白白错过了在晚侏罗世长空加冕的黄金契机。",
+      "Full-feathered and bursting with vitality, you coasted safely all the way to the close of Turn 22—completely untouchable by nine-meter Allosaurus below.\n\nYet from start to finish you stayed tucked inside conifer crevices catching insects, never driving Rhamphorhynchus from the skies overhead. The window of history quietly shut, leaving long-tailed pterosaurs unchallenged atop the heavens while you let your golden moment to claim the Late Jurassic sky slip by."
+    ],
+    [
+      "满脑子都在盘算着如何称雄河谷与抢占蓝天，却硬是接连两回合颗粒未进，把肚皮饿得咕咕直响。\n\n拥有中空含气骨骼与高代谢引擎的活跃肉食恐龙根本耗不起空转，还没等异特龙、双脊龙或喙嘴龙对你动手，剧烈的能量赤字已经先一步把你的血条烧穿了。",
+      "So busy scheming to conquer the valley and seize the blue sky, you somehow went two straight turns without a single bite, stomach growling hollow.\n\nAn active carnivore running a high-metabolism engine on hollow pneumatic bones simply cannot idle on empty—before Allosaurus, Dilophosaurus, or Rhamphorhynchus could even lay a claw on you, a steep energy deficit burned your HP clean through."
+    ],
+    [
+      "早中侏罗世的莫里森河谷瞬息万变，你在最关键的起步阶段既没能摸清猎物脾气建立稳健捕猎节奏，也没能守住最基本的血线底线。\n\n还没等到双轨演化的真正大幕拉开，便早早被河谷里更加敏捷凶狠的邻居甩在了起跑线外。",
+      "The Early-to-Middle Jurassic Morrison Valley shifted too fast for hesitation. In the critical opening stretch, you neither read your prey's habits to build a reliable hunting rhythm nor held your basic HP floor.\n\nBefore the curtain even rose on the dual-track evolutionary saga, swifter and fiercer valley neighbors left you stranded at the starting line."
+    ],
+    [
+      "轻颅直立步态",
+      "Light Skull & Erect Gait"
+    ],
+    [
+      "单向气囊呼吸",
+      "Unidirectional Air-Sac Breathing"
+    ],
+    [
+      "【九米体型压制】",
+      "[Nine-Meter Size Dominance]"
+    ],
+    [
+      "【锯齿放血长刃齿】",
+      "[Serrated Slashing Blade Teeth]"
+    ],
+    [
+      "给八米巨兽当挂件",
+      "Keychain to an Eight-Meter Giant"
+    ],
+    [
+      "第 1 次抉择选择彩蛋项【A. 抱紧永川龙脚趾蹭电梯】。",
+      "Choose the hidden ending option [A. Cling to Yangchuanosaurus's Toes for a Free Ride] at Choice 1."
+    ],
+    [
+      "亲手把自己做成琥珀",
+      "DIY Amber Specimen"
+    ],
+    [
+      "第 2 次抉择选择彩蛋项【C. 猛吞松脂给内脏刷漆】。",
+      "Choose the hidden ending option [C. Gulp Pine Resin to Varnish Your Organs] at Choice 2."
+    ],
+    [
+      "在霸主嘴边嘬冷饮",
+      "Sipping a Smoothie Under an Apex's Nose"
+    ],
+    [
+      "第 3 次抉择选择彩蛋项【B. 无齿角质吸管嘴】。",
+      "Choose the hidden ending option [B. Toothless Keratinous Straw-Snout] at Choice 3."
+    ],
+    [
+      "请八米保安代孵蛋",
+      "Hiring an Eight-Meter Bodyguard to Brood"
+    ],
+    [
+      "第 4 次抉择选择彩蛋项【A. 把卵藏进永川龙的午睡窝】。",
+      "Choose the hidden ending option [A. Stash Your Eggs in Yangchuanosaurus's Nap Nest] at Choice 4."
+    ],
+    [
+      "给八米房东上门催租",
+      "Knocking on an Eight-Meter Landlord's Door"
+    ],
+    [
+      "主动多次挑衅 1 号位永川龙，遭其震怒追咬致死。",
+      "Repeatedly provoke Slot 1 Yangchuanosaurus until it snaps and chases you down."
+    ],
+    [
+      "在林下受永川龙与蜀龙奔袭踩踏震荡致死。",
+      "Perish in the forest undergrowth from the trampling tremors of charging Yangchuanosaurus and Shunosaurus."
+    ],
+    [
+      "暮色枝头的空中外卖",
+      "Dusk Takeout on a High Branch"
+    ],
+    [
+      "第 6 回合起在树冠层遭巡空喙嘴龙暮色俯冲致死。",
+      "From Round 6 onward, get killed in the canopy by a patrolling Rhamphorhynchus's dusk dive."
+    ],
+    [
+      "树洞暖窝遭了贼",
+      "Burglary in the Cozy Tree Hollow"
+    ],
+    [
+      "第 4 次抉择选【C. 厚草树洞守巢】后在终局遭喙嘴龙突袭掏窝致死。",
+      "Pick [C. Grass-Lined Tree-Hollow Nesting] at Choice 4, then die to a Rhamphorhynchus nest raid in the endgame."
+    ],
+    [
+      "在湿热雨季贪吃携带囊蚴的古蝉后，被体内吸虫持续吸食致死。",
+      "Feast on metacercaria-infected Jurassic Cicadas during the wet monsoon season, then get drained to death by internal flukes."
+    ],
+    [
+      "第 1 次抉择选【B. 半水生蹼爪泳尾】后在溪流中被水媒吸虫拖垮致死。",
+      "Pick [B. Semiaquatic Webbed Paws & Paddle Tail] at Choice 1, then succumb to waterborne flukes in the streams."
+    ],
+    [
+      "第 2 次抉择选【A. 低温低耗休眠】后因免疫迟缓被吸虫吸干致死。",
+      "Pick [A. Low-Energy Cold Torpor] at Choice 2, then get drained dry by flukes due to sluggish immunity."
+    ],
+    [
+      "第 3 次抉择选【A. 单一尖锐食虫齿】后在干季古蝉蛰伏期饿死。",
+      "Pick [A. Sharp Insectivorous Unicuspid Teeth] at Choice 3, then starve during the dry-season cicada dormancy."
+    ],
+    [
+      "未能及时迁徙喘息或清虫，被侏罗纪吸虫持续吸食致死。",
+      "Fail to migrate for relief or clear the infection in time, getting drained to death by the Jurassic Fluke."
+    ],
+    [
+      "连续断粮在回合末因高代谢饥饿扣血致死。",
+      "Go hungry across consecutive turns and die at turn end from high-metabolism starvation."
+    ],
+    [
+      "独行至林海晨光",
+      "Alone at Forest Dawn"
+    ],
+    [
+      "存活至第 24 回合结束，但未能成功育成 2 代新生幼体。",
+      "Survive to the end of Round 24 without successfully raising 2 generations of offspring."
+    ],
+    [
+      "第 1 次抉择选择彩蛋项【B. 深水桨尾潜艇梦】。",
+      "Choose the hidden ending option [B. Deep-Water Paddle-Tail Submarine Dream] at Choice 1."
+    ],
+    [
+      "赫氏近鸟龙线第 2 次抉择选择彩蛋项【B. 背尾硬化羽棘】。",
+      "On the Anchiornis route, choose the hidden ending option [B. Hardened Dorsal & Tail Feather Quills] at Choice 2."
+    ],
+    [
+      "赫氏近鸟龙线第 3 次抉择选择彩蛋项【A. 极简短尾减重】。",
+      "On the Anchiornis route, choose the hidden ending option [A. Ultra-Short Tail Weight Cut] at Choice 3."
+    ],
+    [
+      "始祖鸟线第 4 次抉择选择彩蛋项【C. 灌铅重骨俯冲撞击】。",
+      "On the Archaeopteryx route, choose the hidden ending option [C. Lead-Heavy Dive-Bombing Bones] at Choice 4."
+    ],
+    [
+      "角鼻龙线第 2 次抉择选择彩蛋项【B. 极简双指前肢】。",
+      "On the Ceratosaurus route, choose the hidden ending option [B. Minimalist Two-Fingered Forelimbs] at Choice 2."
+    ],
+    [
+      "角鼻龙线第 3 次抉择选择彩蛋项【A. 破甲重颚硬啃剑龙】。",
+      "On the Ceratosaurus route, choose the hidden ending option [A. Armor-Crushing Jaws vs. Stegosaurus] at Choice 3."
+    ],
+    [
+      "第 1 次抉择选【C. 强壮颌骨与体型增重】演进为角鼻龙，在晚侏罗世与异特龙的正面交锋中力竭战死。",
+      "Pick [C. Heavy Jaws & Larger Build] at Choice 1 to evolve into Ceratosaurus, then fall in a head-on Late Jurassic clash with Allosaurus."
+    ],
+    [
+      "角鼻龙路线硬撑至第 22 回合结束，但未能击倒异特龙。",
+      "Hold out to the end of Round 22 on the Ceratosaurus route without bringing down Allosaurus."
+    ],
+    [
+      "角鼻龙线第 2 次抉择选【A. 重装背甲护躯】后在中后期战败。",
+      "On the Ceratosaurus route, pick [A. Heavy Dorsal Armor] at Choice 2 and fall in the mid-to-late game."
+    ],
+    [
+      "角鼻龙线第 3 次抉择选【C. 边缘河滩迂回游走】后在后期消耗致死。",
+      "On the Ceratosaurus route, pick [C. Skirting the Marginal Sandbars] at Choice 3 and succumb to late-game attrition."
+    ],
+    [
+      "走轻量化鸟类路线时，在第 11 回合后主动向地面异特龙发起竞争并战死。",
+      "While on the lightweight avian route, initiate competition against the terrestrial Allosaurus after Round 11 and get killed."
+    ],
+    [
+      "反复捕食 4 号早期剑龙，被其尾部四枚骨刺反伤带走。",
+      "Repeatedly hunt Slot 4 Early Stegosaurus and get finished off by its four tail spikes."
+    ],
+    [
+      "与 5 号位喙嘴龙的林冠空域竞争中落败战死。",
+      "Lose the canopy airspace contest against Slot 5 Rhamphorhynchus and perish."
+    ],
+    [
+      "未能演化不对称飞羽彻底离地，被地面异特龙扑击致死。",
+      "Fail to evolve asymmetric flight feathers to leave the ground for good, and get ambushed by Allosaurus."
+    ],
+    [
+      "早中侏罗世与 1 号位双脊龙的竞争摩擦中战死。",
+      "Perish in an Early-to-Middle Jurassic territorial clash with Slot 1 Dilophosaurus."
+    ],
+    [
+      "存活至第 22 回合结束，但未能将 5 号位喙嘴龙驱逐出局。",
+      "Survive to the end of Round 22 without driving Slot 5 Rhamphorhynchus out of the sky."
+    ],
+    [
+      "早中侏罗世起步阶段即提前出局。",
+      "Eliminated early during the opening Early-to-Middle Jurassic phase."
+    ],
+    [
+      "第八关：侏罗纪林海 · 哺乳线",
+      "Stage 8: Jurassic Forest Sea · Mammal Line"
+    ],
+    [
+      "第 1 次抉择（第 4 回合末）· 潮湿林下的空间突围",
+      "Choice 1 (End of Round 4) · Breaking Out of the Damp Undergrowth"
+    ],
+    [
+      "正史选【C. 树栖抓握与平衡尾】（B 半水生可触发演化奇迹；A 为即死彩蛋）。",
+      "Historical route: [C. Arboreal Grasping & Balancing Tail] (B Semiaquatic can trigger an Evolutionary Miracle; A is an instant-death ending)."
+    ],
+    [
+      "第 2 次抉择（第 9 回合末）· 高体温警备与体内防线",
+      "Choice 2 (End of Round 9) · Warm-Blooded Vigilance & Internal Defenses"
+    ],
+    [
+      "正史选【B. 高效适应性免疫】（A 低温休眠可触发演化奇迹；C 为即死彩蛋）。",
+      "Historical route: [B. Efficient Adaptive Immunity] (A Cold Torpor can trigger an Evolutionary Miracle; C is an instant-death ending)."
+    ],
+    [
+      "第 3 次抉择（第 13 回合末）· 颊齿与食谱的跨越",
+      "Choice 3 (End of Round 13) · A Leap in Cheek Teeth & Diet"
+    ],
+    [
+      "正史选【C. 磨楔齿】（A 单一尖齿可触发演化奇迹；B 为即死彩蛋）。",
+      "Historical route: [C. Tribosphenic Molars] (A Unicuspid Teeth can trigger an Evolutionary Miracle; B is an instant-death ending)."
+    ],
+    [
+      "第 4 次抉择（第 19 回合末）· 随行摇篮与固定树巢",
+      "Choice 4 (End of Round 19) · Mobile Cradle vs. Fixed Tree Nest"
+    ],
+    [
+      "正史选【B. 早期胎盘与体内孕育】（C 厚草树洞可触发演化奇迹；A 为即死彩蛋）。",
+      "Historical route: [B. Early Placenta & Internal Gestation] (C Tree-Hollow Nesting can trigger an Evolutionary Miracle; A is an instant-death ending)."
+    ],
+    [
+      "前期（R1–R4）：稳步捕食 5 号古蝉维持血线，切忌招惹 1 号永川龙；R2 地面震荡、R3 吸虫转换宿主后迎来第一次抉择。\n中期（R5–R19）：R6 起暮色喙嘴龙巡空树冠，形成“地面恐龙+空中翼龙+体内吸虫”三明治夹击；R9 取得【高效适应性免疫】可同时提升清虫与夜间闪避翼龙俯冲；R10–R13 雨季古蝉带囊蚴、R15–R17 干季古蝉蛰伏，R13 取得【磨楔齿】后可直接啃食 6 号银杏与 8 号松柏洁净球果。\n终局（R20–R24）：R18 狸尾兽退场、R19 演进为中华侏罗兽并取得【早期胎盘与体内孕育】，在最后五回合内发动 2 次【体内孕育】育成 2 代幼体并存活至第 24 回合黎明即可通关。",
+      "Early Game (R1–R4): Hunt Slot 5 Jurassic Cicadas steadily to maintain HP and never provoke Slot 1 Yangchuanosaurus; after the R2 ground tremors and R3 fluke host switch, Choice 1 arrives.\nMid Game (R5–R19): From R6, dusk-patrolling Rhamphorhynchus sweeps the canopy, creating a three-way squeeze of ground dinosaurs, aerial pterosaurs, and internal flukes. Taking [Efficient Adaptive Immunity] at R9 boosts both fluke clearance and dusk dive evasion. From R10–R13 monsoon cicadas carry metacercariae, and from R15–R17 dry-season cicadas lie dormant; taking [Tribosphenic Molars] at R13 lets you feed directly on clean cones from Slot 6 Ginkgo and Slot 8 Conifer.\nEndgame (R20–R24): Castorocauda exits at R18, and at R19 you evolve into Juramaia with [Early Placenta & Internal Gestation]. Use [Internal Gestation] twice over the final five rounds to raise 2 generations and survive to dawn on Round 24."
+    ],
+    [
+      "1,000 局模拟数据：正史路线（C树栖抓握 + B适应性免疫 + C磨楔齿 + B早期胎盘）胜率约 81.0%（不用羊膜卵约 40.8%）。",
+      "1,000-run simulation: Historical route (C Arboreal Grasping + B Adaptive Immunity + C Tribosphenic Molars + B Early Placenta) wins ~81.0% (~40.8% without Amniotic Egg)."
+    ],
+    [
+      "1,000 局模拟数据（6 种奇迹）：溪影水兽（单错Q1=B）约 37.1%；蛰寒小兽（单错Q2=A）约 32.2%；裂甲尖齿兽（单错Q3=A）约 37.3%；高巢卵兽（单错Q4=C）约 37.0%；潜溪奇齿兽（双错组合）约 15.9%–45.8%；逆林混元兽（三错及全错）约 16.3%–48.2%（均触发演化奇迹并收录日志，不解锁下一关）。",
+      "1,000-run simulation (6 Miracles): Fluviotherium (single miss Q1=B) ~37.1%; Cryomorganucodon (Q2=A) ~32.2%; Aculeodon (Q3=A) ~37.3%; Nidotherium (Q4=C) ~37.0%; Ripariotherium (2 misses) ~15.9%–45.8%; Miraculumotherium (3–4 misses) ~16.3%–48.2% (all record an Evolutionary Miracle without unlocking the next stage)."
+    ],
+    [
+      "第八关：侏罗纪河谷 · 恐龙线",
+      "Stage 8: Jurassic River Valley · Dinosaur Line"
+    ],
+    [
+      "第 1 次抉择（第 4 回合末）· 体型的十字路口（四选一）",
+      "Choice 1 (End of Round 4) · Crossroads of Body Size (4 Options)"
+    ],
+    [
+      "首周目选【C. 强壮颌骨与体型增重】体验角鼻龙线（直赠【锯齿放血长刃齿】），战败于异特龙或奇迹击败异特龙后永久解锁【D. 轻量化长前肢】开启始祖鸟正史（A 骨板可触发奇迹；B 为即死彩蛋）。",
+      "On your first run, pick [C. Heavy Jaws & Larger Build] to play the Ceratosaurus line (grants [Serrated Slashing Blade Teeth]); losing to or miraculously defeating Allosaurus permanently unlocks [D. Lightweight Elongated Forelimbs] for the historical Archaeopteryx route (A Osteoderms can trigger a Miracle; B is an instant-death ending)."
+    ],
+    [
+      "第 2 次抉择（第 8 回合末）· 羽片结构革新 / 角鼻龙冲刺升级",
+      "Choice 2 (End of Round 8) · Feather Vane Innovation / Ceratosaurus Rush Upgrade"
+    ],
+    [
+      "始祖鸟正史选【C. 片状正羽滑翔】（A 裸肢攀援触发奇迹；B 为即死彩蛋）；角鼻龙线选【C. 鼻角威慑与爆发追击】（A 重甲护躯；B 彩蛋）。",
+      "Archaeopteryx historical route: [C. Pennaceous Feather Gliding] (A Bare-Limb Climbing triggers a Miracle; B is instant death). Ceratosaurus route: [C. Nasal Horn Intimidation & Burst Pursuit] (A Heavy Armor; B instant death)."
+    ],
+    [
+      "第 3 次抉择（第 12/14 回合末）· 升力之门 / 角鼻龙血战",
+      "Choice 3 (End of Round 12/14) · Gateway to Lift / Ceratosaurus Last Stand"
+    ],
+    [
+      "始祖鸟正史选【C. 不对称飞羽与弹性叉骨】（B 对称羽衣触发奇迹；A 为即死彩蛋）；角鼻龙线 R14 选【B. 深裂颌肌与耐力冲撞】（C 河滩游走；A 彩蛋）。",
+      "Archaeopteryx historical route: [C. Asymmetric Flight Feathers & Elastic Furcula] (B Symmetric Plumage triggers a Miracle; A is instant death). Ceratosaurus route at R14: [B. Deep Jaw Musculature & Endurance Charge] (C Marginal Sandbars; A instant death)."
+    ],
+    [
+      "第 4 次抉择（第 15 回合末）· 空域争霸",
+      "Choice 4 (End of Round 15) · Contest for the Sky"
+    ],
+    [
+      "始祖鸟正史选【B. 林冠扑翼机动】（A 单指皮膜翼触发奇迹；C 为即死彩蛋）。",
+      "Archaeopteryx historical route: [B. Canopy Flapping Maneuverability] (A Single-Digit Membrane Wing triggers a Miracle; C is an instant-death ending)."
+    ],
+    [
+      "角鼻龙体验（首周目）：选 C 演进角鼻龙后直赠【锯齿放血长刃齿】，R5–R10 尽情猎杀弯龙并压制双脊龙；R11 异特龙携【九米体型压制】与【羊膜卵】入场后硬拼决战，大概率战败解锁始祖鸟线，若奇迹击倒异特龙则触发【霸谷巨角龙】奇迹并可直达始祖鸟线。\n始祖鸟正史：第 1 题选 D 后优先在 6 号松柏树冠捕虫稳血，避开 4 号剑龙与地面异特龙；R15 取得【林冠扑翼机动】后主动与 5 号喙嘴龙展开空域竞争，将其击退即可通关。",
+      "Ceratosaurus Trial (First Run): Pick C to evolve into Ceratosaurus with free [Serrated Slashing Blade Teeth]. Hunt Camptosaurus and dominate Dilophosaurus through R5–R10. At R11, Allosaurus enters with [Nine-Meter Size Dominance] and [Amniotic Egg]—clash head-on to unlock the Archaeopteryx route upon defeat, or miraculously fell Allosaurus for the [Ceratosaurus imperator] Miracle and direct access to the Archaeopteryx line.\nArchaeopteryx Historical Route: Pick D at Choice 1, forage insects in Slot 6 Conifer canopy to steady HP, and avoid Slot 4 Stegosaurus and ground-bound Allosaurus. After gaining [Canopy Flapping Maneuverability] at R15, challenge Slot 5 Rhamphorhynchus for airspace and drive it off to win."
+    ],
+    [
+      "1,000 局模拟数据：始祖鸟正史路线（D长前肢 + C片状正羽 + C不对称飞羽 + B扑翼机动）胜率约 97.2%（不用羊膜卵约 97.0%）。",
+      "1,000-run simulation: Archaeopteryx historical route (D Elongated Forelimbs + C Pennaceous Feathers + C Asymmetric Flight Feathers + B Flapping Maneuverability) wins ~97.2% (~97.0% without Amniotic Egg)."
+    ],
+    [
+      "1,000 局分线模拟（6 种奇迹，均不解锁下一关）：【前置陆地恐龙线】霸谷巨角龙（角鼻龙正面击倒异特龙）约 17.2%（其余 82.8% 败于异特龙解锁始祖鸟）、重甲霸谷龙（Q1=A 骨甲龙击倒异特龙）约 14.1%；【始祖鸟天空线】攀冠爪鸟（单错Q2=A）约 28.9%、宽翼滑降鸟（单错Q3=B）约 25.0%、奇翼膜龙（单错Q4=A）约 35.8%、逆风异羽龙（多错及全错）约 28.4%–46.2%。",
+      "1,000-run per-branch simulation (6 Miracles, none unlock the next stage): [Terrestrial Dinosaur Line] Ceratosaurus imperator (defeating Allosaurus as Ceratosaurus) ~17.2% (remaining 82.8% lose to Allosaurus and unlock Archaeopteryx), Osteoceratosaurus rex (Q1=A defeating Allosaurus) ~14.1%; [Archaeopteryx Sky Line] Scansoriopteryx (Q2=A) ~28.9%, Symmetropteryx (Q3=B) ~25.0%, Yi paradoxus (Q4=A) ~35.8%, Paradoxornis (2+ misses) ~28.4%–46.2%."
+    ],
+    [
+      "完成角鼻龙陆地试炼后解锁",
+      "Unlocks after completing the Ceratosaurus terrestrial trial"
+    ],
+    [
+      "🌳 你演化出【树栖抓握与平衡尾】，迁徙沿树冠穿行，免疫地面踩踏并获得 2 回合避虫窗口！",
+      "🌳 You evolved [Arboreal Grasping & Balancing Tail]—migrate through the canopy, stay immune to ground trampling, and gain a 2-round fluke-free window!"
+    ],
+    [
+      "🌊 你演化出【半水生蹼爪泳尾】，解锁浅溪捕虫与水路迁徙，但淡水中尾蚴活跃度更高。",
+      "🌊 You evolved [Semiaquatic Webbed Paws & Paddle Tail]—unlocking stream foraging and water migration, though freshwater cercariae are far more active."
+    ],
+    [
+      "🛡️ 你演化出【高效适应性免疫】，立即习得免疫抗性且每次遭啃食清除吸虫概率提升至 75%！",
+      "🛡️ You evolved [Efficient Adaptive Immunity]—immediately gaining Immune Resistance and boosting fluke clearance to 75% each time you are bitten!"
+    ],
+    [
+      "🌙 你演化出【低温低耗休眠】，耐饥放宽至 3 回合且繁殖回复 +2.5 血，但免疫清除节奏放缓。",
+      "🌙 You evolved [Low-Energy Cold Torpor]—extending starvation tolerance to 3 rounds and boosting Reproduction to +2.5 HP, at the cost of slower immune clearance."
+    ],
+    [
+      "🌿 你演化出【磨楔齿】，可直接啃食 6 号银杏与 8 号松柏洁净球果，远离干季断粮与雨季囊蚴！",
+      "🌿 You evolved [Tribosphenic Molars]—allowing you to feed directly on clean cones from Slot 6 Ginkgo and Slot 8 Conifer, dodging dry-season famine and monsoon metacercariae!"
+    ],
+    [
+      "🦷 你演化出【单一尖锐食虫齿】，捕食古蝉 100% 命中且回复 +1.5 血，但咬不开球果。",
+      "🦷 You evolved [Sharp Insectivorous Unicuspid Teeth]—guaranteeing 100% hit rate and +1.5 HP when hunting Jurassic Cicadas, though you cannot crack cones."
+    ],
+    [
+      "✨ 你演化出【早期胎盘与体内孕育】并褪去【羊膜卵】，解锁【体内孕育】随行护幼，彻底告别固定树巢隐患！",
+      "✨ You evolved [Early Placenta & Internal Gestation] and shed [Amniotic Egg]—unlocking mobile [Internal Gestation] and leaving fixed tree-nest hazards behind!"
+    ],
+    [
+      "🪺 你演化出【厚草树洞守巢】，保留【羊膜卵】并缩短繁殖冷却，但固守树洞育幼存在遭翼龙掏窝与吸虫回潮风险。",
+      "🪺 You evolved [Grass-Lined Tree-Hollow Nesting]—keeping [Amniotic Egg] and shortening Reproduction cooldown, though fixed tree nests risk pterosaur raids and fluke reinfection."
+    ],
+    [
+      "🪶 你演进为【赫氏近鸟龙】，转向轻量化与树冠捕虫新赛道！",
+      "🪶 You evolved into [Anchiornis], pivoting to a lightweight build and canopy insect foraging!"
+    ],
+    [
+      "中晚侏罗世六米级陆地悍将：厚重颅骨配【锯齿放血长刃齿】，纵横河谷极具锋芒。",
+      "A six-meter Middle-to-Late Jurassic terrestrial bruiser: heavy skull paired with [Serrated Slashing Blade Teeth], commanding the river valley."
+    ],
+    [
+      "修长锋利的上颌刃齿：捕食弯龙与小兽更稳且回复 +1.5 血，与双脊龙竞争时伤害 +0.5 且受伤 -0.5。",
+      "Long, razor-edged maxillary blades: steadier hunts on Camptosaurus and small prey with +1.5 HP recovery, plus +0.5 damage dealt and -0.5 damage taken in competition against Dilophosaurus."
+    ],
+    [
+      "🦖 你演进为【角鼻龙】并同步获得【锯齿放血长刃齿】，捕猎弯龙与压制双脊龙威力大增！",
+      "🦖 You evolved into [Ceratosaurus] and gained [Serrated Slashing Blade Teeth]—dramatically boosting your hunts on Camptosaurus and pressure on Dilophosaurus!"
+    ],
+    [
+      "🛡️ 你演化出【背侧密集骨板】，遭遇竞争与扑击时受伤减少 0.5 血，但自重增加略拖慢机动。",
+      "🛡️ You evolved [Dense Dorsal Osteoderms]—reducing damage taken in competition and ambushes by 0.5 HP, though added weight slightly slows agility."
+    ],
+    [
+      "🪶 【片状正羽滑翔】成型，可在松柏枝头滑翔避开地面双脊龙压制！",
+      "🪶 [Pennaceous Feather Gliding] is complete—glide between conifer boughs to evade ground pressure from Dilophosaurus!"
+    ],
+    [
+      "🧗 【轻捷裸肢攀援】成型，松柏树冠捕虫回复提升至 +1.5 血，但缺少四翼滑翔面。",
+      "🧗 [Nimble Bare-Limb Climbing] is complete—conifer canopy foraging now restores +1.5 HP, though you lack four-winged gliding surfaces."
+    ],
+    [
+      "🦅 你正式演进为【始祖鸟】，掌握气动升力与空中转向！",
+      "🦅 You have evolved into [Archaeopteryx], mastering aerodynamic lift and midair turns!"
+    ],
+    [
+      "🪁 【宽幅对称羽衣】成型，繁殖冷却缩短至 2 回合，但空域急转抗扭偏弱。",
+      "🪁 [Broad Symmetric Plumage] is complete—Reproduction cooldown drops to 2 rounds, but tight aerial turns suffer weak torsional resistance."
+    ],
+    [
+      "🌤️ 【林冠扑翼机动】成型，与喙嘴龙空域竞争攻守占优，主动将其逐出长空吧！",
+      "🌤️ [Canopy Flapping Maneuverability] is complete—giving you the upper hand on offense and defense against Rhamphorhynchus. Drive it from the skies!"
+    ],
+    [
+      "🦇 【单指宽幅皮膜翼】成型，空域竞争胜出可造成 2 血重创，但平局与落败更易撕裂失血。",
+      "🦇 [Single-Digit Membrane Wing] is complete—winning airspace clashes deals a massive 2 HP blow, but ties and losses risk membrane tears and extra HP loss."
+    ],
+    [
+      "🦏 【鼻角威慑与爆发追击】成型，竞争胜出额外 +0.5 血伤害且捕猎更稳！",
+      "🦏 [Nasal Horn Intimidation & Burst Pursuit] is complete—competition wins deal +0.5 extra HP damage and hunts grow more reliable!"
+    ],
+    [
+      "🛡️ 【重装背甲护躯】成型，竞争受伤减少 0.5 血，但负重令捕猎回血略降。",
+      "🛡️ [Heavy Dorsal Armor] is complete—competition damage taken drops by 0.5 HP, though the extra bulk slightly lowers hunting recovery."
+    ],
+    [
+      "🔥 【深裂颌肌与耐力冲撞】成型，正面与异特龙交锋时额外 +0.5 血伤害！",
+      "🔥 [Deep Jaw Musculature & Endurance Charge] is complete—dealing +0.5 extra HP damage in head-on clashes with Allosaurus!"
+    ],
+    [
+      "🏞️ 【边缘河滩迂回游走】成型，异特龙主动发起冲突的频率降低，但边缘猎物稀疏。",
+      "🏞️ [Skirting the Marginal Sandbars] is complete—Allosaurus initiates clashes less often, though prey along the margins is sparse."
+    ],
+    [
+      "干季虫荒",
+      "Dry-Season Insect Famine"
+    ],
+    [
+      "古蝉潜藏地下不可捕食，须靠球果、浅溪或休整渡过",
+      "Jurassic Cicadas burrow underground and cannot be hunted; rely on cones, streams, or rest to pull through"
+    ],
+    [
+      "终局雨夜夹击",
+      "Endgame Rainy-Night Squeeze"
+    ],
+    [
+      "湿热季风雨",
+      "Hot, Wet Monsoon Rains"
+    ],
+    [
+      "林间湿热多雨，古蝉易带囊蚴，暮色喙嘴龙仍在树冠巡航",
+      "The forest is hot and rain-soaked; cicadas often carry metacercariae while dusk Rhamphorhynchus still patrols the canopy"
+    ],
+    [
+      "随行摇篮终局",
+      "Mobile Cradle Endgame"
+    ],
+    [
+      "在永川龙、喙嘴龙与吸虫夹击下育成 2 代幼体并活至第 24 回合",
+      "Raise 2 generations and survive to Round 24 amid Yangchuanosaurus, Rhamphorhynchus, and fluke pressure"
+    ],
+    [
+      "暮色立体林海",
+      "Dusk Multi-Tiered Forest"
+    ],
+    [
+      "侏罗纪温带林海",
+      "Jurassic Temperate Forest Sea"
+    ],
+    [
+      "陆地王座之战",
+      "Battle for the Terrestrial Throne"
+    ],
+    [
+      "避开地面异特龙，与 5 号位喙嘴龙争夺林冠空域",
+      "Avoid ground-bound Allosaurus and contest canopy airspace with Slot 5 Rhamphorhynchus"
+    ],
+    [
+      "异特龙携【九米体型压制】入场，展开公平六面骰陆地对决",
+      "Allosaurus enters with [Nine-Meter Size Dominance] for a fair six-sided-die terrestrial showdown"
+    ],
+    [
+      "✨ 你已亲身领教晚侏罗世陆地赛道的极限内卷！第 1 次抉择全新选项【D. 轻量化长前肢】现已永久解锁，返回第 1 次抉择即可直接开启始祖鸟天空之路。",
+      "✨ You've experienced the brutal terrestrial arms race of the Late Jurassic firsthand! Choice 1 option [D. Lightweight Elongated Forelimbs] is now permanently unlocked—return to Choice 1 to begin the Archaeopteryx sky route."
+    ],
+    [
+      "🦅 直达始祖鸟线（回到第 1 次抉择）",
+      "🦅 Jump to Archaeopteryx Route (Return to Choice 1)"
+    ],
+    [
+      "🔒 此胜利属于角鼻龙平行「演化奇迹」，已永久收录至演化日志，且第 1 次抉择【D. 轻量化长前肢】已解锁！点击下方绿色按钮即可直达始祖鸟线完成真正通关。",
+      "🔒 This victory is a parallel Ceratosaurus \"Evolutionary Miracle\"—permanently recorded in your Evo Ledger, and Choice 1 [D. Lightweight Elongated Forelimbs] is now unlocked! Click the green button below to jump straight to the Archaeopteryx route for a true clear."
+    ],
+    [
+      "🪱 侏罗纪吸虫发动【宿主转换】，将 1 号位永川龙锁定为终宿主，你沦为中间宿主！",
+      "🪱 Jurassic Fluke uses [Host Switching], locking onto Slot 1 Yangchuanosaurus as its definitive host and turning you into its intermediate host!"
+    ],
+    [
+      "🌊 迁徙避虫窗口已过，溪流中密集的吸虫尾蚴再度将你锁定为中间宿主！",
+      "🌊 Your migration shield has expired—dense fluke cercariae in the stream lock onto you as an intermediate host once more!"
+    ],
+    [
+      "🪺 树洞厚草巢回潮，潜伏的吸虫幼虫顺巢再次将你锁定为中间宿主！",
+      "🪺 Your grass-lined tree hollow grows damp, and lurking fluke larvae re-establish you as an intermediate host!"
+    ],
+    [
+      "🪱 迁徙避虫窗口已过，侏罗纪吸虫借林间湿气再次将你锁定为中间宿主！",
+      "🪱 Your migration shield has expired—carried by forest humidity, the Jurassic Fluke locks onto you as an intermediate host again!"
+    ],
+    [
+      "（经口囊蚴定居使消耗加重）",
+      "(ingested metacercariae worsen the drain)"
+    ],
+    [
+      "🛡️ 累计承受吸虫伤害达到 2 点，你习得了本体【免疫抗性】！",
+      "🛡️ After taking 2 cumulative HP of fluke damage, you developed innate [Immune Resistance]!"
+    ],
+    [
+      "✨ 【免疫抗性】生效！你成功将体内的侏罗纪吸虫清除出体外！",
+      "✨ [Immune Resistance] triggered! You successfully purged the Jurassic Fluke from your body!"
+    ],
+    [
+      "🦖 被激怒的永川龙无视其余猎物，对你发动追咬（你 -2 血，永川龙 +1 血）！",
+      "🦖 Enraged, Yangchuanosaurus ignores all other prey and snaps at you (you -2 HP, Yangchuanosaurus +1 HP)!"
+    ],
+    [
+      "🦖 永川龙突袭 3 号位蜀龙，被蜀龙挥动尾锤挡下。",
+      "🦖 Yangchuanosaurus lunges at Slot 3 Shunosaurus, only to be fended off by its tail club."
+    ],
+    [
+      "💥 永川龙与蜀龙在林下奔袭掀起剧烈震荡与飞溅泥块，你受创 -0.5 血！",
+      "💥 Yangchuanosaurus and Shunosaurus thunder through the undergrowth, sending tremors and flying mud that wound you for -0.5 HP!"
+    ],
+    [
+      "领地示威-0.5",
+      "Territorial Threat -0.5"
+    ],
+    [
+      "🦖 双脊龙冲你发起领地示威擦伤 -0.5 血，河谷竞争骤然升温！",
+      "🦖 Dilophosaurus charges in a territorial threat, grazing you for -0.5 HP as valley rivalry heats up!"
+    ],
+    [
+      "平局",
+      "Tie"
+    ],
+    [
+      "角鼻龙占优",
+      "Ceratosaurus Advantage"
+    ],
+    [
+      "异特龙占优",
+      "Allosaurus Advantage"
+    ],
+    [
+      "🌟 不可思议！你以六米角鼻龙之躯正面击倒了九米霸主异特龙！",
+      "🌟 Unbelievable! As a six-meter Ceratosaurus, you brought down the nine-meter apex Allosaurus head-on!"
+    ],
+    [
+      "喙嘴龙掠袭-0.5",
+      "Rhamphorhynchus Swoop -0.5"
+    ],
+    [
+      "🦅 暮色中喙嘴龙展开宽阔翼膜低空掠过松柏树梢，尖喙擦伤你 -0.5 血！",
+      "🦅 At dusk, Rhamphorhynchus skims the conifer crowns on broad wing membranes, grazing you with its sharp beak for -0.5 HP!"
+    ],
+    [
+      "🦕 新一群弯龙沿泛滥平原迁入河谷，补充了草食群落。",
+      "🦕 A fresh herd of Camptosaurus migrates along the floodplain into the valley, replenishing the herbivore guild."
+    ],
+    [
+      "空域俯冲-0.5",
+      "Aerial Dive -0.5"
+    ],
+    [
+      "🦅 喙嘴龙掠过松柏树梢俯冲示威，掀起的乱流擦伤你 -0.5 血！",
+      "🦅 Rhamphorhynchus buzzes the conifer tops in a warning dive, its wake scraping you for -0.5 HP!"
+    ],
+    [
+      "🦅 喙嘴龙掠过潟湖水面捕鱼，恢复 +1.5 血。",
+      "🦅 Rhamphorhynchus skims the lagoon for fish, restoring +1.5 HP."
+    ],
+    [
+      "🦅 喙嘴龙掠过潟湖水面捕鱼，恢复 +1 血。",
+      "🦅 Rhamphorhynchus skims the lagoon for fish, restoring +1 HP."
+    ],
+    [
+      "借助【早期胎盘与体内孕育】在移动中安全育成 1 代新生幼体并回复 +1 血（1 回合冷却，免疫翼龙掏窝）。",
+      "Use [Early Placenta & Internal Gestation] to safely raise 1 generation on the move and restore +1 HP (1-round cooldown; immune to pterosaur nest raids)."
+    ],
+    [
+      "不执行繁殖或迁徙，进入本回合主动操作。",
+      "Skip Reproduction and Migration to proceed to your active turn."
+    ],
+    [
+      "仅避外源",
+      "External Only"
+    ],
+    [
+      "指定一名存活猎物进行捕食结算。",
+      "Choose a living prey species to hunt."
+    ],
+    [
+      "凭借【磨楔齿】取食 6 号银杏或 8 号松柏洁净球果，稳回 1 血且不染吸虫。",
+      "Use [Tribosphenic Molars] to eat clean cones from Slot 6 Ginkgo or Slot 8 Conifer for a steady +1 HP with zero fluke risk."
+    ],
+    [
+      "浅溪捕食水虫（蹼爪泳尾）",
+      "Stream Insect Foraging (Webbed Paws)"
+    ],
+    [
+      "潜入林间浅溪捕捞水生小虫，无视干季稳定回复 1 血。",
+      "Dive into forest streams for aquatic insects, steadily restoring 1 HP even in the dry season."
+    ],
+    [
+      "锁定一名动物猎物进入伏击状态，下次对其捕食无法防御并造成更高伤害。",
+      "Lock onto an animal prey for Stealth Ambush—your next strike cannot be defended and deals higher damage."
+    ],
+    [
+      "向 1 号位永川龙发起种间竞争（体型悬殊）。",
+      "Initiate Interspecific Competition against Slot 1 Yangchuanosaurus (massive size mismatch)."
+    ],
+    [
+      "使用标准六面骰发起种间竞争；请优先与 5 号位喙嘴龙争夺空域。",
+      "Initiate standard 6-sided-die Interspecific Competition; prioritize contesting airspace with Slot 5 Rhamphorhynchus."
+    ],
+    [
+      "向 1 号位异特龙发起标准六面骰陆地种间竞争。",
+      "Initiate standard 6-sided-die terrestrial Interspecific Competition against Slot 1 Allosaurus."
+    ],
+    [
+      "向 1 号位双脊龙发起标准六面骰种间竞争。",
+      "Initiate standard 6-sided-die Interspecific Competition against Slot 1 Dilophosaurus."
+    ],
+    [
+      "浅溪捕虫+1",
+      "Stream Forage +1"
+    ],
+    [
+      "🌊 你潜入林间浅溪捕捞水生小虫，恢复 +1 血。",
+      "🌊 You dive into a forest stream to catch aquatic insects, restoring +1 HP."
+    ],
+    [
+      "🪱 雨季溪水泛涨，涉水捕虫时活跃的水媒吸虫尾蚴趁机钻入了你的体内！",
+      "🪱 Monsoon runoff swells the streams—as you wade for insects, active waterborne fluke cercariae burrow into your body!"
+    ],
+    [
+      "🦷 凭借【单一尖锐食虫齿】精细剔食，你避开了这只雨季古蝉体内的吸虫囊蚴。",
+      "🦷 Picking cleanly with [Sharp Insectivorous Unicuspid Teeth], you avoid the fluke metacercariae inside this monsoon cicada."
+    ],
+    [
+      "🪱 腹腔剧痛（-0.5 血）！雨季古蝉体内的吸虫囊蚴在你消化道内破壳钻壁并扎根脏器，体内寄生骤然加重！",
+      "🪱 Sharp abdominal pain (-0.5 HP)! Fluke metacercariae from the monsoon cicada excyst in your gut, bore through the wall, and lodge in your organs—severely worsening your infection!"
+    ],
+    [
+      "🦖 你贸然向体型悬殊的永川龙发起种间竞争，对方直接转为不可防御的捕食（你 -2 血，永川龙 +1 血）！",
+      "🦖 You recklessly challenge the colossal Yangchuanosaurus—it turns the clash into an undefendable predation strike (You -2 HP, Yangchuanosaurus +1 HP)!"
+    ],
+    [
+      "🦅 喙嘴龙在林冠角逐中节节败退，彻底撤离了这片空域！",
+      "🦅 Outmatched in the canopy skirmishes, Rhamphorhynchus retreats from this airspace for good!"
+    ],
+    [
+      "🦅 树洞草巢气味引来喙嘴龙突袭掏窝，本轮育幼功亏一篑且受创 -1 血！",
+      "🦅 The scent of your grass-lined hollow draws a Rhamphorhynchus raid—this brood is lost and you take -1 HP!"
+    ],
+    [
+      "🌤️ 季风雨停歇，林间古蝉重归洁净，但内陆干凉风正悄然逼近。",
+      "🌤️ The monsoon rains subside and forest cicadas are clean once more, though dry, cool inland winds are creeping closer."
+    ],
+    [
+      "晚侏罗世早期真兽类代表：在地面恐龙、高空翼龙与体内吸虫夹缝中延续血脉。",
+      "An early Late Jurassic eutherian mammal preserving its lineage between ground dinosaurs, patrolling pterosaurs, and internal flukes."
+    ],
+    [
+      "晚侏罗世九米级陆地霸主：【九米体型压制】（陆地竞争额外 +0.5 伤害）与 1 次【羊膜卵】补员。",
+      "Nine-meter Late Jurassic terrestrial apex: [Nine-Meter Size Dominance] (+0.5 extra damage in land competition) and 1 [Amniotic Egg] recovery."
+    ],
+    [
+      "晚侏罗世林冠空域守门员：长尾翼龙，占据松柏林冠上空的空中生态位。",
+      "Late Jurassic canopy gatekeeper: a long-tailed pterosaur commanding the aerial niche above the conifer crowns."
+    ],
+    [
+      "九米级陆地霸主踏入莫里森泛滥平原",
+      "A Nine-Meter Apex Steps onto the Morrison Floodplain"
+    ],
+    [
+      "已探索分支选项",
+      "Explored Branch Choices"
+    ],
+    [
+      "完成侏罗纪哺乳线正史黎明通关可永久记录早期真兽类奠基特征。",
+      "Clear the Jurassic Mammal Line on the historical route to permanently record foundational early eutherian traits."
+    ],
+    [
+      "完成侏罗纪恐龙线始祖鸟正史驱逐喙嘴龙通关可永久记录早期鸟类奠基特征。",
+      "Clear the Jurassic Dinosaur Line as Archaeopteryx by driving off Rhamphorhynchus to permanently record foundational early avian traits."
+    ],
+    [
+      "致密毛发与内温",
+      "Dense Fur & Endothermy"
+    ],
+    [
+      "彩蛋解锁指南",
+      "Hidden Ending Guide"
+    ],
+    [
+      "本关无失去的进化特征",
+      "No Evolutionary Traits Lost This Stage"
+    ],
+    [
+      "失去的进化特征",
+      "Lost Evolutionary Traits"
+    ],
+    [
+      "🥚 彩蛋解锁方法",
+      "🥚 Hidden Ending Unlocks"
+    ]
+  ],
+  "patterns": []
+};
   Object.assign(ep.words, EXTRA.words);
   ep.compact = Object.assign(ep.compact || {}, EXTRA.compact);
-  ep.exact.push(...EXTRA.exact);
-  ep.exact.push(...[["特殊规则说明 重创竞争骰子", "Special Rule: Heavy-Impact Competition Dice"], ["与异特龙的竞争适用特殊规则", "Special Rules Apply Against Allosaurus"], ["面对九米长的顶级霸主异特龙，本次种间竞争不再沿用标准骰子，而是触发【重创竞争骰子】与【体型优势投骰】：\n\n1. 异特龙每次投掷两枚六面骰并取较高点数（严格不超过 6 点）。\n2. 结算伤害改为非对称重创：你险胜时双方各 -1 血；平局时你 -1.5 血、异特龙 -0.5 血；落败时你 -2 血、异特龙 -0.5 血。", "Against the 9-meter apex predator Allosaurus, interspecific competition replaces standard dice with Heavy-Impact Dice and Size Advantage:\n\n1. Allosaurus rolls two 6-sided dice and takes the higher result (strictly 1–6).\n2. Asymmetric damage applies: if you win, both lose 1 HP; on a tie, you lose 1.5 HP and Allosaurus loses 0.5 HP; if you lose, you lose 2 HP and Allosaurus loses 0.5 HP."], ["生物力学科普 体型量级差与对抗风险", "Biomechanics: Body-Mass Gap & Combat Risk"], ["体重相差数倍的两类掠食者发生正面冲突时，即便体型较小的一方占据先手，也很难对大型对手造成同等比例的致命伤，反而极易在近身碰撞中承受严重骨折与失血。", "When two predators differ severalfold in body mass, even an opening strike by the smaller contender rarely deals proportional trauma, while close-quarters impact exposes it to severe fractures and blood loss."], ["特殊规则说明 体型压制加剧", "Special Rule: Escalating Size Suppression"], ["旱季收紧：异特龙体型压制全面升级", "Dry-Season Squeeze: Full Allosaurus Dominance"], ["随着晚侏罗世旱季猎物紧缩，九米长的异特龙不再留手。受绝对体型压制影响，此后每次与你正面冲突时，你承受的伤害将不低于 2 点，并在最后数回合进一步攀升至 2.5 至 3 点，同时压制你的繁殖休整。", "As Late Jurassic dry-season prey dwindles, the 9-meter Allosaurus stops holding back. Due to sheer size suppression, every clash deals at least 2 HP to you—escalating to 2.5–3 HP in the final rounds—while disrupting your reproduction."], ["生态学科普 资源紧缩期的绝对排斥", "Ecology: Competitive Exclusion in Lean Seasons"], ["当河谷猎物密度在旱季骤降时，顶级掠食者会以最高烈度驱逐同生态位竞争者，次级掠食者往往在短短数个季节内便因高频冲突与体能赤字彻底退出核心区。", "When valley prey density plummets in dry seasons, apex predators drive out overlapping competitors at maximum intensity, forcing subordinate predators out of prime habitats within just a few seasons."], ["特殊规则说明 异特龙羊膜卵", "Special Rule: Allosaurus Amniotic Egg"], ["异特龙发动【羊膜卵】休整回血", "Allosaurus Hatches Its Amniotic Egg"], ["作为同属羊膜动物的顶级恐龙，异特龙同样拥有一次【羊膜卵】濒危续命与族群补员能力——当其血量降至 3.5 点及以下时，将立即触发并回复 3 点血量（本关限一次）。", "As an amniote itself, Allosaurus also possesses one Amniotic Egg recovery—when its HP drops to 3.5 or below, it immediately recovers +3 HP (once per stage)."], ["古生物科普 异特龙的族群补充优势", "Paleontology: Allosaurus Population Dominance"], ["在莫里森组地层中，异特龙不仅个体庞大，而且化石数量占据大型肉食恐龙的绝大多数。庞大的繁殖基数让异特龙种群即使遭遇局部损耗，也能迅速恢复巅峰战力。", "In the Morrison Formation, Allosaurus was not only massive but also accounted for the vast majority of large theropod fossils. Its large breeding base allowed the population to rebound rapidly from localized losses."]]);
-  ep.patterns.push(...[["🥚 异特龙在危急时刻孵化了【羊膜卵】，血量回复 +{v0} 点至 {v1} 点！", "🥚 Allosaurus hatched its Amniotic Egg in crisis, recovering +{v0} HP to {v1} HP!"], ["羊膜卵 +{v0}", "Amniotic Egg +{v0}"], ["⚔️ 重创竞争骰子（你 {v0} vs 异特龙优势骰 {v1}）：你 -{v2} 血，异特龙 -{v3} 血！", "⚔️ Heavy-Impact Dice (You {v0} vs Allosaurus Advantage {v1}): You -{v2} HP, Allosaurus -{v3} HP!"]]);
-  ep.exact.push(...[["第 1 次抉择（第 4 回合末）", "Choice 1 (End of Round 4)"], ["第 2 次抉择（第 8 回合末）", "Choice 2 (End of Round 8)"], ["第 3 次抉择（第 12 回合末）", "Choice 3 (End of Round 12)"], ["第 4 次抉择（第 15 回合末）", "Choice 4 (End of Round 15)"], ["首局先选 B【强壮颌骨与体型增重】体验角鼻龙线（R5–R10 保持 ≥3.5 血并与双脊龙竞争 ≥2 次，后续直面异特龙战败），即可永久解锁 C【轻量化长前肢】并一键回溯开启始祖鸟正路", "On your first run, pick B (Robust Jaws & Body Mass) to play the Ceratosaurus path (maintain ≥3.5 HP and compete with Dilophosaurus ≥2 times in R5–R10, then fall to Allosaurus) to permanently unlock C (Lightweight Elongated Forelimbs) and rewind to the Archaeopteryx true route"], ["选择 B【不对称飞羽与弹性叉骨】（演进为始祖鸟）", "Choose B (Asymmetric Flight Feathers & Elastic Furcula — evolve into Archaeopteryx)"], ["前期（第 1 至 4 回合）：稳步捕食 3 号弯龙或 5 号中华侏罗兽（吸虫初始寄生中华侏罗兽），避开带四枚尾刺的 4 号早期剑龙。\n中期（第 5 至 15 回合）：演化为赫氏近鸟龙与始祖鸟后，优先在 6 号松柏树冠捕虫稳血、避开地面双脊龙与第 11 回合降临的异特龙；终局抉择前 5 号位喙嘴龙自带羊膜卵与高频捕鱼续航，无需急于硬耗。\n后期（第 16 至 22 回合）：取得【林冠扑翼机动】后空域竞争骰点 +1，连续主动与 5 号位喙嘴龙展开空域竞争，在第 22 回合结束前将其压至 1.5 血以下驱逐即可通关（通常第 19 回合左右完成）。", "Early (R1–R4): Hunt Slot 3 Camptosaurus or Slot 5 Juramaia (initial host of the Jurassic Fluke), and avoid Slot 4 Early Stegosaurus with its four tail spikes.\nMid (R5–R15): After evolving into Anchiornis and Archaeopteryx, forage insects in Slot 6 Conifer canopies to keep HP high and stay clear of ground Dilophosaurus and Round 11 Allosaurus; before Choice 4, Slot 5 Rhamphorhynchus sustains itself with fish and an Amniotic Egg, so there is no rush to wear it down early.\nLate (R16–R22): With Canopy Flapping Agility (+1 aerial competition roll), repeatedly challenge Slot 5 Rhamphorhynchus and drive it below 1.5 HP before the end of Round 22 (typically cleared around Round 19)."], ["模拟引擎胜率参考（全关 22 回合）：始祖鸟正路通关胜率约 99.7%（平均第 19.0 回合通关，不用羊膜卵亦近 100%）；角鼻龙线 R10 阶段过关率 100%，终局面对异特龙（优势投骰严格 ≤6、含羊膜卵与 95% 捕食率）胜率 0% 且异特龙 0 阵亡；全部 20 个错选极端苟血胜率均为 0%。", "Simulator Win-Rate Reference (22 rounds): Archaeopteryx true route ~99.7% win rate (avg. clear Round 19.0, ~100% even without Amniotic Egg); Ceratosaurus path 100% R10 clear rate, 0% win rate vs. Allosaurus (advantage dice strictly ≤6, Amniotic Egg, 95% predation, 0 Allosaurus deaths); all 20 wrong choices 0% win rate even under extreme turtling."]]);
-    ep.exact.push(...[["活成对手的青春版", "Budget Knockoff of the Boss"], ["还没上岸就想另起炉灶", "Side Quest Gone Too Far"], ["偏食患者的终极惩罚", "The Picky Eater's Reckoning"], ["跑两步就得扶墙喘", "Out of Breath by Corner Two"], ["没穿秋裤硬扛火山冬", "No Thermal Underwear in a Volcanic Winter"], ["差一点就能喊老板让座", "One Inch Short of the Throne"], ["客气到把王座让给前辈", "Too Polite to Evict the Landlord"], ["非酋的尊严之战", "Defeated by the Dice Gods"], ["辟谷练到走火入魔", "Fasting Taken Way Too Seriously"], ["把自助餐厅吃倒闭了", "Ate the Buffet Out of Business"], ["发令枪响了还在系鞋带", "Still Tying Shoelaces After the Gun"], ["别人洗桑拿，我差点泡发", "Waterlogged in the Monsoon"], ["开局就找满级大佬单挑", "Picked a Fight With the Level-99 Boss"], ["精装地下室喜提泳池", "Basement Condo Turned Swimming Pool"], ["主动下锅给房客加餐", "Walked Straight Into the Parasite Soup"], ["穿着防弹衣跑马拉松", "Running a Marathon in Full Plate"], ["保安集体请了年假", "All Security Guards Took PTO"], ["对着满桌硬菜下不去嘴", "Staring at a Feast With No Opener"], ["老家门锁忘了换", "Forgot to Change the Locks Back Home"], ["走着走着天黑了", "Why Did the Sky Just Turn Into a Foot?"], ["移动无偿献血车", "Walking Blood Bank"], ["给九米房东上门催租", "Knocking on a Nine-Meter Neighbor's Door"], ["路边摊吃出了永久房客", "Street Food With a Permanent Roommate"], ["差一口气就赢了，偏偏响铃了", "Saved by the Bell—For the Wrong Side"], ["新手村都没走出去", "Never Made It Past the Tutorial Village"], ["光顾着躲猫猫，忘了干饭", "Too Busy Hiding to Remember Lunch"], ["明明考了98分，同桌考了100", "Scored 98, Desk Mate Scored 100"], ["熬成了河谷钉子户，但地契归别人", "Survived the Lease, Lost the Deed"], ["大老板还没来，先被保安劝退", "Bounced Before the Final Boss Arrived"], ["给自己焊了一身防盗门", "Welded a Security Door to My Back"], ["退潮了才发现没穿泳裤", "The Tide Went Out Way Too Early"], ["颜值拉满，战力为零", "Maxed Out Drip, Zero Lift"], ["爬树冠军，落地成盒", "Tree-Climbing Champ, Ground-Level Loot"], ["cosplay 豪猪失败", "Failed Porcupine Cosplay"], ["风一吹就表演原地托马斯", "One Crosswind Away from a Barrel Roll"], ["把自己挂成了树上风铃", "Became a Permanent Forest Wind Chime"], ["起飞挺帅，就是忘了装方向盘", "Great Takeoff, Forgot the Steering Wheel"], ["买了个漏气的充气滑翔伞", "Flew a Punctured Paraglider Into Pine Needles"], ["铅球试图参加跳高比赛", "A Bowling Ball Entering the High Jump"], ["永远只在往下掉的电梯", "An Elevator That Only Goes Down"], ["核桃夹子追不上外卖小哥", "A Nutcracker Chasing a Sprinter"], ["抄暴龙作业抄早了八千万年", "Copied T. rex's Homework 80 Million Years Early"], ["跑车非要改成压路机", "Converted a Sports Car Into a Steamroller"], ["自带移动桑拿房", "Brought a Portable Sauna to a Sprint"], ["转弯半径堪比集装箱货轮", "Turning Radius of a Cargo Ship"], ["指望捡漏发家致富", "Tried to Build an Empire on Leftovers"], ["主动搬去郊区喝西北风", "Self-Exiled to the Empty Suburbs"], ["非要和带刺仙人掌碰一碰", "Insisted on Headbutting a Giant Cactus"], ["试图靠省电模式熬死老板", "Tried to Outlast the Boss on Power-Saver Mode"], ["羽量级选手硬闯重量级擂台", "Featherweight Crashed the Heavyweight Ring"], ["拿了飞行驾照，全程没敢上高速", "Got a Pilot's License, Never Left the Driveway"], ["摸了一下不该摸的尾巴", "Touched the One Tail You Shouldn't Touch"], ["还没进正片就领了盒饭", "Eliminated During the Opening Credits"], ["忙着仰望星空，忘了低头找饭", "Too Busy Stargazing to Eat Dinner"]]);
-    ep.patterns.push(...EXTRA.patterns);
+  const exactSet = new Set(ep.exact.map(x => x[0]));
+  for (const pair of EXTRA.exact) if (!exactSet.has(pair[0])) ep.exact.push(pair);
+  const patSet = new Set(ep.patterns.map(x => x[0]));
+  for (const pair of EXTRA.patterns) if (!patSet.has(pair[0])) ep.patterns.push(pair);
 })();
