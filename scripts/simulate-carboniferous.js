@@ -1,4 +1,4 @@
-// Runs the Carboniferous Level 5 campaign state machine with seeded randomness and scripted player input.
+// Runs the Carboniferous Level 5 (2.0) campaign state machine with seeded randomness and scripted player input.
 // Usage: node scripts/simulate-carboniferous.js [trials]
 "use strict";
 
@@ -20,7 +20,6 @@ math.random = () => {
   return ((word ^ (word >>> 14)) >>> 0) / 4294967296;
 };
 
-let currentChoiceHandler = null;
 const fakeButtons = [];
 
 const context = vm.createContext({
@@ -64,114 +63,126 @@ for (const file of [
   vm.runInContext(fs.readFileSync(path.join(dir, file), "utf8"), context, { filename: file });
 }
 
+// Choice keys:
+// C1: A=grinding_teeth(wrong), B=soak_in_pond(egg), C=saliva_tongue(correct)
+// C2: A=mucus_coat(wrong), B=keratin_scales(correct), C=camel_water(egg)
+// C3: A=pause_heart(egg), B=distributed_hearts(wrong), C=double_circulation(correct)
+// C4: A=burrow_eggs(wrong), B=premature_viviparity(egg), C=amniotic_egg(correct)
+
 const strategies = [
   {
-    name: "【正确战术A】兼性结盟鳞木 + 积极护林 + 潜行伏击续航 + 主动压血霸主 + 活用孵化",
+    name: "【正史路线A】兼性结盟鳞木 + 积极护林 + 伏击续航 + 主动竞争霸主 (C-B-C-C)",
     allyType: "facultative_symbiosis", allyPid: 6,
-    c1: "saliva_tongue", c2: "keratin_scales", c3: "double_circulation", c4: "amniotic_egg",
+    c1: "C", c2: "B", c3: "C", c4: "C",
     protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
   },
   {
-    name: "【正确战术B】兼性结盟芦木 + 稳健捕食护林 + 主动压血霸主 + 活用孵化",
+    name: "【正史路线B】兼性结盟芦木 + 稳健捕食护林 + 主动竞争霸主 (C-B-C-C)",
     allyType: "facultative_symbiosis", allyPid: 7,
-    c1: "saliva_tongue", c2: "keratin_scales", c3: "double_circulation", c4: "amniotic_egg",
+    c1: "C", c2: "B", c3: "C", c4: "C",
     protectForest: true, useAmbush: false, competeBoss: true, useHatch: true, reproBeforeCrc: true
   },
   {
-    name: "【错误打法1】不与植物结盟（即使疯狂2回合繁殖+捕食）",
-    allyType: null, allyPid: null,
-    c1: "saliva_tongue", c2: "keratin_scales", c3: "double_circulation", c4: "amniotic_egg",
-    protectForest: true, useAmbush: false, competeBoss: true, useHatch: true, reproBeforeCrc: true
-  },
-  {
-    name: "【错误打法2】选择专性互利共生（R11雨林崩溃须连带崩溃）",
-    allyType: "obligate_symbiosis", allyPid: 6,
-    c1: "saliva_tongue", c2: "keratin_scales", c3: "double_circulation", c4: "amniotic_egg",
+    name: "【单错1·磨颌石炭螈】C1选厚重碾碎齿板 (A-B-C-C)",
+    allyType: "facultative_symbiosis", allyPid: 6,
+    c1: "A", c2: "B", c3: "C", c4: "C",
     protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
   },
   {
-    name: "【错误打法3】选对全部4题，但第三幕挂机不与霸主种间竞争",
+    name: "【单错2·润膜泥壳螈】C2选多糖锁水膜 (C-A-C-C)",
     allyType: "facultative_symbiosis", allyPid: 6,
-    c1: "saliva_tongue", c2: "keratin_scales", c3: "double_circulation", c4: "amniotic_egg",
-    protectForest: true, useAmbush: true, competeBoss: false, useHatch: true, reproBeforeCrc: true
+    c1: "C", c2: "A", c3: "C", c4: "C",
+    protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
   },
   {
-    name: "【错误打法4】结盟后不护林（放任食草节肢动物啃食盟友）",
+    name: "【单错3·多泵疾行螈】C3选分布式辅助肌泵 (C-B-B-C)",
     allyType: "facultative_symbiosis", allyPid: 6,
-    c1: "saliva_tongue", c2: "keratin_scales", c3: "double_circulation", c4: "amniotic_egg",
+    c1: "C", c2: "B", c3: "B", c4: "C",
+    protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
+  },
+  {
+    name: "【单错4·深穴育卵螈】C4选深穴潮泥产卵 (C-B-C-A)",
+    allyType: "facultative_symbiosis", allyPid: 6,
+    c1: "C", c2: "B", c3: "C", c4: "A",
+    protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
+  },
+  {
+    name: "【双错·泥泽顽固螈】C1+C2双错 (A-A-C-C)",
+    allyType: "facultative_symbiosis", allyPid: 6,
+    c1: "A", c2: "A", c3: "C", c4: "C",
+    protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
+  },
+  {
+    name: "【双错·泥泽顽固螈】C2+C4双错 (C-A-C-A)",
+    allyType: "facultative_symbiosis", allyPid: 6,
+    c1: "C", c2: "A", c3: "C", c4: "A",
+    protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
+  },
+  {
+    name: "【双错·泥泽顽固螈】C3+C4双错 (C-B-B-A)",
+    allyType: "facultative_symbiosis", allyPid: 6,
+    c1: "C", c2: "B", c3: "B", c4: "A",
+    protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
+  },
+  {
+    name: "【三错·石炭逆潮奇螈】C1+C2+C3三错 (A-A-B-C)",
+    allyType: "facultative_symbiosis", allyPid: 6,
+    c1: "A", c2: "A", c3: "B", c4: "C",
+    protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
+  },
+  {
+    name: "【四错全错·石炭逆潮奇螈】A-A-B-A",
+    allyType: "facultative_symbiosis", allyPid: 6,
+    c1: "A", c2: "A", c3: "B", c4: "A",
+    protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
+  },
+  {
+    name: "【彩蛋1B】石炭纪浣熊（即死）",
+    allyType: "facultative_symbiosis", allyPid: 6,
+    c1: "B", c2: "B", c3: "C", c4: "C",
+    protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
+  },
+  {
+    name: "【彩蛋2C】骆驼式的生存智慧（即死）",
+    allyType: "facultative_symbiosis", allyPid: 6,
+    c1: "C", c2: "C", c3: "C", c4: "C",
+    protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
+  },
+  {
+    name: "【彩蛋3A】省电关机（即死）",
+    allyType: "facultative_symbiosis", allyPid: 6,
+    c1: "C", c2: "B", c3: "A", c4: "C",
+    protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
+  },
+  {
+    name: "【彩蛋4B】在肠子里孕育胎儿（即死）",
+    allyType: "facultative_symbiosis", allyPid: 6,
+    c1: "C", c2: "B", c3: "C", c4: "B",
+    protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
+  },
+  {
+    name: "【错误打法1】不与植物结盟",
+    allyType: null, allyPid: null,
+    c1: "C", c2: "B", c3: "C", c4: "C",
+    protectForest: true, useAmbush: false, competeBoss: true, useHatch: true, reproBeforeCrc: true
+  },
+  {
+    name: "【错误打法2】选择专性互利共生",
+    allyType: "obligate_symbiosis", allyPid: 6,
+    c1: "C", c2: "B", c3: "C", c4: "C",
+    protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
+  },
+  {
+    name: "【错误打法3】结盟后不护林",
+    allyType: "facultative_symbiosis", allyPid: 6,
+    c1: "C", c2: "B", c3: "C", c4: "C",
     protectForest: false, useAmbush: false, competeBoss: true, useHatch: true, reproBeforeCrc: false
   },
   {
-    name: "【选错1-A】磨盘齿板（须渐进死亡于第2抉择前）",
+    name: "【错误打法4】终局不与霸主种间竞争",
     allyType: "facultative_symbiosis", allyPid: 6,
-    c1: "grinding_teeth", c2: "keratin_scales", c3: "double_circulation", c4: "amniotic_egg",
-    protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
-  },
-  {
-    name: "【选错1-C】加粗食道硬吞（须渐进死亡于第2抉择前）",
-    allyType: "facultative_symbiosis", allyPid: 6,
-    c1: "thick_esophagus", c2: "keratin_scales", c3: "double_circulation", c4: "amniotic_egg",
-    protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
-  },
-  {
-    name: "【选错1-D】彩蛋：叼回水塘泡软",
-    allyType: "facultative_symbiosis", allyPid: 6,
-    c1: "soak_in_pond", c2: "keratin_scales", c3: "double_circulation", c4: "amniotic_egg",
-    protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
-  },
-  {
-    name: "【选错2-A】厚重黏液膜（须渐进死亡于第3抉择前）",
-    allyType: "facultative_symbiosis", allyPid: 6,
-    c1: "saliva_tongue", c2: "mucus_coat", c3: "double_circulation", c4: "amniotic_egg",
-    protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
-  },
-  {
-    name: "【选错2-B】皮下汗腺（须渐进死亡于第3抉择前）",
-    allyType: "facultative_symbiosis", allyPid: 6,
-    c1: "saliva_tongue", c2: "sweat_glands", c3: "double_circulation", c4: "amniotic_egg",
-    protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
-  },
-  {
-    name: "【选错2-D】彩蛋：把大量的水提前囤积在体内（须苟延残喘>=2回合后死）",
-    allyType: "facultative_symbiosis", allyPid: 6,
-    c1: "saliva_tongue", c2: "camel_water", c3: "double_circulation", c4: "amniotic_egg",
-    protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
-  },
-  {
-    name: "【选错3-A】扩增全身毛细血管网（须立刻死亡）",
-    allyType: "facultative_symbiosis", allyPid: 6,
-    c1: "saliva_tongue", c2: "keratin_scales", c3: "capillary_expansion", c4: "amniotic_egg",
-    protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
-  },
-  {
-    name: "【选错3-C】分散副心脏（须立刻死亡）",
-    allyType: "facultative_symbiosis", allyPid: 6,
-    c1: "saliva_tongue", c2: "keratin_scales", c3: "distributed_hearts", c4: "amniotic_egg",
-    protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
-  },
-  {
-    name: "【选错3-D】彩蛋：心脏停跳省电",
-    allyType: "facultative_symbiosis", allyPid: 6,
-    c1: "saliva_tongue", c2: "keratin_scales", c3: "pause_heart", c4: "amniotic_egg",
-    protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
-  },
-  {
-    name: "【选错4-A】地下土穴护卵（须终局必败）",
-    allyType: "facultative_symbiosis", allyPid: 6,
-    c1: "saliva_tongue", c2: "keratin_scales", c3: "double_circulation", c4: "burrow_eggs",
-    protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
-  },
-  {
-    name: "【选错4-C】无胎盘强行胎生（须渐进死亡）",
-    allyType: "facultative_symbiosis", allyPid: 6,
-    c1: "saliva_tongue", c2: "keratin_scales", c3: "double_circulation", c4: "premature_viviparity",
-    protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
-  },
-  {
-    name: "【选错4-A】加强亲代抚育（须渐进失败）",
-    allyType: "facultative_symbiosis", allyPid: 6,
-    c1: "saliva_tongue", c2: "keratin_scales", c3: "double_circulation", c4: "parental_care",
-    protectForest: true, useAmbush: true, competeBoss: true, useHatch: true, reproBeforeCrc: true
+    c1: "C", c2: "B", c3: "C", c4: "C",
+    protectForest: true, useAmbush: true, competeBoss: false, useHatch: true, reproBeforeCrc: true
   }
 ];
 
@@ -183,6 +194,7 @@ function playOne(st) {
     const run = Object.create(sc);
 
     let ended = false;
+    let choiceStep = 0;
     const reached = { c1: false, c2: false, c3: false, c4: false };
 
     run.active = true;
@@ -206,26 +218,27 @@ function playOne(st) {
     run._playCarbCrcFx = () => Promise.resolve();
     run._playCarbAmnioteFx = () => Promise.resolve();
     run._playCarbBranchFx = () => Promise.resolve();
+    run._playCarbDinoBirdFx = () => Promise.resolve();
     run._showCarbScienceModal = () => Promise.resolve();
+    run._showCardCalloutQueue = () => Promise.resolve();
 
     run._showCinemaHtml = (html) => {
-      // 模拟选择题点击
       const matches = [...String(html).matchAll(/data-carb-choice="([^"]+)"/g)].map(m => m[1]);
       if (matches.length) {
         fakeButtons.length = 0;
+        choiceStep += 1;
         let pick = matches[0];
-        if (matches.includes("saliva_tongue")) { reached.c1 = true; pick = st.c1; }
-        else if (matches.includes("keratin_scales")) { reached.c2 = true; pick = st.c2; }
-        else if (matches.includes("double_circulation")) { reached.c3 = true; pick = st.c3; }
-        else if (matches.includes("amniotic_egg")) { reached.c4 = true; pick = st.c4; }
+        if (choiceStep === 1) { reached.c1 = true; pick = st.c1; }
+        else if (choiceStep === 2) { reached.c2 = true; pick = st.c2; }
+        else if (choiceStep === 3) { reached.c3 = true; pick = st.c3; }
+        else if (choiceStep === 4) { reached.c4 = true; pick = st.c4; }
         for (const key of matches) {
-          const btn = { dataset: { carbChoice: key }, onclick: null };
-          fakeButtons.push(btn);
+          fakeButtons.push({ dataset: { carbChoice: key }, onclick: null });
         }
-        setTimeout(() => {
+        queueMicrotask(() => {
           const chosen = fakeButtons.find(b => b.dataset.carbChoice === pick);
           if (chosen && chosen.onclick) chosen.onclick();
-        }, 0);
+        });
       }
     };
 
@@ -236,7 +249,15 @@ function playOne(st) {
         if (!reason || typeof reason !== "object" || !reason.title || !reason.body) {
           throw new Error("EMPTY FAILURE SCREEN TEXT: " + JSON.stringify(reason));
         }
-        resolve({ outcome: "fail", reason: reason.title, round: run.game?.roundNum || 0, reached, hatched: Boolean(run.runState.carbHatchUsed), drySeen: Boolean(run.runState.carbDrySwallowSeen) });
+        resolve({ outcome: "fail", reason: reason.title, round: run.game?.roundNum || 0, reached });
+      }
+    };
+
+    run._showMiracleVictoryScreen = (miracle) => {
+      if (!ended) {
+        ended = true;
+        run.active = false;
+        resolve({ outcome: "miracle", reason: miracle ? miracle.speciesName : "miracle", round: run.game?.roundNum || 0, reached });
       }
     };
 
@@ -244,7 +265,7 @@ function playOne(st) {
       if (!ended) {
         ended = true;
         run.active = false;
-        resolve({ outcome: "win", reason: "victory", round: run.game?.roundNum || 0, reached, hatched: Boolean(run.runState.carbHatchUsed), drySeen: Boolean(run.runState.carbDrySwallowSeen) });
+        resolve({ outcome: "win", reason: "canonical_win", round: run.game?.roundNum || 0, reached });
       }
       return Promise.resolve();
     };
@@ -261,13 +282,12 @@ function playOne(st) {
       if (prompt.kind === "opening") {
         const reproOpt = prompt.options.find(o => o.value === "reproduce");
         if (reproOpt && !reproOpt.disabled) {
-          // 策略决定何时繁殖
           if (!st.allyType && me.hp <= 4.0) return Promise.resolve("reproduce");
-          if (rs.carbHasAmniote && (rs.carbLandBreedCount || 0) < 2 && me.hp <= 5.0 && r >= 21) {
-            return Promise.resolve("reproduce");
-          }
-          if (rs.carbHasAmniote && (rs.carbLandBreedCount || 0) < 2 && r >= 23) {
-            return Promise.resolve("reproduce");
+          if (rs.carbReproChoice && (rs.carbLandBreedCount || 0) < 2) {
+            if (!run.game.players[1]?.alive) return Promise.resolve("reproduce");
+            if (rs.carbReproChoice === "burrow_eggs" && me.hp >= 2.0) return Promise.resolve("reproduce");
+            if (me.hp <= 5.0 && r >= 21) return Promise.resolve("reproduce");
+            if (r >= 22) return Promise.resolve("reproduce");
           }
           if (st.reproBeforeCrc && (r === 8 || r === 9) && me.hp < 5.5) {
             return Promise.resolve("reproduce");
@@ -280,7 +300,6 @@ function playOne(st) {
       if (prompt.kind === "action") {
         const byType = (t) => prompt.options.find(o => o.type === t && o.enabled);
 
-        // 1. 结盟（R1）
         if (st.allyType) {
           const symOpt = byType(st.allyType);
           if (symOpt && symOpt.validTargets.includes(st.allyPid)) {
@@ -288,31 +307,31 @@ function playOne(st) {
           }
         }
 
-        // 2. 自我清洁防寄生螨
         const para = run.game.players[0];
         const cleanOpt = byType("self_clean");
         if (cleanOpt && para && para.alive && para.finalHostId === me.pid && me.hp <= 4.5) {
           return Promise.resolve({ actionType: "self_clean" });
         }
 
-        // 3. 潜行伏击（仅在繁殖锁死期 R12-R15 或血线吃紧时使用）
         const ambushOpt = byType("stealth_ambush");
         const aliveHerbs = run.game.players.filter(p => p.alive && p.role === "食草动物");
-        if (st.useAmbush && ambushOpt && r >= 12 && r <= 15 && me.hp <= 4.0 && aliveHerbs.length >= 2) {
-          const t = aliveHerbs.sort((a, b) => b.hp - a.hp)[0];
-          return Promise.resolve({ actionType: "stealth_ambush", targetId: t.pid });
+        if (st.useAmbush && ambushOpt && aliveHerbs.length >= 2 && (me.roundsSinceFed || 0) === 0 && r !== 14) {
+          const wantAmbush = (r >= 12 && r <= 13 && me.hp <= 4.0)
+            || (rs.carbCircChoice === "distributed_hearts" && r >= 17 && r <= 23 && me.hp <= 4.5 && me.hp >= 2.5);
+          if (wantAmbush) {
+            const t = [...aliveHerbs].sort((a, b) => b.hp - a.hp)[0];
+            return Promise.resolve({ actionType: "stealth_ambush", targetId: t.pid });
+          }
         }
 
-        // 4. 捕食（若不护林，则跳过捕食让盟友被啃死；护林则积极捕食但避免杀绝全部食草）
         const preyOpt = byType("animal_prey");
         if (preyOpt && aliveHerbs.length > 0) {
           if (!st.protectForest && r <= 9 && me.hp >= 3.5) {
-            // 故意划水不护林
+            // 故意不护林
           } else {
-            // 优先打高血量非节胸蜈蚣（避免高氧重甲弹刀），且如果只剩1只残血食草则放其一马防生态崩溃
             const sorted = [...aliveHerbs].sort((a, b) => {
-              const aPen = a.species === "节胸蜈蚣" ? -2 : 0;
-              const bPen = b.species === "节胸蜈蚣" ? -2 : 0;
+              const aPen = (a.species === "节胸蜈蚣" && rs.carbDigestChoice !== "grinding_teeth") ? -2 : 0;
+              const bPen = (b.species === "节胸蜈蚣" && rs.carbDigestChoice !== "grinding_teeth") ? -2 : 0;
               return (b.hp + bPen) - (a.hp + aPen);
             });
             const pickTarget = sorted[0];
@@ -322,11 +341,11 @@ function playOne(st) {
           }
         }
 
-        // 5. 第三幕主动向离片椎两栖霸主发起种间竞争
         const compOpt = byType("compete");
         const boss = run.game.players[1];
         if (st.competeBoss && compOpt && boss && boss.alive && boss.species === "大型离片椎类") {
-          if (r >= 21 && (me.hp >= 3.0 || (!rs.carbHatchUsed && me.hp >= 2.0))) {
+          const readyToFight = r >= 20 && (me.hp >= 2.5 || (rs.carbHasAmniote && !rs.carbHatchUsed && me.hp >= 1.5));
+          if (readyToFight) {
             return Promise.resolve({ actionType: "compete", targetId: 1 });
           }
         }
@@ -347,28 +366,29 @@ function playOne(st) {
 }
 
 (async () => {
-  console.log(`=== 石炭纪第五关仿真测试（每策略 ${trials} 局）===\n`);
+  console.log(`=== 石炭纪第五关（2.0 演化博弈版）蒙特卡洛仿真测试（每策略 ${trials} 局）===\n`);
   for (const st of strategies) {
     let wins = 0;
+    let miracles = 0;
     let c1 = 0, c2 = 0, c3 = 0, c4 = 0;
-    let roundSum = 0, hatchCount = 0, dryCount = 0;
+    const winRounds = [];
     const reasons = {};
     for (let i = 0; i < trials; i++) {
       const res = await playOne(st);
-      if (res.outcome === "win") wins++;
+      if (res.outcome === "win") { wins++; winRounds.push(res.round); }
+      if (res.outcome === "miracle") { miracles++; winRounds.push(res.round); }
       if (res.reached.c1) c1++;
       if (res.reached.c2) c2++;
       if (res.reached.c3) c3++;
       if (res.reached.c4) c4++;
-      roundSum += res.round;
-      if (res.hatched) hatchCount++;
-      if (res.drySeen) dryCount++;
       reasons[res.reason] = (reasons[res.reason] || 0) + 1;
     }
     const pct = (n) => ((n / trials) * 100).toFixed(1) + "%";
-    const avgR = (roundSum / trials).toFixed(1);
+    const totalPass = wins + miracles;
+    winRounds.sort((a, b) => a - b);
+    const avgR = winRounds.length ? (winRounds.reduce((a, b) => a + b, 0) / winRounds.length).toFixed(1) : "-";
     console.log(`${st.name}`);
-    console.log(`  胜率: ${pct(wins)} | 平均回合: ${avgR} | 触发孵化: ${pct(hatchCount)} | 触发卡喉: ${pct(dryCount)} | 到达率: 选1=${pct(c1)} -> 选2=${pct(c2)} -> 选3=${pct(c3)} -> 选4=${pct(c4)}`);
+    console.log(`  总通关率: ${pct(totalPass)} (正史:${pct(wins)} / 奇迹:${pct(miracles)}) | 平均通关回合=${avgR} | 到达率: 选1=${pct(c1)} -> 选2=${pct(c2)} -> 选3=${pct(c3)} -> 选4=${pct(c4)}`);
     console.log(`  结局分布: ${Object.entries(reasons).map(([k, v]) => `${k}:${v}`).join(", ")}\n`);
   }
 })();
