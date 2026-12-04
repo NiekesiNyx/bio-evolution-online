@@ -625,6 +625,25 @@
       });
     },
 
+    async _carbTriggerAridDizzy(roundNum) {
+      const rs = this.runState;
+      const me = this.game.players[carb.playerPid];
+      if (!this.active || !me || !me.alive || rs.carbDizzyTriggered) return;
+      rs.carbDizzyTriggered = true;
+      if (me.hp > 1.5) applyHpDelta(me, -0.5);
+      rs.carbDizzyNoHuntRound = roundNum + 1;
+      this._addLog(`💓 长距离追猎后你突然一阵天旋地转、四肢发软（-0.5 血），第 ${roundNum + 1} 回合将无法执行捕食。`, "danger");
+      this._shakeBoard();
+      this._emitAction(me.pid, me.pid, "attack", "dmg", "眩晕 -0.5");
+      const shell = typeof document !== "undefined" ? (document.getElementById("landscape-shell") || document.body) : null;
+      if (shell && shell.classList) shell.classList.add("sc-carb-dizzy-fx");
+      this._pushState(false);
+      await this._sleep(1150);
+      if (shell && shell.classList) shell.classList.remove("sc-carb-dizzy-fx");
+      if (!this.active) return;
+      await this._showCarbScienceModal(carb.copy.dizzyEventModal);
+    },
+
     _carbRemoveTarget(target, exitLabel = "已淘汰") {
       if (!target || !target.alive) return;
       target.alive = false;
@@ -837,6 +856,7 @@
       rs.carbCircChoice = picked.choiceKey;
       if (picked.choiceKey === "double_circulation") {
         rs.carbHasDoubleCirc = true;
+        rs.carbDizzyNoHuntRound = -1;
         me.traits.push({
           id: "double_circulation",
           name: "双循环心脏",
@@ -1140,6 +1160,14 @@
               } else {
                 this._addLog("🏜️ 干裂土层抽干了穴中胶质卵的水分，本次旱地繁殖落空（未回血）！", "danger");
                 this._emitAction(p.pid, p.pid, "attack", "dmg", "繁殖落空 (+0)", "reproduce");
+                if (!rs.carbBurrowFailSeen) {
+                  rs.carbBurrowFailSeen = true;
+                  this._pushState(false);
+                  await this._sleep(550);
+                  if (!this.active) return;
+                  await this._showCarbScienceModal(carb.copy.firstBurrowBreedFailModal);
+                  if (!this.active) return;
+                }
               }
             } else {
               applyHpDelta(p, 2);
@@ -1277,21 +1305,6 @@
             };
           }));
           if (!this.active) return;
-          if (me.alive) {
-            if (me.hp > 1.5) applyHpDelta(me, -0.5);
-            rs.carbDizzyNoHuntRound = 15;
-            this._addLog("💓 长距离追猎后你突然一阵天旋地转、四肢发软（-0.5 血），第 15 回合将无法执行捕食。", "danger");
-            this._shakeBoard();
-            this._emitAction(me.pid, me.pid, "attack", "dmg", "眩晕 -0.5");
-            const shell = typeof document !== "undefined" ? (document.getElementById("landscape-shell") || document.body) : null;
-            if (shell && shell.classList) shell.classList.add("sc-carb-dizzy-fx");
-            this._pushState(false);
-            await this._sleep(1150);
-            if (shell && shell.classList) shell.classList.remove("sc-carb-dizzy-fx");
-            if (!this.active) return;
-            await this._showCarbScienceModal(carb.copy.dizzyEventModal);
-            if (!this.active) return;
-          }
         }
 
         // R15：科达树与早期针叶树替补入场
@@ -1300,9 +1313,7 @@
           cloneSpecIntoSlot(this.game.players[6], carb.stageRosters.cordaitesPlant);
           cloneSpecIntoSlot(this.game.players[7], carb.stageRosters.walchiaPlant);
           this._addLog("🌲 生态演替完成：耐旱的科达树与早期针叶树取代倒伏煤林！", "info");
-          if (rs.carbDizzyNoHuntRound === 15) {
-            this._addLog("💫 眩晕余波未消：本回合（第 15 回合）你无法执行捕食操作！", "warn");
-          }
+
           this._pushState(true);
           await this._sleep(450);
           await this._showCardCalloutQueue([6, 7].map(pid => {
@@ -1384,7 +1395,7 @@
 
         // 2) 【分布式辅助肌泵】节律紊乱内耗（R17 起每回合初有概率触发）
         if (me.alive && rs.carbCircChoice === "distributed_hearts" && roundNum >= 17) {
-          const desyncProb = wrongCount >= 3 ? 0.26 : (wrongCount === 2 ? 0.38 : 0.56);
+          const desyncProb = wrongCount >= 3 ? 0.26 : (wrongCount === 2 ? 0.38 : 0.64);
           if (Math.random() < desyncProb) {
             const desyncDmg = (wrongCount === 1) ? -1.0 : -0.5;
             rs.carbLastDamageCause = "distributed_desync";
@@ -1544,6 +1555,9 @@
 
       // 5. 第 2 顺位（后）：玩家行动回合
       this.game.activePid = me.pid;
+      if (rs.carbDizzyNoHuntRound === roundNum) {
+        this._addLog(`💫 眩晕余波未消：本回合（第 ${roundNum} 回合）你无法执行捕食操作！`, "warn");
+      }
       this._pushState(false);
       if (roundNum === 1 && !rs.carbR1HintLogged) {
         rs.carbR1HintLogged = true;
@@ -1914,6 +1928,12 @@
             this._pushState(false);
             await this._carbMaybeOfferHatch();
             if (!this.active) return;
+            if (roundNum >= 13 && roundNum <= 15 && !rs.carbDizzyTriggered && me.alive) {
+              await this._sleep(450);
+              if (!this.active) return;
+              await this._carbTriggerAridDizzy(roundNum);
+              if (!this.active) return;
+            }
             continue;
           }
 
@@ -1999,7 +2019,12 @@
         if (roundNum <= 9 && alliedPlant && alliedPlant.alive) {
           const others = alivePlants.filter(p => p.pid !== alliedPlant.pid);
           if (playerProtectedThisRound) {
-            plantTarget = others.length ? others[(roundNum + pid) % others.length] : alliedPlant;
+            if (h.scaredRound !== roundNum && alliedGrazedThisRound === 0 && Math.random() < 0.45) {
+              plantTarget = alliedPlant;
+              alliedGrazedThisRound += 1;
+            } else {
+              plantTarget = others.length ? others[(roundNum + pid) % others.length] : alliedPlant;
+            }
           } else if ((rs.carbUnprotectedStreak || 0) >= 2) {
             plantTarget = alliedPlant;
             alliedGrazedThisRound += 1;
@@ -2133,6 +2158,14 @@
         return;
       }
 
+      // 第 15 回合末兜底：若玩家在 R13–R15 全程未完成任何一次捕食，则在 R15 末保底触发眩晕以衔接 R16 循环抉择
+      if (roundNum === 15 && !rs.carbDizzyTriggered && me.alive) {
+        await this._sleep(450);
+        if (!this.active) return;
+        await this._carbTriggerAridDizzy(roundNum);
+        if (!this.active) return;
+      }
+
       // 第 12 回合结束后给出 R13 生态洗牌预警
       if (roundNum === 12 && !rs.carbAridShiftWarned) {
         rs.carbAridShiftWarned = true;
@@ -2218,8 +2251,10 @@
       carbFirstWrongCp: null,
       carbR1HintLogged: false,
       carbDizzyNoHuntRound: -1,
+      carbDizzyTriggered: false,
       carbDesiccationStreak: 0,
       carbDrySwallowSeen: false,
+      carbBurrowFailSeen: false,
       carbSymbiosisPartnerId: null,
       carbSymbiosisType: null,
       carbUnprotectedStreak: 0,
