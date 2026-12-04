@@ -216,6 +216,12 @@ async function runOneGame(chapterId, policy) {
           if (prey && prey.validTargets.length) return { actionType: "animal_prey", targetId: prey.validTargets[0] };
           return { actionType: "end_turn" };
         }
+        // Active mid-game (R14-R20): if not passive mode and Postosuchus HP >= our HP (and we have >= 4.5 HP), actively compete to push it down!
+        const posto = this.game.players[1];
+        const compMid = find("compete");
+        if (policy.mode !== "passive_heal" && r >= 14 && r <= 20 && !rs.triSurpassAchieved && posto && posto.alive && posto.hp >= me.hp - 0.5 && me.hp >= 4 && compMid) {
+          return { actionType: "compete", targetId: 1 };
+        }
         if (prey && prey.validTargets.length) {
           const nonBurrow = prey.validTargets.find(id => id !== 5);
           if (nonBurrow !== undefined) return { actionType: "animal_prey", targetId: nonBurrow };
@@ -279,6 +285,7 @@ async function bench(chapterId, label, policy, runs = trials) {
   const sauOpt = { q1: "B", q2: "C", q3: "A", q4: "C" };
   await bench("triassic_sauropsid", "正史(B,C,A,C)", { choices: sauOpt });
   await bench("triassic_sauropsid", "正史不用羊膜卵", { choices: sauOpt, useEgg: false });
+  await bench("triassic_sauropsid", "正史但中期无脑回血不竞争", { choices: sauOpt, mode: "passive_heal" });
   await bench("triassic_sauropsid", "单错 Q1=A (柱状直立四足)", { choices: { ...sauOpt, q1: "A" } });
   await bench("triassic_sauropsid", "单错 Q2=B (锯齿裂肉齿)", { choices: { ...sauOpt, q2: "B" } });
   await bench("triassic_sauropsid", "单错 Q3=C (厚重皮内骨甲)", { choices: { ...sauOpt, q3: "C" } });

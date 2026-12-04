@@ -489,8 +489,8 @@
             { q: "第 4 次抉择（第 20 回合）· 繁衍与幼体革新", a: "正史选【B. 泌乳育幼与亲代守巢】（C 为即死彩蛋）。" }
           ],
           strategy: "前期（R1–R6）：稳步捕食 3 次立足河谷，注意及时自我清洁避开硬蜱持续吸血。\n中期（R7–R19）：开启昼夜交替后，每逢破晓天明可选择地穴蛰伏直接避开今日波斯特鳄的白昼巡猎，黑夜捕食三叠纪古蟋蟀累计 3 次并适时繁殖。\n后期（R20–R30）：在黑夜窗口中完成 3 次夜间育幼（次日破晓选择地穴蛰伏即可护住幼体），熬过中大西洋岩浆省寒潮至第 30 回合即可与腔骨龙达成错峰共存并解锁第八关哺乳线。",
-          simRate: "正史路线（C内温 + C三听小骨 + A膈膜 + B泌乳）配合破晓入穴蛰伏与夜间育幼护航，1,000 局模拟胜率约 91.6%（全程不用羊膜卵约 84.9%）；任意即死彩蛋选项胜率为 0%。",
-          miracleSimRate: "单错路线：Q1=A【巨躯寒兽】约 30.7%、Q2=B【热瞳夜猎兽】约 32.2%、Q3=B【冰溪蹼兽】约 31.9%、Q4=A【暖巢掘兽】约 36.2%；多错路线：双错【热目巨步兽】约 19.3%–26.5%、三错及全错【逆流混元兽】约 26.9%–36.7%（均触发演化奇迹并收录日志，不解锁侏罗纪）。"
+          simRate: "正史路线（C内温 + C三听小骨 + A膈膜 + B泌乳）配合破晓入穴蛰伏与夜间育幼护航，1,000 局模拟胜率约 92.4%（全程不用羊膜卵约 79.3%）；白昼不蛰伏将遭 100% 巡猎锁定，任意即死彩蛋选项胜率为 0%。",
+          miracleSimRate: "单错路线：Q1=A【巨躯寒兽】约 23.6%、Q2=B【热瞳夜猎兽】约 30.7%、Q3=B【冰溪蹼兽】约 30.8%、Q4=A【暖巢掘兽】约 37.3%；多错路线：双错【热目巨步兽】约 22.6%–25.4%、三错及全错【逆流混元兽】约 27.1%–33.1%（均触发演化奇迹并收录日志，不解锁侏罗纪）。"
         },
         {
           id: "triassic_sauropsid",
@@ -502,9 +502,9 @@
             { q: "第 3 次抉择（第 15 回合）· 骨骼与耐力进阶", a: "正史选【A. 中空含气骨骼】（B 为即死彩蛋）。" },
             { q: "第 4 次抉择（血线反超后）· 体表与机动定型", a: "正史选【C. 原始丝状羽与高速奔袭】（B 为即死彩蛋）。" }
           ],
-          strategy: "前期（R1–R8）：稳步捕食 4 次站稳脚跟，避免过早与犬颌兽或刚登场的波斯特鳄硬拼。\n中期（R9–R20）：卡尼期暴雨期间活用始盗龙的啃食植物功能，在第 13 回合雨歇时保持血量 ≥ 4 点；随后在 R14–R21 达成连续 3 回合血量严格高于波斯特鳄。\n后期（R20–R28）：演化为腔骨龙抵御寒潮并借进食高代谢续航，以标准六面骰主动向波斯特鳄发起种间竞争，逼迫其孵化羊膜卵求生后再将其压至 3 血及以下，即可逼退波斯特鳄通关并解锁第八关恐龙线。",
-          simRate: "正史路线（B双足 + C杂食 + A含气骨 + C丝状羽）结合雨季稳血反超与终局主动竞争逼退，1,000 局模拟胜率约 86.3%（不用羊膜卵约 86.5%）；任意即死彩蛋选项胜率为 0%。",
-          miracleSimRate: "单错路线：Q1=A【重步直立龙】约 31.1%、Q2=B【锯齿暴盗龙】约 34.3%、Q3=C【重甲奔袭龙】约 23.3%、Q4=A【铁颅霜龙】约 32.1%；多错路线：双错【铁甲重颌龙】约 21.9%–24.7%、三错及全错【逆潮异骨龙】约 15.3%–16.0%（均触发演化奇迹并收录日志，不解锁侏罗纪）。"
+          strategy: "前期（R1–R8）：稳步捕食 4 次站稳脚跟，避免过早与犬颌兽或刚登场的波斯特鳄硬拼。\n中期（R9–R20）：卡尼期暴雨期间活用始盗龙的啃食植物功能，在第 13 回合雨歇时保持血量 ≥ 4 点；进入干凉季风后波斯特鳄每隔 2 回合会主动竞争压制你的血线，单靠被动回血较难反超，需趁血量充裕时主动竞争压血以达成连续 3 回合反超。\n后期（R20–R28）：演化为腔骨龙抵御寒潮并借进食高代谢续航，以标准六面骰主动向波斯特鳄发起种间竞争，逼迫其耗尽全局唯一一次羊膜卵并将其压至 3 血及以下，即可逼退波斯特鳄通关并解锁第八关恐龙线。",
+          simRate: "正史路线（B双足 + C杂食 + A含气骨 + C丝状羽）结合中期主动竞争压血反超与终局逼退，1,000 局模拟胜率约 80.5%（不用羊膜卵约 76.0%；若中期消极无脑回血不竞争则降至约 61.8%）；任意即死彩蛋选项胜率为 0%。",
+          miracleSimRate: "单错路线：Q1=A【重步直立龙】约 37.0%、Q2=B【锯齿暴盗龙】约 39.5%、Q3=C【重甲奔袭龙】约 41.0%、Q4=A【铁颅霜龙】约 39.4%；多错路线：双错【铁甲重颌龙】约 27.4%–41.0%、三错及全错【逆潮异骨龙】约 29.6%–31.8%（均触发演化奇迹并收录日志，不解锁侏罗纪）。"
         }
       ];
     };
@@ -1380,7 +1380,9 @@
             reasons.push(tr.text);
           }
         });
-        if (rs.triPickedTraits.includes("sau_q3_C") && coldDmg >= 2 && Math.random() < 0.35) coldDmg = 2.5;
+        if ((rs.triPickedTraits.includes("sau_q1_A") || rs.triPickedTraits.includes("sau_q3_C") || rs.triPickedTraits.includes("sau_q4_A")) && coldDmg >= 2 && Math.random() < 0.45) {
+          coldDmg = 2.5;
+        }
         coldDmg = Math.min(2.5, coldDmg);
         if (coldDmg > 0) {
           this._triApplyHp(me, -coldDmg);
@@ -1404,12 +1406,12 @@
         const host = this.game.players[para.finalHostId];
         if (host && host.alive) {
           if (host.pid === me.pid && rs.triCleanRound === roundNum) {
-            this._addLog(`🧼 你的自我清洁生效，${para.name} 本回合无法吸取你的血液。`, "info");
+            this._addLog(`🧼 你的自我清洁生效，${para.name}本回合无法吸取你的血液。`, "info");
           } else {
             this._triApplyHp(host, -0.5);
             this._triApplyHp(para, 0.5);
             if (typeof this._emitAction === "function") this._emitAction(0, host.pid, "attack", "parasite", "寄生汲取 -0.5", null, null, "parasite_feed");
-            this._addLog(`🕷️ ${para.name} 吸取了 ${host.name}（-0.5 → ${fmtHp(host.hp)}）。`, "info");
+            this._addLog(`🕷️ ${para.name}吸取了${host.name}（-0.5 → ${fmtHp(host.hp)}）。`, "info");
             if (host.pid === me.pid && (!me.alive || me.hp <= 0)) {
               await this._triTriggerFailure(level, isSyn ? "syn_parasite_drain" : "sau_parasite_drain");
               return;
@@ -1470,40 +1472,55 @@
 
         const aiAsleepAtNight = isSyn && rs.triIsNight;
         if (aiAsleepAtNight) {
-          this._addLog(`🌙 夜色深沉，${aiCarn.name} 在低温中进入静息迟滞状态。`, "info");
+          this._addLog(`🌙 夜色深沉，${aiCarn.name}在低温中进入静息迟滞状态。`, "info");
         } else {
           const burrowed = isSyn && rs.triBurrowedRound === roundNum;
           if (isSyn && roundNum >= 7 && !rs.triIsNight && burrowed) {
-            this._addLog(`🕳️ 你正藏身地下洞穴，${aiCarn.name} 的白昼巡猎从洞口擦肩而过。`, "info");
+            this._addLog(`🕳️ 你正藏身地下洞穴，${aiCarn.name}的白昼巡猎从洞口擦肩而过。`, "info");
           }
           let shouldPress = false;
           let directPredatePlayer = false;
           if (isSyn && roundNum >= 7 && !rs.triIsNight && !burrowed) {
             const isGiantBuild = rs.triPickedTraits.includes("syn_q1_A");
             const pressRoll = Math.random();
-            // 大型惯性恒温（无法钻洞）体格威慑使白昼被骚扰概率降至 45% 且不被直接捕食；小型未钻洞则高达 80%
-            const pressChance = isGiantBuild ? 0.45 : 0.80;
-            if (aiCarn.hp >= 3.5 && (roundNum === 10 || pressRoll < pressChance)) {
+            // 大型惯性恒温（无法钻洞）体格威慑使白昼被骚扰概率为 45% 且不被直接捕食；小型白昼不蛰伏出洞则 100% 遭巡猎锁定
+            const pressChance = isGiantBuild ? 0.45 : 1.0;
+            const hpGate = isGiantBuild ? 3.5 : 2;
+            if (aiCarn.hp >= hpGate && (roundNum === 10 || pressRoll < pressChance)) {
               shouldPress = true;
               directPredatePlayer = (roundNum >= 10 && !isGiantBuild && Math.random() < 0.55);
             }
           } else if (!isSyn) {
-            // 7b：R6 波斯特鳄刚登场必先施压一次（驱动 R7 Q1）；R14 再次施压（驱动 R15 Q3）
-            if ((roundNum === 6 || roundNum === 14) && aiCarn.hp >= 4) shouldPress = true;
-            else if (roundNum >= 8 && roundNum <= 13 && aiCarn.hp >= 5 && roundNum % 3 === 2) shouldPress = true;
+            if (rs.triPostoReproCd > 0) rs.triPostoReproCd -= 1;
+            // 7b：R6-R19 波斯特鳄血量偏低时按规则发动繁殖回血（公开透明，替代旧版暗箱锁血）
+            if (roundNum >= 6 && !rs.triFinalPhase && aiCarn.hp <= 2.5 && rs.triPostoReproCd === 0) {
+              rs.triPostoReproCd = 3;
+              this._triApplyHp(aiCarn, 2);
+              aiCarn.roundsSinceFed = 0;
+              if (typeof this._emitAction === "function") this._emitAction(1, 1, "heal", "cross", "繁殖 +2", "reproduce");
+              this._addLog(`🐊 ${aiCarn.name}退入领地深处休整繁殖，血量回复至 ${fmtHp(aiCarn.hp)} 点。`, "warn");
+              this._pushState(false);
+              await this._sleep(360);
+              if (isStale() || !me.alive) return;
+            } else {
+              // R6 初次施压（驱动 R7 Q1）；R14/16/18/20 每 2 回合主动发起种间竞争压制玩家血线（不能无脑回血）
+              if (roundNum === 6 && aiCarn.hp >= 3.5) shouldPress = true;
+              else if (roundNum >= 8 && roundNum <= 13 && aiCarn.hp >= 5 && roundNum % 3 === 2) shouldPress = true;
+              else if (roundNum >= 14 && roundNum <= 20 && !rs.triFinalPhase && aiCarn.hp >= 3.5 && roundNum % 2 === 0) shouldPress = true;
+            }
           }
 
           if (shouldPress && directPredatePlayer) {
             const pRoll = Math.random();
             if (pRoll < 0.25) {
               if (typeof this._emitAction === "function") this._emitAction(me.pid, 1, "defense", "shield", "防御成功", "defend");
-              this._addLog(`💨 ${aiCarn.name} 在白昼对你发动捕食！你灵巧防御成功，未受伤害。`, "heal");
+              this._addLog(`💨 ${aiCarn.name}在白昼对你发动捕食！你灵巧防御成功，未受伤害。`, "heal");
               this._pushState(false);
               await this._sleep(520);
             } else {
               let myDmg = pRoll < 0.75 ? 1 : 2;
-              if (rs.triPickedTraits.includes("syn_q2_C")) myDmg = Math.max(0.5, myDmg - 0.5);
-              else if (rs.triPickedTraits.includes("syn_q2_B") && Math.random() < 0.35) myDmg = Math.max(0.5, myDmg - 0.5);
+              // 白昼开阔地面对大型主龙，三听小骨提前听见也难以靠逃跑减伤；仅热瞳大眼在白昼强光下偶能抢先半步避开要害
+              if (rs.triPickedTraits.includes("syn_q2_B") && Math.random() < 0.35) myDmg = Math.max(0.5, myDmg - 0.5);
               if (rs.triPickedTraits.includes("syn_q3_A") && pRoll >= 0.75) myDmg += 0.5;
               this._triApplyHp(me, -myDmg);
               this._triApplyHp(aiCarn, 1);
@@ -1511,7 +1528,7 @@
               if (myDmg > 0 && (rs.triNurturePending || rs.triMoundPending)) rs.triHurtDuringGuardDay = true;
               if (typeof this._emitPredation === "function") this._emitPredation(1, me.pid, `捕食 -${fmtHp(myDmg)}`, "attack");
               const defDesc = pRoll >= 0.75 ? "防御失败受到重创" : "防御未能完全挡住";
-              await this._triHurtFlashAndPause(me.pid, myDmg, `🦷 ${aiCarn.name} 在白昼直接捕食了你（${defDesc}，你 -${fmtHp(myDmg)} → ${fmtHp(me.hp)}）！`, 720);
+              await this._triHurtFlashAndPause(me.pid, myDmg, `🦷 ${aiCarn.name}在白昼直接捕食了你（${defDesc}，你 -${fmtHp(myDmg)} → ${fmtHp(me.hp)}）！`, 720);
               if (!me.alive || me.hp <= 0) {
                 await this._triTriggerFailure(level, "syn_day_predation");
                 return;
@@ -1528,8 +1545,7 @@
               myDmg = Math.max(0, myDmg - 0.5);
               if (myRoll >= aiRoll) aiDmg += 0.5;
             }
-            if (isSyn && rs.triPickedTraits.includes("syn_q2_C")) myDmg = Math.max(0, myDmg - 0.5);
-            else if (isSyn && rs.triPickedTraits.includes("syn_q2_B") && Math.random() < 0.35) myDmg = Math.max(0, myDmg - 0.5);
+            if (isSyn && rs.triPickedTraits.includes("syn_q2_B") && Math.random() < 0.35) myDmg = Math.max(0, myDmg - 0.5);
             if (isSyn && rs.triPickedTraits.includes("syn_q3_A") && aiRoll > myRoll) myDmg += 0.5;
             if (!isSyn && (rs.triPickedTraits.includes("sau_q1_A") || rs.triPickedTraits.includes("sau_q1_B"))) {
               myDmg = Math.max(0, myDmg - 0.5);
@@ -1541,7 +1557,7 @@
             this._triApplyHp(aiCarn, -aiDmg);
             this._triApplyHp(me, -myDmg);
             if (myDmg > 0 && isSyn && rs.triNurturePending) rs.triHurtDuringGuardDay = true;
-            await this._triHurtFlashAndPause(me.pid, myDmg, `🎲 ${aiCarn.name} 向你发起种间竞争（对手 ${aiRoll} vs 你 ${myRoll}）：你 -${fmtHp(myDmg)} 血，对手 -${fmtHp(aiDmg)} 血。`, 650);
+            await this._triHurtFlashAndPause(me.pid, myDmg, `🎲 ${aiCarn.name}向你发起种间竞争（对手 ${aiRoll} vs 你 ${myRoll}）：你 -${fmtHp(myDmg)} 血，对手 -${fmtHp(aiDmg)} 血。`, 650);
             if (!me.alive) {
               await this._triTriggerFailure(level, isSyn ? "syn_day_clash" : (roundNum <= 5 ? "sau_obsessed_cynognathus" : "sau_compete_loss"));
               return;
@@ -1550,35 +1566,45 @@
             if (isStale() || !me.alive) return;
           }
 
-          // AI 捕食食草动物
+          // AI 捕食食草动物（7b 寒潮终局前正常捕食，终局寒潮下受低温迟滞回血减半）
           const herbs = this.game.players.filter(p => isHerbivore(p) && p.alive);
-          if (aiCarn.alive && herbs.length) {
+          const didPostoRepro = !isSyn && roundNum >= 6 && !rs.triFinalPhase && rs.triPostoReproCd === 3;
+          if (aiCarn.alive && herbs.length && !didPostoRepro) {
             herbs.sort((a, b) => b.hp - a.hp);
             const target = herbs[0];
-            const lateWeak = !isSyn && roundNum >= 14;
-            const missChance = lateWeak ? 0.58 : 0.25;
-            if (lateWeak && roundNum <= 20 && aiCarn.hp >= 5.5) this._triApplyHp(aiCarn, -0.5);
+            const winterSlow = !isSyn && (rs.triFinalPhase || roundNum >= 21);
+            const missChance = winterSlow ? 0.52 : (!isSyn && roundNum >= 14 ? 0.42 : 0.25);
             if (Math.random() < missChance) {
               aiCarn.roundsSinceFed += 1;
-              this._addLog(`💨 ${aiCarn.name} 捕食 ${target.name} 未能得手。`, "info");
+              this._addLog(`💨 ${aiCarn.name}捕食${target.name}未能得手。`, "info");
             } else {
               const dmg = Math.random() < 0.67 ? 1 : 2;
               this._triApplyHp(target, -dmg);
-              const healAmt = lateWeak ? 0.5 : 1;
+              const healAmt = winterSlow ? 0.5 : 1;
               this._triApplyHp(aiCarn, healAmt);
               aiCarn.roundsSinceFed = 0;
               if (typeof this._emitPredation === "function") this._emitPredation(1, target.pid, `捕食 -${dmg}`, "attack");
-              this._addLog(`${aiCarn.emoji} ${aiCarn.name} 捕食了 ${target.name}（-${dmg} → ${fmtHp(target.hp)}，${aiCarn.name} +${fmtHp(healAmt)} → ${fmtHp(aiCarn.hp)}）。`, "info");
+              this._addLog(`${aiCarn.emoji} ${aiCarn.name}捕食了${target.name}（-${dmg} → ${fmtHp(target.hp)}，${aiCarn.name} +${fmtHp(healAmt)} → ${fmtHp(aiCarn.hp)}）。`, "info");
               if (target.hp <= 0) this._triRemoveTarget(target, "已淘汰");
             }
           }
           if (aiCarn.alive && aiCarn.roundsSinceFed >= 2) {
-            if (!isSyn && roundNum >= 6 && aiCarn.hp <= 2.5) {
+            this._triApplyHp(aiCarn, -1);
+            if (!isSyn && roundNum >= 6 && !rs.triPostoEggUsed && aiCarn.hp <= 2) {
+              rs.triPostoEggUsed = true;
+              const eggTargetHp = Math.min(6, Math.max(0, aiCarn.hp) + 3);
+              const healed = Math.round((eggTargetHp - Math.max(0, aiCarn.hp)) * 10) / 10;
+              aiCarn.hp = eggTargetHp;
+              aiCarn.alive = true;
               aiCarn.roundsSinceFed = 0;
-            } else {
-              this._triApplyHp(aiCarn, -1);
-              if (!isSyn && roundNum >= 6 && aiCarn.hp < 2) aiCarn.hp = 2;
-              else if (aiCarn.hp <= 0) this._triRemoveTarget(aiCarn, "已撤离");
+              if (typeof this._emitAction === "function") this._emitAction(aiCarn.pid, aiCarn.pid, "heal", "egg", `羊膜卵+${fmtHp(healed)}`, "reproduce");
+              this._addLog(`🥚 波斯特鳄触发【羊膜卵】破壳护佑！血量回复至 ${fmtHp(aiCarn.hp)} 点！`, "warn");
+            } else if (!isSyn && roundNum >= 6 && !rs.triFinalPhase && aiCarn.hp <= 1.5) {
+              aiCarn.roundsSinceFed = 0;
+              this._triApplyHp(aiCarn, 1);
+              this._addLog(`🐊 波斯特鳄暂退红岩林缘休整保元，血量回复至 ${fmtHp(aiCarn.hp)} 点。`, "info");
+            } else if (aiCarn.hp <= 0) {
+              this._triRemoveTarget(aiCarn, "已撤离");
             }
           }
         }
@@ -1795,7 +1821,7 @@
             rs.triLastAmbushRound = roundNum;
             const tgt = this.game.players[targetId];
             if (typeof this._emitAction === "function") this._emitAction(me.pid, targetId, "buff", "ambush", "潜行伏击蓄势", "stealth_ambush");
-            this._addLog(`🐾 你悄悄伏低身形，锁定了 ${tgt ? tgt.name : "猎物"}，下回合可发动潜行伏击。`, "info");
+            this._addLog(`🐾 你悄悄伏低身形，锁定了${tgt ? tgt.name : "猎物"}，下回合可发动潜行伏击。`, "info");
             this._pushState(false);
             await this._sleep(360);
             continue;
@@ -1831,7 +1857,7 @@
               this._addLog("💨 【中空含气骨骼】助力高效代谢，额外回复 0.5 点血量。", "heal");
             }
             if (typeof this._emitPredation === "function") this._emitPredation(me.pid, plant.pid, "啃食 -0.5", "attack");
-            this._addLog(`🌿 你啃食了 ${plant.name}（-0.5 → ${fmtHp(plant.hp)}，你的血量 → ${fmtHp(me.hp)}）。`, "heal");
+            this._addLog(`🌿 你啃食了${plant.name}（-0.5 → ${fmtHp(plant.hp)}，你的血量 → ${fmtHp(me.hp)}）。`, "heal");
             if (plant.hp <= 0) this._triRemoveTarget(plant, "已崩溃");
             this._pushState(false);
             await this._sleep(380);
@@ -1855,7 +1881,7 @@
               if (isSyn && rs.triIsNight) rs.triNightFeeds += 1;
               rs.triConsecMiss = 0;
               if (typeof this._emitPredation === "function") this._emitPredation(me.pid, target.pid, "潜行伏击 -3", "attack");
-              this._addLog(`⚡ 潜行伏击命中 ${target.name}（-3 → ${fmtHp(target.hp)}，你 +2 → ${fmtHp(me.hp)}）！`, "heal");
+              this._addLog(`⚡ 潜行伏击命中${target.name}（-3 → ${fmtHp(target.hp)}，你 +2 → ${fmtHp(me.hp)}）！`, "heal");
               if (target.hp <= 0) this._triRemoveTarget(target, "已淘汰");
             } else {
               const burrowEvaded = !isSyn && target.burrowEvade && Math.random() < 0.25;
@@ -1872,15 +1898,15 @@
                   fedThisTurn = true;
                   me.roundsSinceFed = 0;
                   if (typeof this._emitPredation === "function") this._emitPredation(me.pid, target.pid, "擦伤 -0.5", "attack");
-                  this._addLog(`💨 ${target.name} 挡住正面扑击，但仍被你的粗壮裂齿擦伤 0.5 血（免计本次饥饿）。`, "info");
+                  this._addLog(`💨 ${target.name}挡住正面扑击，但仍被你的粗壮裂齿擦伤 0.5 血（免计本次饥饿）。`, "info");
                   if (target.hp <= 0) this._triRemoveTarget(target, "已淘汰");
                 } else {
                   if (typeof this._emitAction === "function") {
                     this._emitAction(target.pid, me.pid, "defense", "shield", burrowEvaded ? "钻穴避伤" : "防御成功", "defend");
                   }
                   this._addLog(burrowEvaded
-                    ? `💨 ${target.name} 钻入石缝洞穴避开扑击，本次捕食未造成伤害。`
-                    : `💨 ${target.name} 防御成功，本次捕食未造成伤害。`, "warn");
+                    ? `💨 ${target.name}钻入石缝洞穴避开扑击，本次捕食未造成伤害。`
+                    : `💨 ${target.name}防御成功，本次捕食未造成伤害。`, "warn");
                 }
               } else {
                 rs.triConsecMiss = 0;
@@ -1909,7 +1935,7 @@
                 if (isSyn && rs.triIsNight) rs.triNightFeeds += 1;
                 if (typeof this._emitPredation === "function") this._emitPredation(me.pid, target.pid, `捕食 -${fmtHp(totalDmg)}`, "attack");
                 const defDesc = baseDmg >= 2 ? "对方防御失败受到重创" : "对方防御未能完全挡住";
-                this._addLog(`🍖 捕食 ${target.name} 成功（${defDesc}，-${fmtHp(totalDmg)} → ${fmtHp(target.hp)}），你回复至 ${fmtHp(me.hp)} 血。`, "heal");
+                this._addLog(`🍖 捕食${target.name}成功（${defDesc}，-${fmtHp(totalDmg)} → ${fmtHp(target.hp)}），你回复至 ${fmtHp(me.hp)} 血。`, "heal");
                 if (target.hp <= 0) this._triRemoveTarget(target, "已淘汰");
               }
             }
@@ -1958,7 +1984,7 @@
             if (typeof this._emitCompetition === "function") this._emitCompetition(me.pid, 1, `种间竞争 ${myRoll}:${aiRoll}`, myRoll, aiRoll);
             this._triApplyHp(me, -myDmg);
             this._triApplyHp(rival, -aiDmg);
-            this._addLog(`🎲 你向 ${rival.name} 发起种间竞争（你 ${myRoll} vs 对手 ${aiRoll}）：你 -${fmtHp(myDmg)} 血，对手 -${fmtHp(aiDmg)} 血。`, myDmg > 0 ? "warn" : "heal");
+            this._addLog(`🎲 你向${rival.name}发起种间竞争（你 ${myRoll} vs 对手 ${aiRoll}）：你 -${fmtHp(myDmg)} 血，对手 -${fmtHp(aiDmg)} 血。`, myDmg > 0 ? "warn" : "heal");
 
             if (!me.alive) {
               this._pushState(false);
@@ -1986,7 +2012,7 @@
               await this._triShowStoryModal({
                 kicker: "生态观察 昼夜体能差异",
                 title: "正午日照下的大型主龙压迫",
-                body: `正午充足的日照使 ${rival.name} 保持着充沛的肌肉爆发力，体型纤细的小型合弓纲在白昼正面挑衅时更容易承受额外战损。`,
+                body: `正午充足的日照使${rival.name}保持着充沛的肌肉爆发力，体型纤细的小型合弓纲在白昼正面挑衅时更容易承受额外战损。`,
                 scene: "tri_day",
                 btnText: "明白了",
                 preDelayMs: 480
@@ -1994,19 +2020,19 @@
               if (isStale() || !me.alive) return;
             }
 
-            // 7b 终局：波斯特鳄首次被打至 ≤ 2 血时触发 1 次【羊膜卵】破壳回血 +3
-            if (!isSyn && rs.triFinalPhase && !rs.triPostoEggUsed && rival.hp <= 2) {
+            // 7b 全局唯一一次【羊膜卵】：第 6 回合起波斯特鳄首次被打至 ≤ 2 血即公开触发 +3 回血（绝不重复触发）
+            if (!isSyn && roundNum >= 6 && !rs.triPostoEggUsed && rival.hp <= 2) {
               rs.triPostoEggUsed = true;
               const eggTargetHp = Math.min(6, Math.max(0, rival.hp) + 3);
               const healed = Math.round((eggTargetHp - Math.max(0, rival.hp)) * 10) / 10;
               rival.hp = eggTargetHp;
               rival.alive = true;
               if (typeof this._emitAction === "function") this._emitAction(rival.pid, rival.pid, "heal", "egg", `羊膜卵+${fmtHp(healed)}`, "reproduce");
-              this._addLog(`🥚 波斯特鳄触发【羊膜卵】破壳护佑！血量回复至 ${fmtHp(rival.hp)} 点！`, "warn");
+              this._addLog(`🥚 波斯特鳄触发【羊膜卵】破壳护佑！血量回复至 ${fmtHp(rival.hp)} 点（本局唯一一次羊膜卵已耗尽）！`, "warn");
               this._pushState(false);
               await this._sleep(520);
             }
-            // 7b 终局逼退判定：任意路线只要耗尽波斯特鳄羊膜卵并将其压至 ≤ 3 血即可胜利（正史通关解锁下一关，错选触发演化奇迹）
+            // 7b 终局逼退判定：耗尽波斯特鳄唯一羊膜卵并将其压至 ≤ 3 血即可胜利（正史通关解锁下一关，错选触发演化奇迹）
             if (!isSyn && rs.triFinalPhase && rs.triPostoEggUsed && rival.hp <= 3) {
               this._triRemoveTarget(rival, "已撤离");
               this._addLog("🦖 波斯特鳄负伤无力再战，缓缓退守远方河岸湿地！", "heal");
@@ -2019,12 +2045,18 @@
               }
               return;
             }
-            if (!isSyn && roundNum >= 6 && rival.hp <= 0) {
-              rival.hp = 1.5;
+            // 7b R6-R19 寒潮前：若已逼出波斯特鳄羊膜卵且将其打至 ≤ 1.5 血，它暂退林缘休整（不静默跳血，也不提前退场）
+            if (!isSyn && roundNum >= 6 && !rs.triFinalPhase && rival.hp <= 1.5) {
+              const targetHp = Math.min(3, Math.max(1, rival.hp) + 1);
+              const rec = Math.round((targetHp - Math.max(0, rival.hp)) * 10) / 10;
+              rival.hp = targetHp;
+              rival.alive = true;
+              if (typeof this._emitAction === "function") this._emitAction(rival.pid, rival.pid, "heal", "shield", `林缘休整+${fmtHp(rec)}`, "clean");
+              this._addLog(`🐊 波斯特鳄负伤暂退红岩林缘休整保元，血量稳住至 ${fmtHp(rival.hp)} 点，等待晚三叠世再决高下。`, "info");
             } else if (rival.hp <= 0) {
               if (rival.species === "犬颌兽") rs.triKilledCynognathus = true;
               this._triRemoveTarget(rival, "已淘汰");
-              this._addLog(`⚔️ ${rival.name} 在竞争中落败退场！`, "heal");
+              this._addLog(`⚔️ ${rival.name}在竞争中落败退场！`, "heal");
             }
             this._pushState(false);
             await this._sleep(420);
@@ -2167,7 +2199,6 @@
 
         if (rs.triSurpassAchieved && roundNum >= 20) {
           rs.triFinalPhase = true;
-          if (posto && posto.alive && posto.hp < 5) posto.hp = 5;
           // 前置寒意威胁后再弹出 Q4
           if (me.hp > 1.5) {
             this._triApplyHp(me, -0.5);
@@ -2325,6 +2356,7 @@
         triFinalPhase: false,
         triFinalCompeteCount: 0,
         triPostoEggUsed: false,
+        triPostoReproCd: 0,
         triNurtureHungerExemptModalShown: false,
         triDayProvokeModalShown: false,
         triCynoProvokeModalShown: false,
