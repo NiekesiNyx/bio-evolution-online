@@ -162,13 +162,22 @@ async function runOneGame(chapterId, policy) {
     if (prompt.kind === "opening") {
       const vals = prompt.options.map(o => o.value);
       if (chapterId === "triassic_synapsid") {
-        // If Q4=A (mound nest), actively reproduce in R20+ until 3 mound generations
+        // Dawn burrow prompt (emerge vs burrow)
+        if (vals.includes("burrow") && vals.includes("emerge")) {
+          const isMound = rs.triPickedTraits.includes("syn_q4_A");
+          // If nurturing or mound pending, burrow to stay safe! Otherwise burrow unless needing mound repro on day or HP <= 2.5
+          if (rs.triNurturePending || rs.triMoundPending) return { value: "burrow" };
+          if (isMound && r >= 20 && (rs.triMoundGenCount || 0) < 3 && rs.triReproCd === 0 && !rs.triPendingRepro && me.hp >= 2.5) {
+            return { value: "emerge" };
+          }
+          if (me.hp <= 5.5) return { value: "burrow" };
+          return { value: "emerge" };
+        }
         const isMound = rs.triPickedTraits.includes("syn_q4_A");
         if (isMound && r >= 20 && vals.includes("reproduce") && (rs.triMoundGenCount || 0) < 3 && me.hp >= 2) {
           return { value: "reproduce" };
         }
         if (vals.includes("nurture") && rs.triNurtureCount < 3) return { value: "nurture" };
-        if (vals.includes("burrow") && !rs.triIsNight && r >= 7 && (rs.triNurturePending || me.hp <= 5.5)) return { value: "burrow" };
         if (vals.includes("reproduce") && me.hp <= 3.5 && (!rs.triIsNight || rs.triNurtureCount >= 3)) return { value: "reproduce" };
         return { value: "skip" };
       } else {
@@ -257,7 +266,7 @@ async function bench(chapterId, label, policy, runs = trials) {
   await bench("triassic_synapsid", "正史(C,C,A,B)", { choices: synOpt });
   await bench("triassic_synapsid", "正史不用羊膜卵", { choices: synOpt, useEgg: false });
   await bench("triassic_synapsid", "单错 Q1=A (大型惯性恒温)", { choices: { ...synOpt, q1: "A" } });
-  await bench("triassic_synapsid", "单错 Q2=B (粗壮裂齿)", { choices: { ...synOpt, q2: "B" } });
+  await bench("triassic_synapsid", "单错 Q2=B (夜视热感)", { choices: { ...synOpt, q2: "B" } });
   await bench("triassic_synapsid", "单错 Q3=B (扁尾蹼足)", { choices: { ...synOpt, q3: "B" } });
   await bench("triassic_synapsid", "单错 Q4=A (腐殖土暖巢)", { choices: { ...synOpt, q4: "A" } });
   await bench("triassic_synapsid", "双错 Q1=A + Q2=B", { choices: { ...synOpt, q1: "A", q2: "B" } });

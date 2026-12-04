@@ -121,7 +121,7 @@
       { title: "寒夜里的冰凉剪影", how: "第 1 次抉择选择【A. 大型惯性恒温】后，在常规黑夜低温损耗中血量归零。" },
       { title: "火山寒潮下的失温标本", how: "在第 22 回合及以后的中大西洋岩浆省寒潮或冰冷溪水损耗中血量归零。" },
       { title: "正午阴影下的猎物", how: "白昼回合未处于地穴蛰伏状态，遭波斯特鳄或腔骨龙直接捕食致死。" },
-      { title: "不合时宜的切磋", how: "在白昼回合与 1 号位食肉对手的种间竞争中血量归零。" },
+      { title: "不合时宜的切磋", how: "在白昼回合与犬颌兽、波斯特鳄或腔骨龙的种间竞争中血量归零。" },
       { title: "独行至黎明", how: "存活至第 30 回合结束，但未能完成 3 次夜间育幼（或暖巢繁殖未凑齐 3 代）。" },
       { title: "空转的引擎", how: "连续 2 回合未成功进食，在回合末因饥饿扣血致死。" },
       { title: "静悄悄的河谷", how: "场上全部食草动物连续 3 回合归零，触发食物链崩溃淘汰。" },
@@ -142,7 +142,7 @@
       { title: "把自助餐厅吃倒闭了", how: "场上全部食草动物连续 3 回合归零，触发食物链崩溃淘汰。" },
       { title: "发令枪响了还在系鞋带", how: "截至第 8 回合结束，既未击败犬颌兽，累计捕食次数又不足 4 次。" },
       { title: "别人洗桑拿，我差点泡发", how: "第 13 回合卡尼期暴雨结束时，自身血量低于 4 点。" },
-      { title: "开局就找前辈单挑", how: "第 1 至 5 回合与 1 号位犬颌兽种间竞争并因此血量归零。" }
+      { title: "开局就找前辈单挑", how: "第 1 至 5 回合与犬颌兽种间竞争并因此血量归零。" }
     ]
   };
 
@@ -150,7 +150,7 @@
   const TRI_TRAIT_ICONS = {
     syn_q1_A: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M5 18c2-8 7-12 13-12s11 4 13 12z" fill="#78716c" stroke="#fde68a" stroke-width="1.2"/><circle cx="18" cy="12" r="3.2" fill="#f59e0b" stroke="#fef3c7" stroke-width="1"/></svg>`,
     syn_q1_C: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M18 3c3 4 7 6 7 10.5a7 7 0 1 1-14 0C11 9 15 7 18 3z" fill="#b45309" stroke="#fde68a" stroke-width="1.2"/><path d="M14 14c1.5 2 6.5 2 8 0" fill="none" stroke="#fef3c7" stroke-width="1.2" stroke-linecap="round"/></svg>`,
-    syn_q2_B: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M6 7h24" stroke="#fde68a" stroke-width="1.6"/><path d="M8 7l3 9 3-9M15 7l3 11 3-11M22 7l3 8 3-8" fill="#fef3c7" stroke="#b45309" stroke-width="1"/></svg>`,
+    syn_q2_B: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M4 11c4-5 9-7 14-7s10 2 14 7c-4 5-9 7-14 7s-10-2-14-7z" fill="#1c1917" stroke="#fde68a" stroke-width="1.2"/><circle cx="18" cy="11" r="3.4" fill="#f59e0b" stroke="#fef3c7" stroke-width="1"/><circle cx="10" cy="11" r="1.2" fill="#ef4444"/><circle cx="26" cy="11" r="1.2" fill="#ef4444"/></svg>`,
     syn_q2_C: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M10 11a7 7 0 1 1 13 3c-1.5 2-2.5 3.5-3.5 5" fill="#142d2b" stroke="#fde68a" stroke-width="1.3" stroke-linecap="round"/><circle cx="17" cy="11" r="2.2" fill="#ecd29a"/><circle cx="22" cy="11" r="1.6" fill="#fef3c7"/><circle cx="26" cy="11" r="1.3" fill="#7dd3fc"/></svg>`,
     syn_q3_A: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M6 16c6-5 18-5 24 0" fill="none" stroke="#fca5a5" stroke-width="2" stroke-linecap="round"/><ellipse cx="13" cy="9" rx="4.5" ry="3.5" fill="#dc2626" fill-opacity="0.5" stroke="#fca5a5" stroke-width="1.1"/><ellipse cx="23" cy="9" rx="4.5" ry="3.5" fill="#dc2626" fill-opacity="0.5" stroke="#fca5a5" stroke-width="1.1"/></svg>`,
     syn_q3_B: `<svg class="sc-jaw-icon" viewBox="0 0 36 22" aria-hidden="true"><path d="M4 16c5-3 9 2 14 0s9 2 14 0" fill="none" stroke="#7dd3fc" stroke-width="1.5" stroke-linecap="round"/><path d="M8 12c4-6 16-6 20 0z" fill="#0d9488" stroke="#99f6e4" stroke-width="1.1"/></svg>`,
@@ -382,7 +382,7 @@
       if (wrong.length >= 3) return byId("miracle_syn_chimera");
       if (wrong.length === 2) return byId("miracle_syn_brawler");
       if (wrong.includes("q1")) return byId("miracle_syn_titan");
-      if (wrong.includes("q2")) return byId("miracle_syn_fang");
+      if (wrong.includes("q2")) return byId("miracle_syn_thermal");
       if (wrong.includes("q3")) return byId("miracle_syn_otter");
       if (wrong.includes("q4")) return byId("miracle_syn_mound");
       return byId("miracle_syn_chimera");
@@ -483,14 +483,14 @@
           era: "三叠纪 · 252–201 Ma",
           title: "第七关：三叠纪河谷 · 合弓纲线",
           choices: [
-            { q: "第 1 次抉择（第 5 回合）· 体表与体温策略", a: "正史选【C. 致密毛发与内温恒温】（B 为即死彩蛋）。" },
+            { q: "第 1 次抉择（第 5 回合）· 体表与体温策略", a: "正史选【C. 致密毛发与内温】（B 为即死彩蛋）。" },
             { q: "第 2 次抉择（第 11 回合）· 感官与颌骨改造", a: "正史选【C. 三听小骨中耳】（A 为即死彩蛋）。" },
             { q: "第 3 次抉择（第 16 回合）· 运动与呼吸升级", a: "正史选【A. 肌肉膈膜与直立轻躯】（C 为即死彩蛋）。" },
             { q: "第 4 次抉择（第 20 回合）· 繁衍与幼体革新", a: "正史选【B. 泌乳育幼与亲代守巢】（C 为即死彩蛋）。" }
           ],
-          strategy: "前期（R1–R6）：稳步捕食 3 次立足河谷，注意及时自我清洁避开硬蜱持续吸血。\n中期（R7–R19）：开启昼夜交替后，白昼执行地穴蛰伏避开波斯特鳄的白昼巡猎，黑夜捕食三叠纪古蟋蟀累计 3 次并适时繁殖。\n后期（R20–R30）：在黑夜窗口中完成 3 次夜间育幼（发动前的白昼先地穴蛰伏护住幼体），熬过中大西洋岩浆省寒潮至第 30 回合即可与腔骨龙达成错峰共存并解锁第八关哺乳线。",
-          simRate: "正史路线（C恒温 + C三听小骨 + A膈膜 + B泌乳）配合白昼蛰伏与夜间育幼护航，1,000 局模拟胜率约 86.4%（全程不用羊膜卵约 62.7%）；任意即死彩蛋选项胜率为 0%。",
-          miracleSimRate: "单错路线：Q1=A【巨躯寒兽】约 29.9%、Q2=B【重颌夜猎兽】约 37.4%、Q3=B【冰溪蹼兽】约 35.3%、Q4=A【暖巢掘兽】约 29.7%；多错路线：双错【重牙巨步兽】约 18.9%–31.9%、三错及全错【逆流混元兽】约 22.9%–26.9%（均触发演化奇迹并收录日志，不解锁侏罗纪）。"
+          strategy: "前期（R1–R6）：稳步捕食 3 次立足河谷，注意及时自我清洁避开硬蜱持续吸血。\n中期（R7–R19）：开启昼夜交替后，每逢破晓天明可选择地穴蛰伏直接避开今日波斯特鳄的白昼巡猎，黑夜捕食三叠纪古蟋蟀累计 3 次并适时繁殖。\n后期（R20–R30）：在黑夜窗口中完成 3 次夜间育幼（次日破晓选择地穴蛰伏即可护住幼体），熬过中大西洋岩浆省寒潮至第 30 回合即可与腔骨龙达成错峰共存并解锁第八关哺乳线。",
+          simRate: "正史路线（C内温 + C三听小骨 + A膈膜 + B泌乳）配合破晓入穴蛰伏与夜间育幼护航，1,000 局模拟胜率约 91.6%（全程不用羊膜卵约 84.9%）；任意即死彩蛋选项胜率为 0%。",
+          miracleSimRate: "单错路线：Q1=A【巨躯寒兽】约 30.7%、Q2=B【热瞳夜猎兽】约 32.2%、Q3=B【冰溪蹼兽】约 31.9%、Q4=A【暖巢掘兽】约 36.2%；多错路线：双错【热目巨步兽】约 19.3%–26.5%、三错及全错【逆流混元兽】约 26.9%–36.7%（均触发演化奇迹并收录日志，不解锁侏罗纪）。"
         },
         {
           id: "triassic_sauropsid",
@@ -503,8 +503,8 @@
             { q: "第 4 次抉择（血线反超后）· 体表与机动定型", a: "正史选【C. 原始丝状羽与高速奔袭】（B 为即死彩蛋）。" }
           ],
           strategy: "前期（R1–R8）：稳步捕食 4 次站稳脚跟，避免过早与犬颌兽或刚登场的波斯特鳄硬拼。\n中期（R9–R20）：卡尼期暴雨期间活用始盗龙的啃食植物功能，在第 13 回合雨歇时保持血量 ≥ 4 点；随后在 R14–R21 达成连续 3 回合血量严格高于波斯特鳄。\n后期（R20–R28）：演化为腔骨龙抵御寒潮并借进食高代谢续航，以标准六面骰主动向波斯特鳄发起种间竞争，逼迫其孵化羊膜卵求生后再将其压至 3 血及以下，即可逼退波斯特鳄通关并解锁第八关恐龙线。",
-          simRate: "正史路线（B双足 + C杂食 + A含气骨 + C丝状羽）结合雨季稳血反超与终局主动竞争逼退，1,000 局模拟胜率约 86.0%（不用羊膜卵约 85.4%）；任意即死彩蛋选项胜率为 0%。",
-          miracleSimRate: "单错路线：Q1=A【重步直立龙】约 29.4%、Q2=B【锯齿暴盗龙】约 35.7%、Q3=C【重甲奔袭龙】约 24.7%、Q4=A【铁颅霜龙】约 31.6%；多错路线：双错【铁甲重颌龙】约 22.3%–24.0%、三错及全错【逆潮异骨龙】约 18.1%–19.8%（均触发演化奇迹并收录日志，不解锁侏罗纪）。"
+          simRate: "正史路线（B双足 + C杂食 + A含气骨 + C丝状羽）结合雨季稳血反超与终局主动竞争逼退，1,000 局模拟胜率约 86.3%（不用羊膜卵约 86.5%）；任意即死彩蛋选项胜率为 0%。",
+          miracleSimRate: "单错路线：Q1=A【重步直立龙】约 31.1%、Q2=B【锯齿暴盗龙】约 34.3%、Q3=C【重甲奔袭龙】约 23.3%、Q4=A【铁颅霜龙】约 32.1%；多错路线：双错【铁甲重颌龙】约 21.9%–24.7%、三错及全错【逆潮异骨龙】约 15.3%–16.0%（均触发演化奇迹并收录日志，不解锁侏罗纪）。"
         }
       ];
     };
@@ -834,8 +834,9 @@
 
       if (!picked || !this.active) return null;
 
-      // 即死彩蛋选项：立刻淘汰并收录彩蛋与错误选项图鉴
+      // 即死彩蛋选项：立刻终止当前回合循环，淘汰并收录彩蛋与错误选项图鉴
       if (picked.role === "egg") {
+        this._triRunGen = (this._triRunGen || 0) + 1;
         recordTriChoice(this, chId, `${choiceSpec.key}_${picked.key}`);
         if (picked.noteId) recordTriNote(this, chId, picked.noteId);
         rs.triEggDeathCp = choiceSpec.cpKey;
@@ -953,6 +954,7 @@
     },
 
     async _triTriggerFailure(level, noteId, customBody) {
+      this._triRunGen = (this._triRunGen || 0) + 1;
       const chId = this._triGetChapterId();
       const rs = this.runState;
       const note = (level.archiveNotes || []).find(n => n.id === noteId) || level.archiveNotes[0];
@@ -1045,8 +1047,10 @@
     // ------------------------------------------------------------------------
     // 主回合驱动循环（同时兼容 7a 合弓纲线 与 7b 蜥形纲线）
     // ------------------------------------------------------------------------
-    async _triRunRound(level) {
-      if (!this.active) return;
+    async _triRunRound(level, gen) {
+      if (gen === undefined) gen = this._triRunGen || 0;
+      const isStale = () => !this.active || (this._triRunGen || 0) !== gen;
+      if (isStale()) return;
       const isSyn = level.branch === "synapsid";
       const rs = this.runState;
       const me = this.game.players[level.playerPid];
@@ -1088,7 +1092,7 @@
         if (typeof this._showCardCalloutQueue === "function") {
           const introQueue = this.game.players.map(p => buildTriCalloutItem(p));
           await this._showCardCalloutQueue(introQueue);
-          if (!this.active) return;
+          if (isStale() || !me.alive) return;
         }
       }
 
@@ -1099,20 +1103,39 @@
         rs.triPendingRepro = false;
         this._triApplyHp(me, 2);
         if (typeof this._emitAction === "function") this._emitAction(me.pid, me.pid, "heal", "cross", "繁殖 +2", "reproduce");
-        // 7a 选 Q4=A（腐殖土堆温暖巢）时，R20+ 繁殖有概率在严寒霜冻中成功育成一代
-        if (isSyn && roundNum >= 21 && rs.triPickedTraits.includes("syn_q4_A")) {
-          const moundSuccess = roundNum >= 22 ? (Math.random() < 0.19) : (Math.random() < 0.25);
-          if (moundSuccess) {
-            rs.triMoundGenCount = (rs.triMoundGenCount || 0) + 1;
-            this._addLog(`🐣 暖巢余温护住了窝卵！你成功育成第 ${rs.triMoundGenCount}/3 代后代，血量回复至 ${fmtHp(me.hp)} 点。`, "heal");
+        // 7a 选 Q4=A（腐殖土堆温暖巢）时，R20+ 暖巢繁殖既可能因受强敌惊扰受伤而打断，也可能因严寒霜冻降温而未能孵化
+        if (isSyn && roundNum >= 21 && rs.triPickedTraits.includes("syn_q4_A") && rs.triMoundPending) {
+          rs.triMoundPending = false;
+          if (rs.triHurtDuringGuardDay) {
+            rs.triHurtDuringGuardDay = false;
+            this._addLog(`⚠️ 暖巢遭遇惊扰受伤，本窝幼卵未能平安孵出（体况回复至 ${fmtHp(me.hp)} 点）。`, "warn");
+            if (!rs.triNurtureFailModalShown && level.storyEvents && level.storyEvents.nurtureFailModal) {
+              rs.triNurtureFailModalShown = true;
+              this._pushState(false);
+              await this._triShowStoryModal(level.storyEvents.nurtureFailModal);
+              if (isStale() || !me.alive) return;
+            }
           } else {
-            this._addLog(`❄️ 繁殖回复至 ${fmtHp(me.hp)} 血，但霜冻压低了腐叶发酵温度，本窝幼卵未能顺利孵化。`, "warn");
+            const moundSuccess = roundNum >= 22 ? (Math.random() < 0.22) : (Math.random() < 0.30);
+            if (moundSuccess) {
+              rs.triMoundGenCount = (rs.triMoundGenCount || 0) + 1;
+              this._addLog(`🐣 暖巢余温护住了窝卵！你成功育成第 ${rs.triMoundGenCount}/3 代后代，血量回复至 ${fmtHp(me.hp)} 点。`, "heal");
+            } else {
+              this._addLog(`❄️ 繁殖回复至 ${fmtHp(me.hp)} 血，但霜冻压低了腐叶发酵温度，本窝幼卵未能顺利孵化。`, "warn");
+              if (!rs.triMoundFrostModalShown && level.storyEvents && level.storyEvents.moundFrostModal) {
+                rs.triMoundFrostModalShown = true;
+                this._pushState(false);
+                await this._triShowStoryModal(level.storyEvents.moundFrostModal);
+                if (isStale() || !me.alive) return;
+              }
+            }
           }
         } else {
           this._addLog(`🐣 上回合的繁殖生效，你的血量回复至 ${fmtHp(me.hp)} 点。`, "heal");
         }
         this._pushState(false);
         await this._sleep(360);
+        if (isStale() || !me.alive) return;
       }
 
       // 7a 夜间育幼护航结算
@@ -1127,7 +1150,7 @@
             rs.triNurtureFailModalShown = true;
             this._pushState(false);
             await this._triShowStoryModal(level.storyEvents.nurtureFailModal);
-            if (!this.active) return;
+            if (isStale() || !me.alive) return;
           }
         }
         rs.triNurturePending = false;
@@ -1144,42 +1167,42 @@
             this._triApplyHp(me, -0.5);
             await this._triHurtFlashAndPause(me.pid, 0.5, `🌬️ 暮风骤起，盘古内陆的刺骨寒意穿透鳞片，你的血量下降 0.5 点至 ${fmtHp(me.hp)}。`, 720);
           }
-          await this._triRunChoice(level, level.choices.q1);
-          if (!this.active) return;
+          const _pickedChoice = await this._triRunChoice(level, level.choices.q1);
+          if (!_pickedChoice || isStale() || !me.alive) return;
         }
         if (roundNum === 6 && !rs.triDayNightIntroDone) {
           rs.triDayNightIntroDone = true;
           await this._triPlayFx("sc-tri-oil-night", level.art.night, "盘古气候节律", "昼夜交替即将开启", "白昼酷热主龙活跃，黑夜骤冷万物寂静", 2100);
           await this._triShowStoryModal(level.storyEvents.dayNightIntro);
-          if (!this.active) return;
+          if (isStale() || !me.alive) return;
         }
         if (roundNum === 10 && !rs.triPostoDebutDone) {
           rs.triPostoDebutDone = true;
           await this._triShowStoryModal(level.storyEvents.postosuchusDebut);
-          if (!this.active) return;
+          if (isStale() || !me.alive) return;
           cloneSlotSpec(this.game.players[1], level.replacements.postosuchus);
           this._addLog("🐊 犬颌兽退场，伪鳄霸主波斯特鳄接管 1 号位！", "warn");
           this._pushState(false);
           await this._sleep(650);
-          if (typeof this._showCardCalloutQueue === "function") { await this._showCardCalloutQueue([buildTriCalloutItem(this.game.players[1], "新入场霸主")]); if (!this.active) return; }
+          if (typeof this._showCardCalloutQueue === "function") { await this._showCardCalloutQueue([buildTriCalloutItem(this.game.players[1], "新入场霸主")]); if (isStale() || !me.alive) return; }
         }
         // R11：在 R10 波斯特鳄登场施压后触发第 2 次抉择
         if (roundNum === 11 && !rs.triChoices.q2) {
-          await this._triRunChoice(level, level.choices.q2);
-          if (!this.active) return;
+          const _pickedChoice = await this._triRunChoice(level, level.choices.q2);
+          if (!_pickedChoice || isStale() || !me.alive) return;
         }
         // R12：卡尼期洪积事件前置预警
         if (roundNum === 12 && !rs.triCarnianWarnDone) {
           rs.triCarnianWarnDone = true;
           await this._triShowStoryModal(level.storyEvents.carnianWarn);
-          if (!this.active) return;
+          if (isStale() || !me.alive) return;
         }
         if (roundNum === 13 && !rs.triCarnianDone) {
           rs.triCarnianDone = true;
           setTriBodyTone("sc-tri-body-rain", rs.triIsNight);
           await this._triPlayFx("sc-tri-oil-rain", level.art.carnian, "两亿三千四百万年前", "卡尼期洪积事件", "持续百万年的全球暴雨席卷盘古大陆", 2300);
           await this._triShowStoryModal(level.storyEvents.carnianPluvial);
-          if (!this.active) return;
+          if (isStale() || !me.alive) return;
         }
         if (roundNum === 14 && !rs.triPlateoDebutDone) {
           rs.triPlateoDebutDone = true;
@@ -1188,7 +1211,7 @@
           this._addLog("🦕 水龙兽难以适应暴雨撤离，新兴植食恐龙早期板龙补位 3 号位。", "info");
           this._pushState(false);
           await this._sleep(620);
-          if (typeof this._showCardCalloutQueue === "function") { await this._showCardCalloutQueue([buildTriCalloutItem(this.game.players[3], "新入场物种")]); if (!this.active) return; }
+          if (typeof this._showCardCalloutQueue === "function") { await this._showCardCalloutQueue([buildTriCalloutItem(this.game.players[3], "新入场物种")]); if (isStale() || !me.alive) return; }
         }
         // R16：雨后泥泞呼吸吃紧后触发第 3 次抉择
         if (roundNum === 16 && !rs.triChoices.q3) {
@@ -1196,8 +1219,8 @@
             this._triApplyHp(me, -0.5);
             await this._triHurtFlashAndPause(me.pid, 0.5, `💦 暴雨留下的深泥拖慢了脚步，你在跋涉中气喘吃紧，血量下降 0.5 点至 ${fmtHp(me.hp)}。`, 680);
           }
-          await this._triRunChoice(level, level.choices.q3);
-          if (!this.active) return;
+          const _pickedChoice = await this._triRunChoice(level, level.choices.q3);
+          if (!_pickedChoice || isStale() || !me.alive) return;
         }
         // R20：早霜初现后触发第 4 次抉择
         if (roundNum === 20 && !rs.triChoices.q4) {
@@ -1205,14 +1228,14 @@
             this._triApplyHp(me, -0.5);
             await this._triHurtFlashAndPause(me.pid, 0.5, `❄️ 远方飘来清冷的灰雾与早霜，河谷边几枚孤卵受冻开裂，你承受 0.5 点寒损（→ ${fmtHp(me.hp)}）。`, 680);
           }
-          await this._triRunChoice(level, level.choices.q4);
-          if (!this.active) return;
+          const _pickedChoice = await this._triRunChoice(level, level.choices.q4);
+          if (!_pickedChoice || isStale() || !me.alive) return;
         }
         // R21：中大西洋岩浆省寒潮前置预警
         if (roundNum === 21 && !rs.triCampWarnDone) {
           rs.triCampWarnDone = true;
           await this._triShowStoryModal(level.storyEvents.campWarn);
-          if (!this.active) return;
+          if (isStale() || !me.alive) return;
         }
         if (roundNum === 22 && !rs.triWinterDone) {
           rs.triWinterDone = true;
@@ -1224,41 +1247,41 @@
             me.emoji = "🐭";
             await this._triPlayFx("sc-tri-oil-morph", global.TRIASSIC_SYNAPSID_PORTRAITS["摩尔根兽"], "形态定型", "你演化为摩尔根兽", "暗夜中的早期哺乳形类正式诞生", 2100);
             await this._triShowStoryModal(level.storyEvents.morphMorganucodon);
-            if (!this.active) return;
+            if (isStale() || !me.alive) return;
           }
           await this._triPlayFx("sc-tri-oil-winter", level.art.winter, "两亿零一百万年前", "中大西洋岩浆省与晚三叠世寒潮", "火山气溶胶遮天蔽日，剧烈寒潮席卷盘古大陆", 2400);
           await this._triShowStoryModal(level.storyEvents.campWinter);
-          if (!this.active) return;
+          if (isStale() || !me.alive) return;
           cloneSlotSpec(this.game.players[1], level.replacements.coelophysis);
           this._addLog("🦖 波斯特鳄在寒潮中退场，早期恐龙腔骨龙接管 1 号位白昼王座！", "warn");
           this._pushState(false);
           await this._sleep(650);
-          if (typeof this._showCardCalloutQueue === "function") { await this._showCardCalloutQueue([buildTriCalloutItem(this.game.players[1], "白昼新王入场")]); if (!this.active) return; }
+          if (typeof this._showCardCalloutQueue === "function") { await this._showCardCalloutQueue([buildTriCalloutItem(this.game.players[1], "白昼新王入场")]); if (isStale() || !me.alive) return; }
           await this._triShowStoryModal(level.storyEvents.coelophysisCameo);
-          if (!this.active) return;
+          if (isStale() || !me.alive) return;
         }
       } else {
         // ---------- 7b 剧情节点 ----------
         if (roundNum === 6 && !rs.triPostoDebutDone) {
           rs.triPostoDebutDone = true;
           await this._triShowStoryModal(level.storyEvents.postosuchusDebut);
-          if (!this.active) return;
+          if (isStale() || !me.alive) return;
           cloneSlotSpec(this.game.players[1], level.replacements.postosuchus);
           this._addLog("🐊 犬颌兽退场，伪鳄霸主波斯特鳄强势登场 1 号位！", "warn");
           this._pushState(false);
           await this._sleep(650);
-          if (typeof this._showCardCalloutQueue === "function") { await this._showCardCalloutQueue([buildTriCalloutItem(this.game.players[1], "新入场霸主")]); if (!this.active) return; }
+          if (typeof this._showCardCalloutQueue === "function") { await this._showCardCalloutQueue([buildTriCalloutItem(this.game.players[1], "新入场霸主")]); if (isStale() || !me.alive) return; }
         }
         // R7：在 R6 承受波斯特鳄初次领地压迫后再触发第 1 次抉择
         if (roundNum === 7 && !rs.triChoices.q1) {
-          await this._triRunChoice(level, level.choices.q1);
-          if (!this.active) return;
+          const _pickedChoice = await this._triRunChoice(level, level.choices.q1);
+          if (!_pickedChoice || isStale() || !me.alive) return;
         }
         // R8：卡尼期暴雨前置预警
         if (roundNum === 8 && !rs.triCarnianWarnDone) {
           rs.triCarnianWarnDone = true;
           await this._triShowStoryModal(level.storyEvents.carnianWarn);
-          if (!this.active) return;
+          if (isStale() || !me.alive) return;
         }
         if (roundNum === 9 && !rs.triCarnianDone) {
           rs.triCarnianDone = true;
@@ -1267,11 +1290,11 @@
           this.game.currentEventDesc = "特大暴雨席卷河谷，旧食草动物迅速衰退，松柏苏铁繁盛";
           await this._triPlayFx("sc-tri-oil-rain", level.art.carnian, "两亿三千四百万年前", "卡尼期洪积事件", "持续百万年的暴雨重塑盘古生态", 2300);
           await this._triShowStoryModal(level.storyEvents.carnianPluvial);
-          if (!this.active) return;
+          if (isStale() || !me.alive) return;
         }
         if (roundNum === 10 && !rs.triChoices.q2) {
-          await this._triRunChoice(level, level.choices.q2);
-          if (!this.active) return;
+          const _pickedChoice = await this._triRunChoice(level, level.choices.q2);
+          if (!_pickedChoice || isStale() || !me.alive) return;
         }
         if (roundNum === 14 && !rs.triPlateoDebutDone) {
           rs.triPlateoDebutDone = true;
@@ -1282,13 +1305,13 @@
           this._addLog("🦕 雨季退去，植食恐龙亲族板龙登场 3 号位！", "info");
           this._pushState(false);
           await this._sleep(650);
-          if (typeof this._showCardCalloutQueue === "function") { await this._showCardCalloutQueue([buildTriCalloutItem(this.game.players[3], "新入场物种")]); if (!this.active) return; }
+          if (typeof this._showCardCalloutQueue === "function") { await this._showCardCalloutQueue([buildTriCalloutItem(this.game.players[3], "新入场物种")]); if (isStale() || !me.alive) return; }
           await this._triShowStoryModal(level.storyEvents.lateTriassicSurpass);
-          if (!this.active) return;
+          if (isStale() || !me.alive) return;
         }
         if (roundNum === 15 && !rs.triChoices.q3) {
-          await this._triRunChoice(level, level.choices.q3);
-          if (!this.active) return;
+          const _pickedChoice = await this._triRunChoice(level, level.choices.q3);
+          if (!_pickedChoice || isStale() || !me.alive) return;
         }
         if (roundNum === 18 && !rs.triMorgCameoDone) {
           rs.triMorgCameoDone = true;
@@ -1300,14 +1323,14 @@
             this._addLog("🐭 石缝间的三尖叉齿兽悄然演化为警觉的摩尔根兽。", "info");
             this._pushState(false);
             await this._sleep(620);
-            if (typeof this._showCardCalloutQueue === "function") { await this._showCardCalloutQueue([buildTriCalloutItem(slot5, "演化更替")]); if (!this.active) return; }
+            if (typeof this._showCardCalloutQueue === "function") { await this._showCardCalloutQueue([buildTriCalloutItem(slot5, "演化更替")]); if (isStale() || !me.alive) return; }
           }
         }
         // R19：中大西洋岩浆省寒潮前置预警
         if (roundNum === 19 && !rs.triCampWarnDone) {
           rs.triCampWarnDone = true;
           await this._triShowStoryModal(level.storyEvents.campWarn);
-          if (!this.active) return;
+          if (isStale() || !me.alive) return;
         }
       }
 
@@ -1315,8 +1338,8 @@
       if (isSyn && roundNum >= 22) {
         const synTriggers = [];
         if (rs.triPickedTraits.includes("syn_q1_A")) synTriggers.push({ prob: 0.88, base: 2, text: "缺乏保暖绒毛在霜雪中持续失温" });
-        if (rs.triPickedTraits.includes("syn_q2_B")) synTriggers.push({ prob: 0.73, base: 1, text: "火山灰雾中缺乏高频听觉预警遭暗处惊扰" });
-        if (rs.triPickedTraits.includes("syn_q3_B")) synTriggers.push({ prob: 0.62, base: 1, text: "冰冷酸化溪水带来持续寒湿损耗" });
+        if (rs.triPickedTraits.includes("syn_q2_B")) synTriggers.push({ prob: 0.80, base: 1, text: "火山灰雾遮蔽微光与温差，热瞳陷入盲区遭暗处惊扰" });
+        if (rs.triPickedTraits.includes("syn_q3_B")) synTriggers.push({ prob: 0.84, base: 1, text: "冰冷酸化溪水带来持续寒湿损耗" });
         let winterDmg = 0;
         const reasons = [];
         synTriggers.forEach((tr, idx) => {
@@ -1337,7 +1360,7 @@
             return;
           }
           await this._triWaitForHatchIfNeeded(level);
-          if (!this.active) return;
+          if (isStale() || !me.alive) return;
         }
       }
 
@@ -1367,7 +1390,7 @@
             return;
           }
           await this._triWaitForHatchIfNeeded(level);
-          if (!this.active) return;
+          if (isStale() || !me.alive) return;
         }
       }
 
@@ -1377,7 +1400,7 @@
         this.game.activePid = 0;
         this._pushState(false);
         await this._sleep(AI_PARASITE_MS || 220);
-        if (!this.active) return;
+        if (isStale() || !me.alive) return;
         const host = this.game.players[para.finalHostId];
         if (host && host.alive) {
           if (host.pid === me.pid && rs.triCleanRound === roundNum) {
@@ -1397,13 +1420,53 @@
         this._pushState(false);
       }
 
+      // ==================== 1.5 7a 破晓入穴抉择（先决定今日是否蛰伏，再由白昼霸主巡猎） ====================
+      let burrowedToday = false;
+      if (isSyn && roundNum >= 7 && !rs.triIsNight && !rs.triPickedTraits.includes("syn_q1_A")) {
+        const curRival = this.game.players[1];
+        const rivalLabel = (curRival && curRival.alive) ? curRival.name : "白昼掠食者";
+        this.game.activePid = me.pid;
+        const dawnRes = await this._waitPrompt({
+          pid: me.pid,
+          kind: "opening",
+          title: `第 ${roundNum} 回合 破晓天明（${me.name}）`,
+          options: [
+            {
+              value: "burrow",
+              label: "地穴蛰伏（避开今日白昼巡猎）",
+              color: "emerald",
+              tip: `破晓前退入温暖地穴静静蛰伏，今日白昼避开${rivalLabel}的捕食与竞争，并安稳护住巢穴幼体。`
+            },
+            {
+              value: "emerge",
+              label: "走出洞穴（直面今日白昼）",
+              color: "default",
+              tip: `迎着日光走出洞穴，面临${rivalLabel}的白昼巡猎，随后可进行常规繁殖或主动操作。`
+            }
+          ]
+        });
+        this.game.myPrompt = null;
+        if (isStale() || !me.alive) return;
+        const dawnPick = dawnRes && typeof dawnRes === "object" ? (dawnRes.value || dawnRes.actionType || dawnRes.type) : dawnRes;
+        if (dawnPick === "burrow") {
+          burrowedToday = true;
+          rs.triBurrowedRound = roundNum;
+          rs.triBurrowedForNextNight = true;
+          if (typeof this._emitAction === "function") this._emitAction(me.pid, me.pid, "heal", "shield", "破晓入穴", "clean");
+          this._addLog("🕳️ 破晓天明，你悄悄退回温暖的地下洞穴蛰伏休整。", "info");
+          this._pushState(false);
+          await this._sleep(320);
+          if (isStale() || !me.alive) return;
+        }
+      }
+
       // ==================== 2. AI 食肉动物行动（1号位） ====================
       const aiCarn = this.game.players[1];
       if (aiCarn && aiCarn.alive) {
         this.game.activePid = 1;
         this._pushState(false);
         await this._sleep(AI_CARNIVORE_MS || 260);
-        if (!this.active) return;
+        if (isStale() || !me.alive) return;
 
         const aiAsleepAtNight = isSyn && rs.triIsNight;
         if (aiAsleepAtNight) {
@@ -1440,11 +1503,12 @@
             } else {
               let myDmg = pRoll < 0.75 ? 1 : 2;
               if (rs.triPickedTraits.includes("syn_q2_C")) myDmg = Math.max(0.5, myDmg - 0.5);
+              else if (rs.triPickedTraits.includes("syn_q2_B") && Math.random() < 0.35) myDmg = Math.max(0.5, myDmg - 0.5);
               if (rs.triPickedTraits.includes("syn_q3_A") && pRoll >= 0.75) myDmg += 0.5;
               this._triApplyHp(me, -myDmg);
               this._triApplyHp(aiCarn, 1);
               aiCarn.roundsSinceFed = 0;
-              if (myDmg > 0 && rs.triNurturePending) rs.triHurtDuringGuardDay = true;
+              if (myDmg > 0 && (rs.triNurturePending || rs.triMoundPending)) rs.triHurtDuringGuardDay = true;
               if (typeof this._emitPredation === "function") this._emitPredation(1, me.pid, `捕食 -${fmtHp(myDmg)}`, "attack");
               const defDesc = pRoll >= 0.75 ? "防御失败受到重创" : "防御未能完全挡住";
               await this._triHurtFlashAndPause(me.pid, myDmg, `🦷 ${aiCarn.name} 在白昼直接捕食了你（${defDesc}，你 -${fmtHp(myDmg)} → ${fmtHp(me.hp)}）！`, 720);
@@ -1453,7 +1517,7 @@
                 return;
               }
               await this._triWaitForHatchIfNeeded(level);
-              if (!this.active) return;
+              if (isStale() || !me.alive) return;
             }
           } else if (shouldPress) {
             const aiRoll = Math.floor(Math.random() * 6) + 1;
@@ -1465,6 +1529,7 @@
               if (myRoll >= aiRoll) aiDmg += 0.5;
             }
             if (isSyn && rs.triPickedTraits.includes("syn_q2_C")) myDmg = Math.max(0, myDmg - 0.5);
+            else if (isSyn && rs.triPickedTraits.includes("syn_q2_B") && Math.random() < 0.35) myDmg = Math.max(0, myDmg - 0.5);
             if (isSyn && rs.triPickedTraits.includes("syn_q3_A") && aiRoll > myRoll) myDmg += 0.5;
             if (!isSyn && (rs.triPickedTraits.includes("sau_q1_A") || rs.triPickedTraits.includes("sau_q1_B"))) {
               myDmg = Math.max(0, myDmg - 0.5);
@@ -1482,7 +1547,7 @@
               return;
             }
             await this._triWaitForHatchIfNeeded(level);
-            if (!this.active) return;
+            if (isStale() || !me.alive) return;
           }
 
           // AI 捕食食草动物
@@ -1519,7 +1584,7 @@
         }
         this._pushState(false);
         await this._sleep(260);
-        if (!this.active) return;
+        if (isStale() || !me.alive) return;
       }
 
       // ==================== 3. 玩家回合（2号位） ====================
@@ -1529,13 +1594,12 @@
 
       let fedThisTurn = false;
       let nurturedThisTurn = false;
-      let skipMainActions = false;
+      let skipMainActions = burrowedToday;
 
-      const canBurrow = isSyn && roundNum >= 7 && !rs.triIsNight && !rs.triPickedTraits.includes("syn_q1_A");
-      const canRepro = rs.triReproCd === 0 && !rs.triPendingRepro;
-      const canNurture = isSyn && rs.triPickedTraits.includes("syn_q4_B") && rs.triIsNight && rs.triNurtureCd === 0 && !rs.triNurturePending;
+      const canRepro = !burrowedToday && rs.triReproCd === 0 && !rs.triPendingRepro;
+      const canNurture = !burrowedToday && isSyn && rs.triPickedTraits.includes("syn_q4_B") && rs.triIsNight && rs.triNurtureCd === 0 && !rs.triNurturePending;
 
-      if (canRepro || canBurrow || canNurture) {
+      if (canRepro || canNurture) {
         const openingOpts = [];
         if (canNurture) {
           openingOpts.push({
@@ -1543,14 +1607,6 @@
             label: `夜间育幼（当前 ${rs.triNurtureCount}/3 代）`,
             color: "purple",
             tip: "在黑夜洞穴中哺育幼体；若紧接着的白昼未受其他动物伤害，则育成一代幼体并自身回复 1 点血量。"
-          });
-        }
-        if (canBurrow) {
-          openingOpts.push({
-            value: "burrow",
-            label: "地穴蛰伏（避开白昼竞争）",
-            color: "emerald",
-            tip: `留在地下洞穴休整并加固洞口，下 1 个白昼回合（第 ${roundNum + 2} 回合）免受 1 号位霸主的捕食与种间竞争。`
           });
         }
         if (canRepro) {
@@ -1581,7 +1637,7 @@
           options: openingOpts
         });
         this.game.myPrompt = null;
-        if (!this.active) return;
+        if (isStale() || !me.alive) return;
         const startPick = startRes && typeof startRes === "object" ? (startRes.value || startRes.actionType || startRes.type) : startRes;
         if (startPick === "nurture" && canNurture) {
           nurturedThisTurn = true;
@@ -1607,6 +1663,10 @@
           rs.triReproCd = isMound ? 1 : 2;
           if (isMound) {
             this._triApplyHp(me, 0.5);
+            if (roundNum >= 20) {
+              rs.triMoundPending = true;
+              rs.triHurtDuringGuardDay = false;
+            }
           }
           skipMainActions = true;
           if (typeof this._emitAction === "function") this._emitAction(me.pid, me.pid, "heal", "cross", isMound ? "暖巢繁殖" : "繁殖 (下回合+2)", "reproduce");
@@ -1675,7 +1735,7 @@
             {
               type: "compete",
               label: (!isSyn && rs.triFinalPhase) ? "种间竞争（逼退波斯特鳄）" : "种间竞争",
-              tip: "向 1 号位食肉动物发起标准六面骰对决（平局各减一；大者减零点五，小者减一点五）。",
+              tip: `向${this.game.players[1] ? this.game.players[1].name : "对手"}发起标准六面骰对决（平局各减一；大者减零点五，小者减一点五）。`,
               color: "danger",
               needsTarget: true,
               validTargets: (!usedComp && rivalAlive) ? [1] : [],
@@ -1707,7 +1767,7 @@
             options
           });
           this.game.myPrompt = null;
-          if (!this.active) return;
+          if (isStale() || !me.alive) return;
 
           const act = res && typeof res === "object" ? (res.actionType || res.type || res.value) : res;
           const targetId = res && typeof res === "object" ? Number(res.targetId) : -1;
@@ -1806,7 +1866,7 @@
               const roll = Math.random();
               if (!guaranteed && (burrowEvaded || roll < 0.25)) {
                 rs.triConsecMiss += 1;
-                const graze = isSyn && rs.triPickedTraits.includes("syn_q2_B");
+                const graze = false;
                 if (graze) {
                   this._triApplyHp(target, -0.5);
                   fedThisTurn = true;
@@ -1826,7 +1886,7 @@
                 rs.triConsecMiss = 0;
                 const baseDmg = roll < 0.75 ? 1 : 2;
                 let extraDmg = 0;
-                if (isSyn && rs.triPickedTraits.includes("syn_q2_B")) extraDmg += 0.5;
+                if (isSyn && rs.triIsNight && rs.triPickedTraits.includes("syn_q2_B")) extraDmg += 0.5;
                 if (!isSyn && rs.triPickedTraits.includes("sau_q2_B")) extraDmg += 0.5;
                 const totalDmg = baseDmg + extraDmg;
                 this._triApplyHp(target, -totalDmg);
@@ -1907,7 +1967,7 @@
               return;
             }
             await this._triWaitForHatchIfNeeded(level);
-            if (!this.active) return;
+            if (isStale() || !me.alive) return;
 
             if (isEarlyCynoProvoke && me.alive && !rs.triCynoProvokeModalShown) {
               rs.triCynoProvokeModalShown = true;
@@ -1919,7 +1979,7 @@
                 btnText: "明白了",
                 preDelayMs: 480
               });
-              if (!this.active) return;
+              if (isStale() || !me.alive) return;
             }
             if (isSynDayProvoke && me.alive && !rs.triDayProvokeModalShown) {
               rs.triDayProvokeModalShown = true;
@@ -1931,7 +1991,7 @@
                 btnText: "明白了",
                 preDelayMs: 480
               });
-              if (!this.active) return;
+              if (isStale() || !me.alive) return;
             }
 
             // 7b 终局：波斯特鳄首次被打至 ≤ 2 血时触发 1 次【羊膜卵】破壳回血 +3
@@ -1983,7 +2043,7 @@
           btnText: "继续",
           preDelayMs: 480
         });
-        if (!this.active) return;
+        if (isStale() || !me.alive) return;
       }
 
       // 玩家饥饿结算（正史内温/羽衣高代谢代价：连续断粮扣 1.5 血；其余扣 1 血）
@@ -2000,7 +2060,7 @@
             return;
           }
           await this._triWaitForHatchIfNeeded(level);
-          if (!this.active) return;
+          if (isStale() || !me.alive) return;
         }
       }
 
@@ -2016,7 +2076,7 @@
             return;
           }
           await this._triWaitForHatchIfNeeded(level);
-          if (!this.active) return;
+          if (isStale() || !me.alive) return;
         }
       }
 
@@ -2045,7 +2105,7 @@
       }
       this._pushState(false);
       await this._sleep(AI_HERBIVORE_MS || 180);
-      if (!this.active) return;
+      if (isStale() || !me.alive) return;
 
       // ==================== 5. 植物光合作用（6,7,8号位） ====================
       for (const pid of [6, 7, 8]) {
@@ -2055,7 +2115,7 @@
       }
       this._pushState(false);
       await this._sleep(AI_PLANT_MS || 150);
-      if (!this.active) return;
+      if (isStale() || !me.alive) return;
 
       // ==================== 6. 回合末生态崩溃、阶段推进与胜负检查 ====================
       const aliveHerbs = this.game.players.filter(p => isHerbivore(p) && p.alive).length;
@@ -2114,12 +2174,12 @@
             await this._triHurtFlashAndPause(me.pid, 0.5, `❄️ 火山灰霾飘过河谷带来一阵刺骨寒意，你的血量下降 0.5 点至 ${fmtHp(me.hp)}。`, 650);
           }
           this._pushState(false);
-          await this._triRunChoice(level, level.choices.q4);
-          if (!this.active) return;
+          const _pickedChoice = await this._triRunChoice(level, level.choices.q4);
+          if (!_pickedChoice || isStale() || !me.alive) return;
           setTriBodyTone("sc-tri-body-winter", false);
           await this._triPlayFx("sc-tri-oil-winter", level.art.winter, "两亿零一百万年前", "中大西洋岩浆省与晚三叠世寒潮", "火山寒潮席卷内陆，王座决战正式打响", 2300);
           await this._triShowStoryModal(level.storyEvents.campWinterDriveOff);
-          if (!this.active) return;
+          if (isStale() || !me.alive) return;
         } else if (roundNum >= 21 && !rs.triSurpassAchieved) {
           await this._triTriggerFailure(level, "sau_missed_surpass");
           return;
@@ -2151,13 +2211,18 @@
       syncTriVisualState(this, level);
       this._pushState(false);
       await this._sleep(420);
-      await this._triRunRound(level);
+      if (isStale() || !me.alive) return;
+      await this._triRunRound(level, gen);
     }
   });
 
   async function resumeTriCheckpoint(engine, cpKey) {
     if (!engine.checkpoints || !engine.checkpoints[cpKey]) return;
     const snap = engine.checkpoints[cpKey];
+    if (typeof engine._clearTimers === "function") engine._clearTimers();
+    engine.pendingResolver = null;
+    engine._triRunGen = (engine._triRunGen || 0) + 1;
+    const gen = engine._triRunGen;
     pruneLaterCheckpoints(engine, cpKey);
     clearTriFxOverlays();
     engine.game = JSON.parse(JSON.stringify(snap.game));
@@ -2175,7 +2240,7 @@
     if (snap.choiceKey && level.choices && level.choices[snap.choiceKey]) {
       delete engine.runState.triChoices[snap.choiceKey];
       const res = await engine._triRunChoice(level, level.choices[snap.choiceKey]);
-      if (!res || !engine.active) return;
+      if (!res || !engine.active || engine._triRunGen !== gen) return;
       if (!isSyn && snap.choiceKey === "q4") {
         setTriBodyTone("sc-tri-body-winter", false);
         await engine._triPlayFx("sc-tri-oil-winter", level.art.winter, "两亿零一百万年前", "中大西洋岩浆省与晚三叠世寒潮", "火山寒潮席卷内陆，王座决战正式打响", 2300);
@@ -2186,7 +2251,8 @@
         engine._pushState(false);
       }
     }
-    engine._triRunRound(level);
+    if (!engine.active || engine._triRunGen !== gen) return;
+    engine._triRunRound(level, gen);
   }
 
   function createTriassicPlugin(chapterId, level, portraits) {
@@ -2235,6 +2301,8 @@
         triTotalFeeds: 0,
         triNightFeeds: 0,
         triMoundGenCount: 0,
+        triMoundPending: false,
+        triMoundFrostModalShown: false,
         triKilledCynognathus: false,
         triPlantFeeds: 0,
         triConsecMiss: 0,
@@ -2282,7 +2350,8 @@
         engine._triHydrateCustomFields(level);
         engine._emitBanner("era", level.chapterName, level.chapterSubtitle, level.goalShort);
         engine._pushState(true);
-        engine._triRunRound(level);
+        engine._triRunGen = (engine._triRunGen || 0) + 1;
+        engine._triRunRound(level, engine._triRunGen);
       },
       getGoalText: (engine) => {
         const r = engine.game?.roundNum || 1;
@@ -2385,6 +2454,8 @@
         };
       },
       onExit: (engine) => {
+        engine._triRunGen = (engine._triRunGen || 0) + 1;
+        engine.pendingResolver = null;
         engine.checkpoints = {};
         clearTriFxOverlays();
         setTriBodyTone("");
@@ -2437,7 +2508,7 @@
                 "唾液腺与肌肉舌", "双循环心脏", "羊膜卵",
                 isSyn ? "单下颞颥孔" : "双颞颥孔",
                 ...(isSyn
-                  ? ["分化齿列", "骨质次生腭", "触须与穴居", "致密毛发与内温恒温", "三听小骨中耳", "肌肉膈膜与直立轻躯", "泌乳育幼与亲代守巢"]
+                  ? ["分化齿列", "骨质次生腭", "触须与穴居", "致密毛发与内温", "三听小骨中耳", "肌肉膈膜与直立轻躯", "泌乳育幼与亲代守巢"]
                   : ["尿酸排泄", "轻颅直立步态", "单向气囊呼吸", "穿孔髋臼与双足直立", "杂食齿列与弹性食谱", "中空含气骨骼", "原始丝状羽与高速奔袭"])
               ]
             : []
