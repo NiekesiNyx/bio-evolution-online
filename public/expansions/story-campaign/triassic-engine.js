@@ -2326,9 +2326,8 @@
       getFailureView: (engine, reason, retryMode) => {
         const ch = getChapterLedger(engine.ledger, chapterId);
         const eligible = CP_ORDER.filter(k => engine.checkpoints && engine.checkpoints[k]);
-        const recommended = (retryMode && retryMode.triFirstWrongCp && eligible.includes(retryMode.triFirstWrongCp))
-          ? retryMode.triFirstWrongCp
-          : null;
+        const triWrong = (retryMode && retryMode.triFirstWrongCp) || (engine.runState && engine.runState.triFirstWrongCp) || null;
+        const recommended = (triWrong && eligible.includes(triWrong)) ? triWrong : null;
         const customRetryHtml = eligible.map(key => {
           const label = engine.checkpoints[key].label || key;
           if (key === recommended) {

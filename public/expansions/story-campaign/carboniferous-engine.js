@@ -2449,7 +2449,7 @@
 
       // 严格按回合先后顺序排列；即死彩蛋仅推荐当前节点，否则推荐最早错选节点（carbFirstWrongCp）
       const eligible = CP_ORDER
-        .filter((key, idx) => (idx + 1) <= maxLevel && engine.checkpoints && engine.checkpoints[key]);
+        .filter(key => engine.checkpoints && engine.checkpoints[key]);
       let recommended = null;
       if (exactCp && eligible.includes(exactCp)) {
         recommended = exactCp;

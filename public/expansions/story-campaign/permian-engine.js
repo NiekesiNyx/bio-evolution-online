@@ -2007,7 +2007,7 @@
         const maxLevel = (retryMode && typeof retryMode === "object" && typeof retryMode.permDiscardLevel === "number")
           ? retryMode.permDiscardLevel
           : (engine.runState.permDiscardsDone || 0);
-        const eligible = CP_ORDER.filter((key, idx) => (idx + 1) <= maxLevel && engine.checkpoints && engine.checkpoints[key]);
+        const eligible = CP_ORDER.filter(key => engine.checkpoints && engine.checkpoints[key]);
         const rs = engine.runState || {};
         const hist = rs.permDiscardHistory || {};
         const computedFirstWrong = CP_ORDER.find(k => ["B1", "B2", "B3"].includes(hist[k])) || rs.permFirstWrongCp || null;

@@ -2661,9 +2661,8 @@
             }
           }
         } else {
-          recommended = (retryMode && retryMode.jurFirstWrongCp && eligible.includes(retryMode.jurFirstWrongCp))
-            ? retryMode.jurFirstWrongCp
-            : null;
+          const mamWrong = (retryMode && retryMode.jurFirstWrongCp) || rs.jurFirstWrongCp || null;
+          recommended = (mamWrong && eligible.includes(mamWrong)) ? mamWrong : null;
         }
 
         const customRetryHtml = eligible.map(key => {

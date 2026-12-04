@@ -873,7 +873,7 @@
             me.deathRound = 4;
             this._loseFacultativePartner(me);
             this._pushState(false);
-            this._showFailureScreen(this._resolveOrdFailureReason(this.level.copy.deathReasons.freePlay, "raid"), "cp_ord_r4");
+            this._showFailureScreen(this._resolveOrdFailureReason(this.level.copy.deathReasons.freePlay, "raid"), false);
             return false;
           }
           this._emitAction(me.pid, me.pid, "buff", "shield", "骨甲硬抗成功！", null, null, "shell_block");
@@ -895,7 +895,7 @@
             me.deathRound = 4;
             this._loseFacultativePartner(me);
             this._pushState(false);
-            this._showFailureScreen(this._resolveOrdFailureReason(this.level.copy.deathReasons.freePlay, "raid"), "cp_ord_r4");
+            this._showFailureScreen(this._resolveOrdFailureReason(this.level.copy.deathReasons.freePlay, "raid"), false);
             return false;
           }
           await this._showNarrativeModal(this.level.copy.r4AfterSpinesBlock);
@@ -911,7 +911,7 @@
           me.deathRound = 4;
           this._loseFacultativePartner(me);
           this._pushState(false);
-          this._showFailureScreen(this._resolveOrdFailureReason(this.level.copy.deathReasons.freePlay, "raid"), "cp_ord_r4");
+          this._showFailureScreen(this._resolveOrdFailureReason(this.level.copy.deathReasons.freePlay, "raid"), false);
           return false;
         }
         await this._showNarrativeModal(this.level.copy.r4AfterCreviceDodge);

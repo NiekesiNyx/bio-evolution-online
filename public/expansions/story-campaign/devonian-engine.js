@@ -2034,7 +2034,7 @@
 
       // 严格按回合从早到晚排列检查点；即死彩蛋仅推荐当前题，否则推荐最早错选点（firstWrongCp）
       const eligible = CP_ORDER
-        .filter((key, idx) => (idx + 1) <= maxLevel && engine.checkpoints && engine.checkpoints[key]);
+        .filter(key => engine.checkpoints && engine.checkpoints[key]);
       let recommended = null;
       if (exactCp && eligible.includes(exactCp)) {
         recommended = exactCp;

@@ -22,5 +22,5 @@
 | `onBeginMatch(engine)` | 序幕结束后调用，负责开场日志、横幅和启动第 1 回合 | 必填 |
 | `getGoalText(engine)` / `getBarTraitState(engine)` | 顶栏目标与进化特征按钮 | 可选 |
 | `decorateCard(engine, p, card)` / `onTraitClick(engine, traitKey)` | 卡牌定制（泥盆纪起自动支持已固化特征折叠） | 可选 |
-| `getFailureView(engine, reason, retryMode)` | 失败化石图与检查点重试（推荐指向 `firstWrongCp`） | 推荐 |
+| `getFailureView(engine, reason, retryMode)` | 失败化石图与全死因检查点回溯（有错选推荐 `firstWrongCp`，无错选不推荐） | 推荐 |
 | `readArchive(ledger)` | 返回 `attempts / cleared / allChoices / notes / miracles / traits`，存档统一经 `Shared.getChapterLedger(ledger, id)` 持久化并自动兼容基因码 `EVO2-...` | 必填 |
