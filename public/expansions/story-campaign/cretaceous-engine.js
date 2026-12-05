@@ -971,9 +971,9 @@
       this._addLog(`🛡️ 你敏捷防御，成功避开了${attacker.name}的扑杀（对方捕食失败）！`, "good");
     } else {
       let dmg = roll < (dodgeProb + 0.55) ? 1 : 2;
-      if ((isMam && rs.creHeavyFetus) || (!isMam && rs.creSlowPrecocial)) dmg = Math.max(0.5, dmg - 0.5);
+      if ((isMam && rs.creHeavyFetus && rs.creDinoWave === 2) || (!isMam && rs.creSlowPrecocial && rs.creDinoWave === 1)) dmg = Math.max(0.5, dmg - 0.5);
       if (isMam && rs.creCorridorLevel >= 2 && rs.crePostImpact && dmg >= 2) dmg -= 0.5;
-      if (!isMam && rs.creTerrorBird && rs.creDinoWave === 3) dmg = Math.min(2.5, dmg + 0.5);
+      if (!isMam && rs.creTerrorBird && rs.creDinoWave === 3) dmg = Math.min(3, dmg + 1);
       this._creApplyHp(me, -dmg);
       this._creApplyHp(attacker, 1);
       attacker.consecMiss = 0;
@@ -1420,7 +1420,7 @@
           this._addLog(`🛡️ 你向${target.name}发动捕食，但被对方敏捷防御脱身！`, "info");
         } else {
           const dmg = hadAmbush ? 3 : (rs.creLoneAttack || rs.creTerrorBird ? 1.5 : 1);
-          let heal = hadAmbush ? 2 : ((isMam && rs.creLoneAttack) ? 1.5 : 1);
+          let heal = hadAmbush ? 2 : ((isMam && rs.creLoneAttack) ? 1.5 : ((isMam && rs.creSubterranean && rs.creFernSpike) ? 0.5 : 1));
           if (isMam && rs.creDaylight && rs.creFernSpike) heal += 0.5;
           if (!isMam && rs.creFastGrowth && !rs.crePostImpact) heal += 0.5;
           this._creApplyHp(target, -dmg);
@@ -1516,10 +1516,10 @@
         actionsLeft -= 1;
         usedSpecial = true;
         rs.creMarineForageCount = (rs.creMarineForageCount || 0) + 1;
-        this._creApplyHp(me, 1);
+        this._creApplyHp(me, 0.5);
         fedThisTurn = true;
-        this._emitPredation(me.pid, me.pid, "潮线食腐+1", "attack");
-        this._addLog("🌊 你沿潮线搜寻海洋浮尸与小甲壳，恢复 +1 血。", "heal");
+        this._emitPredation(me.pid, me.pid, "潮线食腐+0.5", "attack");
+        this._addLog("🌊 海洋酸化令潮线浮尸稀薄，你顶着逆风排盐仅恢复 +0.5 血。", "heal");
       } else if (act === "compete") {
         // 玩家永远不能对食肉恐龙/巨型翼龙发动平等种间竞争，无论何时都会遭到惨重反制！
         const target = this.game.players[targetId >= 0 ? targetId : 1];
@@ -2003,7 +2003,8 @@
           } else {
             // 面对死亡威胁的食肉恐龙直接对玩家发动捕食（绝不对玩家客气发动竞争）
             let huntProb = rs.creDinoWave === 1 ? 0.62 : (rs.creDinoWave === 2 ? 0.72 : 0.70);
-            if (isMam && rs.creSubterranean && r >= 26) huntProb -= 0.25;
+            if (isMam && rs.creSubterranean && r >= 26) huntProb -= 0.10;
+            if (!isMam && rs.creTerrorBird && r >= 27) huntProb = 0.92;
             if (!isMam && rs.creZone !== "coast") huntProb -= 0.14;
             if (!isMam && rs.creZone === "polar" && rs.creDinoWave === 1) huntProb -= 0.12;
             if (Math.random() < huntProb) {
@@ -2240,20 +2241,20 @@
           let cold = rs.creFernSpike ? 0 : ((r % 2 === 1) ? 1 : 0.5);
           if (rs.creHuddle && !rs.creFernSpike) cold -= 0.5;
           if ((rs.creCorridorLevel || 0) >= 2 && !rs.creFernSpike) cold -= 0.5;
-          if (rs.creLoneAttack && !rs.creFernSpike) cold = Math.max(cold, 1);
+          if (rs.creLoneAttack && !rs.creFernSpike) cold = Math.max(cold, (r % 2 === 1) ? 1.5 : 1);
           if (rs.creDeepTorpor && !rs.creFernSpike) cold = Math.max(cold, ((rs.creFatReserve || 0) >= 2 && r <= 18) ? 0.5 : 1);
-          if (rs.creHeavyFetus && r >= 20) cold = Math.max(cold, 1);
-          if (rs.creSubterranean && r >= 27) cold = Math.max(cold, 1.5);
-          envDrain = clampVal(cold, 0, 2);
+          if (rs.creHeavyFetus && r >= 20) cold = Math.max(cold, 1.5);
+          if (rs.creSubterranean && r >= 27) cold = Math.max(cold, 2.5);
+          envDrain = clampVal(cold, 0, 2.5);
         } else {
           let hazard = rs.creFernSpike ? 0 : ((rs.creZone === "coast") ? (r === 13 ? 0.5 : 1.5) : 0.5);
           if (rs.creFastGrowth && !rs.creFernSpike) hazard -= 0.5;
           if ((rs.creShelterLevel || 0) >= 2 && rs.creZone === "coast" && !rs.creFernSpike) hazard -= 0.5;
-          if (rs.creCanopyHold && !rs.creFernSpike) hazard = Math.max(hazard, 1);
-          if (rs.creSlowPrecocial && r >= 15) hazard = Math.max(hazard, 1);
-          if (rs.creMarineScavenge && r >= 20) hazard = Math.max(hazard, 1);
-          if (rs.creTerrorBird && r >= 27) hazard = Math.max(hazard, 1.5);
-          envDrain = clampVal(hazard, 0, 2);
+          if (rs.creCanopyHold) hazard = Math.max(hazard, !rs.creFernSpike ? 1.5 : 1);
+          if (rs.creSlowPrecocial && r >= 14) hazard = Math.max(hazard, r <= 25 ? 1.5 : 1);
+          if (rs.creMarineScavenge && r >= 20) hazard = Math.max(hazard, (r % 2 === 1) ? 2 : 1.5);
+          if (rs.creTerrorBird && r >= 27) hazard = Math.max(hazard, (r === 27 || r === 29) ? 2.5 : 2);
+          envDrain = clampVal(hazard, 0, 2.5);
         }
       }
 
