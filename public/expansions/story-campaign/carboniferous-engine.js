@@ -2520,7 +2520,7 @@
         allChoices,
         collected,
         totalChoices: allChoices.length,
-        choiceTitle: "石炭纪煤林 错误选项图鉴",
+        choiceTitle: "石炭纪 错误选项图鉴",
         choiceCountLabel: "已解锁错误选项",
         miracles,
         notesTitle: "石炭纪演化观察笔记",

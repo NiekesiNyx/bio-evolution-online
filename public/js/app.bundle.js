@@ -1158,6 +1158,14 @@ window.__SPECIES_PACK_VER__ = "10b1e577";
       url: "/assets/audio/" + encodeURIComponent("Age of Wonder.mp3") + "?v=1",
       loop: true
     },
+    cretaceous: {
+      key: "cretaceous",
+      title: "The Illusion of Eternity",
+      scene: "白垩纪剧情战役",
+      fastUrl: "/assets/audio/" + encodeURIComponent("The Illusion of Eternity.m4a") + "?v=1",
+      url: "/assets/audio/" + encodeURIComponent("The Illusion of Eternity.mp3") + "?v=1",
+      loop: true
+    },
     echoes: {
       key: "echoes",
       title: "Echoes of Life",
@@ -1180,7 +1188,7 @@ window.__SPECIES_PACK_VER__ = "10b1e577";
     }
     return (_canPlayM4aCached && meta.fastUrl) ? meta.fastUrl : meta.url;
   }
-  const BGM_ORDER = ["river", "natural", "predatory", "echoes", "cambrian", "ordovician", "silurian", "devonian", "carboniferous", "permian", "triassic", "jurassic"];
+  const BGM_ORDER = ["river", "natural", "predatory", "echoes", "cambrian", "ordovician", "silurian", "devonian", "carboniferous", "permian", "triassic", "jurassic", "cretaceous"];
   const DEFAULT_CROSSFADE_SEC = 1.6;
 
   // 24 项技能完整目录（供程序路由与前端试听室使用）

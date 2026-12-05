@@ -2521,7 +2521,7 @@
           allChoices,
           collected,
           totalChoices: allChoices.length,
-          choiceTitle: `${level.chapterName} 错误选项图鉴`,
+          choiceTitle: isSyn ? "三叠纪 · 合弓纲线 错误选项图鉴" : "三叠纪 · 蜥形纲线 错误选项图鉴",
           choiceCountLabel: "已解锁错误选项",
           miracles,
           notesTitle: isSyn ? "三叠纪合弓纲演化观察笔记" : "三叠纪蜥形纲演化观察笔记",

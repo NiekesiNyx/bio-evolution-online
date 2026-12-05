@@ -3054,7 +3054,7 @@
           allChoices,
           collected,
           totalChoices: allChoices.length,
-          choiceTitle: `${level.chapterName} 非正史选项图鉴`,
+          choiceTitle: isMam ? "侏罗纪 · 哺乳线 错误选项图鉴" : "侏罗纪 · 恐龙线 错误选项图鉴",
           choiceCountLabel: "已探索分支选项",
           notesTitle: isMam ? "侏罗纪哺乳线演化观察笔记" : "侏罗纪恐龙线演化观察笔记",
           notes: (level.archiveNotes || []).map(item => ({

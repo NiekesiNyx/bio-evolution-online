@@ -2070,7 +2070,7 @@
           allChoices,
           collected,
           totalChoices: allChoices.length,
-          choiceTitle: isSyn ? "二叠纪（合弓纲） 错误选项图鉴" : "二叠纪（蜥形纲） 错误选项图鉴",
+          choiceTitle: isSyn ? "二叠纪 · 合弓纲线 错误选项图鉴" : "二叠纪 · 蜥形纲线 错误选项图鉴",
           miracles,
           choiceCountLabel: "已解锁错误选项",
           notesTitle: isSyn ? "二叠纪合弓纲演化观察笔记" : "二叠纪蜥形纲演化观察笔记",

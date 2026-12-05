@@ -160,34 +160,35 @@ async function runSingleSim(chapterId, policy) {
     return res !== "egg" && this.active;
   };
 
-  // 理性玩家策略模拟器
-  SC._promptUser = async function (promptObj) {
-    const opts = promptObj.options || [];
+  // 理性玩家策略模拟器（对接真实 _waitPrompt 接口）
+  SC._waitPrompt = async function (promptObj) {
+    const opts = (promptObj.options || []).filter(o => o.enabled !== false);
     const me = this.game.players[level.playerPid];
     if (promptObj.kind === "opening") {
-      const reloc = opts.find(o => o.type === "relocate_zone");
-      if (reloc && me.hp >= 2) return reloc;
-      const mig = opts.find(o => o.type === "migrate");
-      if (mig) return mig;
-      return opts.find(o => o.type === "stay") || opts[0];
+      const reloc = opts.find(o => o.value === "relocate_polar" || o.value === "relocate_oasis");
+      if (reloc && me.hp >= 2) return { value: reloc.value };
+      const mig = opts.find(o => o.value === "migrate");
+      if (mig) return { value: "migrate" };
+      return { value: "skip" };
     }
-    // 主行动优先级：廊道/携种 -> 低血伏击 -> 捕食/采食/海食腐 -> 夜袭产卵地 -> 休整
-    const build = opts.find(o => o.type === "build_corridor");
-    if (build && me.hp >= 2.5) return build;
-    const seed = opts.find(o => o.type === "disperse_seeds");
-    if (seed) return seed;
-    const ambush = opts.find(o => o.type === "stealth_ambush");
-    if (ambush && me.hp <= 3 && this.runState.crePostImpact) return ambush;
-    const forage = opts.find(o => o.type === "forage_plant");
-    if (forage && (this.runState.creFernSpike || me.hp <= 4.5)) return forage;
-    const marine = opts.find(o => o.type === "marine_forage");
-    if (marine && me.hp <= 4.5) return marine;
-    const pred = opts.find(o => o.type === "predate");
-    if (pred && me.hp <= 5) return pred;
-    const raid = opts.find(o => o.type === "raid_nest");
-    if (raid && me.hp >= 3.5) return raid;
-    const rest = opts.find(o => o.type === "rest");
-    return rest || opts[0];
+    const pick = (type) => opts.find(o => o.type === type);
+    const wrap = (o) => ({ actionType: o.type, targetId: (o.validTargets && o.validTargets.length) ? o.validTargets[0] : -1 });
+    const build = pick("build_corridor");
+    if (build && me.hp >= 2.5) return wrap(build);
+    const seed = pick("disperse_seeds");
+    if (seed) return wrap(seed);
+    const ambush = pick("stealth_ambush");
+    if (ambush && me.hp <= 3 && this.runState.crePostImpact) return wrap(ambush);
+    const forage = pick("forage_plant");
+    if (forage && (this.runState.creFernSpike || me.hp <= 4.5)) return wrap(forage);
+    const marine = pick("marine_forage");
+    if (marine && me.hp <= 4.5) return wrap(marine);
+    const pred = pick("predate");
+    if (pred && me.hp <= 5) return wrap(pred);
+    const raid = pick("raid_nest");
+    if (raid && me.hp >= 3.5) return wrap(raid);
+    const rest = pick("rest");
+    return rest ? wrap(rest) : { actionType: "end_turn" };
   };
 
   SC.active = true;

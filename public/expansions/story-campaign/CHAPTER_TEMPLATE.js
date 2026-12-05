@@ -176,7 +176,7 @@
         allChoices: [],
         collected: [],
         totalChoices: 0,
-        choiceTitle: `${LEVEL_DATA.era} · 分支图鉴`,
+        choiceTitle: "纪元 · 支线 错误选项图鉴",
         choiceCountLabel: "已探索分支",
         notesTitle: `${LEVEL_DATA.era}隐藏记录`,
         notes: [],
