@@ -159,6 +159,7 @@
   };
 
   const CP_ORDER = ["choice1", "choice2", "choice3", "choice4"];
+  const DINO_EGG_SVG = `<svg viewBox="0 0 18 22" width="12" height="15" aria-hidden="true" style="display:inline-block;vertical-align:-2px;flex-shrink:0"><path d="M9 1.4 C13.6 1.4 16.4 7.6 16.2 13.6 C16.0 18.2 13.0 20.8 9 20.8 C5.0 20.8 2.0 18.2 1.8 13.6 C1.6 7.6 4.4 1.4 9 1.4 Z" fill="#f3efe6" stroke="#b6a88e" stroke-width="1.3"/><path d="M5.4 6.8 C6.0 4.6 7.4 3.4 9.0 3.2" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round" opacity="0.85"/><circle cx="11.5" cy="9.2" r="0.85" fill="#bfb29a" opacity="0.75"/><circle cx="7.0" cy="14.2" r="1.05" fill="#bfb29a" opacity="0.7"/><circle cx="12.2" cy="15.8" r="0.7" fill="#a89b82" opacity="0.7"/></svg>`;
 
   function injectCreStyleOnce() {
     if (typeof document === "undefined" || !document.head || document.getElementById("sc-cre-style")) return;
@@ -531,7 +532,7 @@
       p.hp = 0;
       p.alive = false;
       if (p.pid === 6 && !p.replacedByAngio) {
-        p.exitLabel = "已撤离";
+        p.exitLabel = "已枯萎";
         p.facultativePartnerId = null;
         if (this.game && this.game.players && this.game.players[5]) {
           this.game.players[5].facultativePartnerId = null;
@@ -1030,6 +1031,10 @@
         this._creTriggerFailure(level, this._creResolveDinoDeathNote(level));
         return;
       }
+      if (!isMam && !rs.creFeignedInjuryShown && level.storyEvents && level.storyEvents.feignedInjuryFirst) {
+        rs.creFeignedInjuryShown = true;
+        await this._creShowStoryModal({ ...level.storyEvents.feignedInjuryFirst, preDelayMs: 360 });
+      }
       return;
     }
 
@@ -1086,16 +1091,7 @@
     let skipMainActions = false;
     rs.creMigrateSkipParasite = false;
 
-    // 回合初结算上回合挂起的繁殖回血
-    if (rs.crePendingRepro) {
-      rs.crePendingRepro = false;
-      const amt = rs.crePendingReproAmt || 2;
-      const healed = this._creApplyHp(me, amt);
-      this._emitAction(me.pid, me.pid, "heal", "cross", `繁殖+${fmtHp(healed)}`, "reproduce");
-      this._addLog(`🌱 上回合执行的繁殖完成，恢复 +${fmtHp(healed)} 点血量。`, "heal");
-      this._pushState(false);
-      await this._sleep(320);
-    }
+// 玩家繁殖已提前至回合最开始时统一结算
 
     // 冷却递减
     if ((rs.creReproCd || 0) > 0) rs.creReproCd -= 1;
@@ -1112,21 +1108,31 @@
     const canRepro = (rs.creReproCd || 0) <= 0;
     const canMigrate = (rs.creMigrateCd || 0) <= 0;
 
-    // 9a 哺乳线：夜袭恐龙产卵地必须等 R13 剧情明确告知后才能启用（放弃本回合其余操作）
+    // 9a 哺乳线：夜袭恐龙产卵地仅在 R13 剧情告知后、且场上有恐龙正在繁殖时才可点击！
     const p1 = this.game.players[1];
     const p3 = this.game.players[3];
     const breedingDinos = [p1, p3].filter(d => d && d.alive && d.pendingRepro);
-    const aliveDinos = [p1, p3].filter(d => d && d.alive);
-    const canNightRaid = isMam && rs.creCortexRaid && rs.creWinterModalDone && aliveDinos.length > 0;
+    const canNightRaid = isMam && rs.creCortexRaid && rs.creWinterModalDone && breedingDinos.length > 0;
 
-    // 9b 鸟类线：携种播撒移至开局独占栏（放弃本回合其余操作、不回血，仅在场上植物未满 3 株且有待萌发新被子植物时显示）
+    // 9b 鸟类线：携种播撒移至开局独占栏（放弃本回合其余操作、不回血；第二次转场前最多播撒 1 次，抵达绿洲/R23后解锁剩余 2 次；满 3 株植物时隐藏）
     const alivePlantCount = [6, 7, 8].filter(pid => this.game.players[pid] && this.game.players[pid].alive).length;
     const hasEmptyPlantSlot = alivePlantCount < 3;
-    const canSowSeedsOpening = !isMam && rs.creSeedDispersal && !rs.creTerrorBird && rs.crePostImpact && hasEmptyPlantSlot && !rs.crePendingSeedSow;
+    const sowCap = (rs.creZone === "oasis" || r >= 24) ? 3 : 1;
+    const canSowSeedsOpening = !isMam && rs.creSeedDispersal && !rs.creTerrorBird && rs.crePostImpact && hasEmptyPlantSlot && !rs.crePendingSeedSow && (rs.creSeedsSown || 0) < sowCap;
 
-    // 9b 鸟类线独立跨区转场按钮（不与防寄生迁徙混淆）
+    // 9b 鸟类线独立跨区转场按钮（首次可点、轮到玩家操作那一刻弹出环境暗示页）
     const canRelocPolar = !isMam && rs.creCanRelocate && rs.crePostImpact && !rs.creTerrorBird && rs.creZone === "coast" && r >= 14;
     const canRelocOasis = !isMam && rs.creCanRelocate && rs.crePostImpact && !rs.creTerrorBird && rs.creZone !== "oasis" && r >= 23;
+    if (canRelocPolar && !rs.creRelocPolarHintShown && level.storyEvents && level.storyEvents.relocPolarHint) {
+      rs.creRelocPolarHintShown = true;
+      await this._creShowStoryModal({ ...level.storyEvents.relocPolarHint, preDelayMs: 300 });
+      if (isStale() || !me.alive) return { fedThisTurn };
+    }
+    if (canRelocOasis && !rs.creRelocOasisHintShown && level.storyEvents && level.storyEvents.relocOasisHint) {
+      rs.creRelocOasisHintShown = true;
+      await this._creShowStoryModal({ ...level.storyEvents.relocOasisHint, preDelayMs: 300 });
+      if (isStale() || !me.alive) return { fedThisTurn };
+    }
 
     // 阶段 A：开局抉择（繁殖 / 迁徙 / 夜袭产卵地 / 携种播撒 / 跨区转场 / 进入本回合行动）
     if (canRepro || canMigrate || canNightRaid || canSowSeedsOpening || canRelocPolar || canRelocOasis) {
@@ -1148,17 +1154,12 @@
         });
       }
       if (canNightRaid) {
-        const raidTarget = breedingDinos[0] || aliveDinos[0];
-        const isBreedingNow = Boolean(breedingDinos.length > 0);
+        const raidTarget = breedingDinos[0];
         openingOpts.push({
           value: "raid_nest",
-          label: isBreedingNow
-            ? `🌙 夜袭${raidTarget.name}产卵地（破坏繁殖！）`
-            : `🌙 夜袭${raidTarget.name}产卵地（袭扰巢窝）`,
+          label: `🌙 夜袭${raidTarget.name}产卵地（破坏繁殖）`,
           color: "amber",
-          tip: isBreedingNow
-            ? `放弃本回合其余操作，趁夜潜入正在繁殖的${raidTarget.name}产卵地，得手可大幅削减其下回合繁殖回血并掠食 +1 血！`
-            : `放弃本回合其余操作，趁夜袭扰${raidTarget.name}巢穴压制其繁育并觅食 +1 血（被察觉会遭守巢反击）。`
+          tip: `放弃本回合其余操作，趁夜潜入正在繁殖的${raidTarget.name}产卵地，得手可大幅削减其下回合繁殖回血并掠食 +1 血！`
         });
       }
       if (canSowSeedsOpening) {
@@ -1237,14 +1238,15 @@
         await this._sleep(360);
       } else if (startPick === "raid_nest" && canNightRaid) {
         skipMainActions = true;
-        const target = breedingDinos[0] || aliveDinos[0];
+        const target = breedingDinos[0];
         const isBreedingNow = Boolean(target && target.pendingRepro);
-        // 针对正在繁殖的恐龙夜袭成功率更高，且紧扣破坏繁殖机制
-        let successProb = isBreedingNow ? 0.72 : 0.56;
-        if (rs.creFastGen) successProb += 0.10;
-        if (rs.creCorridorLevel >= 2) successProb += 0.06;
+        // 小保底：连续失败两次，下一次必定成功！
+        let successProb = (rs.creRaidFailStreak || 0) >= 2 ? 1.0 : 0.70;
+        if (successProb < 1.0 && rs.creFastGen) successProb += 0.10;
+        if (successProb < 1.0 && rs.creCorridorLevel >= 2) successProb += 0.06;
 
         if (Math.random() < successProb) {
+          rs.creRaidFailStreak = 0;
           rs.creRaidsSucceeded = (rs.creRaidsSucceeded || 0) + 1;
           this._creApplyHp(me, 1);
           fedThisTurn = true;
@@ -1268,22 +1270,24 @@
           this._pushState(false);
           await this._sleep(380);
         } else {
+          rs.creRaidFailStreak = (rs.creRaidFailStreak || 0) + 1;
           const selfDmg = rs.creHeavyFetus ? 0.5 : 1;
           this._creApplyHp(me, -selfDmg);
           this._emitPredation(target.pid, me.pid, `守巢反击-${fmtHp(selfDmg)}`, "attack");
           this._addLog(`⚔️ 夜袭${target.name}产卵地时惊动守巢恐龙，遭猛烈反击 -${fmtHp(selfDmg)} 血！`, "dmg");
           this._pushState(false);
-          await this._sleep(380);
+          await this._sleep(420);
           if (!me.alive) {
             this._creTriggerFailure(level, "cm_raid_backfire");
             return { fedThisTurn };
           }
-          await this._creCheckAmnioticEgg(level);
-          if (isStale()) return { fedThisTurn };
-          // 首次夜袭被察觉时弹出专属一页文案
-          if (!rs.creRaidDetectedShown && level.storyEvents && level.storyEvents.raidDetectedFirst) {
+          if (target.name === "伤齿龙" && !rs.creTroodonRaidDetectedShown && level.storyEvents && level.storyEvents.troodonRaidDetectedFirst) {
+            rs.creTroodonRaidDetectedShown = true;
+            await this._creShowStoryModal({ ...level.storyEvents.troodonRaidDetectedFirst, preDelayMs: 360 });
+            if (isStale()) return { fedThisTurn };
+          } else if (!rs.creRaidDetectedShown && level.storyEvents && level.storyEvents.raidDetectedFirst) {
             rs.creRaidDetectedShown = true;
-            await this._creShowStoryModal({ ...level.storyEvents.raidDetectedFirst, preDelayMs: 200 });
+            await this._creShowStoryModal({ ...level.storyEvents.raidDetectedFirst, preDelayMs: 360 });
             if (isStale()) return { fedThisTurn };
           }
         }
@@ -1672,15 +1676,14 @@
     const isMam = level.id === "cretaceous_mammal";
     const succPool = level.plantSuccession || {};
 
-    // 自然触发新被子植物萌发接替（条件：原植物自然枯亡，或在 R23-R28 光照恢复期被竞争替代）
+    // 自然触发新被子植物萌发接替（鸟类线正史选择携种播撒后，改由玩家手动播撒逐株萌发，绝不一次全冒出来！）
     const maybeSproutNewAngio = (pid) => {
+      if (!isMam && rs.creSeedDispersal) return false;
       const pl = this.game.players[pid];
       const spec = succPool[pid];
       if (!pl || !spec || pl.replacedByAngio) return false;
       const readyRound = pid === 6 ? 21 : (pid === 7 ? 24 : 27);
-      const birdBoost = (!isMam && (rs.creSeedsSown || 0) >= 1) ? 2 : 0;
-      const effectiveReady = readyRound - birdBoost;
-      if (!pl.alive && r >= effectiveReady - 2) {
+      if (!pl.alive && r >= readyRound - 2) {
         Object.assign(pl, {
           name: spec.name,
           species: spec.species,
@@ -1727,14 +1730,14 @@
         const winterLoss = pid === 7 ? 1 : (pid === 6 ? 0.5 : 0.5);
         this._creApplyHp(pl, -winterLoss);
         if (!pl.alive) {
-          pl.exitLabel = pid === 6 ? "已撤离" : "已枯萎";
+          pl.exitLabel = "已枯萎";
           if (pid === 6) {
             pl.facultativePartnerId = null;
             if (this.game.players[5]) this.game.players[5].facultativePartnerId = null;
           }
           this._addLog(
             pid === 6
-              ? `🍂 ${pl.name}在漫长寒冬中地上枝叶退场（已撤离），仅余耐旱种子深埋泥底。`
+              ? `🍂 ${pl.name}在漫长寒冬中地上枝叶枯萎，仅余耐旱种子深埋泥底。`
               : `🍂 ${pl.name}在漫长寒冬与酸雨中彻底枯萎，腾出了林地空位。`,
             "warn"
           );
@@ -1759,7 +1762,7 @@
             this._emitPredation(pl.pid, oldRival.pid, `根系扩张-${fmtHp(compDmg)}`, "attack");
             this._addLog(`🌿 ${pl.name}发动根系扩张与光照竞争压制${oldRival.name}（对方 -${fmtHp(compDmg)} 血，自身 +1 血）！`, "good");
             if (!oldRival.alive) {
-              oldRival.exitLabel = oldRival.pid === 6 ? "已撤离" : "被竞争替代";
+              oldRival.exitLabel = oldRival.pid === 6 ? "已枯萎" : "被竞争替代";
               if (oldRival.pid === 6) {
                 oldRival.facultativePartnerId = null;
                 if (this.game.players[5]) this.game.players[5].facultativePartnerId = null;
@@ -1774,7 +1777,7 @@
       // 若旧植物在 R27 仍残存微血，随着被子植物全面优势继续承受竞争压迫直至自然被替代
       if (r >= 26 && pl.alive && !pl.replacedByAngio && pl.hp <= 1.5) {
         this._creApplyHp(pl, -pl.hp);
-        pl.exitLabel = pid === 6 ? "已撤离" : "被竞争替代";
+        pl.exitLabel = pid === 6 ? "已枯萎" : "被竞争替代";
         if (pid === 6) {
           pl.facultativePartnerId = null;
           if (this.game.players[5]) this.game.players[5].facultativePartnerId = null;
@@ -1792,9 +1795,9 @@
       if (this.game.herbivoreCollapseRound == null) {
         this.game.herbivoreCollapseRound = r + 3;
         this._addLog("⚠️ 场上植物全部凋零，食物链濒临断裂！若三回合内无新芽萌发，植食群落将面临崩溃。", "warn");
-      } else if (r >= this.game.herbivoreCollapseRound - 1) {
-        // 应急种子库复苏：泥底耐旱休眠种子破土，稳住食物链
-        const emergPid = [6, 7, 8].find(pid => this.game.players[pid] && !this.game.players[pid].replacedByAngio) ?? 6;
+      } else if (r >= this.game.herbivoreCollapseRound - 2) {
+        // 应急种子库复苏（确保绝不会发生连续 3 回合无植物导致食草动物全灭！）
+        const emergPid = [6, 7, 8].find(pid => this.game.players[pid] && !this.game.players[pid].alive) ?? 6;
         const spec = succPool[emergPid];
         const pl = this.game.players[emergPid];
         if (pl && spec) {
@@ -1819,14 +1822,14 @@
       this.game.herbivoreCollapseRound = null;
     }
 
-    // 兜底检查：R28 时如果还有任何枯死槽位未萌发，让新被子植物自然抽芽完成三株轮换
-    if (r >= 28) {
+    // 兜底检查：哺乳线或鸟类未选携种播撒分支在 R28 完成三株轮换（鸟类携种播撒线仍尊重玩家手动播撒节奏）
+    if (r >= 28 && (isMam || !rs.creSeedDispersal)) {
       for (const pid of [6, 7, 8]) {
         const pl = this.game.players[pid];
         if (pl && !pl.replacedByAngio) {
           if (pl.alive) {
             this._creApplyHp(pl, -pl.hp);
-            pl.exitLabel = pid === 6 ? "已撤离" : "被竞争替代";
+            pl.exitLabel = pid === 6 ? "已枯萎" : "被竞争替代";
             if (pid === 6) {
               pl.facultativePartnerId = null;
               if (this.game.players[5]) this.game.players[5].facultativePartnerId = null;
@@ -1856,6 +1859,17 @@
       this.game.phase = "ai";
       this.game.activePid = null;
       this._pushState(false);
+
+      // ---- 回合最开始结算玩家上回合挂起的繁殖回血 ----
+      if (rs.crePendingRepro) {
+        rs.crePendingRepro = false;
+        const amt = rs.crePendingReproAmt || 2;
+        const healed = this._creApplyHp(me, amt);
+        this._emitAction(me.pid, me.pid, "heal", "cross", `繁殖+${fmtHp(healed)}`, "reproduce");
+        this._addLog(`🌱 回合开始，上回合执行的繁殖完成，恢复 +${fmtHp(healed)} 点血量。`, "heal");
+        this._pushState(false);
+        await this._sleep(360);
+      }
 
       // ---- 回合初事件与阶段切换 ----
       if (r === 2 && !rs.creR2ThreatDone) {
@@ -2061,12 +2075,12 @@
         }
       }
 
-      // 生态崩塌末期（R27–R29）：旧世恐龙随食物链与世代断层自然衰竭，不再剧情瞬间暴毙
+      // 生态崩塌末期（R27–R30）：旧世恐龙无法再成功育雏并持续自然衰竭，保证通关前 100% 自然灭绝
       if (r >= 27) {
         [1, 3].forEach(pid => {
           const dp = this.game.players[pid];
           if (dp && dp.alive) {
-            const lateDrain = r >= 29 ? 2 : 1;
+            const lateDrain = r >= 30 ? Math.max(2, dp.hp) : (r === 29 ? 2 : 1.5);
             this._creApplyHp(dp, -lateDrain);
             if (!dp.alive) {
               dp.exitLabel = "已灭绝";
@@ -2075,7 +2089,7 @@
           }
         });
       }
-      if (r === 29 && !rs.creDinoExtinctDone) {
+      if (r >= 29 && !rs.creDinoExtinctDone) {
         const anyDinoAlive = [1, 3].some(pid => this.game.players[pid] && this.game.players[pid].alive);
         if (!anyDinoAlive) {
           rs.creDinoExtinctDone = true;
@@ -2209,11 +2223,11 @@
             await this._sleep(260);
           }
         } else {
-          // 撞击后：恐龙血量偏低且允许繁殖时先点繁殖（为玩家夜袭破坏繁殖创造博弈窗口！）
-          const canBreed = p1.hp <= 4 && (p1.reproCd || 0) <= 0 && r >= (p1.noBreedUntilRound || 0);
-          if (canBreed && Math.random() < 0.55) {
+          // 撞击后：各代恐龙都会高频筑窝繁殖（确保伤齿龙、奇异龙与矮化驰龙也持续给出清晰的夜袭窗口！）
+          const canBreed = r < 27 && p1.hp <= 5.5 && (p1.reproCd || 0) <= 0 && r >= (p1.noBreedUntilRound || 0);
+          if (canBreed && Math.random() < 0.78) {
             p1.pendingRepro = true;
-            p1.reproCd = 3;
+            p1.reproCd = 2;
             this._emitAction(1, 1, "heal", "cross", "产卵繁殖", "reproduce");
             this._emitBanner("event", `${p1.name}正在筑窝繁殖`, "下回合开始将恢复 +2 血量", isMam && rs.creCortexRaid && rs.creWinterModalDone ? "可趁夜袭扰产卵地破坏其繁育！" : "留意对手血线回升");
             this._addLog(`🥚 ${p1.name}在焦土深处筑窝繁殖，下回合开始将恢复 +2 血量！`, "warn");
@@ -2250,8 +2264,8 @@
             }
           }
 
-          // 撞击寒冬中大型食肉恐龙承受环境与饥饿双重损耗
-          const dinoDrain = rs.creDinoWave === 1 ? 1 : 0.5;
+          // 撞击寒冬中食肉恐龙承受环境损耗（鸟类线因白垩真兽会主动夜袭削弱恐龙，略微补强恐龙耐力以展现双线合围）
+          const dinoDrain = (!isMam ? 0.5 : (rs.creDinoWave === 1 ? 1 : 0.5));
           this._creApplyHp(p1, -dinoDrain);
           if (p1.alive && (p1.consecMiss || 0) >= 2) {
             p1.consecMiss = 0;
@@ -2345,10 +2359,10 @@
               hpActor.consecMiss = (hpActor.consecMiss || 0) + 1;
             }
           } else {
-            const canBreed3 = hpActor.hp <= 3.5 && (hpActor.reproCd || 0) <= 0 && r >= (hpActor.noBreedUntilRound || 0);
-            if (canBreed3 && Math.random() < 0.42) {
+            const canBreed3 = r < 27 && hpActor.hp <= 5.5 && (hpActor.reproCd || 0) <= 0 && r >= (hpActor.noBreedUntilRound || 0);
+            if (canBreed3 && Math.random() < 0.72) {
               hpActor.pendingRepro = true;
-              hpActor.reproCd = 3;
+              hpActor.reproCd = 2;
               this._emitAction(3, 3, "heal", "cross", "筑巢繁殖", "reproduce");
               this._emitBanner("event", `${hpActor.name}正在筑巢繁殖`, "下回合开始将恢复 +2 血量", isMam && rs.creCortexRaid && rs.creWinterModalDone ? "可趁夜袭扰产卵地打断其繁育！" : "");
               this._addLog(`🥚 ${hpActor.name}在焦土间勉力繁殖续命，下回合将恢复 +2 血量！`, "warn");
@@ -2403,6 +2417,27 @@
             }
           }
         } else if (pid === 4) {
+          // 9b 鸟类线：白垩真兽在撞击后会主动对正在繁殖的恐龙发动夜间袭扰，展现哺乳类瓦解恐龙的作用！
+          const birdBreedingDino = !isMam && rs.crePostImpact
+            ? [this.game.players[1], this.game.players[3]].find(d => d && d.alive && d.pendingRepro)
+            : null;
+          if (birdBreedingDino && Math.random() < 0.70) {
+            birdBreedingDino.pendingRepro = false;
+            birdBreedingDino.sabotagedReproAmt = 0.5;
+            birdBreedingDino.noBreedUntilRound = r + 2;
+            this._creApplyHp(hpActor, 0.5);
+            hpActor.consecMiss = 0;
+            this._emitPredation(4, birdBreedingDino.pid, "真兽夜袭破卵", "attack");
+            this._addLog(`🌙 白垩真兽趁夜潜入${birdBreedingDino.name}的产卵地盗食恐龙蛋，重挫了它的本轮繁殖（真兽 +0.5 血）！`, "good");
+            this._pushState(false);
+            await this._sleep(380);
+            if (!rs.creMammalRaidShown && level.storyEvents && level.storyEvents.mammalRaidFirst) {
+              rs.creMammalRaidShown = true;
+              await this._creShowStoryModal({ ...level.storyEvents.mammalRaidFirst, preDelayMs: 360 });
+              if (isStale()) return;
+            }
+            continue;
+          }
           // 4 号位：分散挑选血量最充裕的植物（绝不反复集火古果或新萌发的古睡莲丛）
           const targetPlant = alivePlants[0];
           if (targetPlant) {
@@ -2497,7 +2532,7 @@
           if (rs.creHuddle && !rs.creFernSpike) cold -= 0.5;
           if ((rs.creCorridorLevel || 0) >= 2 && !rs.creFernSpike) cold -= 0.5;
           if (rs.creLoneAttack && !rs.creFernSpike) cold = Math.max(cold, (r % 2 === 1) ? 1.5 : 1);
-          if (rs.creDeepTorpor && !rs.creFernSpike) cold = Math.max(cold, ((rs.creFatReserve || 0) >= 2 && r <= 18) ? 0.5 : 1);
+          if (rs.creDeepTorpor && !rs.creFernSpike) cold = Math.max(cold, ((rs.creFatReserve || 0) >= 2 && r <= 17) ? 0.5 : 1.5);
           if (rs.creHeavyFetus && r >= 20) cold = Math.max(cold, 1.5);
           if (rs.creSubterranean && r >= 27) cold = Math.max(cold, r === 27 ? 2.5 : 2);
           envDrain = clampVal(cold, 0, 2.5);
@@ -2505,9 +2540,9 @@
           let hazard = rs.creFernSpike ? 0 : ((rs.creZone === "coast") ? (r === 13 ? 0.5 : 1.5) : 0.5);
           if (rs.creFastGrowth && !rs.creFernSpike) hazard -= 0.5;
           if ((rs.creShelterLevel || 0) >= 2 && rs.creZone === "coast" && !rs.creFernSpike) hazard -= 0.5;
-          if (rs.creCanopyHold) hazard = Math.max(hazard, !rs.creFernSpike ? 1 : 0.5);
+          if (rs.creCanopyHold) hazard = Math.max(hazard, !rs.creFernSpike ? ((r % 2 === 1) ? 1.5 : 1) : 0.5);
           if (rs.creSlowPrecocial && r >= 14) hazard = Math.max(hazard, r <= 25 ? 1 : 0.5);
-          if (rs.creMarineScavenge && r >= 20) hazard = Math.max(hazard, 1.5);
+          if (rs.creMarineScavenge && r >= 20) hazard = Math.max(hazard, (r % 2 === 1) ? 2 : 1.5);
           // 若拥有跨区转场却始终不点转场，滞留海岸/寒地将承受递增环境惩罚
           if (rs.creCanRelocate && rs.creZone === "coast" && r >= 16 && !rs.creFernSpike) hazard = Math.max(hazard, 2);
           if (rs.creCanRelocate && rs.creZone === "polar" && r >= 25) hazard = Math.max(hazard, 1.5);
@@ -2668,6 +2703,12 @@
         crePendingSeedSow: false,
         creBeetleDetritusShown: false,
         creBirdNestStealShown: false,
+        creTroodonRaidDetectedShown: false,
+        creFeignedInjuryShown: false,
+        creRelocPolarHintShown: false,
+        creRelocOasisHintShown: false,
+        creMammalRaidShown: false,
+        creRaidFailStreak: 0,
         crePsychWarBlockedPid: null,
         crePsychWarCd: 0,
         creBossWarnShown: false,
@@ -2792,9 +2833,9 @@
             if (!existingBreed) {
               const b = document.createElement("span");
               b.className = "sc-cre-breed-badge";
-              b.textContent = isMam && engine.runState?.creCortexRaid && engine.runState?.creWinterModalDone
-                ? "🥚 产卵繁殖中 · 可夜袭"
-                : "🥚 产卵繁殖中";
+              b.innerHTML = isMam && engine.runState?.creCortexRaid && engine.runState?.creWinterModalDone
+                ? `${DINO_EGG_SVG}<span>产卵繁殖中 · 可夜袭</span>`
+                : `${DINO_EGG_SVG}<span>产卵繁殖中</span>`;
               (card._parts?.attrs || card).appendChild(b);
             }
           } else if (existingBreed) {
@@ -2802,7 +2843,7 @@
           }
         }
         if (!p.alive && !p.isSelf && card._parts) {
-          const label = (p.pid === 6 && !p.replacedByAngio) ? "已撤离" : (p.exitLabel || "已淘汰");
+          const label = (p.pid === 6 && !p.replacedByAngio) ? "已枯萎" : (p.exitLabel || "已淘汰");
           if (card._parts.hpNumber) card._parts.hpNumber.textContent = label;
           if (card._parts.fossilSlot) {
             card._parts.fossilSlot.innerHTML = `<span class="fossil-stamp" aria-hidden="true">${escapeHtml(label)}</span>`;
