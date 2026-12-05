@@ -96,7 +96,7 @@
   };
 
   const CRE_LOST_TRAITS = {
-    cretaceous_mammal: ["羊膜卵（由成熟胎盘孕育接替）"],
+    cretaceous_mammal: [],
     cretaceous_bird: ["颌齿（由无齿角质喙接替）"]
   };
 
@@ -475,6 +475,11 @@
       p.noBreedUntilRound = 0;
       p.replacedByAngio = false;
     });
+    // 传粉甲虫/泥滩甲虫（5 号位）与古果（6 号位）建立兼性互利共生（分流保持 -0.5）
+    if (this.game.players[5] && this.game.players[6]) {
+      this.game.players[5].facultativePartnerId = 6;
+      this.game.players[6].facultativePartnerId = 5;
+    }
   };
 
   StoryCampaign._creRecordNote = function (level, noteId) {
@@ -508,24 +513,14 @@
     return Math.round((p.hp - before) * 2) / 2;
   };
 
-  StoryCampaign._creCheckAmnioticEgg = async function (level) {
-    const me = this.game.players[level.playerPid];
-    const rs = this.runState;
-    if (!me || !me.alive || rs.creEggUsed) return false;
-    if (me.hp > 2) return false;
-    rs.creEggUsed = true;
-    const heal = Math.min(6 - me.hp, 3);
-    this._creApplyHp(me, heal);
-    this._emitAction(me.pid, me.pid, "heal", "cross", `孵化 +${fmtHp(heal)}`, "hatch_egg");
-    this._addLog(`🥚 危急关头触发【羊膜卵】孵化自救，恢复 +${fmtHp(heal)} 点血量！`, "heal");
-    this._pushState(false);
-    await this._sleep(380);
-    return true;
+  // 白垩纪哺乳类与鸟类已不再启用【羊膜卵】濒死孵化机制
+  StoryCampaign._creCheckAmnioticEgg = async function () {
+    return false;
   };
 
   StoryCampaign._creShowStoryModal = async function (ev) {
     if (!ev || !this.active) return;
-    if (ev.preDelayMs) await this._sleep(ev.preDelayMs);
+    await this._sleep(ev.preDelayMs !== undefined ? ev.preDelayMs : 520);
     if (!this.active) return;
     this._ensureDomScaffold();
     const sciHtml = ev.scienceBody ? buildScienceBoxHtml(ev.scienceTitle || "演化科普", ev.scienceBody, false) : "";
@@ -757,6 +752,8 @@
   StoryCampaign._creRunChoice = async function (level, qKey) {
     const q = level.choices[qKey];
     if (!q || !this.active) return false;
+    await this._sleep(520);
+    if (!this.active) return false;
     this._creSaveCheckpoint(q.checkpointKey, q.checkpointLabel, qKey);
     this.game.myPrompt = null;
     this.game.phase = "ai";
@@ -911,20 +908,19 @@
     this._pushState(false);
     const resp = await this._waitPrompt({
       pid: me.pid,
-      kind: "defense",
+      kind: "modal",
       title: `${attacker.name}正在对你发动捕食！`,
+      desc: "选择【防御】可拼闪避脱身或减轻创伤；选择【绝地反击】将硬吃一击（对方无法回血）并在下回合解锁针对它的心理战，令其下回合无法捕食你。",
       options: [
         {
           value: "defend",
-          label: "🛡️ 防御（拼闪避或减伤）",
-          color: "sky",
-          tip: "常规防御：有机会完全脱身令对方捕食失败，或承受较轻创伤。"
+          label: "防御（拼闪避或减伤）",
+          primary: true
         },
         {
           value: "desperate",
-          label: "⚡ 绝地反击（硬吃伤害，解锁心理战）",
-          color: "amber",
-          tip: "放弃防御硬扛一击（对方无法回血），并在下一回合解锁针对该掠食者的心理战，令其下回合无法捕食你！"
+          label: "绝地反击（硬吃伤害，解锁心理战）",
+          danger: true
         }
       ]
     });
@@ -958,7 +954,7 @@
     // 防御结算（基础 25% 免伤 / 50% -1 / 25% -2，进化特征可微调）
     let dodgeProb = 0.25;
     if (isMam && rs.creHuddle) dodgeProb += 0.10;
-    if (isMam && rs.creCorridorLevel >= 1) dodgeProb += 0.06 * rs.creCorridorLevel;
+    if (isMam && rs.creCorridorLevel >= 1) dodgeProb += 0.09 * rs.creCorridorLevel;
     if (!isMam && rs.creCanopyHold) dodgeProb += 0.10;
     if (!isMam && rs.creSmallRadiate && rs.creDinoWave === 3) dodgeProb += 0.10;
     if (!isMam && rs.creTerrorBird) dodgeProb = 0.15;
@@ -972,7 +968,8 @@
     } else {
       let dmg = roll < (dodgeProb + 0.55) ? 1 : 2;
       if ((isMam && rs.creHeavyFetus && rs.creDinoWave === 2) || (!isMam && rs.creSlowPrecocial && rs.creDinoWave === 1)) dmg = Math.max(0.5, dmg - 0.5);
-      if (isMam && rs.creCorridorLevel >= 2 && rs.crePostImpact && dmg >= 2) dmg -= 0.5;
+      if (isMam && rs.creHuddle && rs.creCorridorLevel >= 2 && rs.crePostImpact && dmg >= 2) dmg = 1;
+      else if (isMam && rs.creCorridorLevel >= 2 && rs.crePostImpact && dmg >= 2) dmg -= 0.5;
       if (!isMam && rs.creTerrorBird && rs.creDinoWave === 3) dmg = Math.min(3, dmg + 1);
       this._creApplyHp(me, -dmg);
       this._creApplyHp(attacker, 1);
@@ -1118,6 +1115,8 @@
         rs.crePendingReproAmt = reproHealAmt;
         rs.creReproCd = reproCdBase;
         skipMainActions = true;
+        // 贯通两段地下廊道后，繁殖守巢期间可就近取食廊道腐殖虫源，避免繁殖当回合累计饥饿
+        if (isMam && (rs.creCorridorLevel || 0) >= 2) fedThisTurn = true;
         this._addLog(`🌱 你选择执行繁殖，下回合开始时将恢复 +${fmtHp(reproHealAmt)} 血量。`, "heal");
         this._emitAction(me.pid, me.pid, "heal", "cross", `繁殖 (+${fmtHp(reproHealAmt)})`, "reproduce");
         this._pushState(false);
@@ -1412,7 +1411,7 @@
           me.stealthAmbushTargetId = null;
           me.stealthAmbushRound = null;
         }
-        let blockProb = hadAmbush ? 0 : (rs.creForageSqueeze && !rs.crePostImpact ? (isMam ? 0.26 : 0.18) : (rs.crePostImpact ? (isMam ? 0.15 : 0.10) : (isMam ? 0.14 : 0.10)));
+        let blockProb = hadAmbush ? 0 : (rs.creForageSqueeze && !rs.crePostImpact ? 0.42 : (rs.crePostImpact ? ((isMam && (rs.creCorridorLevel || 0) >= 2) ? 0 : (isMam ? 0.12 : 0.08)) : (isMam ? 0.12 : 0.08)));
         if (!hadAmbush && (rs.creLoneAttack || rs.creTerrorBird)) blockProb = Math.max(0.08, blockProb - 0.10);
 
         if (Math.random() < blockProb) {
@@ -1441,7 +1440,7 @@
         usedPred = true;
         // 被子植物受捕食时有 25% 概率免受伤害（捕食者仍视为捕食成功回血）
         const angioEvade = target.taxonomicGroup === "被子植物" && Math.random() < 0.25;
-        let heal = rs.creFernSpike ? 1.5 : (rs.crePlantsDormant ? 0.5 : 1);
+        let heal = rs.creFernSpike ? 1.5 : (rs.crePlantsDormant ? ((isMam && (rs.creCorridorLevel || 0) >= 2) ? 1 : 0.5) : 1);
         if (target.replacedByAngio) heal = Math.max(heal, 1.5);
         if (isMam && rs.creDaylight && rs.creFernSpike) heal = 2;
         if (!isMam && rs.creSmallRadiate && rs.creFernSpike) heal = 2;
@@ -1621,8 +1620,17 @@
         const winterLoss = pid === 7 ? 1 : (pid === 6 ? 0.5 : 0.5);
         this._creApplyHp(pl, -winterLoss);
         if (!pl.alive) {
-          pl.exitLabel = "已枯萎";
-          this._addLog(`🍂 ${pl.name}在漫长寒冬与酸雨中彻底枯萎，腾出了林地空位。`, "warn");
+          pl.exitLabel = pid === 6 ? "已撤离" : "已枯萎";
+          if (pid === 6) {
+            pl.facultativePartnerId = null;
+            if (this.game.players[5]) this.game.players[5].facultativePartnerId = null;
+          }
+          this._addLog(
+            pid === 6
+              ? `🍂 ${pl.name}在漫长寒冬中地上枝叶退场（已撤离），仅余耐旱种子深埋泥底。`
+              : `🍂 ${pl.name}在漫长寒冬与酸雨中彻底枯萎，腾出了林地空位。`,
+            "warn"
+          );
           maybeSproutNewAngio(pid);
         } else {
           this._addLog(`❄️ 尘雾蔽日无光合作用，${pl.name}在严寒酸雨中枯耗 -${fmtHp(winterLoss)} 血。`, "info");
@@ -1632,7 +1640,6 @@
         const photoGain = (rs.creFernSpike && pl.taxonomicGroup === "被子植物") ? 1.5 : 1;
         const gained = this._creApplyHp(pl, photoGain);
         if (gained > 0) {
-          this._emitAction(pl.pid, pl.pid, "heal", "leaf", `光合+${fmtHp(gained)}`, "photosynthesis");
           this._addLog(`☀️ ${pl.name}完成光合作用（+${fmtHp(gained)} 血）。`, "info");
         }
         // 被子植物在光照恢复期对旧松柏/真蕨展开根系扩张竞争，加速其自然退场！
@@ -1645,7 +1652,11 @@
             this._emitPredation(pl.pid, oldRival.pid, `根系扩张-${fmtHp(compDmg)}`, "attack");
             this._addLog(`🌿 ${pl.name}发动根系扩张与光照竞争压制${oldRival.name}（对方 -${fmtHp(compDmg)} 血，自身 +1 血）！`, "good");
             if (!oldRival.alive) {
-              oldRival.exitLabel = "被竞争替代";
+              oldRival.exitLabel = oldRival.pid === 6 ? "已撤离" : "被竞争替代";
+              if (oldRival.pid === 6) {
+                oldRival.facultativePartnerId = null;
+                if (this.game.players[5]) this.game.players[5].facultativePartnerId = null;
+              }
               this._addLog(`🍂 ${oldRival.name}在被子植物的激烈竞争中彻底退出林地！`, "warn");
               maybeSproutNewAngio(oldRival.pid);
             }
@@ -1656,7 +1667,11 @@
       // 若旧植物在 R27 仍残存微血，随着被子植物全面优势继续承受竞争压迫直至自然被替代
       if (r >= 26 && pl.alive && !pl.replacedByAngio && pl.hp <= 1.5) {
         this._creApplyHp(pl, -pl.hp);
-        pl.exitLabel = "被竞争替代";
+        pl.exitLabel = pid === 6 ? "已撤离" : "被竞争替代";
+        if (pid === 6) {
+          pl.facultativePartnerId = null;
+          if (this.game.players[5]) this.game.players[5].facultativePartnerId = null;
+        }
         maybeSproutNewAngio(pid);
       }
 
@@ -1671,7 +1686,11 @@
         if (pl && !pl.replacedByAngio) {
           if (pl.alive) {
             this._creApplyHp(pl, -pl.hp);
-            pl.exitLabel = "被竞争替代";
+            pl.exitLabel = pid === 6 ? "已撤离" : "被竞争替代";
+            if (pid === 6) {
+              pl.facultativePartnerId = null;
+              if (this.game.players[5]) this.game.players[5].facultativePartnerId = null;
+            }
           }
           maybeSproutNewAngio(pid);
         }
@@ -1744,6 +1763,25 @@
         }
         if (isStale()) return;
       }
+      // 霸王龙中期林缘踩踏震荡（R5 与 R9，复用全屏震动动效，打通廊道可缓冲）
+      if (isMam && (r === 5 || r === 9) && !rs[`creTrexStompR${r}`]) {
+        rs[`creTrexStompR${r}`] = true;
+        triggerCreScreenShake();
+        const tremorDmg = (rs.creCorridorLevel || 0) >= 1 ? 0 : 0.5;
+        if (tremorDmg > 0) {
+          this._creApplyHp(me, -tremorDmg);
+          this._emitPredation(1, me.pid, "霸王龙踩踏-0.5", "attack");
+          this._addLog("🦖 霸王龙在林缘全速追猎三角龙，沉重踩踏掀起地表震荡（你 -0.5 血）！", "dmg");
+          this._pushState(false);
+          await this._sleep(360);
+          if (!me.alive) { this._creTriggerFailure(level, "cm_tremor_crush"); return; }
+        } else {
+          this._emitAction(me.pid, 1, "defense", "shield", "廊道避震", "defend");
+          this._addLog("🕳️ 霸王龙踏林掀起剧烈震荡，但你缩进已动工的地下廊道安然避开了冲击！", "good");
+          this._pushState(false);
+          await this._sleep(320);
+        }
+      }
       if (r === 9) rs.creForageSqueeze = false;
 
       if (r === 10 && !rs.creDeccanDone) {
@@ -1782,6 +1820,7 @@
         let burn = 1.5;
         if (isMam && rs.creHuddle) burn -= 0.5;
         if (isMam && (rs.creCorridorLevel || 0) >= 2) burn -= 0.5;
+        if (isMam && rs.creCortexRaid && (rs.creCorridorLevel || 0) < 2) burn += 0.5;
         if (isMam && (rs.creFatReserve || 0) >= 2) burn -= 0.5;
         if (!isMam && rs.creCanRelocate) burn -= 0.5;
         if (!isMam && (rs.creShelterLevel || 0) >= 2) burn -= 0.5;
@@ -1789,7 +1828,10 @@
         burn = clampVal(burn, 0.5, 2);
         this._creApplyHp(me, -burn);
         this._emitPredation(me.pid, me.pid, `热浪-${fmtHp(burn)}`, "attack");
-        this._addLog(`☄️ K-Pg 撞击热脉冲席卷大地！你承受热浪伤害 -${fmtHp(burn)} 血，整片战场化作暗黑燃烧的焦土！`, "dmg");
+        const unfinishedNote = (isMam && rs.creCortexRaid && (rs.creCorridorLevel || 0) < 2)
+          ? `（地下廊道仅完成 ${rs.creCorridorLevel || 0}/2 段未能完全隔热，后续仍可继续扩建！）`
+          : "";
+        this._addLog(`☄️ K-Pg 撞击热脉冲席卷大地！你承受热浪伤害 -${fmtHp(burn)} 血${unfinishedNote}，整片战场化作暗黑燃烧的焦土！`, "dmg");
         this._pushState(false);
         await this._sleep(420);
         if (!me.alive) {
@@ -2051,7 +2093,18 @@
       // ---- 3, 4, 5 号位食草动物行动（每回合都有清晰可见的捕食植物、扫荡、繁殖或新攻击手段！） ----
       for (const pid of [3, 4, 5]) {
         const hpActor = this.game.players[pid];
-        if (!hpActor || !hpActor.alive) continue;
+        if (!hpActor) continue;
+        if (!hpActor.alive) {
+          // 5 号位腐食/泥滩甲虫若因火山灰或捕食清空，腐殖与湿泥层中会自然羽化新一批虫群，避免全场零食源死局
+          if (pid === 5) {
+            hpActor.alive = true;
+            hpActor.exitLabel = null;
+            hpActor.hp = 3;
+            hpActor.consecMiss = 0;
+            this._addLog(`🪲 林下腐殖与湿泥层中又羽化出一批新的${hpActor.name}。`, "info");
+          }
+          continue;
+        }
         this.game.activePid = pid;
         this._pushState(false);
         await this._sleep(AI_HERBIVORE_MS);
@@ -2088,13 +2141,15 @@
           if (!rs.crePostImpact) {
             // 撞击前积极啃食植物回血，三角龙绝不会过早退场！
             const prefPlant = this.game.players[7]?.alive ? this.game.players[7] : alivePlants[0];
-            if (!isMam && this.game.players[6]?.alive && Math.random() < 0.55) {
-              // 9b 华夏反鸟抢先封锁古果高枝
+            const canSweepNow = (r - (rs.creLastSweepRound || -9)) >= 2;
+            if (!isMam && canSweepNow && this.game.players[6]?.alive && Math.random() < 0.55) {
+              // 9b 华夏反鸟抢先封锁古果高枝（带冷却，给玩家留出采食空档）
               const p6 = this.game.players[6];
               this._creApplyHp(p6, -1);
               this._creApplyHp(hpActor, 1);
               hpActor.consecMiss = 0;
               rs.creSweptPlantPid = 6;
+              rs.creLastSweepRound = r;
               this._emitPredation(3, 6, "封锁古果-1", "attack");
               this._addLog("🦜 华夏反鸟成群占据古果高枝大快朵颐（古果 -1，反鸟 +1），下回合你将无法采食古果！", "warn");
             } else if (prefPlant) {
@@ -2159,7 +2214,8 @@
           const p6 = this.game.players[6];
           const targetPlant = (p6 && p6.alive && p6.hp > 1) ? p6 : alivePlants[0];
           if (targetPlant) {
-            const doSweep = isMam && Math.random() < (rs.crePostImpact ? 0.45 : 0.60);
+            const canSweepNow = (r - (rs.creLastSweepRound || -9)) >= 2;
+            const doSweep = isMam && canSweepNow && Math.random() < (rs.crePostImpact ? 0.45 : 0.65);
             const plantLoss = doSweep ? 1 : 0.5;
             this._creApplyHp(targetPlant, -plantLoss);
             this._creApplyHp(hpActor, 1);
@@ -2167,6 +2223,7 @@
             this._emitPredation(4, targetPlant.pid, doSweep ? "扫荡囤粮-1" : "觅食-0.5", "attack");
             if (doSweep) {
               rs.creSweptPlantPid = targetPlant.pid;
+              rs.creLastSweepRound = r;
               this._addLog(`🐿️ ${hpActor.name}抢先扫荡了${targetPlant.name}的花果囤回洞穴（植物 -1，自身 +1），下回合你将无法再啃食${targetPlant.name}！`, "warn");
             } else {
               this._addLog(`🐿️ ${hpActor.name}啃食了${targetPlant.name}（植物 -0.5，自身 +1）。`, "info");
@@ -2176,14 +2233,14 @@
             this._addLog(`🐿️ ${hpActor.name}四处翻找休眠种子与腐根，勉强维生。`, "info");
           }
         } else if (pid === 5) {
-          // 5 号位：传粉甲虫 / 泥滩甲虫
-          const targetPlant = alivePlants[0];
-          if (!rs.crePlantsDormant && targetPlant) {
-            this._creApplyHp(targetPlant, -0.5);
-            this._creApplyHp(hpActor, 1);
+          // 5 号位：传粉甲虫 / 泥滩甲虫（与古果兼性互利共生：保留古果分流 -0.5、甲虫获益）
+          const partner = hpActor.facultativePartnerId != null ? this.game.players[hpActor.facultativePartnerId] : null;
+          if (!rs.crePlantsDormant && partner && partner.alive) {
+            this._creApplyHp(partner, -0.5);
+            this._creApplyHp(hpActor, 0.5);
             hpActor.consecMiss = 0;
-            this._emitPredation(5, targetPlant.pid, "访花采蜜", "attack");
-            this._addLog(`🪲 ${hpActor.name}访花采食${targetPlant.name}花粉（植物 -0.5，自身 +1）。`, "info");
+            this._emitAction(5, partner.pid, "heal", "bond", "兼性共生", "symbiosis_facultative");
+            this._addLog(`🤝 ${hpActor.name}与${partner.name}维持兼性互利共生（古果光合分流 -0.5，${hpActor.name} +0.5 血）。`, "info");
           } else {
             this._creApplyHp(hpActor, 0.5);
             hpActor.consecMiss = 0;
@@ -2239,12 +2296,13 @@
       if (rs.crePostImpact && r >= 13) {
         if (isMam) {
           let cold = rs.creFernSpike ? 0 : ((r % 2 === 1) ? 1 : 0.5);
+          if (rs.creHuddle && (rs.creCorridorLevel || 0) >= 2 && !rs.creFernSpike) cold = 0;
           if (rs.creHuddle && !rs.creFernSpike) cold -= 0.5;
           if ((rs.creCorridorLevel || 0) >= 2 && !rs.creFernSpike) cold -= 0.5;
           if (rs.creLoneAttack && !rs.creFernSpike) cold = Math.max(cold, (r % 2 === 1) ? 1.5 : 1);
           if (rs.creDeepTorpor && !rs.creFernSpike) cold = Math.max(cold, ((rs.creFatReserve || 0) >= 2 && r <= 18) ? 0.5 : 1);
           if (rs.creHeavyFetus && r >= 20) cold = Math.max(cold, 1.5);
-          if (rs.creSubterranean && r >= 27) cold = Math.max(cold, 2.5);
+          if (rs.creSubterranean && r >= 27) cold = Math.max(cold, r === 27 ? 2.5 : 2);
           envDrain = clampVal(cold, 0, 2.5);
         } else {
           let hazard = rs.creFernSpike ? 0 : ((rs.creZone === "coast") ? (r === 13 ? 0.5 : 1.5) : 0.5);
@@ -2253,7 +2311,7 @@
           if (rs.creCanopyHold) hazard = Math.max(hazard, !rs.creFernSpike ? 1.5 : 1);
           if (rs.creSlowPrecocial && r >= 14) hazard = Math.max(hazard, r <= 25 ? 1.5 : 1);
           if (rs.creMarineScavenge && r >= 20) hazard = Math.max(hazard, (r % 2 === 1) ? 2 : 1.5);
-          if (rs.creTerrorBird && r >= 27) hazard = Math.max(hazard, (r === 27 || r === 29) ? 2.5 : 2);
+          if (rs.creTerrorBird && r >= 27) hazard = Math.max(hazard, 2);
           envDrain = clampVal(hazard, 0, 2.5);
         }
       }
@@ -2405,6 +2463,7 @@
         creMigrateSkipParasite: false,
         creConsecMiss: 0,
         creSweptPlantPid: null,
+        creLastSweepRound: -9,
         crePsychWarTargetPid: null,
         crePsychWarBlockedPid: null,
         crePsychWarCd: 0,

@@ -125,7 +125,6 @@
           { id: "landing", name: "登陆", desc: "迈入陆地生态系统的新篇章。" },
           { id: "saliva_tongue", name: "唾液腺与肌肉舌", desc: "润湿并推送干燥食物入喉。" },
           { id: "double_circulation", name: "双循环心脏", desc: "体肺分流，维持陆地供血。" },
-          { id: "amniotic_egg", name: "羊膜卵", desc: "血量降至低谷时可发动一次孵化自救，迅速恢复生机。" },
           { id: "synapsid_fenestra", name: "单下颞颥孔", desc: "眼眶后方的一对下颞颥孔，为咀嚼肌留出空间。" },
           { id: "fine_heterodont", name: "分化齿列", desc: "前后牙齿分工明确，便于处理小型猎物。" },
           { id: "secondary_palate", name: "骨质次生腭", desc: "分隔口鼻通道，进食与呼吸得以同时进行。" },

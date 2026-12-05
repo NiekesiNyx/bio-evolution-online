@@ -167,7 +167,7 @@ async function runSingleSim(chapterId, policy) {
     const para = this.game.players[0];
     const isPara = Boolean(para && para.alive && (para.intermediateHostIds || []).includes(me.pid));
 
-    if (promptObj.kind === "defense") {
+    if (promptObj.kind === "modal") {
       if (me.hp >= 4.5 && !this.runState.crePsychWarTargetPid) return { value: "desperate" };
       return { value: "defend" };
     }
@@ -177,7 +177,7 @@ async function runSingleSim(chapterId, policy) {
       const mig = opts.find(o => o.value === "migrate");
       if (mig && isPara && me.hp <= 4) return { value: "migrate" };
       const raid = opts.find(o => o.value === "raid_nest");
-      if (raid && raid.label.includes("破坏繁殖") && me.hp >= 3.5) return { value: "raid_nest" };
+      if (raid && raid.label.includes("破坏繁殖") && me.hp >= 3.5 && (this.runState.creConsecMiss || 0) === 0) return { value: "raid_nest" };
       const repro = opts.find(o => o.value === "reproduce");
       if (repro && me.hp <= 3 && (this.runState.creConsecMiss || 0) === 0) return { value: "reproduce" };
       return { value: "skip" };

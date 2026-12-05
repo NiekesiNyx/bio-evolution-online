@@ -126,7 +126,6 @@
           { id: "saliva_tongue", name: "唾液腺与肌肉舌", desc: "润湿并推送干燥食物入喉。" },
           { id: "keratin_scales", name: "角质鳞片", desc: "锁住体表水分，适应内陆干燥空气。" },
           { id: "double_circulation", name: "双循环心脏", desc: "体肺分流，维持陆地供血。" },
-          { id: "amniotic_egg", name: "羊膜卵", desc: "血量降至低谷时可发动一次孵化自救，迅速恢复生机。" },
           { id: "diapsid_fenestra", name: "双颞颥孔", desc: "眼眶后方上下两对颞颥孔，令头骨轻盈而灵活。" },
           { id: "uric_acid_excretion", name: "尿酸排泄", desc: "以半固态尿酸排出含氮废物，节约体内水分。" },
           { id: "proto_erect_gait", name: "轻颅直立步态", desc: "优化后肢踝关节受力角度，提升奔跑与转向效率。" },

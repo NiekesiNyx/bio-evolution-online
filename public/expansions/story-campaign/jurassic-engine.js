@@ -108,7 +108,7 @@
 
   const JUR_LOST_TRAITS = {
     jurassic_mammal: ["羊膜卵"],
-    jurassic_dinosaur: []
+    jurassic_dinosaur: ["羊膜卵"]
   };
 
   const JUR_EGG_GUIDES = {
