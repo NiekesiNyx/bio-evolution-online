@@ -1042,6 +1042,7 @@
         safeSound("event");
         this._showCinemaHtml(`
           <div class="sc-cinema-stage">
+            ${buildSceneHtml(cfg.scene || "sil_paradise")}
             <div class="sc-cinema-body">
               <div class="text-[11px] font-bold tracking-[0.14em] uppercase text-amber-300">${escapeHtml(cfg.kicker)}</div>
               <h2 class="text-lg sm:text-xl font-bold text-[#fff5dd] font-serif-title mt-1">${escapeHtml(cfg.title)}</h2>
@@ -1177,6 +1178,7 @@
           const render = () => {
             this._showCinemaHtml(`
               <div class="sc-cinema-stage">
+                ${buildSceneHtml(cfg.scene || "sil_paradise")}
                 <div class="sc-cinema-body">
                   <div class="text-[11px] font-bold tracking-[0.14em] uppercase text-rose-300">${escapeHtml(cfg.kicker)}</div>
                   <h2 class="text-lg sm:text-xl font-bold text-[#fff5dd] font-serif-title mt-1">${escapeHtml(cfg.title)}</h2>
@@ -1322,6 +1324,7 @@
         const bodyText = [...detailLines, warnCfg.closing].join("\n");
         this._showCinemaHtml(`
           <div class="sc-cinema-stage">
+            ${buildSceneHtml("sil_paradise")}
             <div class="sc-cinema-body">
               <div class="text-[11px] font-bold tracking-[0.14em] uppercase text-rose-300">${escapeHtml(warnCfg.kicker)}</div>
               <h2 class="text-lg sm:text-xl font-bold text-[#fff5dd] font-serif-title mt-1">${escapeHtml(title)}</h2>

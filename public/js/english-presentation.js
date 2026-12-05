@@ -81,6 +81,10 @@
     if (exact.has(unnormalized)) return exact.get(unnormalized);
     const value = normalize(unnormalized);
     if (exact.has(value)) return exact.get(value);
+    const trailingColon = value.match(/^([\s\S]+?)([：:])$/u);
+    if (trailingColon && exact.has(trailingColon[1].trim())) {
+      return exact.get(trailingColon[1].trim()) + ": ";
+    }
     if (depth >= 6) return translateKnownTerms(source, names);
     const translatePart = part => names.includes(part.trim())
       ? part
