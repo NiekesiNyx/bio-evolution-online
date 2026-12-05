@@ -40,7 +40,7 @@
 
     art: {
       valley: `${IMG_BASE}scene-jur-valley.webp${V}`,
-      fossil: `${IMG_BASE}scene-jur-fossil.webp${V}`,
+      fossil: `${IMG_BASE}scene-jur-b-fossil.webp${V}`,
       allosaurus: `${IMG_BASE}fx-jur-allosaurus.webp${V}`,
       firstFlight: `${IMG_BASE}fx-jur-first-flight.webp${V}`
     },

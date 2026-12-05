@@ -2781,12 +2781,12 @@
       sceneArt: isMam
         ? {
           jur_forest: level.art.forest,
-          jur_fossil: level.art.fossil,
+          jur_a_fossil: level.art.fossil,
           jur_canopy_dawn: level.art.canopyDawn
         }
         : {
           jur_valley: level.art.valley,
-          jur_fossil: level.art.fossil,
+          jur_b_fossil: level.art.fossil,
           jur_allosaurus: level.art.allosaurus,
           jur_first_flight: level.art.firstFlight
         },
@@ -2997,7 +2997,7 @@
         }).join("");
 
         return {
-          scene: "jur_fossil",
+          scene: isMam ? "jur_a_fossil" : "jur_b_fossil",
           logSummary: `📜 演化日志已记录：第 ${ch.attempts} 次侏罗纪试错，已解锁记录 ${ch.notes.length} 项`,
           restartLabel: "快速重开（跳过开场）",
           onlyCustomRetry: false,

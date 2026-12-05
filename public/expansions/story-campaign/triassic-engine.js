@@ -2302,7 +2302,7 @@
         tri_carnian: level.art.carnian,
         tri_winter: level.art.winter,
         tri_dawn: level.art.dawn,
-        tri_fossil: level.art.fossil
+        [isSyn ? "tri_a_fossil" : "tri_b_fossil"]: level.art.fossil
       },
       traitIcons: TRI_TRAIT_ICONS,
       bodyClasses: ["sc-campaign-triassic"],
@@ -2470,7 +2470,7 @@
           return `<button type="button" data-tri-cp="${escapeHtml(key)}" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-100 text-xs transition">${escapeHtml(label)}</button>`;
         }).join("");
         return {
-          scene: "tri_fossil",
+          scene: isSyn ? "tri_a_fossil" : "tri_b_fossil",
           logSummary: `📜 演化日志已记录：第 ${ch.attempts} 次三叠纪试错，已解锁记录 ${ch.notes.length} 项`,
           restartLabel: "快速重开（跳过开场）",
           customRetryHtml,

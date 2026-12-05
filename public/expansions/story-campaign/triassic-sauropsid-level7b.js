@@ -48,7 +48,7 @@
       carnian: artUrl("fx-tri-carnian-pluvial-plate.webp"),
       winter: artUrl("fx-tri-camp-winter-plate.webp"),
       dawn: artUrl("fx-tri-bipedal-dawn-plate.webp"),
-      fossil: artUrl("scene-tri-fossil.webp")
+      fossil: artUrl("scene-tri-b-fossil.webp")
     },
 
     roster: [

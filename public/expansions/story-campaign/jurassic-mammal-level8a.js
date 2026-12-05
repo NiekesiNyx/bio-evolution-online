@@ -37,7 +37,7 @@
 
     art: {
       forest: `${IMG_BASE}scene-jur-forest.webp${V}`,
-      fossil: `${IMG_BASE}scene-jur-fossil.webp${V}`,
+      fossil: `${IMG_BASE}scene-jur-a-fossil.webp${V}`,
       canopyDawn: `${IMG_BASE}fx-jur-canopy-dawn.webp${V}`,
       allosaurus: `${IMG_BASE}fx-jur-allosaurus.webp${V}`
     },

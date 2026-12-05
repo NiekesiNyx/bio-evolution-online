@@ -1896,7 +1896,7 @@
         perm_pangaea: level.art.pangaea,
         perm_siberian_traps: level.art.siberianTraps,
         perm_great_dying: level.art.greatDying,
-        perm_fossil: level.art.fossil,
+        [isSyn ? "perm_a_fossil" : "perm_b_fossil"]: level.art.fossil,
         perm_firekeeper: level.art.firekeeper
       },
       traitIcons: isSyn ? SYN_TRAIT_ICONS : SAU_TRAIT_ICONS,
@@ -2021,7 +2021,7 @@
           return `<button type="button" data-perm-cp="${escapeHtml(key)}" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sky-100 text-xs transition">${escapeHtml(label)}</button>`;
         }).join("");
         return {
-          scene: "perm_fossil",
+          scene: isSyn ? "perm_a_fossil" : "perm_b_fossil",
           logSummary: `📜 演化日志已记录：第 ${ch.attempts} 次二叠纪试错，已解锁记录 ${ch.notes.length} 项`,
           restartLabel: "快速重开（跳过开场）",
           customRetryHtml,

@@ -49,7 +49,7 @@
       pangaea: artUrl("scene-perm-pangaea.webp"),
       siberianTraps: artUrl("fx-perm-siberian-traps-plate.webp"),
       greatDying: artUrl("fx-perm-great-dying-plate.webp"),
-      fossil: artUrl("scene-perm-fossil.webp"),
+      fossil: artUrl("scene-perm-b-fossil.webp"),
       firekeeper: artUrl("fx-perm-firekeeper-plate.webp")
     },
 
