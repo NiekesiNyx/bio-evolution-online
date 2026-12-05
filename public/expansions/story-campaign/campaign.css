@@ -3345,6 +3345,34 @@ body.sc-dev-landing #view-game {
 .sc-campaign-jurassic-dinosaur .island-relief {
   background: #1b2416 url("scene-jur-valley.webp?v=1") center 50% / cover;
 }
+.sc-campaign-cretaceous-mammal .island-relief {
+  background: #122417 url("scene-cre-bloom.webp?v=1") center 50% / cover;
+}
+.sc-campaign-cretaceous-mammal.sc-cre-body-impact .island-relief,
+.sc-campaign-cretaceous-bird.sc-cre-body-impact .island-relief {
+  background: #2b110d url("fx-cre-impact.webp?v=1") center 50% / cover;
+}
+.sc-campaign-cretaceous-mammal.sc-cre-body-winter .island-relief,
+.sc-campaign-cretaceous-bird.sc-cre-body-winter .island-relief {
+  background: #141a22 url("scene-cre-ash.webp?v=1") center 50% / cover;
+}
+.sc-campaign-cretaceous-bird .island-relief {
+  background: #17272c url("scene-cre-coast.webp?v=1") center 50% / cover;
+}
+.sc-campaign-cretaceous-bird.sc-cre-body-polar .island-relief {
+  background: #121d26 url("scene-cre-polar.webp?v=1") center 50% / cover;
+}
+.sc-campaign-cretaceous-bird.sc-cre-body-oasis .island-relief {
+  background: #19261d url("scene-cre-oasis.webp?v=1") center 50% / cover;
+}
+.sc-campaign-cretaceous-mammal.sc-cre-body-dawn .island-relief,
+.sc-campaign-cretaceous-bird.sc-cre-body-dawn .island-relief {
+  background: #242112 url("fx-cre-dawn.webp?v=1") center 50% / cover;
+}
+/* 隐藏全部单机关卡操作栏右上角的“进化特征：X个”按钮 */
+#sc-bar-trait-btn {
+  display: none !important;
+}
 
 
 /* ============================================================================

@@ -160,35 +160,42 @@ async function runSingleSim(chapterId, policy) {
     return res !== "egg" && this.active;
   };
 
-  // 理性玩家策略模拟器（对接真实 _waitPrompt 接口）
+  // 理性玩家策略模拟器（对接真实 _waitPrompt 与侏罗纪标准按钮）
   SC._waitPrompt = async function (promptObj) {
     const opts = (promptObj.options || []).filter(o => o.enabled !== false);
     const me = this.game.players[level.playerPid];
+    const para = this.game.players[0];
+    const isPara = Boolean(para && para.alive && (para.intermediateHostIds || []).includes(me.pid));
+
     if (promptObj.kind === "opening") {
       const reloc = opts.find(o => o.value === "relocate_polar" || o.value === "relocate_oasis");
       if (reloc && me.hp >= 2) return { value: reloc.value };
       const mig = opts.find(o => o.value === "migrate");
-      if (mig) return { value: "migrate" };
+      if (mig && isPara && me.hp <= 4.5) return { value: "migrate" };
+      const repro = opts.find(o => o.value === "reproduce");
+      if (repro && me.hp <= 3.5 && !isPara) return { value: "reproduce" };
       return { value: "skip" };
     }
     const pick = (type) => opts.find(o => o.type === type);
     const wrap = (o) => ({ actionType: o.type, targetId: (o.validTargets && o.validTargets.length) ? o.validTargets[0] : -1 });
+
     const build = pick("build_corridor");
     if (build && me.hp >= 2.5) return wrap(build);
     const seed = pick("disperse_seeds");
     if (seed) return wrap(seed);
-    const ambush = pick("stealth_ambush");
-    if (ambush && me.hp <= 3 && this.runState.crePostImpact) return wrap(ambush);
-    const forage = pick("forage_plant");
-    if (forage && (this.runState.creFernSpike || me.hp <= 4.5)) return wrap(forage);
+    const browse = pick("plant_browse");
+    if (browse && (this.runState.creFernSpike || this.runState.creAngioBoom || (me.hp <= 4.5 && !this.runState.crePlantsDormant))) return wrap(browse);
     const marine = pick("marine_forage");
     if (marine && me.hp <= 4.5) return wrap(marine);
-    const pred = pick("predate");
-    if (pred && me.hp <= 5) return wrap(pred);
+    const prey = pick("animal_prey");
+    if (prey && (this.runState.creAmbushArmed === 5 || me.hp <= 5)) return wrap(prey);
     const raid = pick("raid_nest");
     if (raid && me.hp >= 3.5) return wrap(raid);
-    const rest = pick("rest");
-    return rest ? wrap(rest) : { actionType: "end_turn" };
+    const amb = pick("stealth_ambush");
+    if (amb && me.hp >= 3) return wrap(amb);
+    if (prey) return wrap(prey);
+    if (browse) return wrap(browse);
+    return { actionType: "end_turn" };
   };
 
   SC.active = true;
