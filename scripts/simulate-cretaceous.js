@@ -168,7 +168,8 @@ async function runSingleSim(chapterId, policy) {
     const isPara = Boolean(para && para.alive && (para.intermediateHostIds || []).includes(me.pid));
 
     if (promptObj.kind === "modal") {
-      if (me.hp >= 4.5 && !this.runState.crePsychWarTargetPid) return { value: "desperate" };
+      const p1Name = this.game.players[1]?.name;
+      if (me.hp >= 4.5 && p1Name && !(this.runState.crePsychUnlockedNames && this.runState.crePsychUnlockedNames[p1Name])) return { value: "desperate" };
       return { value: "defend" };
     }
     if (promptObj.kind === "opening") {
@@ -176,6 +177,8 @@ async function runSingleSim(chapterId, policy) {
       if (reloc && me.hp >= 2) return { value: reloc.value };
       const mig = opts.find(o => o.value === "migrate");
       if (mig && isPara && me.hp <= 4) return { value: "migrate" };
+      const sow = opts.find(o => o.value === "disperse_seeds");
+      if (sow && me.hp >= 3.5 && (this.runState.creConsecMiss || 0) === 0) return { value: "disperse_seeds" };
       const raid = opts.find(o => o.value === "raid_nest");
       if (raid && raid.label.includes("破坏繁殖") && me.hp >= 3.5 && (this.runState.creConsecMiss || 0) === 0) return { value: "raid_nest" };
       const repro = opts.find(o => o.value === "reproduce");
